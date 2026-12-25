@@ -166,8 +166,12 @@ public sealed class CaptureAreaTests
     internal static PreviewSession Session( ExportTestDirectory files, ExportTestClipboard clipboard, AreaCaptureBackend backend,
         AreaCaptureCatalog catalog )
     {
-        var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard,
-            screenCapture: new PreviewScreenCapture( new( backend ), clipboard, catalog ) );
+        var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = new ReadinessTestTime( ),
+            ImageClipboard = clipboard,
+            ScreenCapture = new PreviewScreenCapture( new( backend ), clipboard, catalog )
+        } );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );

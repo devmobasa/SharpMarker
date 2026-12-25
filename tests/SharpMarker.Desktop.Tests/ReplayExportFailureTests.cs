@@ -17,7 +17,7 @@ public sealed class ReplayExportFailureTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayExportTests.ReplayClipboard { Before = null, ReadFails = throws };
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         ReplayExportTests.Configure( session, directory.Root );
 
         session.AddTestScene( );
@@ -40,7 +40,7 @@ public sealed class ReplayExportFailureTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayExportTests.ReplayClipboard( );
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         ReplayExportTests.Configure( session, directory.Root );
         session.CreateReplayExporter = ( ) => new ReplayExportService( new PreviewProcessRunner( ), encoder: directory.File( "missing-encoder" ) );
 
@@ -65,7 +65,7 @@ public sealed class ReplayExportFailureTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayExportTests.ReplayClipboard( );
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
 
         var blocker = directory.File( "file" );
         File.WriteAllText( blocker, "keep" );
@@ -89,7 +89,7 @@ public sealed class ReplayExportFailureTests
         var clipboard = new ReplayExportTests.ReplayClipboard { Pending = pending };
         var time = new ReadinessTestTime( );
 
-        using var session = new PreviewSession( time, shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time, ShapeClipboard = clipboard } );
         ReplayExportTests.Configure( session, directory.Root );
         session.AddTestScene( );
 

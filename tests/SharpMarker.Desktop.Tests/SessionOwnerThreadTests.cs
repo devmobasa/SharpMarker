@@ -22,7 +22,7 @@ public sealed class SessionOwnerThreadTests
     public async Task OwnerCheckedEntryPointThrowsOffOwnerThread( string entryPoint )
     {
         var platform = new ChangingPlatformSettings( "en" );
-        using var session = new PreviewSession( platformSettings: platform, readEnvironment: _ => null );
+        using var session = new PreviewSession( new PreviewSessionServices { PlatformSettings = platform, ReadEnvironment = _ => null } );
 
         var error = await Task.Run( ( ) => RecordOwnerExceptionAsync( session, platform, entryPoint ), TestContext.Current.CancellationToken );
 
@@ -38,7 +38,7 @@ public sealed class SessionOwnerThreadTests
         // to OpenCaptureSettingsAsync() then throws synchronously from its own CheckOwner() into CapturePermissionWork.
         var activation = new TaskCompletionSource( TaskCreationOptions.None );
         var recorded = new TaskCompletionSource<(string Name, Exception? Error)>( TaskCreationOptions.RunContinuationsAsynchronously );
-        using var session = new PreviewSession( screenCapture: new DeniedCapture( ) );
+        using var session = new PreviewSession( new PreviewSessionServices { ScreenCapture = new DeniedCapture( ) } );
         session.Links.Failures.SendTo( ( name, error ) => recorded.TrySetResult( (name, error) ) );
 
         // Select a retry command that requires authorization before RetryScreenCapture enters ResolveCaptureAccessAsync.
@@ -73,7 +73,7 @@ public sealed class SessionOwnerThreadTests
     {
         var frameReady = new TaskCompletionSource( TaskCreationOptions.None );
         var recorded = new TaskCompletionSource<Exception?>( TaskCreationOptions.RunContinuationsAsynchronously );
-        using var session = new PreviewSession( screenCapture: new DeniedCapture( ) )
+        using var session = new PreviewSession( new PreviewSessionServices { ScreenCapture = new DeniedCapture( ) } )
         {
             CaptureTargetRequested = ( ) => new( 1, 100, 100, 0 ),
             SampleFrameRequested = _ => frameReady.Task

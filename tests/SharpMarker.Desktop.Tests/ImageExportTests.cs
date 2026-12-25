@@ -33,7 +33,7 @@ public sealed class ImageExportTests
     public async Task ToolbarAndControlsExportsIncludeImportedScenePixels( )
     {
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         session.Resize( new( 320, 240 ), 1 );
         ImageFeatureTests.ImportScene( session );
         var request = Assert.IsType<ExportCanvas>( Assert.Single( session.Controller.Execute( CommandNames.CopyCanvasPng ).Effects ) );

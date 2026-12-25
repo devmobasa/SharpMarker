@@ -29,7 +29,7 @@ public sealed class WindowsRecoveryDiscardTests
         var backup = directory.File( PreviewRecoveryStore.BackupFile );
         var original = File.ReadAllBytes( primary );
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = Panel( directory, session );
         try
         {

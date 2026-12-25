@@ -336,7 +336,7 @@ public sealed class PanelFilesTests
 
             return Task.CompletedTask;
         } );
-        var session = new PreviewSession( launcher: launcher );
+        var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher } );
         var dialogs = new TestDialogs( );
         using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, dialogs );
         var variable = "WAYSCRIBER_CAPTURE_TEST_" + Guid.NewGuid( ).ToString( "N" );

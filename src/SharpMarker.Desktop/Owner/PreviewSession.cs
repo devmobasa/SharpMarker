@@ -40,25 +40,23 @@ internal sealed partial class PreviewSession : IDisposable
 
     private readonly int _owner = Environment.CurrentManagedThreadId;
 
-    internal PreviewSession( TimeProvider? time = null, IPreviewImageClipboard? imageClipboard = null, IPreviewLauncher? launcher = null,
-        IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, IPreviewScreenCapture? screenCapture = null,
-        IPlatformSettings? platformSettings = null, Func<string, string?>? readEnvironment = null, IPreviewDisplayCapture? displayCapture = null,
-        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null, string? reportProfile = null,
-        PreviewFailures? failures = null )
+    internal PreviewSession( PreviewSessionServices? services = null )
     {
-        _time = time ?? TimeProvider.System;
-        Profile = new( this, platformSettings, readEnvironment ?? Environment.GetEnvironmentVariable );
+        _time = services?.Time ?? TimeProvider.System;
+        Profile = new( this, services?.PlatformSettings, services?.ReadEnvironment ?? Environment.GetEnvironmentVariable );
 
-        _imageCodec = imageCodec ?? new( );
+        _imageCodec = services?.ImageCodec ?? new( );
 
         var memoryClipboard = new PreviewMemoryClipboard( );
-        _imageClipboard = imageClipboard ?? memoryClipboard;
-        Links = new( this, launcher ?? new PreviewLauncher( ), logFolder, failures ?? new( ) );
-        Exports = new( _imageClipboard, recents: recents, reportProfile: reportProfile, failures: Links.Failures );
-        ScreenCapture = screenCapture;
-        Display = new( this, displayCapture, Exports, _time );
+        _imageClipboard = services?.ImageClipboard ?? memoryClipboard;
+        Links = new( this, services?.Launcher ?? new PreviewLauncher( ), services?.LogFolder, services?.Failures ?? new( ) );
+        Exports = new( _imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile, failures: Links.Failures );
+        ScreenCapture = services?.ScreenCapture;
+        ScreenRecording = services?.ScreenRecording;
+        DisplayTextRecognizer = services?.DisplayTextRecognizer;
+        Display = new( this, services?.DisplayCapture, Exports, _time );
 
-        _shapeTransport = shapeClipboard ?? memoryClipboard;
+        _shapeTransport = services?.ShapeClipboard ?? memoryClipboard;
         _shapesClipboard = new( _shapeTransport, _imageCodec );
 
         _executor = new( this );

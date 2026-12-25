@@ -58,7 +58,13 @@ public sealed class NativeImageClipboardTests
 
         var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
         var tiff = MacImagePasteboard.PrepareTiff( TestImages.Png( ) );
-        using var session = new PreviewSession( new ReadinessTestTime( ), shapeClipboard: new MacShapeClipboard( board ) );
+
+        using var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = new ReadinessTestTime( ),
+            ShapeClipboard = new MacShapeClipboard( board )
+        } );
+
         var published = false;
         try
         {

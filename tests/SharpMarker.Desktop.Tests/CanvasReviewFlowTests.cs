@@ -58,7 +58,7 @@ public sealed class CanvasReviewFlowTests
     {
         using var files = new ExportTestDirectory( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         session.Resize( new( 800, 600 ), 1 );
         var preferences = PreviewPreferences.Defaults;
         session.ApplyPreferences( preferences with { Authored = preferences.Authored with { Capture = files.Config } } );

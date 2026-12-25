@@ -17,7 +17,7 @@ public sealed class CanvasTests
     public void EscapeOnTheCanvasCancelsAnUnfinishedStrokeFirstThenHidesCommittedInkLikeLinux( )
     {
         var time = new ManualTimeProvider( );
-        var session = new PreviewSession( time );
+        var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var canvas = new PreviewCanvas( session ) { Focusable = true };
         var window = new Window { Width = 600, Height = 400, Content = canvas };
         session.HideRequested += window.Hide;
@@ -89,7 +89,7 @@ public sealed class CanvasTests
     public void ASwitchMovesForItsWholeTimeFromTheFirstFrameTheCanvasShows( )
     {
         var time = new ManualTimeProvider( );
-        var session = new PreviewSession( time );
+        var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var canvas = new PreviewCanvas( session ) { Focusable = true };
         var window = new Window { Width = 600, Height = 400, Content = canvas };
         try

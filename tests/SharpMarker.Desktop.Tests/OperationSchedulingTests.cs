@@ -9,7 +9,7 @@ public sealed class OperationSchedulingTests
     public async Task HiddenOperationCompletesOnTheOwnerAndRetiresItsDeadline( )
     {
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var worker = new TaskCompletionSource<OperationCompletion>( TaskCreationOptions.RunContinuationsAsynchronously );
         var policy = session.Controller.State.Operations;
         var admission = policy.Admit( OperationSlot.ColorPaste, UiText.English.Operations );
@@ -45,7 +45,7 @@ public sealed class OperationSchedulingTests
     public async Task HiddenDeadlineCancelsWorkerAndDisposesItsLatePayload( )
     {
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var worker = new TaskCompletionSource<OperationCompletion>( TaskCreationOptions.RunContinuationsAsynchronously );
         var policy = session.Controller.State.Operations;
         var admission = policy.Admit( OperationSlot.ColorPaste, UiText.English.Operations );
@@ -75,7 +75,7 @@ public sealed class OperationSchedulingTests
     public async Task ReplacementOrShutdownCancelsWorkAndRejectsQueuedCompletions( bool shutdown )
     {
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var worker = new TaskCompletionSource<OperationCompletion>( TaskCreationOptions.RunContinuationsAsynchronously );
         var policy = session.Controller.State.Operations;
         var admission = policy.Admit( OperationSlot.ColorPaste, UiText.English.Operations );

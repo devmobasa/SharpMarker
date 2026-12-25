@@ -66,7 +66,7 @@ public sealed class ImagePersistenceTests
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Drawing.wayscriber" );
         var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        var session = new PreviewSession( shapeClipboard: clipboard );
+        var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = path, OpenPath = path };
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
         panel.Show( );
@@ -123,7 +123,7 @@ public sealed class ImagePersistenceTests
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Original.wayscriber" );
         var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        using var source = new PreviewSession( shapeClipboard: clipboard );
+        using var source = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         source.Resize( new( 320, 240 ), 1 );
         if ( imageObject )
         {

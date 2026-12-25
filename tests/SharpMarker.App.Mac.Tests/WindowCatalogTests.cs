@@ -102,8 +102,12 @@ public sealed class WindowCatalogTests
         using var files = new ExportTestDirectory( );
         using var catalog = new DelayedWindowCatalog( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard,
-            screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+        using var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = new ReadinessTestTime( ),
+            ImageClipboard = clipboard,
+            ScreenCapture = new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog )
+        } );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );

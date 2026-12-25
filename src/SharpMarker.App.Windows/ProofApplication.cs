@@ -61,14 +61,19 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         var clipboard = WindowsClipboard.Start( );
         PreviewPanel? panel = null;
         var paths = profileAvailable ? AppPaths.ForProfile( options.ProfileDirectory ) : null;
-        var session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ),
-            shapeClipboard: clipboard, displayCapture: new WindowsDisplayCapture( ),
-            logFolder: paths is null ? null : WindowsRunLog.DirectoryFor( paths ),
-            recents: paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ), reportProfile: paths?.StateDirectory )
+        var sessionServices = new PreviewSessionServices
         {
+            ImageClipboard = new WindowsImageClipboard( ( ) => panel?.Clipboard ),
+            ShapeClipboard = clipboard,
+            DisplayCapture = new WindowsDisplayCapture( ),
             DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
-                AppContext.BaseDirectory )
+                AppContext.BaseDirectory ),
+            LogFolder = paths is null ? null : WindowsRunLog.DirectoryFor( paths ),
+            Recents = paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ),
+            ReportProfile = paths?.StateDirectory
         };
+
+        var session = new PreviewSession( sessionServices );
 
         session.Links.Failures.SendTo( PreviewFailures.LogTo( log ) );
 

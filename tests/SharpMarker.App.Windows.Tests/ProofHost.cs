@@ -28,12 +28,16 @@ internal sealed class ProofHost : IDisposable
         _clipboard = StartClipboard( nativeClipboard );
 
         PreviewPanel? panel = null;
-        Session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ), shapeClipboard: _clipboard,
-            displayCapture: new WindowsDisplayCapture( ) )
+        var sessionServices = new PreviewSessionServices
         {
+            ImageClipboard = new WindowsImageClipboard( ( ) => panel?.Clipboard ),
+            ShapeClipboard = _clipboard,
+            DisplayCapture = new WindowsDisplayCapture( ),
             DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
                 AppContext.BaseDirectory )
         };
+
+        Session = new PreviewSession( sessionServices );
 
         _displays = new WindowsDisplays( ( ) => panel, ProofPassthrough.Window, ( ) => Session.Target, ( ) => Session.Controller.PassingThrough,
             _ => { } );

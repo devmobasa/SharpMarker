@@ -173,7 +173,7 @@ public sealed class CanvasExportTests
     {
         using var files = new ExportTestDirectory( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         var directory = Path.Combine( files.Path, "Ink" );
         var capture = files.Config with { ScreenshotDirectory = directory, FilenameTemplate = "notes-{board}-{page}", CopyToClipboard = copy };
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = capture } } );

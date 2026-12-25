@@ -25,7 +25,7 @@ public sealed partial class SessionLifetimeTests
         var home = directory.File( "default.wayscriber" );
         var homeBytes = hasDefault ? SaveDefault( home ) : null;
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: settings, windowedSample: false );
         await InitializeWithLockedOriginalAsync( panel, path );
 
@@ -234,7 +234,7 @@ public sealed partial class SessionLifetimeTests
         var path = directory.File( "Original.wayscriber" );
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = path, Decision = UnsavedDecision.Discard };
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
         await panel.InitializeRecoveryAsync( );
         session.AddTestScene( );

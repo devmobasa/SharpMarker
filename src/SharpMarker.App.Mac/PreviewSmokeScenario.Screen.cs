@@ -111,12 +111,21 @@ internal sealed partial class PreviewSmokeScenario
         }
     }
 
-    private PreviewSession CreateScreenSession( PreviewScreenCapture capture ) => new( _time, screenCapture: capture,
-        launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
+    private PreviewSession CreateScreenSession( PreviewScreenCapture capture )
     {
-        TextRecognizer = _recognizer ?? new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
-        ScreenRecording = new PreviewScreenRecording( Path.Combine( _options.Profile, RecordingFiles.Directory ), _screen! )
-    };
+        var services = new PreviewSessionServices
+        {
+            Time = _time,
+            Launcher = new PreviewLauncher( ( _, _ ) => Task.CompletedTask ),
+            ScreenCapture = capture,
+            ScreenRecording = new PreviewScreenRecording( Path.Combine( _options.Profile, RecordingFiles.Directory ), _screen! )
+        };
+
+        return new( services )
+        {
+            TextRecognizer = _recognizer ?? new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) )
+        };
+    }
 
     private void ConfigureScreenSession( PreviewSession session, MacCaptureTarget target )
     {

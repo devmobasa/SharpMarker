@@ -14,7 +14,7 @@ public sealed class ImageClipboardTests
     public async Task PendingNotesPasteCannotInsertAnImageInPlaceOfNotes( )
     {
         var clipboard = new ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         var policy = session.Controller.State.Operations;
         var admission = policy.Admit( OperationSlot.ShapeClipboard, UiText.English.Operations );
         Assert.True( admission.Accepted );
@@ -37,7 +37,7 @@ public sealed class ImageClipboardTests
         File.WriteAllBytes( path, TestImages.Png( ) );
         var uri = remote ? "file://remote.invalid/Shared/Clipboard.png" : new Uri( path ).AbsoluteUri;
         var clipboard = new ShapeTransport { Data = new( "public.file-url", Encoding.UTF8.GetBytes( uri ) ) };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
 
         session.Execute( CommandNames.PasteShapes );
         await session.ImageWork;
@@ -54,7 +54,7 @@ public sealed class ImageClipboardTests
         var path = directory.File( "Object.png" );
         File.WriteAllBytes( path, TestImages.Png( ) );
         var clipboard = new ShapeTransport( );
-        using var source = new PreviewSession( shapeClipboard: clipboard );
+        using var source = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         source.ImageFileRequested = _ => Task.FromResult<string?>( path );
         source.Execute( CommandNames.InsertImageObject );
         await source.ImageWork;
@@ -66,7 +66,7 @@ public sealed class ImageClipboardTests
         Assert.NotNull( wire.Value );
         Assert.Single( wire.Value.Assets );
 
-        using var destination = new PreviewSession( shapeClipboard: clipboard );
+        using var destination = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         destination.Handle( new PointerMoved( destination.Now, new( 400, 350 ), PointerButtons.None, Modifiers.None ) );
         destination.Execute( CommandNames.PasteShapes );
         await destination.ImageWork;
@@ -84,7 +84,7 @@ public sealed class ImageClipboardTests
     public async Task FailedPublicationUsesLocalFallbackOnlyUntilClipboardChanges( )
     {
         var clipboard = new ShapeTransport { Publish = false };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         session.AddTestScene( );
         session.Execute( CommandNames.EnterSelectMode );
         session.Execute( CommandNames.SelectAllObjects );
@@ -105,7 +105,7 @@ public sealed class ImageClipboardTests
     public async Task FailedCopyValidationDoesNotCutSelection( )
     {
         var clipboard = new ShapeTransport( );
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         ImageFeatureTests.ImportScene( session );
         var image = Assert.Single( session.Snapshot.Document.Assets ).Value;
         session.Apply( Outcome.With( new InstallImageAsset( image.Id, new byte[] { 1 } ) ) );
@@ -137,7 +137,7 @@ public sealed class ImageClipboardTests
     public async Task ClipboardPngCreatesObjectOrScene( bool scene )
     {
         var clipboard = new ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
 
         session.Execute( scene ? CommandNames.PasteImageScene : CommandNames.PasteShapes );
         await session.ImageWork;
@@ -157,7 +157,7 @@ public sealed class ImageClipboardTests
     public async Task CopyAsImageRasterizesSelectionWithoutCuttingOrIncludingBoard( )
     {
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         session.AddTestScene( );
         session.Execute( CommandNames.EnterSelectMode );
         session.Execute( CommandNames.SelectAllObjects );

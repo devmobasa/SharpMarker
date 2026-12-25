@@ -6,7 +6,7 @@ namespace SharpMarker.Desktop;
 
 internal sealed partial class PreviewSession
 {
-    internal IPreviewScreenRecording? ScreenRecording { get; init; }
+    internal IPreviewScreenRecording? ScreenRecording { get; }
 
     internal Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>>? RecordingDisplayRequested { get; set; }
 

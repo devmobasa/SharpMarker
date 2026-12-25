@@ -22,7 +22,7 @@ internal sealed partial class PreviewSession
 
     internal Func<bool>? DisplayRegionVisibleRequested { get; set; }
 
-    internal IPreviewDisplayTextRecognizer? DisplayTextRecognizer { get; init; }
+    internal IPreviewDisplayTextRecognizer? DisplayTextRecognizer { get; }
 
     internal string DescribeDisplayTextRecognition( ) => Display.DescribeDisplayTextRecognition( );
 

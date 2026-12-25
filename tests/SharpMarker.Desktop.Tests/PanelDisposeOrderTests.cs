@@ -28,10 +28,13 @@ public sealed class PanelDisposeOrderTests
         var time = new ReadinessTestTime( );
         var platform = new TrackingPlatformSettings( "en" );
         var recorder = new RecordingScreenRecording( ( ) => Record( events, recording, "recording.shutdown" ) );
-        using var session = new PreviewSession( time: time, platformSettings: platform, screenCapture: null )
+        using var session = new PreviewSession( new PreviewSessionServices
         {
+            Time = time,
+            PlatformSettings = platform,
+            ScreenCapture = null,
             ScreenRecording = recorder
-        };
+        } );
 
         var displays = new FakeDisplays( );
         displays.InputChanged = drawing =>
@@ -161,7 +164,7 @@ public sealed class PanelDisposeOrderTests
         using var directory = new PreviewTemporaryDirectory( );
         var settingsPath = directory.File( "settings.json" );
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time: time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var lifecycle = new RecordingLifecycleSource( ( ) => Record( events, recording, "lifecycle.dispose" ) );
 
         IPreviewShortcutRegistration? RegisterShortcut( PreviewShortcut gesture, Action pressed, out int status, Action? released )

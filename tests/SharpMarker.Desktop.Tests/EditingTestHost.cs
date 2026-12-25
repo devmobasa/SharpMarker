@@ -15,7 +15,7 @@ internal sealed class EditingTestHost : IDisposable
 {
     internal EditingTestHost( double scale = 1, IPreviewClipboard? clipboard = null, TimeProvider? time = null, PreviewSession? session = null )
     {
-        Session = session ?? new( time );
+        Session = session ?? new( new PreviewSessionServices { Time = time } );
         Canvas = new( Session, clipboard ) { Focusable = true };
         Session.CursorRequested += Canvas.SetCursorShape;
         Window = new( ) { Width = CanvasWidth, Height = CanvasHeight, Content = Canvas };

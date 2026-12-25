@@ -11,7 +11,7 @@ internal sealed class ShortcutBindingHost : IDisposable
         Displays.RequiresForegroundForReturn = windowsReturn;
         TwoWayF6 = twoWayF6;
         Path = _directory.File( "settings.json" );
-        Session = new( Time );
+        Session = new( new PreviewSessionServices { Time = Time } );
         Registrar = new( Queued );
         Panel = CreatePanel( );
         Panel.Show( );

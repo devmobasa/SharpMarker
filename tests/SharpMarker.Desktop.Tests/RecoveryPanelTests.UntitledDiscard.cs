@@ -80,7 +80,7 @@ public sealed partial class RecoveryPanelTests
     private static async Task<string> DiscardUntitledAutosaveAsync( string settings )
     {
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var dialogs = new RecoveryDialogs { Decision = UnsavedDecision.Discard };
         var quits = 0;
         var panel = PanelTestFactory.Create( windowed: true, ( ) => quits++, session, dialogs, settings, windowedSample: false );
@@ -114,7 +114,7 @@ public sealed partial class RecoveryPanelTests
     {
         var quits = 0;
         var time = new ReadinessTestTime( );
-        using var restored = new PreviewSession( time );
+        using var restored = new PreviewSession( new PreviewSessionServices { Time = time } );
         var dialogs = new RecoveryDialogs { Decision = UnsavedDecision.Discard };
         var reopened = PanelTestFactory.Create( windowed: true, ( ) => quits++, restored, dialogs, settings, windowedSample: false );
 

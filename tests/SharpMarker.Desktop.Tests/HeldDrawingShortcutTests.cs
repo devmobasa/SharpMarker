@@ -337,7 +337,7 @@ internal sealed class HeldShortcutHost : IDisposable
 
     internal HeldShortcutHost( bool toggle = false )
     {
-        Session = new( Time );
+        Session = new( new PreviewSessionServices { Time = Time } );
         Panel = new( new PreviewPanelOptions( Windowed: false ) { SettingsPath = _directory.File( "settings.json" ) }, ( ) => { }, Session,
             new PreviewPanelServices
             {

@@ -76,7 +76,7 @@ public sealed class SessionActionTests
         await SaveHomeCheckpointAsync( settings );
 
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: settings, windowedSample: false );
         await panel.InitializeRecoveryAsync( );
         IPreviewRecoveryHost host = panel;
@@ -145,7 +145,7 @@ public sealed class SessionActionTests
 
         string savedPath;
         Session edited;
-        using ( var session = new PreviewSession( time ) )
+        using ( var session = new PreviewSession( new PreviewSessionServices { Time = time } ) )
         {
             using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, settings, windowedSample: false );
 
@@ -218,7 +218,7 @@ public sealed class SessionActionTests
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = destination };
         var time = new ReadinessTestTime( );
 
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, settings, windowedSample: false );
 
         try

@@ -45,7 +45,7 @@ public sealed class TourTextRecognitionTests
     public async Task OnTheMacVisionReadsNothingAPracticeRedactionHides( )
     {
         var vision = new Vision( );
-        using var session = new PreviewSession( screenCapture: new Screen( ) )
+        using var session = new PreviewSession( new PreviewSessionServices { ScreenCapture = new Screen( ) } )
         {
             CaptureTargetRequested = ( ) => new( 1, Width * Scale, Height * Scale, 0 ),
             TextRecognizer = vision,
@@ -66,13 +66,12 @@ public sealed class TourTextRecognitionTests
     public async Task OnACapturedDisplayTesseractReadsNothingAPracticeRedactionHides( )
     {
         var tesseract = new Tesseract( );
-        using var session = new PreviewSession( displayCapture: new Display( ) )
+        using var session = new PreviewSession( new PreviewSessionServices { DisplayCapture = new Display( ), DisplayTextRecognizer = tesseract } )
         {
             DisplayCaptureTargetRequested = ( ) => Target,
             ExcludeDisplayCaptureWindowsRequested = ( ) => new Lease( ),
             DisplayRegionVisibleRequested = ( ) => true,
             DisplayRegionAlignmentRequested = _ => true,
-            DisplayTextRecognizer = tesseract,
             RecognitionTextRequested = ( _, _ ) => Task.CompletedTask
         };
 

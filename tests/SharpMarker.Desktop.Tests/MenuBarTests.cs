@@ -196,7 +196,7 @@ public sealed class MenuBarTests
         File.WriteAllBytes( second, [2] );
         var now = DateTimeOffset.UnixEpoch;
         history.Record( new( now, first, false ) );
-        using var session = new PreviewSession( recents: history );
+        using var session = new PreviewSession( new PreviewSessionServices { Recents = history } );
         using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: files.File( "settings.json" ) );
 
         using var menuBar = new PreviewMenu( Application.Current!, panel, session );
@@ -230,7 +230,7 @@ public sealed class MenuBarTests
             history.Record( new( now.AddMinutes( index ), path, false ) );
         }
 
-        using var session = new PreviewSession( recents: history );
+        using var session = new PreviewSession( new PreviewSessionServices { Recents = history } );
         using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: files.File( "settings.json" ) );
         var app = Application.Current!;
         using var menuBar = new PreviewMenu( app, panel, session );

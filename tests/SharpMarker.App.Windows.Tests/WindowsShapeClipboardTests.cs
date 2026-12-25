@@ -73,7 +73,7 @@ public sealed class WindowsShapeClipboardTests
         padded.AsSpan( bytes.Length ).Fill( 0xA5 );
         var store = new ClipboardStore { Png = padded };
         using var clipboard = new WindowsClipboard( ( ) => new ShapeOwner( store ), Deadline );
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
 
         session.Execute( scene ? CommandNames.PasteImageScene : CommandNames.PasteShapes );
         await session.ImageWork;

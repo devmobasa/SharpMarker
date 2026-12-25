@@ -125,7 +125,7 @@ public sealed class SessionAutosaveTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var time = new ReadinessTestTime( );
-        var session = new PreviewSession( time );
+        var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );
         panel.Show( );
         await panel.InitializeRecoveryAsync( );
@@ -160,7 +160,7 @@ public sealed class SessionAutosaveTests
 
         internal AutosaveHost( )
         {
-            Session = new( Time );
+            Session = new( new PreviewSessionServices { Time = Time } );
             Panel = PanelTestFactory.Create( true, ( ) => { }, Session,
                 new SessionFeatureTests.SessionDialogs { SavePath = Path }, _directory.File( "settings.json" ) );
         }

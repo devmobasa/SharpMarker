@@ -241,7 +241,12 @@ public sealed class DisplayCaptureTests
 
     private static PreviewSession CreateSession( ExportTestDirectory files, ExportTestClipboard clipboard, FrameSource source, TestLease lease )
     {
-        var session = new PreviewSession( imageClipboard: clipboard, displayCapture: source, reportProfile: Path.Combine( files.Path, "profile" ) )
+        var session = new PreviewSession( new PreviewSessionServices
+        {
+            ImageClipboard = clipboard,
+            DisplayCapture = source,
+            ReportProfile = Path.Combine( files.Path, "profile" )
+        } )
         {
             DisplayCaptureTargetRequested = ( ) => Target,
             ExcludeDisplayCaptureWindowsRequested = ( ) => lease
