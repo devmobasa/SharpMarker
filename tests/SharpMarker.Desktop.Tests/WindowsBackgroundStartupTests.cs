@@ -28,8 +28,7 @@ public sealed class WindowsBackgroundStartupTests
         var panelOptions = new PreviewPanelOptions( Windowed: false )
         {
             SettingsPath = temporary.File( "settings.json" ),
-            WindowedSample = false,
-            RevealRecoveredInk = false
+            WindowedSample = false
         };
 
         var panelServices = new PreviewPanelServices { Displays = new FakeDisplays( ), Composition = composition, ShortcutRegister = registrar.Register };

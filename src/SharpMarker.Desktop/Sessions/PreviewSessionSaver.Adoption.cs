@@ -122,6 +122,7 @@ internal sealed partial class PreviewSessionSaver
         var directory = NativeFiles.ResolvePath( files.Paths.SessionsDirectory );
         var suffix = $" {SessionNames.Dated( _time.GetLocalNow( ) )}";
         var path = SessionNames.FreePath( directory, Path.GetFileNameWithoutExtension( homePath ), suffix );
+        files.StartNew( path );
         var baseline = _session.HasChanges ? Session.Create( ) : _session.Snapshot;
         ReplacePersistence( path, baseline, ownership: null, seedFromFiles: false );
         _persistence!.StartNew( path );
@@ -164,11 +165,19 @@ internal sealed partial class PreviewSessionSaver
             return;
         }
 
-        if ( _persistence is null && _host.ProfileAvailable && _session.HasChanges &&
-             _host.CurrentSessionFiles is { ResolvedDefaultPath: not null } files &&
-             (!OperatingSystem.IsWindows( ) || files.DefaultReady) )
+        if ( _persistence is null && _host.ProfileAvailable && _session.HasChanges )
         {
-            EnsurePersistenceForSave( files );
+            var files = _host.CurrentSessionFiles;
+            if ( files is { ResolvedDefaultPath: not null } && (!OperatingSystem.IsWindows( ) || files.DefaultReady) )
+            {
+                EnsurePersistenceForSave( files );
+            }
+            else
+            {
+                WriteUnownedRecoveryCopy( snapshot );
+
+                return;
+            }
         }
 
         if ( _persistence is not { } persistence )
@@ -188,6 +197,42 @@ internal sealed partial class PreviewSessionSaver
             _session.Links.Failures.Report( PreviewFailureNames.FileAction, error );
         }
     }
+
+    private void WriteUnownedRecoveryCopy( Session snapshot )
+    {
+        try
+        {
+            FileOperations.Durable.CreatePrivateDirectory( _host.StateDirectory );
+            var defaultPath = _host.CurrentSessionFiles?.ResolvedDefaultPath ?? AppPaths.ForProfile( _host.StateDirectory ).DefaultSession;
+            var recoveryName = Path.GetFileName( SessionClearing.RecoveryPath( defaultPath ) );
+            var destination = Path.Combine( _host.StateDirectory, recoveryName );
+            var policy = SessionStorePolicy.From( _session.Controller.State.Config ) with { MaximumFileBytes = StorageLimits.SessionRootBytes };
+            using var captured = new StoredSession( snapshot, 0, Path.GetFileNameWithoutExtension( defaultPath ) + StorageNames.Assets,
+                DateTimeOffset.MinValue );
+
+            var saved = SaveUnownedRecovery( captured, destination, policy );
+            if ( !saved.Success && saved.SaveError is SaveError.TooLarge or SaveError.FileSizeCap && policy.PersistHistory )
+            {
+                saved.Active?.Value.Dispose( );
+                saved = SaveUnownedRecovery( captured, destination, policy with { PersistHistory = false } );
+            }
+
+            using var active = saved.Active?.Value;
+            if ( !saved.Success )
+            {
+                var error = saved.Failure?.Exception ?? new IOException( saved.SaveError?.ToString( ) ?? saved.Error?.ToString( ) );
+                _session.Links.Failures.Report( PreviewFailureNames.FileAction, error );
+            }
+        }
+        catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
+        {
+            _session.Links.Failures.Report( PreviewFailureNames.FileAction, error );
+        }
+    }
+
+    private SessionOperationResult SaveUnownedRecovery( StoredSession captured, string destination, SessionStorePolicy policy ) =>
+        new SessionOperations( files: FileOperations.Durable, time: _time, policy: policy )
+            .SaveRecovery( captured, destination, _session.ImageAssets );
 
     internal void WaitForShutdown( )
     {

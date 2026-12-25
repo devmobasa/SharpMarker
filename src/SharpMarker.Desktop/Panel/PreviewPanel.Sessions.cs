@@ -136,7 +136,7 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
         }
 
         // Only a picker fixes a destination. Otherwise Prepare snapshots the current path with its revision.
-        // Save As / Rename / recovered named drawings still run through PreviewSessionFiles.
+        // Save As and Rename still run through PreviewSessionFiles.
         await _saver.WaitForSaveAsync( );
         await _sessionWriter.WaitAsync( );
         try

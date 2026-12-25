@@ -4,7 +4,7 @@
 
 Wayscriber runs as a regular interactive process with a tray icon. The publish runfile stages the self-contained app
 and companion. Settings hides the Linux background and daemon sections. The app writes startup errors and
-platform information to the console and can emit a separate CSV trace. Session recovery leases protect recovery files.
+platform information to the console and can emit a separate CSV trace. Session locks protect the default session file.
 [Windows publish runfile](../../tools/PublishWindowsPreview.cs) ·
 [Windows startup and console output](../../src/SharpMarker.App.Windows/Program.cs) ·
 [Startup session open](../../src/SharpMarker.Desktop/Sessions/PreviewRecovery.Startup.cs)

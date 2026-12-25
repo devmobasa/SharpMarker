@@ -118,6 +118,8 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     private string? _configuredDefaultPath;
 
+    private string? _newSessionPath;
+
     private IDisposable? _defaultOwnership;
 
     internal string? ResolvedDefaultPath => deferredDefault ? _configuredDefaultPath : Paths.DefaultSession;
@@ -136,7 +138,11 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         }
     }
 
-    internal string ActivePath => _active?.Path ?? DefaultPath;
+    internal string ActivePath => _active?.Path ?? _newSessionPath ?? DefaultPath;
+
+    internal bool StartsNew => _active is null && _newSessionPath is not null;
+
+    internal void StartNew( string path ) => _newSessionPath = path;
 
     // A conflict copy changes the path and stored ID without replacing the live drawing.
     internal long DrawingGeneration { get; private set; }
@@ -235,6 +241,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
     internal void SyncActive( ActiveSession active, bool replacesDrawing = false )
     {
         var next = new ActiveSession( active.Path, active.Value.Retain( ) );
+        _newSessionPath = null;
         _active?.Value.Dispose( );
         _active = next;
         if ( replacesDrawing )
@@ -262,6 +269,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             lease?.Dispose( );
         }
 
+        _newSessionPath = null;
         _active?.Value.Dispose( );
         _active = next;
 
@@ -287,7 +295,8 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             DefaultPath, !deferredDefault || _defaultOwnership is not null && (DefaultReady || startup), deferredDefault,
             pending?.Invoke( ) ?? ImmutableDictionary<AssetId, byte[]>.Empty )
         {
-            DamagedCopies = damagedCopies ?? DamagedSessionCopies.None
+            DamagedCopies = damagedCopies ?? DamagedSessionCopies.None,
+            StartsNew = StartsNew
         };
 
         return ( ) => RunPrepared( source, snapshot, action, target, initial, policy, stop, canvas );
@@ -404,6 +413,16 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             return SaveCopy( operations, source, snapshot, destination, fileSource.Assets );
         }
 
+        if ( fileSource.StartsNew && action == SessionFileAction.Rename )
+        {
+            return operations.SaveAs( snapshot, destination, fileSource.Assets );
+        }
+
+        if ( fileSource.StartsNew && action == SessionFileAction.Clear && !HoldsDrawing( snapshot.Session ) )
+        {
+            return operations.Create( destination, initial: initial );
+        }
+
         if ( action == SessionFileAction.Open )
         {
             return operations.Open( destination );
@@ -419,9 +438,21 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         return RunAdditionalAction( operations, source, snapshot, action.Value, destination, initial, stop, canvas, fileSource.Assets );
     }
 
-    private static bool RequiresSource( FileSource source, SessionFileAction? action, bool sameFile ) =>
-        sameFile || action is SessionFileAction.Rename or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies ||
-        !source.DeferredDefault;
+    private static bool RequiresSource( FileSource source, SessionFileAction? action, bool sameFile )
+    {
+        if ( source.StartsNew && action is null or SessionFileAction.SaveAs or SessionFileAction.Rename or SessionFileAction.New && !sameFile )
+        {
+            return false;
+        }
+
+        return sameFile || action is SessionFileAction.Rename or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies ||
+            !source.DeferredDefault && source.Owned;
+    }
+
+    private static bool HoldsDrawing( Session session ) =>
+        !session.Document.Assets.IsEmpty ||
+        session.Histories.Values.Any( history => !history.Undo.IsEmpty || !history.Redo.IsEmpty ) ||
+        session.Document.Scenes.Any( scene => !scene.Shapes.IsEmpty );
 
     private static SessionOperationResult SaveCopy( SessionOperations operations, SessionStore? source, StoredSession snapshot, string destination,
         IReadOnlyDictionary<AssetId, byte[]> assets ) => source is null
@@ -430,6 +461,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     public void Dispose( )
     {
+        _newSessionPath = null;
         _active?.Value.Dispose( );
         _active = null;
         _ownership?.Dispose( );
@@ -441,5 +473,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         bool DeferredDefault, ImmutableDictionary<AssetId, byte[]> Assets )
     {
         internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
+
+        internal bool StartsNew { get; init; }
     }
 }

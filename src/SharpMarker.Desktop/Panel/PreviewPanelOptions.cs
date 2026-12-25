@@ -7,8 +7,6 @@ internal sealed record PreviewPanelOptions( bool Windowed )
     internal bool ProfileAvailable { get; init; } = true;
 
     internal bool WindowedSample { get; init; } = true;
-
-    internal bool RevealRecoveredInk { get; init; } = true;
 }
 
 internal sealed record PreviewPanelServices

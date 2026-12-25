@@ -157,7 +157,7 @@ internal sealed partial class PreviewRecovery
         }
 
         var (importWarning, importedName) = ReportImportOutcome( ready.Import );
-        var restore = !keepCurrentDrawing && _session.Controller.State.Config.Session.RestoreOnStart;
+        var restore = !keepCurrentDrawing && !ready.Import.DiscardedDefault && _session.Controller.State.Config.Session.RestoreOnStart;
         var defaultPath = _host.SessionFiles.DefaultPath;
 
         if ( restore )

@@ -245,6 +245,61 @@ public sealed class LegacyCheckpointImporterTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task StartupHonorsLegacyDiscardedDefaultCheckpointOnceWithoutDeletingDefault( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
+        using ( var original = new PreviewSession( ) )
+        {
+            original.AddTestScene( );
+            using var store = new SessionStore( paths.DefaultSession );
+            using var saved = store.Save( original.Snapshot, 0 ).Value;
+            Assert.NotNull( saved );
+        }
+
+        var defaultBytes = File.ReadAllBytes( paths.DefaultSession );
+        var discarded = new PreviewRecoverySnapshot( 1, Session.Create( ), paths.DefaultSession, HasChanges: false )
+        {
+            IsDefault = true,
+            Discarded = true
+        };
+        WriteCheckpointPair( directory.Root, discarded );
+
+        using ( var firstSession = new PreviewSession( ) )
+        {
+            using var firstPanel = PanelTestFactory.Create( true, ( ) => { }, firstSession,
+                settingsPath: directory.File( "settings.json" ), windowedSample: false );
+            try
+            {
+                await firstPanel.InitializeRecoveryAsync( );
+
+                Assert.Empty( firstSession.Snapshot.Document.Active.Shapes );
+                Assert.Equal( defaultBytes, File.ReadAllBytes( paths.DefaultSession ) );
+                Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile ) ) );
+                Assert.True( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile + LegacyCheckpointImporter.ImportedSuffix ) ) );
+            }
+            finally
+            {
+                await firstPanel.CloseRecoveryAsync( );
+            }
+        }
+
+        using var secondSession = new PreviewSession( );
+        using var secondPanel = PanelTestFactory.Create( true, ( ) => { }, secondSession,
+            settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        try
+        {
+            await secondPanel.InitializeRecoveryAsync( );
+
+            Assert.Single( secondSession.Snapshot.Document.Active.Shapes );
+        }
+        finally
+        {
+            await secondPanel.CloseRecoveryAsync( );
+        }
+    }
+
     private static (Session Drawing, Dictionary<AssetId, byte[]> Images) DrawingWithInkImageAndUndo( )
     {
         var (drawing, images) = SessionAssetTests.ImageDrawing( );

@@ -81,8 +81,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         {
             SettingsPath = options.SettingsPath,
             ProfileAvailable = profileAvailable,
-            WindowedSample = !profileAvailable && options.StartsWithControls,
-            RevealRecoveredInk = options.StartsWithControls
+            WindowedSample = !profileAvailable && options.StartsWithControls
         };
 
         var panelServices = new PreviewPanelServices

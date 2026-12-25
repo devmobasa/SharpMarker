@@ -28,6 +28,8 @@ internal sealed record LegacyCheckpointImportResult( LegacyCheckpointImportStatu
 
     internal bool UsedBackup { get; init; }
 
+    internal bool DiscardedDefault { get; init; }
+
     internal static LegacyCheckpointImportResult None { get; } = new( LegacyCheckpointImportStatus.None );
 }
 
@@ -143,6 +145,8 @@ internal sealed class LegacyCheckpointImporter
             }
 
             var usedBackup = ReferenceEquals( chosen, backup ) && primary.Exists;
+            var discardedDefault = chosen.Snapshot!.Discarded &&
+                (chosen.Snapshot.IsDefault == true || chosen.Snapshot.IsDefault is null && string.IsNullOrWhiteSpace( chosen.Snapshot.FilePath ));
             CatalogueEntry? entry = null;
             var status = LegacyCheckpointImportStatus.Skipped;
 
@@ -167,7 +171,7 @@ internal sealed class LegacyCheckpointImporter
                 return renameFailure with { Entry = entry };
             }
 
-            return new( status ) { Entry = entry, UsedBackup = usedBackup };
+            return new( status ) { Entry = entry, UsedBackup = usedBackup, DiscardedDefault = discardedDefault };
         }
         finally
         {
@@ -398,16 +402,16 @@ internal sealed class LegacyCheckpointImporter
     private static List<string> ExistingCheckpointFiles( string canonical )
     {
         var existing = new List<string>( );
-        var primary = Path.Combine( canonical, PrimaryFile );
-        if ( Exists( primary ) )
-        {
-            existing.Add( primary );
-        }
-
         var backup = Path.Combine( canonical, BackupFile );
         if ( Exists( backup ) )
         {
             existing.Add( backup );
+        }
+
+        var primary = Path.Combine( canonical, PrimaryFile );
+        if ( Exists( primary ) )
+        {
+            existing.Add( primary );
         }
 
         return existing;

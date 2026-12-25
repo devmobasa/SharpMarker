@@ -16,7 +16,8 @@ internal sealed partial class PreviewSessionFiles
             return "The active file changed while saving. Choose Clear again to clear the new file.";
         }
 
-        if ( !SessionStore.PathComparer.Equals( displayedPath ?? DefaultPath, ActivePath ) )
+        var expected = displayedPath ?? (StartsNew ? _newSessionPath : DefaultPath);
+        if ( !SessionStore.PathComparer.Equals( expected, ActivePath ) )
         {
             return "The active file does not match the displayed drawing. Reopen the drawing you want to clear.";
         }

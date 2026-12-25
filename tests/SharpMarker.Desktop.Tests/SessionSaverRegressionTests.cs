@@ -297,4 +297,178 @@ public sealed class SessionSaverRegressionTests
         Assert.False( panel.IsVisible );
         Assert.True( File.Exists( defaultPath ) );
     }
+
+    [Fact]
+    public void UnownedDirtySessionWritesRecoveryCopyOnFinishForShutdown( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        ImageFeatureTests.ImportScene( session );
+        using var saver = new PreviewSessionSaver( session, new UnresolvedSaverHost( directory.Root ) );
+
+        saver.FinishForShutdown( session.Controller.PersistenceSnapshot, TimeSpan.FromSeconds( 2 ) );
+
+        var recovery = Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
+        var stored = ReadStoredAssets( recovery );
+        Assert.True( stored.Success );
+        Assert.Equal( 1, stored.RetainedAssets );
+        Assert.Equal( 0, stored.MissingAssets );
+        Assert.False( File.Exists( directory.File( "default.wayscriber" ) ) );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task ClearAndRenameInNewDatedSessionLeaveExistingDefaultUntouchedWithoutConflicts( bool restoreOff )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
+        PrepareExistingDefault( directory.Root, paths.DefaultSession, restoreOff );
+        var originalBytes = File.ReadAllBytes( paths.DefaultSession );
+
+        await RunClearInNewSessionAsync( directory, paths, drawBeforeClear: false, originalBytes );
+        await RunClearInNewSessionAsync( directory, paths, drawBeforeClear: true, originalBytes );
+        await RunRenameInNewSessionAsync( directory, paths, originalBytes );
+    }
+
+    [AvaloniaFact]
+    public async Task RefusedInstanceCanStillSaveAsToADistinctNamedFile( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
+        using ( var existing = new SessionStore( paths.DefaultSession ) )
+        {
+            using var saved = existing.Save( Session.Create( ), 0 ).Value;
+            Assert.NotNull( saved );
+        }
+
+        var originalBytes = File.ReadAllBytes( paths.DefaultSession );
+        var named = directory.File( "Distinct.wayscriber" );
+        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = named };
+        using var lockHeld = SessionStore.TryAcquireOwnership( paths.DefaultSession );
+        Assert.NotNull( lockHeld );
+
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        try
+        {
+            await panel.InitializeRecoveryAsync( );
+            session.AddTestScene( );
+
+            await panel.SaveDrawingAsync( saveAs: true );
+
+            Assert.True( File.Exists( named ) );
+            Assert.False( session.HasChanges );
+            Assert.Equal( originalBytes, File.ReadAllBytes( paths.DefaultSession ) );
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+        }
+    }
+
+    private static void PrepareExistingDefault( string root, string defaultPath, bool restoreOff )
+    {
+        if ( restoreOff )
+        {
+            using var original = new PreviewSession( );
+            original.AddTestScene( );
+            using var store = new SessionStore( defaultPath );
+            using var saved = store.Save( original.Snapshot, 0 ).Value;
+            Assert.NotNull( saved );
+
+            var config = PreviewProfile.DefaultConfig;
+            new PreviewProfile( root ).PrepareConfig( config with { Session = config.Session with { RestoreOnStart = false } } )( );
+        }
+        else
+        {
+            File.WriteAllText( defaultPath, "{not-valid-json" );
+        }
+    }
+
+    private static async Task RunClearInNewSessionAsync( PreviewTemporaryDirectory directory, AppPaths paths, bool drawBeforeClear, byte[] originalBytes )
+    {
+        var dialogs = new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard };
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        try
+        {
+            await panel.InitializeRecoveryAsync( );
+            if ( drawBeforeClear )
+            {
+                session.AddTestScene( );
+            }
+
+            var admission = session.Controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations );
+            session.Apply( Outcome.With( new SessionFileRequest( admission.Id, SessionFileAction.Clear, null, session.Snapshot ) ) );
+            await panel.SessionWork;
+
+            Assert.Empty( session.Snapshot.Document.Active.Shapes );
+            Assert.Equal( originalBytes, File.ReadAllBytes( paths.DefaultSession ) );
+            Assert.Empty( Directory.GetFiles( directory.Root, "*conflict*.wayscriber" ) );
+            if ( !drawBeforeClear )
+            {
+                Assert.Empty( Directory.GetFiles( paths.SessionsDirectory, "*.recovery-*.wayscriber" ) );
+            }
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+        }
+    }
+
+    private static async Task RunRenameInNewSessionAsync( PreviewTemporaryDirectory directory, AppPaths paths, byte[] originalBytes )
+    {
+        var dialogs = new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard };
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        try
+        {
+            await panel.InitializeRecoveryAsync( );
+            session.AddTestScene( );
+            var admission = session.Controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations );
+            session.Apply( Outcome.With( new SessionFileRequest( admission.Id, SessionFileAction.Rename, "RenamedNew", session.Snapshot ) ) );
+            await panel.SessionWork;
+
+            var renamed = Path.Combine( paths.SessionsDirectory, "RenamedNew.wayscriber" );
+            Assert.True( File.Exists( renamed ) );
+            Assert.Equal( originalBytes, File.ReadAllBytes( paths.DefaultSession ) );
+            Assert.Empty( Directory.GetFiles( directory.Root, "*conflict*.wayscriber" ) );
+            Assert.Empty( Directory.GetFiles( paths.SessionsDirectory, "*conflict*.wayscriber" ) );
+            using var store = new SessionStore( renamed );
+            using var loaded = store.Load( allowMissingImages: true ).Value;
+            Assert.NotNull( loaded );
+            Assert.Single( loaded.Session.Document.Active.Shapes );
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+        }
+    }
+
+    private sealed class UnresolvedSaverHost( string stateDirectory ) : IPreviewSessionSaverHost
+    {
+        public bool Quitting => false;
+
+        public bool ProfileAvailable => true;
+
+        public string StateDirectory { get; } = stateDirectory;
+
+        public PreviewSessionFiles SessionFiles => throw new InvalidOperationException( "Unresolved default should not touch SessionFiles." );
+
+        public PreviewSessionFiles? CurrentSessionFiles => null;
+
+        public bool CanAutosave => false;
+
+        public bool AutosaveBlocked => false;
+
+        public void StartAutosave( Session snapshot )
+        {
+        }
+
+        public void OnSaveAccepted( Session savedSnapshot, SessionOperationResult result, System.Collections.Immutable.ImmutableArray<RecentSessionItem> recent,
+            DamagedSessionCopies damagedCopies, bool explicitFile, Guid drawingId, SessionInfo savedInfo )
+        {
+        }
+    }
 }

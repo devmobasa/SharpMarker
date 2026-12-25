@@ -388,6 +388,37 @@ public sealed class WindowsSessionStartupTests
         }
     }
 
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public async Task RefusedWindowsInstanceWritesRecoveryCopyOnQuitWithoutTouchingDefault( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
+        SaveConfiguration( directory, new( ) );
+        SaveDrawing( paths.DefaultSession, Session.Create( ) );
+        var original = File.ReadAllBytes( paths.DefaultSession );
+        using var lease = SessionStore.TryAcquireOwnership( paths.DefaultSession );
+        Assert.NotNull( lease );
+
+        var quits = 0;
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => quits++, session, settingsPath: paths.Config, windowedSample: false );
+        await panel.InitializeRecoveryAsync( );
+        session.AddTestScene( );
+
+        await panel.RequestQuitAsync( );
+
+        Assert.Equal( 1, quits );
+        Assert.Equal( original, File.ReadAllBytes( paths.DefaultSession ) );
+        var recovery = Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
+        using var store = new SessionStore( recovery );
+        using var restored = store.Load( allowMissingImages: true ).Value;
+        Assert.NotNull( restored );
+        Assert.Single( restored.Session.Document.Active.Shapes );
+    }
+
     /// <summary>How long the held-stroke test waits at each step: for its reload to put the changed settings off, then for recovery.</summary>
     private const int DeferralTimeoutSeconds = 20;
 }
