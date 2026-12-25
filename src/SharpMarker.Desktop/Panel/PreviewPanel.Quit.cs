@@ -16,6 +16,8 @@ internal sealed partial class PreviewPanel
 
         _lifecycle.Dispose( );
         HideOverlay( );
+        // Finish reserves up to half of the 2-second drain budget (1 s) for a recovery copy, completing before the recovery checkpoint and lease release.
+        _saver.FinishForShutdown( _session.Controller.PersistenceSnapshot, TimeSpan.FromSeconds( RecoveryShutdownTiming.DrainSeconds ) );
         _recovery.CloseForSystemShutdown( );
         _profile.DrainForShutdown( );
         Dispose( );

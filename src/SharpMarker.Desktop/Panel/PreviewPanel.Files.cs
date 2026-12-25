@@ -87,6 +87,13 @@ internal sealed partial class PreviewPanel
 
         HideOverlay( );
 
+        // Finish reserves up to half of the 2-second drain budget (1 s) for a recovery copy when the primary save does not land.
+        // Both Finish and the recovery checkpoint complete before CloseRecoveryAsync releases the recovery/default leases.
+        if ( decision != UnsavedDecision.Discard )
+        {
+            _saver.FinishForShutdown( _session.Controller.PersistenceSnapshot, TimeSpan.FromSeconds( RecoveryShutdownTiming.DrainSeconds ) );
+        }
+
         await _recovery.RetainForQuitAsync( decision );
         if ( _gate.Quitting )
         {

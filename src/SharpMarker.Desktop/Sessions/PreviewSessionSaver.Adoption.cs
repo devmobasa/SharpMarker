@@ -113,6 +113,54 @@ internal sealed partial class PreviewSessionSaver
 
     internal void ClearUnopenedSession( ) => _session.Controller.RemoveDecision( DecisionKind.SessionUnopened );
 
+    internal void Drain( )
+    {
+        while ( _completions.TryDequeue( out var result ) )
+        {
+            HandleResult( result );
+        }
+    }
+
+    /// <summary>
+    /// Drains any in-flight save or starts a final save within <paramref name="timeout"/>.
+    /// <see cref="SessionPersistence.Finish"/> reserves up to half of that budget (capped at 10 s) for writing a recovery copy when the
+    /// primary save does not land, so inside the host's 2-second drain budget up to 1 s goes to the primary save and up to 1 s to recovery.
+    /// </summary>
+    internal void FinishForShutdown( Session snapshot, TimeSpan timeout )
+    {
+        StopTimer( );
+        if ( _disposed || _persistence is not { } persistence || _host.CurrentSessionFiles is { IsRecoveredNamed: true } )
+        {
+            return;
+        }
+
+        if ( !_session.Controller.State.Config.Session.Save )
+        {
+            Drain( );
+
+            return;
+        }
+
+        try
+        {
+            SyncSettings( );
+            SyncPendingAssets( persistence );
+            persistence.Observe( snapshot, _session.Controller.MissingImages );
+            persistence.Finish( snapshot, Drain, timeout );
+        }
+        catch ( Exception error ) when ( error is SessionRecoveryException || PreviewFileIO.IsFileActionError( error ) )
+        {
+            _session.Links.Failures.Report( PreviewFailureNames.FileAction, error );
+        }
+    }
+
+    internal void WaitForShutdown( )
+    {
+        StopTimer( );
+        _persistence?.Wait( );
+        Drain( );
+    }
+
     internal void ConfigureSessionPanel( string? drawingPath, DateTimeOffset? savedAtUtc, long? assetBytes,
         ImmutableArray<RecentSessionItem> recent, DamagedSessionCopies damagedCopies )
     {

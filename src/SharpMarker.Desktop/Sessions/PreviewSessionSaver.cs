@@ -266,21 +266,6 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     internal Task WaitForSaveAsync( ) => _activeSave?.Task ?? Task.CompletedTask;
 
-    internal void Drain( )
-    {
-        while ( _completions.TryDequeue( out var result ) )
-        {
-            HandleResult( result );
-        }
-    }
-
-    internal void WaitForShutdown( )
-    {
-        StopTimer( );
-        _persistence?.Wait( );
-        Drain( );
-    }
-
     public void Dispose( )
     {
         _disposed = true;
