@@ -1,4 +1,5 @@
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Text;
@@ -9,9 +10,9 @@ namespace SharpMarker.Interaction.Runtime.Host;
 internal static class FieldPaste
 {
     /// <summary>Asks for the clipboard's text when the key pastes into a field; null for any other input.</summary>
-    internal static Outcome? Ask( InteractionRuntime owner, InputEvent input )
+    internal static Outcome? Ask( AppState state, InputRouter router, OperationText text, InputEvent input )
     {
-        if ( input is not KeyEvent key || !FieldInput.IsPaste( key ) || TypedField( owner.Router, key ) is not { } field )
+        if ( input is not KeyEvent key || !FieldInput.IsPaste( key ) || TypedField( router, key ) is not { } field )
         {
             return null;
         }
@@ -21,7 +22,7 @@ internal static class FieldPaste
             return Outcome.Consumed;
         }
 
-        var admission = owner.State.Operations.Admit( OperationSlot.TextPaste, owner.UiText.Operations );
+        var admission = state.Operations.Admit( OperationSlot.TextPaste, text );
 
         return admission.Accepted ? Outcome.With( new ReadTextClipboard( admission.Id, field.Id, field.Version ) ) : Outcome.Consumed;
     }

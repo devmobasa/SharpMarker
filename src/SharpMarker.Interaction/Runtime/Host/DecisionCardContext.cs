@@ -5,27 +5,27 @@ using SharpMarker.Interaction.Localization;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
-internal sealed class DecisionCardContext( InteractionRuntime owner )
+internal sealed class DecisionCardContext( AppState state, ICommandQueries runtime, ChromeLayout layout )
 {
     private (CommandCatalog Commands, UiText Text, bool ShowBadges, string Hint)? _questionMarkHint;
 
-    internal UiText UiText => owner.UiText;
+    internal UiText UiText => runtime.UiText;
 
-    internal Size2 Size => owner.State.Viewport.Size;
+    internal Size2 Size => state.Viewport.Size;
 
-    internal DecisionPosition Position => owner.State.Config.Overlay.DecisionPosition;
+    internal DecisionPosition Position => state.Config.Overlay.DecisionPosition;
 
-    internal Rect2? ToolbarBounds => owner.ChromeLayout.ToolbarBounds;
+    internal Rect2? ToolbarBounds => layout.ToolbarBounds;
 
-    internal ITextLayoutEngine TextLayout => owner.State.ShapeContext.TextLayout;
+    internal ITextLayoutEngine TextLayout => state.ShapeContext.TextLayout;
 
     internal string QuestionMarkHint
     {
         get
         {
-            var commands = owner.Commands;
+            var commands = runtime.Commands;
             var text = UiText;
-            var showBadges = owner.State.Config.Daemon.ShowQuestionMarkNumbers;
+            var showBadges = state.Config.Daemon.ShowQuestionMarkNumbers;
             if ( _questionMarkHint is { } cached && cached.Commands == commands && cached.Text == text && cached.ShowBadges == showBadges )
             {
                 return cached.Hint;

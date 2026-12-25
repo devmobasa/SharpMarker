@@ -91,6 +91,8 @@ internal sealed partial class InteractionRuntime : ICommandRunner
 
     internal SceneCommands Scenes { get; }
 
+    internal FreezeCompletion FreezeCompletion { get; }
+
     internal ToolbarCommands ToolbarCommands { get; }
 
     internal ViewGesture ViewMotion { get; }
@@ -214,6 +216,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         Results = new( this );
         Presenter = new( this );
         Scenes = new( this );
+        FreezeCompletion = new( State, this, Publisher, RegionPicking, Scenes, Results, ChangeView );
 
         // A restored session opens its shown board where it was moved to.
         Scenes.SyncBoardOffset( );

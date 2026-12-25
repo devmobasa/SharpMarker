@@ -112,19 +112,7 @@ internal sealed class CanvasContext : DocumentReadContext, ICanvasContext
     public bool HidePresentation => _owner.State.Surfaces.Any( static surface => surface.Traits.HasFlag( SurfaceTraits.HidePresentation ) );
 
     /// <summary>Whether a surface open has one of <paramref name="traits"/>; it allocates nothing, for checks made on every frame.</summary>
-    public bool HasSurfaceWith( SurfaceTraits traits )
-    {
-        var items = _owner.State.Surfaces.Items;
-        for ( var index = 0; index < items.Count; index++ )
-        {
-            if ( (items[index].Traits & traits) != 0 )
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    public bool HasSurfaceWith( SurfaceTraits traits ) => _owner.State.Surfaces.HasSurfaceWith( traits );
 
     /// <summary>Passthrough with drawing asked for: Escape stops the drawing before anything else it would do.</summary>
     public bool DrawingInPassthrough => _owner.State.ChromeMode == ChromeMode.Passthrough && _owner.State.Drawing.Requested != DrawRequest.Off;

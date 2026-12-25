@@ -21,7 +21,7 @@ internal sealed partial class FindContext
 
     private int StartingMatch( )
     {
-        var pages = owner.State.Session.Document.PagesByBoard( ).ToArray( );
+        var pages = state.Session.Document.PagesByBoard( ).ToArray( );
         var pageIndex = Array.FindIndex( pages, page => page.Id == Page );
         for ( var index = 0; index < Matches.Length; index++ )
         {

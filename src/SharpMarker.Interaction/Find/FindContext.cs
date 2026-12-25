@@ -2,16 +2,19 @@ using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Interaction.Text;
 
 namespace SharpMarker.Interaction.Find;
 
 /// <summary>Find owns chrome state only. Navigating uses the existing page switch, and never commits a drawing.</summary>
-internal sealed partial class FindContext( InteractionRuntime owner )
+internal sealed partial class FindContext( AppState state, ICommandQueries runtime, IFindPlacement panels, TextEditing text, SceneCommands scenes,
+    Action<Viewport> changeView )
 {
     private readonly PageTextIndex _index = new( );
 
@@ -21,15 +24,15 @@ internal sealed partial class FindContext( InteractionRuntime owner )
 
     private SceneId? _shownPage;
 
-    internal UiText UiText => owner.UiText;
+    internal UiText UiText => runtime.UiText;
 
-    internal IFindPlacement Panels => owner.Panels;
+    internal IFindPlacement Panels => panels;
 
-    internal Viewport Viewport => owner.State.Viewport;
+    internal Viewport Viewport => state.Viewport;
 
-    internal SceneId Page => owner.State.Scene.Id;
+    internal SceneId Page => state.Scene.Id;
 
-    internal InteractionClock Clock => owner.State.Clock;
+    internal InteractionClock Clock => state.Clock;
 
     /// <summary>
     /// Highlights stay off frames under modal or hiding surfaces, and while a page slides in: they mark where a match rests, which the
@@ -39,7 +42,7 @@ internal sealed partial class FindContext( InteractionRuntime owner )
     {
         get
         {
-            var hidden = owner.CanvasView.HasSurfaceWith( SurfaceTraits.HidePresentation | SurfaceTraits.Modal );
+            var hidden = state.Surfaces.HasSurfaceWith( SurfaceTraits.HidePresentation | SurfaceTraits.Modal );
 
             return hidden || IsPageSliding( );
         }
@@ -48,7 +51,7 @@ internal sealed partial class FindContext( InteractionRuntime owner )
     /// <summary>Whether a page is sliding in; the transition stays on the stack, finished, until the next one.</summary>
     private bool IsPageSliding( )
     {
-        var surfaces = owner.State.Surfaces.Items;
+        var surfaces = state.Surfaces.Items;
         for ( var index = 0; index < surfaces.Count; index++ )
         {
             if ( surfaces[index] is PageTransitionSurface { IsTransitioning: true } )
@@ -60,9 +63,9 @@ internal sealed partial class FindContext( InteractionRuntime owner )
         return false;
     }
 
-    internal bool EditingText => owner.Text.Active is not null;
+    internal bool EditingText => text.Active is not null;
 
-    internal Outcome FinishText( ) => owner.Text.FinishText( keep: true, exit: false );
+    internal Outcome FinishText( ) => text.FinishText( keep: true, exit: false );
 
     internal ImmutableArray<TextMatch> Matches { get; private set; } = [];
 
@@ -70,13 +73,13 @@ internal sealed partial class FindContext( InteractionRuntime owner )
 
     internal bool IsLarge => _index.Entries.Length >= FindNames.LargeSessionEntries;
 
-    internal bool IsFindKey( KeyEvent key ) => owner.Commands
+    internal bool IsFindKey( KeyEvent key ) => runtime.Commands
         .Matches( key )
         .Any( command => command.Name == SharpMarker.Config.CommandNames.FindText );
 
     internal void Refresh( string query, bool allBoards )
     {
-        var changed = _index.Refresh( owner.State );
+        var changed = _index.Refresh( state );
         var scope = allBoards ? ( SceneId? ) null : Page;
         if ( IsSearchCurrent( changed, query, scope ) )
         {
@@ -149,7 +152,7 @@ internal sealed partial class FindContext( InteractionRuntime owner )
         FinishGlide( );
         Current = (Current + direction + Matches.Length) % Matches.Length;
         var match = Matches[Current];
-        var result = owner.Scenes.SwitchScene( match.Page );
+        var result = scenes.SwitchScene( match.Page );
         _shownPage = Page;
         Reveal( match.Bounds );
 
@@ -159,6 +162,6 @@ internal sealed partial class FindContext( InteractionRuntime owner )
     internal void Close( )
     {
         FinishGlide( );
-        owner.State.Surfaces.Remove( new( FindNames.Surface ) );
+        state.Surfaces.Remove( new( FindNames.Surface ) );
     }
 }
