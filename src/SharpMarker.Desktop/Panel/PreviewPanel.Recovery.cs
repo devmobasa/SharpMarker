@@ -12,7 +12,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     private readonly TextBlock _recoveryStatus = new( ) { TextWrapping = TextWrapping.Wrap };
 
-    private string StateDirectory => Path.GetDirectoryName( Path.GetFullPath( _settingsPath ) )!;
+    private string StateDirectory => _profile.StateDirectory;
 
     /// <summary>Waits for a busy action, then reopens the last recovery copy and toolbar position. Only unsaved ink shows, in Pass through.</summary>
     internal Task InitializeRecoveryAsync( ) => _recovery.InitializeAsync( );
@@ -92,7 +92,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.HideOverlay( ) => HideOverlay( );
 
-    void IPreviewRecoveryHost.ShowRecoveredInk( ) => ShowOverlay( drawing: false, automatic: true );
+    void IPreviewRecoveryHost.ShowRecoveredInk( ) => _overlay.ShowOverlay( drawing: false, automatic: true );
 
     void IPreviewRecoveryHost.UpdateDrawingStatus( ) => UpdateDrawingStatus( );
 

@@ -26,9 +26,9 @@ internal sealed partial class PreviewPanel
         }
 
         var display = "Selected display: unavailable";
-        if ( _screen is { } selected )
+        if ( _overlay.SelectedDisplay is { } selected )
         {
-            var label = _displayHost.SupportsPreferredOutput ? DisplayLabel( selected ) : selected.Id.ToString( );
+            var label = _overlay.Displays.SupportsPreferredOutput ? PreviewOverlay.DisplayLabel( selected ) : selected.Id.ToString( );
             display = $"Selected display: {label}; bounds {selected.Bounds}; backing scale {selected.BackingScale}";
         }
 
@@ -38,7 +38,7 @@ internal sealed partial class PreviewPanel
 
     internal string DescribeWindowsPreviewReport( )
     {
-        var refresh = _screen?.OutputName is { } output && _displayHost.ReadRefreshRate( output ) is { } hertz
+        var refresh = _overlay.SelectedDisplay?.OutputName is { } output && _overlay.Displays.ReadRefreshRate( output ) is { } hertz
             ? $"Display refresh: {hertz} Hz ({1000d / hertz:0.00} ms per refresh)"
             : "Display refresh: unavailable";
 
@@ -50,9 +50,9 @@ internal sealed partial class PreviewPanel
     {
         _metrics.Observe( metrics );
         _autosave.Resume( );
-        if ( _foregroundReturn.TryRearmTemporaryF6( ) )
+        if ( _overlay.ForegroundReturn.TryRearmTemporaryF6( ) )
         {
-            RefreshPassthroughNotice( );
+            _overlay.RefreshPassthroughNotice( );
         }
 
         _status.Refresh( );

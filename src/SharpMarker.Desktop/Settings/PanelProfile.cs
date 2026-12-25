@@ -67,6 +67,8 @@ internal sealed class PanelProfile
     /// <summary>Raised on the owner thread with the preferences a reload read and then put off, because a stroke was held.</summary>
     internal event Action<PreviewPreferences>? ReloadDeferred;
 
+    internal string StateDirectory => _stateDirectory;
+
     internal PreviewSettingsQueue SettingsSaves => _settingsSaves;
 
     /// <summary>Completes after all queued writes have succeeded or reported their failure.</summary>

@@ -22,26 +22,20 @@ internal sealed class PanelChoosers
 
     private readonly PanelGate _gate;
 
-    private readonly IPreviewDisplays _displays;
-
-    private readonly Func<PreviewDisplay?> _currentScreen;
-
-    private readonly Func<IDisposable> _suppressCaptureControls;
+    private readonly PreviewOverlay _overlay;
 
     private readonly Action _showControls;
 
     private readonly Action<bool> _setDialogMode;
 
-    internal PanelChoosers( Window owner, PreviewSession session, IPreviewDialogs dialogs, PanelGate gate, IPreviewDisplays displays,
-        Func<PreviewDisplay?> currentScreen, Func<IDisposable> suppressCaptureControls, Action showControls, Action<bool> setDialogMode )
+    internal PanelChoosers( Window owner, PreviewSession session, IPreviewDialogs dialogs, PanelGate gate, PreviewOverlay overlay,
+        Action showControls, Action<bool> setDialogMode )
     {
         ArgumentNullException.ThrowIfNull( owner );
         ArgumentNullException.ThrowIfNull( session );
         ArgumentNullException.ThrowIfNull( dialogs );
         ArgumentNullException.ThrowIfNull( gate );
-        ArgumentNullException.ThrowIfNull( displays );
-        ArgumentNullException.ThrowIfNull( currentScreen );
-        ArgumentNullException.ThrowIfNull( suppressCaptureControls );
+        ArgumentNullException.ThrowIfNull( overlay );
         ArgumentNullException.ThrowIfNull( showControls );
         ArgumentNullException.ThrowIfNull( setDialogMode );
 
@@ -49,9 +43,7 @@ internal sealed class PanelChoosers
         _session = session;
         _dialogs = dialogs;
         _gate = gate;
-        _displays = displays;
-        _currentScreen = currentScreen;
-        _suppressCaptureControls = suppressCaptureControls;
+        _overlay = overlay;
         _showControls = showControls;
         _setDialogMode = setDialogMode;
     }
@@ -152,7 +144,7 @@ internal sealed class PanelChoosers
     internal async Task<PreviewCaptureTarget?> ChooseRecordingDisplayAsync( uint? remembered, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
-        var displays = _displays.Read( );
+        var displays = _overlay.Displays.Read( );
         var display = displays.FirstOrDefault( item => ( uint ) item.Id == remembered );
         if ( display is null )
         {
@@ -166,7 +158,7 @@ internal sealed class PanelChoosers
             {
                 _showControls( );
                 _setDialogMode( true );
-                display = await picker.ChooseRecordingDisplayAsync( _owner, displays, _currentScreen( ), stop );
+                display = await picker.ChooseRecordingDisplayAsync( _owner, displays, _overlay.SelectedDisplay, stop );
             }
             finally
             {
@@ -185,7 +177,7 @@ internal sealed class PanelChoosers
             return null;
         }
 
-        var current = _displays
+        var current = _overlay.Displays
             .Read( )
             .FirstOrDefault( item => item.Id == display.Id );
         if ( current is null || !display.HasSameGeometry( current ) )
@@ -193,7 +185,7 @@ internal sealed class PanelChoosers
             throw new IOException( "The recording display changed during selection." );
         }
 
-        var target = PreviewCaptureTarget.ForRecording( display, _suppressCaptureControls );
+        var target = PreviewCaptureTarget.ForRecording( display, _overlay.SuppressCaptureControls );
         _owner.Hide( );
 
         return target;

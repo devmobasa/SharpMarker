@@ -27,10 +27,8 @@ internal sealed partial class PreviewPanel
 
     private void HideControls( )
     {
-        if ( _captureControls is { } suppression )
+        if ( _overlay.TryDeferHideControls( ) )
         {
-            suppression.Restore = false;
-
             return;
         }
 
@@ -42,11 +40,8 @@ internal sealed partial class PreviewPanel
 
     internal void ShowControls( )
     {
-        if ( _captureControls is { } suppression )
+        if ( _overlay.TryDeferShowControls( ) )
         {
-            suppression.Restore = true;
-            suppression.Epoch = _lifecycle.Epoch;
-
             return;
         }
 
@@ -58,7 +53,7 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    internal void PassThrough( ) => ShowOverlay( drawing: false );
+    internal void PassThrough( ) => _overlay.ShowOverlay( drawing: false );
 
     internal Task SaveDrawingAsync( bool saveAs = false ) => RunFileActionAsync( async ( ) => await SaveDrawingCoreAsync( saveAs ) );
 
@@ -74,7 +69,7 @@ internal sealed partial class PreviewPanel
 
         if ( opened && _lifecycle.IsCurrent( revealEpoch ) )
         {
-            ShowOverlay( drawing: true );
+            _overlay.ShowOverlay( drawing: true );
         }
     }
 
@@ -101,7 +96,7 @@ internal sealed partial class PreviewPanel
         await CloseWindowsCompanionAsync( ); // Keep the default session file's lease until Settings closes.
         await CloseRecoveryAsync( forQuit: true );
         await SettingsSaved;
-        await RecordingShutdownPolicy.WaitForShutdownAsync( _session, _session.ShutdownRecordingAsync( ), _readinessTime );
+        await RecordingShutdownPolicy.WaitForShutdownAsync( _session, _session.ShutdownRecordingAsync( ), _overlay.Time );
         Dispose( );
         _quit( );
     }
@@ -123,7 +118,7 @@ internal sealed partial class PreviewPanel
             if ( finishBeforePrompt )
             {
                 _canvas.CancelInput( );
-                finishBeforePrompt = await RecordingShutdownPolicy.SaveBeforePromptAsync( _session, _readinessTime );
+                finishBeforePrompt = await RecordingShutdownPolicy.SaveBeforePromptAsync( _session, _overlay.Time );
             }
 
             if ( quitting )
@@ -135,9 +130,9 @@ internal sealed partial class PreviewPanel
                 HideOverlay( );
             }
 
-            if ( (!recording || finishBeforePrompt) && _captureControls is { } suppression )
+            if ( (!recording || finishBeforePrompt) && _overlay.CaptureControlsReleased is { } released )
             {
-                await suppression.Released.Task;
+                await released;
             }
 
             if ( _gate.Quitting )
@@ -172,7 +167,7 @@ internal sealed partial class PreviewPanel
     {
         if ( !_windowed )
         {
-            _displayHost.SetPanelDialogMode( this, active );
+            _overlay.Displays.SetPanelDialogMode( this, active );
         }
     }
 
@@ -313,7 +308,7 @@ internal sealed partial class PreviewPanel
     {
         RefreshDisplays( );
         var viewport = _session.Controller.State.Viewport;
-        if ( !_windowed && _screen is { } screen )
+        if ( !_windowed && _overlay.SelectedDisplay is { } screen )
         {
             var scale = ( float ) screen.BackingScale;
             var size = new Size2( ( float ) screen.LogicalSize.Width, ( float ) screen.LogicalSize.Height );

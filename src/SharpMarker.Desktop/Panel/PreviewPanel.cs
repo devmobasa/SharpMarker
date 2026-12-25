@@ -1,9 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
-using Avalonia.Layout;
 using Avalonia.Media;
 using SharpMarker.Config;
 using SharpMarker.Domain;
@@ -16,7 +14,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private readonly PreviewCanvas _canvas;
 
-    private readonly Window _overlay;
+    private readonly PreviewOverlay _overlay;
 
     private readonly bool _windowed;
 
@@ -36,9 +34,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private readonly ShortcutControls _shortcutControls;
 
-    private readonly ComboBox _displays = new( ) { HorizontalAlignment = HorizontalAlignment.Stretch };
-
-    private PreviewDisplay? _screen;
+    private readonly PreviewLifecycleCoordinator _lifecycle;
 
     private bool _initializedWindows;
 
@@ -48,14 +44,15 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
         _session = session ?? new( );
         _dialogs = services?.Dialogs ?? new PreviewDialogs( );
-        _settingsPath = options.SettingsPath ?? PreviewFileIO.SettingsPath;
+        var settingsPath = options.SettingsPath ?? PreviewFileIO.SettingsPath;
+        var stateDirectory = Path.GetDirectoryName( Path.GetFullPath( settingsPath ) )!;
         _quit = quit;
         _windowed = options.Windowed;
         _profileAvailable = options.ProfileAvailable;
         _windowedSample = options.WindowedSample;
-        _displayHost = services?.Displays ?? new PreviewDisplays( ( ) => this );
-        _composition = services?.Composition ?? new PreviewComposition( );
-        _readinessTime = services?.Time ?? TimeProvider.System;
+        var displayHost = services?.Displays ?? new PreviewDisplays( ( ) => this );
+        var composition = services?.Composition ?? new PreviewComposition( );
+        var readinessTime = services?.Time ?? TimeProvider.System;
         Title = $"{PreviewBuild.AppName} — controls";
         Width = PanelWidth;
         MaxHeight = PanelMaximumHeight;
@@ -64,19 +61,24 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
         _gate = new( ( ) => _autosave.Observe( ) );
         _status = new( _session );
-        _canvas = new( _session, services?.Clipboard, _composition ) { Focusable = true };
-        _profile = new( _session, _canvas, _gate, _status, StateDirectory, CurrentRecoveryStart, InitializeRecoveryAsync );
+        _canvas = new( _session, services?.Clipboard, composition ) { Focusable = true };
+        _profile = new( _session, _canvas, _gate, _status, stateDirectory, CurrentRecoveryStart, InitializeRecoveryAsync );
         _profile.Applied += ApplyLoadedProfile;
-        _lifecycle = new( services?.Lifecycle, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
+        _lifecycle = new( services?.Lifecycle, action => _overlay?.ApplyLifecycleTransition( action ),
+            unavailable => _overlay?.LifecycleAvailabilityChanged( unavailable ), _canvas.DeactivateApplication );
         _recovery = new( this, _session, _lifecycle, _profile.SettingsSaves, options.ProfileAvailable, options.WindowedSample,
-            options.RevealRecoveredInk, _readinessTime );
-        Shortcuts = new( this, _session, _settingsPath, services?.ShortcutRegister, _readinessTime );
-        _displaySelection = new( _displayHost, _session, _canvas );
-        _canvas.InputCancellationRequested += LoseFocus;
-        _overlay = CreateOverlay( );
-        _foregroundReturn = new( this, options.Windowed ? null : services?.TemporaryF6, _overlay, _displayHost, _lifecycle, options.Windowed );
-        _choosers = new( this, _session, _dialogs, _gate, _displayHost, ( ) => _screen, SuppressCaptureControls, ShowControls, SetDialogMode );
-        _shortcutControls = new( Shortcuts, _session, _foregroundReturn );
+            options.RevealRecoveredInk, readinessTime );
+        Shortcuts = new( this, _session, settingsPath, services?.ShortcutRegister, readinessTime );
+        var platform = new PreviewOverlayPlatform( this, displayHost, composition, readinessTime, options.Windowed ? null : services?.TemporaryF6,
+            options.Windowed );
+        _overlay = new( _session, _canvas, _gate, _status, _lifecycle, Shortcuts, CurrentRecoveryStart, platform );
+        _overlay.StateChanged += ( ) => StateChanged?.Invoke( );
+        _overlay.Hidden += _autosave.Resume;
+        _overlay.RecoveryNotice += text => _recoveryStatus.Text = text;
+        _overlay.HideControlsRequested += HideControls;
+        _canvas.InputCancellationRequested += _overlay.LoseFocus;
+        _choosers = new( this, _session, _dialogs, _gate, _overlay, ShowControls, SetDialogMode );
+        _shortcutControls = new( Shortcuts, _session, _overlay.ForegroundReturn );
         _profile.ConfigChanged += _shortcutControls.RefreshLocalShortcut;
 
         ConnectSession( );
@@ -100,10 +102,10 @@ internal sealed partial class PreviewPanel : Window, IDisposable
             _profile.DrainForShutdown( );
         }
 
-        CancelShowing( );
-        ReleaseWindowInput( );
+        _overlay.CancelShowing( );
+        _overlay.ReleaseWindowInput( );
         _lifecycle.Dispose( );
-        CancelLifecycleInput( finishText: true );
+        _overlay.CancelLifecycleInput( finishText: true );
         Shortcuts.Dispose( );
         _session.HideRequested -= HideOverlay;
         _session.DrawingChanged -= UpdateDrawingStatus;
@@ -114,7 +116,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _session.HostNoticeChanged -= ShowHostNotice;
         _autosave.Stop( );
         RetireSessionFiles( );
-        _session.PassthroughChanged -= EnginePassthroughChanged;
+        _session.PassthroughChanged -= _overlay.EnginePassthroughChanged;
         _session.CursorRequested -= _canvas.SetCursorShape;
         _session.AcquisitionRequested -= SuppressAcquisition;
         _session.ExportGeometryRequested = null;
@@ -127,17 +129,29 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _session.PdfFileRequested = null;
         _session.VectorFileRequested = null;
         _session.CompanionRequested = null;
-        _canvas.InputCancellationRequested -= LoseFocus;
-        _canvas.ShowingFrameComposed -= ShowingFrameComposed;
+        _canvas.InputCancellationRequested -= _overlay.LoseFocus;
+        _canvas.ShowingFrameComposed -= _overlay.ShowingFrameComposed;
         _recovery.Dispose( );
         Screens.Changed -= DisplaysChanged;
-        _overlay.Close( );
+        _overlay.Window.Close( );
         _canvas.Dispose( );
     }
 
-    internal bool IsDrawing => _overlay.IsVisible && _canvas.Drawing;
+    internal bool IsDrawing => _overlay.IsDrawing;
 
     internal bool IsInkVisible => _overlay.IsVisible;
+
+    internal PreviewDisplay? SelectedDisplay => _overlay.SelectedDisplay;
+
+    internal Window DrawingWindow => _overlay.Window;
+
+    internal string DisplayStatus => _status.Text;
+
+    internal event EventHandler? MonitorDiscoveryChanged
+    {
+        add => _overlay.MonitorDiscoveryChanged += value;
+        remove => _overlay.MonitorDiscoveryChanged -= value;
+    }
 
     /// <summary>Completes after all queued writes have succeeded or reported their failure.</summary>
     internal Task SettingsSaved => _profile.SettingsSaved;
@@ -153,16 +167,25 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     internal Task ReloadProfileAsync( ) => _profile.ReloadAsync( );
 
+    internal MonitorDiscovery ReadMonitorDiscovery( ) => _overlay.ReadMonitorDiscovery( );
+
+    internal void SelectDisplay( nint id ) => _overlay.SelectDisplay( id );
+
+    internal void RefreshDisplays( ) => _overlay.RefreshDisplays( );
+
+    internal void HideOverlay( ) => _overlay.HideOverlay( );
+
+    internal IDisposable SuppressCaptureControls( ) => _overlay.SuppressCaptureControls( );
+
+    internal IDisposable SuppressAcquisition( ) => _overlay.SuppressAcquisition( );
+
     private RecoveryStart CurrentRecoveryStart( ) => _recovery.Start;
 
     private void ApplyLoadedProfile( PreviewPreferences preferences )
     {
         _autosave.Observe( );
         _shortcutControls.RefreshLocalShortcut( );
-        if ( _displaySelection.Prefer( preferences.Authored.Overlay.PreferredOutput ) )
-        {
-            RefreshDisplays( resetSelection: true );
-        }
+        _overlay.PreferDisplay( preferences.Authored.Overlay.PreferredOutput );
     }
 
     internal void ToggleDrawing( )
@@ -176,18 +199,18 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
         if ( _gate.Quitting || _gate.Busy )
         {
-            RefuseOverlay( );
+            _overlay.RefuseOverlay( );
 
             return;
         }
 
-        if ( IsDrawing || _awaitingDrawing )
+        if ( IsDrawing || _overlay.AwaitingDrawing )
         {
             HideOverlay( );
         }
         else
         {
-            ShowOverlay( true );
+            _overlay.ShowOverlay( true );
         }
     }
 
@@ -204,10 +227,9 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         } );
         content.Children.Add( _shortcutControls.Status );
         content.Children.Add( _shortcutControls.Build( ) );
-        content.Children.Add( _displays );
-        ConfigureDisplayChoices( );
-        content.Children.Add( Row( ("Draw", ( ) => ShowOverlay( true )), ("Pass through", ( ) => ShowOverlay( false )),
-            ("Hide", HideOverlay), ("Show", ( ) => ShowOverlay( _resumeDrawing )), ("Hide controls", HideControls),
+        content.Children.Add( _overlay.DisplayChoices );
+        content.Children.Add( Row( ("Draw", ( ) => _overlay.ShowOverlay( true )), ("Pass through", ( ) => _overlay.ShowOverlay( false )),
+            ("Hide", HideOverlay), ("Show", _overlay.ShowLastMode), ("Hide controls", HideControls),
             ("Quit", ( ) => _ = RequestQuitAsync( )) ) );
         if ( OperatingSystem.IsWindows( ) )
         {
@@ -244,26 +266,6 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
         return new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
-
-    private void ConfigureDisplayChoices( )
-    {
-        _displays.SelectionChanged += ( _, _ ) =>
-        {
-            if ( !_refreshingDisplays && _displays.SelectedItem is PreviewDisplay screen )
-            {
-                SelectDisplay( screen.Id );
-            }
-        };
-        _displays.ItemTemplate = new FuncDataTemplate<PreviewDisplay>( ( screen, _ ) => new TextBlock
-        {
-            Text = $"{DisplayLabel( screen )} — {screen?.Bounds.Width}×{screen?.Bounds.Height} @{screen?.BackingScale:0.##}"
-        } );
-    }
-
-    private static string? DisplayLabel( PreviewDisplay? screen ) =>
-        screen?.OutputName is { } output && !string.Equals( output, screen.Name, StringComparison.OrdinalIgnoreCase )
-            ? $"{screen.Name} ({output})"
-            : screen?.Name;
 
     private void Color( Rgba color ) => Command( CommandNames.SetDrawingColor, color );
 
@@ -308,29 +310,24 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
         _initializedWindows = true;
         RefreshDisplays( );
-        if ( _screen is { } screen )
+        if ( _overlay.SelectedDisplay is { } screen )
         {
             MaxHeight = Math.Min( PanelMaximumHeight, screen.WorkingHeight - PanelMargin * 2 );
         }
 
         if ( !_windowed )
         {
-            _displayHost.ConfigurePanel( this );
+            _overlay.Displays.ConfigurePanel( this );
         }
 
         if ( _windowed && _windowedSample )
         {
             _session.AddTestScene( );
-            ShowOverlay( true );
+            _overlay.ShowOverlay( true );
         }
     }
 
-    private void DisplaysChanged( object? sender, EventArgs e )
-    {
-        _displayCaptureRevision++;
-        RefreshDisplays( );
-        MonitorDiscoveryChanged?.Invoke( this, EventArgs.Empty );
-    }
+    private void DisplaysChanged( object? sender, EventArgs e ) => _overlay.OnScreensChanged( );
 
     internal static WrapPanel Row( params (string Label, Action Run)[] actions )
     {
