@@ -11,59 +11,6 @@ namespace SharpMarker.Desktop.Tests;
 /// <summary>The Windows start: restore, the profile it waits for, and the default session file its settings name.</summary>
 public sealed class WindowsSessionStartupTests
 {
-    [AvaloniaFact]
-    [Trait( "Category", "Windows" )]
-    public async Task ExplicitSavePublishesAConflictCopyForNamedRecoveryWhileTheTimerLeavesBothPathsAlone( )
-    {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
-
-        using var directory = new PreviewTemporaryDirectory( );
-        var path = directory.File( "Drawing.wayscriber" );
-        using ( var previous = new PreviewSession( ) )
-        {
-            previous.AddTestScene( );
-            using var original = new SessionStore( path );
-            using var saved = original.Save( previous.Snapshot, 0 ).Value;
-            Assert.NotNull( saved );
-            previous.AddTestScene( );
-            await using var recovery = PreviewRecoveryStore.Open( directory.Root );
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, previous.Snapshot, path, true ) );
-        }
-
-        var originalBytes = File.ReadAllBytes( path );
-        var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
-        using var panel = Panel( directory, session );
-        try
-        {
-            await panel.InitializeRecoveryAsync( );
-            Assert.True( session.HasChanges );
-            session.SetPassthrough( false );
-            session.AddTestScene( );
-            Assert.Equal( 3, session.Snapshot.Document.Active.Shapes.Length );
-            time.Advance( 60_000 );
-            Assert.False( panel.CheckSessionAutosave( ) );
-            Assert.False( File.Exists( AppPaths.ForProfile( directory.Root ).DefaultSession ) );
-            Assert.Equal( originalBytes, File.ReadAllBytes( path ) );
-
-            session.Execute( CommandNames.SaveSession );
-            await panel.SessionWork;
-
-            Assert.False( session.HasChanges );
-            Assert.Equal( originalBytes, File.ReadAllBytes( path ) );
-            var conflict = Assert.Single( Directory.GetFiles( directory.Root, "Drawing (conflict*.wayscriber" ) );
-            using var saved = new SessionStore( conflict );
-            using var current = saved.ReadVerified( ).Value;
-            Assert.NotNull( current );
-            Assert.Equal( 3, current.Session.Document.Active.Shapes.Length );
-        }
-        finally
-        {
-            await panel.CloseRecoveryAsync( );
-        }
-    }
-
     [AvaloniaTheory]
     [InlineData( false, false )]
     [InlineData( true, false )]
@@ -74,13 +21,12 @@ public sealed class WindowsSessionStartupTests
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
         SaveConfiguration( directory, new( ) );
         using ( var old = new PreviewSession( ) )
         {
             old.AddTestScene( );
-            await using var recovery = PreviewRecoveryStore.Open( directory.Root );
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, old.Snapshot, null, true ) );
+            SaveDrawing( paths.DefaultSession, old.Snapshot );
         }
 
         using var session = new PreviewSession( );
@@ -88,7 +34,7 @@ public sealed class WindowsSessionStartupTests
         try
         {
             var currentId = session.Snapshot.Info.Id;
-            var configPath = AppPaths.ForProfile( directory.Root ).Config;
+            var configPath = paths.Config;
             Task startup;
             using ( var lockFile = new FileStream( configPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None ) )
             {
@@ -119,11 +65,6 @@ public sealed class WindowsSessionStartupTests
 
             Assert.Single( session.Snapshot.Document.Active.Shapes );
             Assert.Equal( drawWhileWaiting, session.Snapshot.Info.Id == currentId );
-            if ( drawWhileWaiting )
-            {
-                Assert.True( await panel.FlushRecoveryAsync( ) );
-                Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
-            }
         }
         finally
         {
@@ -138,13 +79,12 @@ public sealed class WindowsSessionStartupTests
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
         SaveConfiguration( directory, new( ) );
         using ( var old = new PreviewSession( ) )
         {
             old.AddTestScene( );
-            await using var recovery = PreviewRecoveryStore.Open( directory.Root );
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, old.Snapshot, null, HasChanges: true ) );
+            SaveDrawing( paths.DefaultSession, old.Snapshot );
         }
 
         using var session = new PreviewSession( );
@@ -155,7 +95,7 @@ public sealed class WindowsSessionStartupTests
         const string typed = "Text entered while loading settings";
         try
         {
-            var path = AppPaths.ForProfile( directory.Root ).Config;
+            var path = paths.Config;
             using ( var locked = new FileStream( path, FileMode.Open, FileAccess.ReadWrite, FileShare.None ) )
             {
                 await panel.InitializeRecoveryAsync( );
@@ -183,9 +123,6 @@ public sealed class WindowsSessionStartupTests
             Assert.Equal( typed, text.Text );
 
             await panel.ReloadProfileAsync( );
-
-            Assert.True( await panel.FlushRecoveryAsync( ) );
-            Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
         }
         finally
         {
@@ -200,14 +137,13 @@ public sealed class WindowsSessionStartupTests
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
         const int configuredInterval = 17;
         SaveConfiguration( directory, new( ) { AutosaveSeconds = configuredInterval } );
         using ( var old = new PreviewSession( ) )
         {
             old.AddTestScene( );
-            await using var recovery = PreviewRecoveryStore.Open( directory.Root );
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, old.Snapshot, null, HasChanges: true ) );
+            SaveDrawing( paths.DefaultSession, old.Snapshot );
         }
 
         using var session = new PreviewSession( );
@@ -215,7 +151,7 @@ public sealed class WindowsSessionStartupTests
         try
         {
             var currentId = session.Snapshot.Info.Id;
-            var path = AppPaths.ForProfile( directory.Root ).Config;
+            var path = paths.Config;
             using ( var locked = new FileStream( path, FileMode.Open, FileAccess.ReadWrite, FileShare.None ) )
             {
                 await panel.InitializeRecoveryAsync( );
@@ -226,8 +162,6 @@ public sealed class WindowsSessionStartupTests
                 Assert.Empty( session.Snapshot.Document.Active.Shapes );
             }
 
-            // The reload must read the changed settings and put them off for the held stroke: a slow read times out here, within one
-            // deadline that starts before the reload, rather than letting the checks below pass unchecked.
             var limit = TimeSpan.FromSeconds( DeferralTimeoutSeconds );
             var waited = Stopwatch.StartNew( );
             PreviewPreferences? deferred = null;
@@ -265,12 +199,6 @@ public sealed class WindowsSessionStartupTests
 
             Assert.Equal( currentId, session.Snapshot.Info.Id );
             Assert.IsType<StrokeShape>( Assert.Single( session.Snapshot.Document.Active.Shapes ) );
-
-            Assert.True( await panel
-                .FlushRecoveryAsync( )
-                .WaitAsync( limit, TestContext.Current.CancellationToken ) );
-
-            Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
         }
         finally
         {
@@ -312,7 +240,6 @@ public sealed class WindowsSessionStartupTests
             }
         }
 
-        // Exercise the saved default independently of the faster crash-checkpoint timer.
         using var savedProfile = new PreviewTemporaryDirectory( );
         var savedPaths = AppPaths.ForProfile( savedProfile.Root );
         File.Copy( paths.DefaultSession, savedPaths.DefaultSession );
@@ -409,6 +336,51 @@ public sealed class WindowsSessionStartupTests
 
             Assert.Equal( twoPaths ? 0 : 1, session.Snapshot.Document.Active.Shapes.Length );
             Assert.Equal( !twoPaths, session.Snapshot.Info.Id == previous.Snapshot.Info.Id );
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+        }
+    }
+
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public async Task DefaultOwnershipRefusalRejectsItsCaseAliasButAllowsADistinctNamedSave( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var directory = new PreviewTemporaryDirectory( );
+        var custom = directory.File( "Working.wayscriber" );
+        var named = directory.File( "Named.wayscriber" );
+        SaveConfiguration( directory, new( ) { Path = custom, AutosaveIdleMs = 1000 } );
+        SaveDrawing( custom, Session.Create( ) );
+        var original = File.ReadAllBytes( custom );
+        using var lease = SessionStore.TryAcquireOwnership( custom );
+        Assert.NotNull( lease );
+
+        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = directory.File( "working.WAYSCRIBER" ) };
+        var time = new ReadinessTestTime( );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
+        using var panel = Panel( directory, session, dialogs );
+        try
+        {
+            await panel.InitializeRecoveryAsync( );
+            session.AddTestScene( );
+            await panel.SaveDrawingAsync( saveAs: true );
+            Assert.Equal( original, File.ReadAllBytes( custom ) );
+            Assert.True( session.HasChanges );
+            dialogs.SavePath = named;
+            await panel.SaveDrawingAsync( saveAs: true );
+            session.AddTestScene( );
+            time.Advance( 1000 );
+            panel.CheckSessionAutosave( );
+            await panel.SessionWork;
+
+            using var saved = new SessionStore( named );
+            using var current = saved.ReadVerified( ).Value;
+            Assert.NotNull( current );
+            Assert.Equal( 2, current.Session.Document.Active.Shapes.Length );
+            Assert.Equal( original, File.ReadAllBytes( custom ) );
         }
         finally
         {

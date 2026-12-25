@@ -10,12 +10,6 @@ internal sealed partial class PreviewRecovery
 
     private ImmutableArray<CatalogueEntry> _recoveryNotices = [];
 
-    private void AddRecoveryNotice( CatalogueEntry entry )
-    {
-        _recoveryNotices = [entry, .. _recoveryNotices.Take( RecoveryNoticeLimits.MaximumNotices - 1 )];
-        _session.ShowRecoveryNotices( _recoveryNotices.Length );
-    }
-
     private static ImmutableArray<CatalogueEntry> FindRecoveryNotices( SessionCatalogue catalogue, params string[] directories )
     {
         var found = ImmutableArray.CreateBuilder<CatalogueEntry>( );
@@ -30,7 +24,8 @@ internal sealed partial class PreviewRecovery
                     continue;
                 }
 
-                found.AddRange( RecoverySessions.Discover( canonical, catalogue ) );
+                var observation = RecoverySessions.Observe( canonical, catalogue );
+                found.AddRange( observation.Entries );
             }
             catch ( Exception error ) when ( error is ArgumentException or IOException or UnauthorizedAccessException )
             {

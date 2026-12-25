@@ -7,7 +7,7 @@ and companion. Settings hides the Linux background and daemon sections. The app 
 platform information to the console and can emit a separate CSV trace. Session recovery leases protect recovery files.
 [Windows publish runfile](../../tools/PublishWindowsPreview.cs) ·
 [Windows startup and console output](../../src/SharpMarker.App.Windows/Program.cs) ·
-[Recovery lease retry](../../src/SharpMarker.Desktop/Sessions/PreviewRecovery.Lease.cs)
+[Startup session open](../../src/SharpMarker.Desktop/Sessions/PreviewRecovery.Startup.cs)
 
 ## A. Background startup and activation
 

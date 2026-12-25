@@ -1,21 +1,24 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop.Tests;
 
 public sealed class WindowsBackgroundStartupTests
 {
     [AvaloniaFact]
-    public async Task HiddenOwnerRecoversInkAndHandlesDrawBeforeControlsOpen( )
+    public async Task HiddenOwnerOpensSavedSessionAndHandlesDrawBeforeControlsOpen( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "The preview starts its Windows owner without showing controls." );
         using var temporary = new PreviewTemporaryDirectory( );
         using var previous = new PreviewSession( );
         previous.AddTestScene( );
-        await using ( var recovery = PreviewRecoveryStore.Open( temporary.Root ) )
+        var defaultPath = AppPaths.ForProfile( temporary.Root ).DefaultSession;
+        using ( var store = new SessionStore( defaultPath ) )
         {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, previous.Snapshot, FilePath: null, HasChanges: true ) );
+            var saved = store.Save( previous.Snapshot, 0 );
+            Assert.True( saved.Success );
+            saved.Value!.Dispose( );
         }
 
         var callbacks = new Queue<Action>( );

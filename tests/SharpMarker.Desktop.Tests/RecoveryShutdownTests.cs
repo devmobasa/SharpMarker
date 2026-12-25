@@ -1,95 +1,10 @@
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
-using SharpMarker.Config.Storage;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop.Tests;
 
 public sealed class RecoveryShutdownTests
 {
-    [AvaloniaTheory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public async Task CloseDrainsAnActiveLeaseRetryAndQuitHonorsItsDeadline( bool forQuit )
-    {
-        using var directory = new PreviewTemporaryDirectory( );
-        using var session = new PreviewSession( );
-        var time = new ReadinessTestTime( );
-        var quits = 0;
-        var dialogs = new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard };
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => quits++, session, dialogs,
-            settingsPath: directory.File( "settings.json" ), readinessTime: time );
-
-        var recovery = await StartRecoveryWithBusyLeaseAsync( panel );
-        var locked = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
-        var resume = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
-        recovery.StoreOpened = ( ) =>
-        {
-            locked.SetResult( );
-
-            return resume.Task;
-        };
-
-        var retry = StartRetry( recovery, time );
-        var lockPath = directory.File( "recovery.lock" );
-        var deadline = TimeSpan.FromSeconds( TestTimeoutSeconds );
-        var cancellation = TestContext.Current.CancellationToken;
-
-        try
-        {
-            var first = await Task
-                .WhenAny( locked.Task, retry )
-                .WaitAsync( deadline, cancellation );
-
-            Assert.Same( locked.Task, first );
-            Assert.True( NativeFiles.IsLocked( lockPath ) );
-
-            var closing = forQuit ? panel.RequestQuitAsync( ) : panel.CloseRecoveryAsync( );
-
-            Assert.False( closing.IsCompleted );
-
-            time.Advance( RecoveryShutdownTiming.DrainSeconds * MillisecondsPerSecond );
-            Dispatcher.UIThread.RunJobs( );
-
-            if ( forQuit )
-            {
-                await closing.WaitAsync( deadline, cancellation );
-
-                Assert.Equal( 1, quits );
-                Assert.False( retry.IsCompleted );
-                Assert.True( NativeFiles.IsLocked( lockPath ) );
-            }
-            else
-            {
-                Assert.False( closing.IsCompleted );
-            }
-
-            resume.SetResult( );
-            await closing.WaitAsync( deadline, cancellation );
-            if ( forQuit )
-            {
-                await panel
-                    .CloseRecoveryAsync( )
-                    .WaitAsync( deadline, cancellation );
-            }
-
-            Assert.True( retry.IsCompletedSuccessfully );
-            using var released = NativeFiles.TryLockOnce( lockPath );
-            Assert.NotNull( released );
-        }
-        finally
-        {
-            resume.TrySetResult( );
-
-            await panel
-                .CloseRecoveryAsync( )
-                .WaitAsync( deadline, cancellation );
-
-            panel.Dispose( );
-            panel.Close( );
-        }
-    }
-
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]
@@ -107,20 +22,34 @@ public sealed class RecoveryShutdownTests
         await panel.CloseRecoveryAsync( );
     }
 
-    [AvaloniaTheory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public async Task QuitReleasesDefaultOwnershipWhenAnActiveRetryFailsOrIsCancelled( bool cancelled )
+    [AvaloniaFact]
+    public async Task BusyStartupRefusesImmediatelyWithoutBackgroundRetry( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         using var session = new PreviewSession( );
         var time = new ReadinessTestTime( );
-        var quits = 0;
-        var dialogs = new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard };
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => quits++, session, dialogs,
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session,
             settingsPath: directory.File( "settings.json" ), readinessTime: time );
+        var recovery = PanelTestFactory.RecoveryOf( panel );
+        recovery.OpeningStore = ( ) => Task.FromException( new PreviewNoticeException( static text => text.HostRecovery.DefaultSessionOwned ) );
 
-        var recovery = await StartRecoveryWithBusyLeaseAsync( panel );
+        await panel.InitializeRecoveryAsync( );
+
+        Assert.Equal( RecoveryStart.Finished, recovery.Start );
+        Assert.Equal( 0, time.ActiveTimers );
+        Assert.Equal( session.Controller.UiText.HostRecovery.DefaultSessionOwned, (( IPreviewRecoveryHost ) panel).RecoveryStatus );
+
+        await panel.CloseRecoveryAsync( );
+        panel.Dispose( );
+        panel.Close( );
+    }
+
+    [AvaloniaFact]
+    public async Task CloseReleasesDefaultOwnership( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );
         var files = (( IPreviewRecoveryHost ) panel).SessionFiles;
         var path = files.DefaultPath;
         Directory.CreateDirectory( Path.GetDirectoryName( path )! );
@@ -128,63 +57,16 @@ public sealed class RecoveryShutdownTests
         Assert.NotNull( ownership );
         files.AdoptDefaultOwnership( ownership );
 
-        var resume = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
-        recovery.StoreOpened = async ( ) =>
-        {
-            await resume.Task;
-            await FailAttempt( cancelled );
-        };
+        Assert.Equal( path, files.HeldDefaultPath );
 
-        var retry = StartRetry( recovery, time );
-        var quitting = panel.RequestQuitAsync( );
-        var deadline = TimeSpan.FromSeconds( TestTimeoutSeconds );
-        var cancellation = TestContext.Current.CancellationToken;
+        await panel.CloseRecoveryAsync( );
 
-        try
-        {
-            Assert.Equal( path, files.HeldDefaultPath );
-            Assert.False( quitting.IsCompleted );
+        Assert.Null( files.HeldDefaultPath );
+        using var released = SessionStore.TryAcquireOwnership( path );
+        Assert.NotNull( released );
 
-            resume.SetResult( );
-            await AssertFailedAttemptAsync( retry, cancelled );
-            await quitting.WaitAsync( deadline, cancellation );
-
-            Assert.Equal( 1, quits );
-            Assert.Null( files.HeldDefaultPath );
-            using var released = SessionStore.TryAcquireOwnership( path );
-            Assert.NotNull( released );
-        }
-        finally
-        {
-            resume.TrySetResult( );
-
-            await panel
-                .CloseRecoveryAsync( )
-                .WaitAsync( deadline, cancellation );
-
-            panel.Dispose( );
-            panel.Close( );
-        }
-    }
-
-    private static async Task<PreviewRecovery> StartRecoveryWithBusyLeaseAsync( PreviewPanel panel )
-    {
-        var recovery = PanelTestFactory.RecoveryOf( panel );
-        recovery.OpeningStore = ( ) => Task.FromException( new WindowsPreviewRecoveryBusyException( ) );
-        await panel.InitializeRecoveryAsync( );
-
-        Assert.Equal( RecoveryStart.AwaitingLease, recovery.Start );
-        recovery.OpeningStore = null;
-
-        return recovery;
-    }
-
-    private static Task StartRetry( PreviewRecovery recovery, ReadinessTestTime time )
-    {
-        time.Advance( FirstRetryMilliseconds );
-        Dispatcher.UIThread.RunJobs( );
-
-        return recovery.LeaseRetry;
+        panel.Dispose( );
+        panel.Close( );
     }
 
     private static Task FailAttempt( bool cancelled )
@@ -208,10 +90,4 @@ public sealed class RecoveryShutdownTests
 
         await Assert.ThrowsAsync<NotSupportedException>( ( ) => attempt );
     }
-
-    private const int FirstRetryMilliseconds = 1000;
-
-    private const int MillisecondsPerSecond = 1000;
-
-    private const int TestTimeoutSeconds = 10;
 }

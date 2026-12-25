@@ -127,8 +127,10 @@ internal sealed class PreviewProfile
 
     private bool HasExistingProfile( ) =>
         File.Exists( _paths.DefaultSession ) || File.Exists( UiPath ) || File.Exists( StylesPath ) || File.Exists( _paths.Catalogue ) ||
-        File.Exists( Path.Combine( _paths.StateDirectory, PreviewRecoveryStore.PrimaryFile ) ) ||
-        File.Exists( Path.Combine( _paths.StateDirectory, PreviewRecoveryStore.BackupFile ) );
+        File.Exists( Path.Combine( _paths.StateDirectory, LegacyCheckpointImporter.PrimaryFile ) ) ||
+        File.Exists( Path.Combine( _paths.StateDirectory, LegacyCheckpointImporter.BackupFile ) ) ||
+        File.Exists( Path.Combine( _paths.StateDirectory, LegacyCheckpointImporter.PrimaryFile + LegacyCheckpointImporter.ImportedSuffix ) ) ||
+        File.Exists( Path.Combine( _paths.StateDirectory, LegacyCheckpointImporter.BackupFile + LegacyCheckpointImporter.ImportedSuffix ) );
 
     internal Action PrepareOnboarding( OnboardingDocument document )
     {

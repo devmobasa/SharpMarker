@@ -12,7 +12,7 @@ public sealed class WindowsCustomSessionPathTests
 {
     [AvaloniaFact]
     [Trait( "Category", "Windows" )]
-    public async Task AChangedDefaultRestoresItsOwnRootAndOffersTheFormerCheckpointWithImages( )
+    public async Task AChangedDefaultRestoresItsOwnRootAndImportsLegacyCheckpointWithImages( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
@@ -29,15 +29,20 @@ public sealed class WindowsCustomSessionPathTests
         saved.AddTestScene( );
         SaveDrawing( second, saved.Snapshot );
 
-        await using ( var recovery = PreviewRecoveryStore.Open( directory.Root ) )
+        var checkpoints = Path.Combine( directory.Root, "recovery-sessions" );
+        Directory.CreateDirectory( checkpoints );
+        var checkpointPath = Path.Combine( checkpoints, $"{drawing.Info.Id:N}-1.{PreviewSessionFileNames.Extension}" );
+        using ( var store = new SessionStore( checkpointPath ) )
         {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, drawing, first, HasChanges: true )
-            {
-                IsDefault = true,
-                NewAssets = images.ToImmutableDictionary( )
-            } );
+            var result = store.Save( drawing, 0, images.ToImmutableDictionary( ) );
+            Assert.True( result.Success );
+            result.Value!.Dispose( );
         }
+
+        var snapshot = new PreviewRecoverySnapshot( 1, drawing, first, HasChanges: true ) { IsDefault = true };
+        var encoded = PreviewRecoveryCodec.Encode( snapshot );
+        File.WriteAllBytes( directory.File( LegacyCheckpointImporter.PrimaryFile ), encoded );
+        File.WriteAllBytes( directory.File( LegacyCheckpointImporter.BackupFile ), encoded );
 
         SaveConfiguration( directory, new( ) { Path = second } );
         for ( var attempt = 0; attempt < 2; attempt++ )
@@ -48,23 +53,25 @@ public sealed class WindowsCustomSessionPathTests
             Assert.Equal( saved.Snapshot.Info.Id, session.Snapshot.Info.Id );
             Assert.Single( session.Snapshot.Document.Active.Shapes );
             Assert.Contains( "Second.wayscriber", panel.DrawingStatus );
-            var archivePath = Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
+            var sessionsDir = AppPaths.ForProfile( directory.Root ).SessionsDirectory;
+            var archivePath = Assert.Single( Directory.GetFiles( sessionsDir, "*.recovery-*.wayscriber" ) );
             using var archive = new SessionStore( archivePath );
             using var restored = archive.ReadVerified( ).Value;
             Assert.NotNull( restored );
             var retained = Assert.Single( restored.RetainedAssets );
             using var pixels = new MemoryStream( );
-            retained.Value.CopyTo( pixels );
+            retained.Value.CopyTo( pixels, TestContext.Current.CancellationToken );
             Assert.Equal( image.Value, pixels.ToArray( ) );
             Assert.Equal( before, File.ReadAllBytes( first ) );
             Assert.Equal( image.Value, File.ReadAllBytes( imagePath ) );
+            Assert.True( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile + LegacyCheckpointImporter.ImportedSuffix ) ) );
             await panel.CloseRecoveryAsync( );
         }
     }
 
     [AvaloniaFact]
     [Trait( "Category", "Windows" )]
-    public async Task DefaultPathChangesTakeEffectOnlyOnRestartAndDiscardFollowsItsFile( )
+    public async Task DefaultPathChangesTakeEffectOnlyOnRestartAndSilentQuitSavesToOldDefault( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
@@ -80,7 +87,7 @@ public sealed class WindowsCustomSessionPathTests
         SaveConfiguration( directory, new( ) { Path = overrides } );
         using ( var session = new PreviewSession( ) )
         {
-            using var panel = Panel( directory, session, new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard } );
+            using var panel = Panel( directory, session );
             await panel.InitializeRecoveryAsync( );
             Assert.Empty( session.Snapshot.Document.Active.Shapes );
 
@@ -90,16 +97,17 @@ public sealed class WindowsCustomSessionPathTests
             await PreviewTestDispatcher.WaitUntilAsync( ( ) => session.Preferences.Authored.Session.Path is null, "the built-in session setting" );
 
             session.AddTestScene( );
-            session.Execute( CommandNames.SaveSession );
-            await panel.SessionWork;
-            Assert.True( File.Exists( overrides ) );
             await panel.RequestQuitAsync( );
         }
 
-        var checkpoint = PreviewRecoveryCodec.Decode( File.ReadAllBytes( directory.File( PreviewRecoveryStore.PrimaryFile ) ) );
-        Assert.Equal( overrides, checkpoint.FilePath, ignoreCase: true );
-        Assert.True( checkpoint.IsDefault );
-        Assert.True( checkpoint.Discarded );
+        Assert.True( File.Exists( overrides ) );
+        using ( var oldStore = new SessionStore( overrides ) )
+        {
+            using var oldSaved = oldStore.ReadVerified( ).Value;
+            Assert.NotNull( oldSaved );
+            Assert.Single( oldSaved.Session.Document.Active.Shapes );
+        }
+
         Assert.Equal( builtinBefore, File.ReadAllBytes( builtin ) );
 
         using var reopened = new PreviewSession( );

@@ -88,16 +88,15 @@ internal sealed class LegacyCheckpointImporter
 
         var profilePaths = paths ?? AppPaths.ForProfile( canonical );
         var fileOps = files ?? FileOperations.Durable;
-        var clock = time ?? TimeProvider.System;
 
-        return ImportWithLock( canonical, profilePaths, fileOps, clock );
+        return ImportWithLock( canonical, profilePaths, fileOps, time );
     }
 
     private static LegacyCheckpointImportResult ImportWithLock(
         string canonical,
         AppPaths paths,
         FileOperations files,
-        TimeProvider time )
+        TimeProvider? time )
     {
         using var directoryPin = TryPinDirectory( canonical, out var pinError );
         if ( pinError is not null )
@@ -122,7 +121,7 @@ internal sealed class LegacyCheckpointImporter
         string canonical,
         AppPaths paths,
         FileOperations files,
-        TimeProvider time )
+        TimeProvider? time )
     {
         var existing = ExistingCheckpointFiles( canonical );
         if ( existing.Count == 0 )
@@ -182,7 +181,7 @@ internal sealed class LegacyCheckpointImporter
         StoredSession? retained,
         AppPaths paths,
         FileOperations files,
-        TimeProvider time )
+        TimeProvider? time )
     {
         try
         {

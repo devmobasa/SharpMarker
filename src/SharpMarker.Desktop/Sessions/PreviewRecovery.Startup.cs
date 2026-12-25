@@ -1,10 +1,14 @@
+using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Hosting;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop;
 
 internal sealed partial class PreviewRecovery
 {
+    private bool _recoveryClosed;
+
     private Task _startup = Task.CompletedTask;
 
     private Task StartRecoveryAsync( )
@@ -32,12 +36,6 @@ internal sealed partial class PreviewRecovery
             return;
         }
 
-        if ( OperatingSystem.IsWindows( ) && _recoveryStart == RecoveryStart.NotStarted )
-        {
-            _windowsStartupDrawing = _session.Snapshot;
-            _windowsStartupPath = _host.DrawingPath;
-        }
-
         var keepCurrentDrawing = OperatingSystem.IsWindows( ) && HasWorkDuringRecoveryWait;
         _recoveryStart = RecoveryStart.Restoring;
         _host.BeginBusy( );
@@ -46,9 +44,7 @@ internal sealed partial class PreviewRecovery
             _host.HideOverlay( );
         }
 
-        var revealEpoch = _lifecycle.Epoch;
         Status = Text.Restoring;
-        var showInk = false;
 
         try
         {
@@ -66,22 +62,23 @@ internal sealed partial class PreviewRecovery
                 return;
             }
 
-            var ready = await ReadStartupRecoveryAsync( );
+            var ready = await ReadStartupStateAsync( );
             if ( _host.Quitting || _recoveryClosed )
             {
-                await ReleaseUnadoptedRecoveryAsync( ready );
+                ready.DefaultOwnership?.Dispose( );
 
                 return;
             }
 
             keepCurrentDrawing |= OperatingSystem.IsWindows( ) && HasWorkDuringRecoveryWait;
-            showInk = await AdoptRecoveryAsync( ready, keepCurrentDrawing );
+            await AdoptStartupAsync( ready, keepCurrentDrawing );
         }
-        catch ( WindowsPreviewRecoveryBusyException error )
+        catch ( PreviewNoticeException error )
         {
-            _recoveryStart = RecoveryStart.AwaitingLease;
-            Status = Text.WillRetry( Describe( error ) );
-            ScheduleRecoveryLeaseRetry( );
+            // Match Linux's immediate refusal model: do not retry in the background when another instance holds the file.
+            _recoveryStart = RecoveryStart.Finished;
+            Status = Describe( error );
+            Failures.Report( PreviewFailureNames.RecoveryStart, error );
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
@@ -90,11 +87,6 @@ internal sealed partial class PreviewRecovery
         finally
         {
             FinishRecoveryStartup( keepCurrentDrawing );
-        }
-
-        if ( showInk && _revealRecoveredInk && _lifecycle.IsCurrent( revealEpoch ) )
-        {
-            _host.ShowRecoveredInk( );
         }
     }
 
@@ -118,6 +110,7 @@ internal sealed partial class PreviewRecovery
             var configured = _session.Preferences.Authored.Session.Path;
             var path = await Task.Run( ( ) => WindowsSessionPath.Resolve( files.Paths, configured ) );
             files.SetDefaultPath( path );
+
             return true;
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
@@ -132,13 +125,13 @@ internal sealed partial class PreviewRecovery
         }
     }
 
-    /// <summary>Runs on the UI thread before each attempt to open the recovery store, so tests can observe or hold an attempt.</summary>
+    /// <summary>Runs on the UI thread before startup opens the default session, so tests can observe or hold an attempt.</summary>
     internal Func<Task>? OpeningStore { get; set; }
 
-    /// <summary>Runs on the worker with the recovery lease held, before the worker opens the default session or reads recovery.</summary>
+    /// <summary>Runs on the worker before acquiring the default session lock, so tests can synchronize startup.</summary>
     internal Func<Task>? StoreOpened { get; set; }
 
-    private async Task<StartupRecovery> ReadStartupRecoveryAsync( )
+    private async Task<StartupState> ReadStartupStateAsync( )
     {
         if ( OpeningStore is { } opening )
         {
@@ -146,60 +139,74 @@ internal sealed partial class PreviewRecovery
         }
 
         var root = _host.StateDirectory;
-        var policy = RecoveryHistoryPolicy;
+        var paths = _host.SessionFiles.Paths;
         var defaultPath = OperatingSystem.IsWindows( ) ? _host.SessionFiles.DefaultPath : null;
-        var failures = Failures;
+        var time = _time;
         var storeOpened = StoreOpened;
 
         return await Task
-            .Run( ( ) => OpenRecoveryAsync( root, policy, defaultPath, failures, storeOpened ) )
+            .Run( ( ) => OpenStartupStateAsync( root, paths, defaultPath, time, storeOpened ) )
             .ConfigureAwait( false );
     }
 
-    private async Task<bool> AdoptRecoveryAsync( StartupRecovery ready, bool keepCurrentDrawing )
+    private async Task AdoptStartupAsync( StartupState ready, bool keepCurrentDrawing )
     {
-        _store = ready.Store;
         if ( ready.DefaultOwnership is { } ownership )
         {
             _host.SessionFiles.AdoptDefaultOwnership( ownership );
         }
 
-        var snapshot = ready.Load.Snapshot;
-        _recoveryRevision = snapshot?.Revision ?? 0;
+        var importWarning = ReportImportOutcome( ready.Import );
         var restore = !keepCurrentDrawing && _session.Controller.State.Config.Session.RestoreOnStart;
-        var windows = OperatingSystem.IsWindows( );
-        var mismatchedDefault = windows && snapshot is not null && IsMismatchedDefault( snapshot );
-        var discardedDefault = !windows && SuppressesSavedDefault( snapshot );
-        var showInk = RestoreCheckpoint( ready.Store, snapshot, restore && !mismatchedDefault );
+        var defaultPath = _host.SessionFiles.DefaultPath;
 
-        if ( discardedDefault )
+        if ( restore )
         {
-            // Keep suppressing the stale autosave when a clean quit checkpoints the same untitled drawing again.
-            _discardedDefaultDrawing = _session.Snapshot;
+            await OpenStartupSessionAsync( defaultPath, restoreDrawing: true, hasImportWarning: importWarning is not null );
         }
-
-        if ( restore && discardedDefault )
+        else
         {
-            // Adopt the saved revision so the next autosave can replace the discarded file.
-            await OpenStartupSessionAsync( _host.SessionFiles.DefaultPath, restoreDrawing: false );
-        }
-        else if ( restore )
-        {
-            await RestoreSavedSessionAsync( mismatchedDefault ? null : snapshot );
-        }
-
-        if ( mismatchedDefault && snapshot is { HasChanges: true } && !_host.Quitting )
-        {
-            await OfferMismatchedRecoveryAsync( ready.Store );
+            await RecordHomeInRecentAsync( defaultPath );
+            if ( !keepCurrentDrawing && importWarning is null )
+            {
+                Status = Text.Ready;
+            }
         }
 
         if ( !_host.Quitting )
         {
             _host.SessionFiles.CompleteDefaultRecovery( );
-            await ConfigureStartupSessionsAsync( ready.Load.Warning );
+            await ConfigureStartupSessionsAsync( importWarning );
+            _host.ScheduleSessionAutosave( );
         }
+    }
 
-        return showInk;
+    private string? ReportImportOutcome( LegacyCheckpointImportResult import )
+    {
+        switch ( import.Status )
+        {
+            case LegacyCheckpointImportStatus.Failed:
+                var detail = import.Error ?? "Legacy recovery checkpoint could not be imported.";
+                var cause = import.Cause ?? new IOException( detail );
+                Failures.Report( PreviewFailureNames.RecoveryStart, cause );
+                Status = Text.Unavailable( detail );
+                _session.Controller.Tell( detail );
+
+                return detail;
+            case LegacyCheckpointImportStatus.Imported when import.Entry is { } entry:
+                var name = Path.GetFileName( entry.Path );
+                Status = Text.EarlierInRecent( Text.Ready, name );
+
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    private async Task RecordHomeInRecentAsync( string defaultPath )
+    {
+        var cataloguePath = _host.SessionFiles.Paths.Catalogue;
+        await Task.Run( ( ) => new SessionCatalogue( cataloguePath ).RecordFile( defaultPath ) );
     }
 
     private void ReportRecoveryUnavailable( Exception error )
@@ -210,12 +217,6 @@ internal sealed partial class PreviewRecovery
 
     private void FinishRecoveryStartup( bool keepCurrentDrawing )
     {
-        if ( OperatingSystem.IsWindows( ) && !keepCurrentDrawing && _recoveryStart == RecoveryStart.Restoring )
-        {
-            _windowsStartupDrawing = _session.Snapshot;
-            _windowsStartupPath = _host.DrawingPath;
-        }
-
         if ( _recoveryStart == RecoveryStart.Restoring )
         {
             _recoveryStart = RecoveryStart.Finished;
@@ -227,100 +228,8 @@ internal sealed partial class PreviewRecovery
             _host.UpdateDrawingStatus( );
             if ( keepCurrentDrawing )
             {
-                Schedule( );
+                _host.ScheduleSessionAutosave( );
             }
-        }
-    }
-
-    private bool RestoreCheckpoint( PreviewRecoveryStore store, PreviewRecoverySnapshot? snapshot, bool restore )
-    {
-        if ( snapshot is null || !restore )
-        {
-            if ( OperatingSystem.IsWindows( ) && snapshot is { HasChanges: true } )
-            {
-                store.DeferCheckpoint( snapshot );
-                _startedWithDeferredCheckpoint = true;
-                Status = Text.EarlierWillBeArchived;
-            }
-            else
-            {
-                Status = Text.Ready;
-            }
-
-            return false;
-        }
-
-        var windows = OperatingSystem.IsWindows( );
-        if ( windows && snapshot is { HasChanges: false, IsDefault: true, Discarded: false } )
-        {
-            Status = Text.Ready;
-            return false;
-        }
-
-        _host.DrawingPath = IsDefaultCheckpoint( snapshot ) ? null : snapshot.FilePath;
-        var source = windows ? _host.DrawingPath : RecoveredNamedPath( );
-        if ( windows || source is not null || snapshot.Retained is not null )
-        {
-            _host.SessionFiles.RestoreAssets( snapshot.Retained, snapshot.Drawing, source );
-        }
-
-        _session.Restore( WithRestoreTools( snapshot.Drawing ), snapshot.HasChanges );
-
-        if ( OperatingSystem.IsWindows( ) && snapshot.HasChanges )
-        {
-            _restoredDirtyCheckpoint = true;
-            _host.MarkSessionAutosaved( );
-        }
-
-        if ( !windows && SuppressesSavedDefault( snapshot ) )
-        {
-            Status = Text.Ready;
-
-            return false;
-        }
-
-        Status = snapshot.HasChanges ? Text.Recovered : Text.ReopenedDrawing;
-
-        return snapshot.HasChanges && !_session.Controller.State.Scene.Shapes.IsEmpty;
-    }
-
-    // Keep even a clean checkpoint on its named source until opening it supplies a verified revision.
-    // Home can leave the default path on a checkpoint without an explicit default marker.
-    private string? RecoveredNamedPath( )
-    {
-        if ( _host.DrawingPath is not { } path || _host.SessionFiles.IsDefault( path ) )
-        {
-            return null;
-        }
-
-        return path;
-    }
-
-    /// <summary>Whether the checkpoint was recorded for the default session.</summary>
-    private static bool IsDefaultCheckpoint( PreviewRecoverySnapshot snapshot ) => snapshot.IsDefault is true;
-
-    private bool IsMismatchedDefault( PreviewRecoverySnapshot snapshot ) =>
-        IsDefaultCheckpoint( snapshot ) && !_host.SessionFiles.IsDefault( snapshot.FilePath );
-
-    private static bool SuppressesSavedDefault( PreviewRecoverySnapshot? snapshot ) =>
-        snapshot is { HasChanges: false, IsDefault: true, Discarded: true };
-
-    private async Task OfferMismatchedRecoveryAsync( PreviewRecoveryStore store )
-    {
-        try
-        {
-            var archived = await store.ArchiveDeferredCheckpointAsync( );
-            if ( archived is not null && !_host.Quitting )
-            {
-                _reportedArchivedCheckpoint = true;
-                var name = Path.GetFileName( archived.Path );
-                Status = Text.EarlierInRecent( Status, name );
-            }
-        }
-        catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
-        {
-            Status = Text.EarlierKept( Status, Describe( error ) );
-            Failures.Report( PreviewFailureNames.RecoveryArchive, error );
         }
     }
 
@@ -352,23 +261,11 @@ internal sealed partial class PreviewRecovery
 
         if ( warning is not null )
         {
-            Status += " " + warning;
+            Status = string.IsNullOrWhiteSpace( Status ) ? warning : Status + " " + warning;
         }
     }
 
-    private async Task RestoreSavedSessionAsync( PreviewRecoverySnapshot? recovery )
-    {
-        if ( recovery is { HasChanges: true } || SuppressesSavedDefault( recovery ) )
-        {
-            return;
-        }
-
-        var path = recovery?.FilePath ?? _host.SessionFiles.DefaultPath;
-
-        await OpenStartupSessionAsync( path, restoreDrawing: true );
-    }
-
-    private async Task OpenStartupSessionAsync( string path, bool restoreDrawing )
+    private async Task OpenStartupSessionAsync( string path, bool restoreDrawing, bool hasImportWarning = false )
     {
         var files = _host.SessionFiles;
         using var captured = files.Capture( _session.Snapshot );
@@ -376,12 +273,14 @@ internal sealed partial class PreviewRecovery
         var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None, startup: true );
 
         using var delivery = await Task.Run( work );
-        if ( _host.Quitting || !delivery.Result.Success || delivery.Result.Active is not { } active )
+        if ( _host.Quitting )
         {
-            if ( !_host.Quitting && delivery.Result.LoadError is not (null or LoadError.NotFound) )
-            {
-                _host.ReportUnopenedSession( path, delivery.Result );
-            }
+            return;
+        }
+
+        if ( !delivery.Result.Success || delivery.Result.Active is not { } active )
+        {
+            ReportStartupOpenFailure( path, delivery.Result, hasImportWarning );
 
             return;
         }
@@ -399,47 +298,51 @@ internal sealed partial class PreviewRecovery
         Status = Text.ReopenedSession;
     }
 
-    private static async Task<StartupRecovery> OpenRecoveryAsync( string root, SessionStorePolicy? historyPolicy, string? defaultPath,
-        PreviewFailures failures, Func<Task>? storeOpened )
+    private void ReportStartupOpenFailure( string path, SessionOperationResult result, bool hasImportWarning )
     {
-        var store = PreviewRecoveryStore.Open( root, failures: failures );
-        IDisposable? defaultOwnership = null;
-
-        try
+        if ( result.LoadError == LoadError.NotFound )
         {
-            if ( storeOpened is not null )
+            if ( !hasImportWarning )
             {
-                await storeOpened( )
-                    .ConfigureAwait( false );
+                Status = Text.Ready;
             }
 
-            if ( defaultPath is not null )
-            {
-                defaultOwnership = AcquireDefaultOwnership( defaultPath );
-            }
-
-            return new( store, store.Load( historyPolicy ), defaultOwnership );
+            return;
         }
-        catch
+
+        if ( result.Error == SessionOperationError.Locked )
         {
-            defaultOwnership?.Dispose( );
-            await CloseWithDiagnosticsAsync( store, failures )
-                .ConfigureAwait( false );
-
-            throw;
+            Status = Text.DefaultSessionOwned;
         }
+        else
+        {
+            Status = Text.Unavailable( SessionFailureReason.Of( result ).Name );
+        }
+
+        _host.ReportUnopenedSession( path, result );
     }
 
-    private async Task ReleaseUnadoptedRecoveryAsync( StartupRecovery ready )
+    private static async Task<StartupState> OpenStartupStateAsync(
+        string root,
+        AppPaths paths,
+        string? defaultPath,
+        TimeProvider time,
+        Func<Task>? storeOpened )
     {
-        try
+        var import = LegacyCheckpointImporter.Import( root, paths, time: time );
+        if ( storeOpened is not null )
         {
-            await CloseWithDiagnosticsAsync( ready.Store, Failures );
+            await storeOpened( )
+                .ConfigureAwait( false );
         }
-        finally
+
+        IDisposable? defaultOwnership = null;
+        if ( defaultPath is not null )
         {
-            ready.DefaultOwnership?.Dispose( );
+            defaultOwnership = AcquireDefaultOwnership( defaultPath );
         }
+
+        return new( import, defaultOwnership );
     }
 
     private static IDisposable AcquireDefaultOwnership( string path )
@@ -450,12 +353,13 @@ internal sealed partial class PreviewRecovery
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            throw new WindowsPreviewRecoveryBusyException( text => text.HostRecovery.DefaultSessionUnusable( PreviewFileIO.Describe( error, text ) ), error );
+            throw new PreviewNoticeException(
+                text => text.HostRecovery.DefaultSessionUnusable( PreviewFileIO.Describe( error, text ) ), error );
         }
 
         return SessionStore.TryAcquireOwnership( path ) ??
-            throw new WindowsPreviewRecoveryBusyException( static text => text.HostRecovery.DefaultSessionOwned );
+            throw new PreviewNoticeException( static text => text.HostRecovery.DefaultSessionOwned );
     }
 
-    private sealed record StartupRecovery( PreviewRecoveryStore Store, PreviewRecoveryLoad Load, IDisposable? DefaultOwnership );
+    private sealed record StartupState( LegacyCheckpointImportResult Import, IDisposable? DefaultOwnership );
 }
