@@ -148,7 +148,16 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     internal bool AtDefault => IsDefault( ActivePath );
 
-    internal bool OwnsNamedSession => _ownership is not null && !AtDefault;
+    /// <summary>Whether an active named session (not the default session) is owned according to <paramref name="ownsPath"/>.</summary>
+    internal bool IsOwnedNamedSession( Func<string, bool> ownsPath ) =>
+        _active is { } active &&
+        (ResolvedDefaultPath is null || !SessionStore.PathComparer.Equals( active.Path, ResolvedDefaultPath )) &&
+        ownsPath( active.Path );
+
+    internal bool IsActiveSave( string? chosenPath, bool saveAs ) =>
+        !saveAs &&
+        !IsRecoveredNamed &&
+        (chosenPath is null || SessionStore.PathComparer.Equals( chosenPath, ActivePath ));
 
     /// <summary>Whether the start reopened a named drawing that has not been saved since. Recovery checkpoints continue until an explicit save.</summary>
     internal bool IsRecoveredNamed => _recoveredNamed;
@@ -215,6 +224,17 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         }
 
         return new( snapshot, 0, Path.GetFileNameWithoutExtension( ResolvedDefaultPath ?? Paths.DefaultSession ) + StorageNames.Assets,
+            DateTimeOffset.MinValue );
+    }
+
+    internal StoredSession CaptureFor( string canonicalPath, Session snapshot )
+    {
+        if ( _active is { } active && SessionStore.PathComparer.Equals( SessionStore.ResolvePath( active.Path ), canonicalPath ) )
+        {
+            return active.Value with { Session = snapshot with { Info = active.Value.Session.Info } };
+        }
+
+        return new( snapshot, 0, Path.GetFileNameWithoutExtension( canonicalPath ) + StorageNames.Assets,
             DateTimeOffset.MinValue );
     }
 
@@ -447,5 +467,4 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
         internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
     }
-
 }

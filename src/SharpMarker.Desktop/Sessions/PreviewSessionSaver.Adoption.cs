@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Hosting;
@@ -61,7 +62,7 @@ internal sealed partial class PreviewSessionSaver
         {
             if ( _persistence is null )
             {
-                ReplacePersistence( canonical, active.Value.Session, ownership: null );
+                ReplacePersistence( canonical, active.Value.Session, ownership: null, seedFromFiles: false );
             }
 
             if ( resolvedOwnership is not null || !OwnsPath( canonical ) )
@@ -73,8 +74,10 @@ internal sealed partial class PreviewSessionSaver
             if ( replacesDrawing )
             {
                 _generation++;
+                AbandonQueuedReport( );
                 _running = null;
                 _queued = null;
+                _cleanSnapshot = null;
             }
 
             _persistence!.Adopt( new( canonical, active.Value ), damagedCopies );
@@ -178,7 +181,131 @@ internal sealed partial class PreviewSessionSaver
             } );
     }
 
-    private void ReplacePersistence( string canonicalPath, Session baseline, SessionOwnership? ownership )
+    private bool TryPrepareForObserve( )
+    {
+        if ( !_host.CanAutosave || !_host.ProfileAvailable )
+        {
+            return false;
+        }
+
+        var files = _host.CurrentSessionFiles ?? _host.SessionFiles;
+        if ( files.IsRecoveredNamed || files.ResolvedDefaultPath is null && _persistence is null )
+        {
+            return false;
+        }
+
+        EnsurePersistenceForSave( files );
+
+        return _persistence is not null;
+    }
+
+    private void ScheduleFromPersistence( SessionPersistence persistence )
+    {
+        if ( persistence.NextDelay( gesture: false ) is not { } delay )
+        {
+            _wasBlocked = false;
+            StopTimer( );
+
+            return;
+        }
+
+        var blocked = _host.AutosaveBlocked;
+        _wasBlocked = blocked;
+        if ( _timer is null || !blocked )
+        {
+            StopTimer( );
+            ArmTimer( delay > TimeSpan.Zero ? delay : BlockedRetry );
+        }
+    }
+
+    private void ArmTimer( TimeSpan delay )
+    {
+        var epoch = _timerEpoch;
+        var due = delay > MinimumDelay ? delay : MinimumDelay;
+        _timer = _time.CreateTimer( _ => Dispatcher.UIThread.Post( ( ) =>
+        {
+            if ( !_disposed && epoch == _timerEpoch )
+            {
+                Check( );
+            }
+        } ), null, due, Timeout.InfiniteTimeSpan );
+    }
+
+    private void SyncPendingAssets( SessionPersistence persistence )
+    {
+        var current = _session.ImageAssets;
+        if ( ReferenceEquals( current, _syncedAssets ) )
+        {
+            return;
+        }
+
+        foreach ( var (id, bytes) in current )
+        {
+            if ( !persistence.PendingAssets.ContainsKey( id ) )
+            {
+                persistence.InstallAsset( id, bytes );
+            }
+        }
+
+        _syncedAssets = current;
+    }
+
+    private void EnsurePersistenceForSave( PreviewSessionFiles files )
+    {
+        var activePath = SessionStore.ResolvePath( files.ActivePath );
+        if ( _persistence is null )
+        {
+            var baseline = _session.HasChanges ? Session.Create( ) : _session.Snapshot;
+            ReplacePersistence( activePath, baseline, files.DefaultOwnershipFor( activePath ) );
+
+            return;
+        }
+
+        if ( _persistence.OwnedPath is null && files.OwnsDefault( activePath ) && SessionStore.PathComparer.Equals( _persistence.ActivePath, activePath ) )
+        {
+            _persistence.PrepareAdoption( activePath, files.DefaultOwnershipFor( activePath ) );
+        }
+    }
+
+    private async Task<SaveOutcome> WaitForExplicitAsync( Task<WorkerNotice?> report )
+    {
+        var notice = await report;
+        if ( notice is null )
+        {
+            return new( Saved: true, Failure: null );
+        }
+
+        return new( Saved: false, Failure: notice.Format( _session.Controller.UiText ) );
+    }
+
+    private async Task<SaveOutcome> WaitForActiveSaveAsync( )
+    {
+        if ( _activeSave is { } active )
+        {
+            await active.Task;
+        }
+
+        var saved = _persistence is not { SaveFailed: true };
+
+        return new( saved, Failure: null );
+    }
+
+    private void AbandonQueuedReport( )
+    {
+        var abandoned = _queuedReport;
+        _queuedReport = null;
+        abandoned?.TrySetResult( new SessionSaveFailedNotice( null ) );
+    }
+
+    private void DrainAndDisposeQueue( )
+    {
+        while ( _completions.TryDequeue( out var stale ) )
+        {
+            stale.Dispose( );
+        }
+    }
+
+    private void ReplacePersistence( string canonicalPath, Session baseline, SessionOwnership? ownership, bool seedFromFiles = true )
     {
         var catalogue = new SessionCatalogue( _host.SessionFiles.Paths.Catalogue );
         var quiet = _host.CurrentSessionFiles is { } files &&
@@ -193,22 +320,54 @@ internal sealed partial class PreviewSessionSaver
 
         if ( ownership is not null )
         {
+            using var captured = CaptureSeed( canonicalPath, baseline, seedFromFiles );
             next.PrepareAdoption( canonicalPath, ownership );
-            var folder = Path.GetFileNameWithoutExtension( canonicalPath ) + StorageNames.Assets;
-            next.Adopt( new( canonicalPath, new( baseline, 0, folder, DateTimeOffset.MinValue ) ) );
+            next.Adopt( new( canonicalPath, captured ) );
         }
         else
         {
             next.Start( baseline );
+            if ( seedFromFiles )
+            {
+                using var captured = _host.SessionFiles.CaptureFor( canonicalPath, baseline );
+                InstallRecoveredAssets( next, captured );
+            }
         }
 
         _persistence?.Dispose( );
         _persistence = next;
         _syncedAssets = ImmutableDictionary<AssetId, byte[]>.Empty;
         _generation++;
+        AbandonQueuedReport( );
         _running = null;
         _queued = null;
+        _cleanSnapshot = null;
         SyncSettings( );
+    }
+
+    private StoredSession CaptureSeed( string canonicalPath, Session baseline, bool seedFromFiles )
+    {
+        if ( seedFromFiles )
+        {
+            return _host.SessionFiles.CaptureFor( canonicalPath, baseline );
+        }
+
+        return new( baseline, 0, Path.GetFileNameWithoutExtension( canonicalPath ) + StorageNames.Assets, DateTimeOffset.MinValue );
+    }
+
+    private static void InstallRecoveredAssets( SessionPersistence persistence, StoredSession captured )
+    {
+        if ( captured.RetainedAssets.IsEmpty )
+        {
+            return;
+        }
+
+        foreach ( var (id, asset) in captured.RetainedAssets )
+        {
+            using var buffer = new MemoryStream( );
+            asset.CopyTo( buffer );
+            persistence.InstallAsset( id, buffer.ToArray( ) );
+        }
     }
 
     private sealed record UnopenedSessionNotice( string File, SessionFailureReason Reason ) : WorkerNotice

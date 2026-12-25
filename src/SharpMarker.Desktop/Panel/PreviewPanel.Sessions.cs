@@ -115,8 +115,8 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
         }
     }
 
-    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, bool explicitFile = false, string? chosenPath = null, bool saveAs = false,
-        bool force = false )
+    private async Task<SaveOutcome> SaveSessionSnapshotAsync( Session snapshot, bool explicitFile = false, string? chosenPath = null,
+        bool saveAs = false, bool force = false )
     {
         var files = SessionFiles;
         var controller = _session.Controller;
@@ -125,11 +125,7 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
 
         bool IsCurrentDrawing( ) => !_gate.Quitting && ReferenceEquals( controller, _session.Controller ) && generation == files.DrawingGeneration;
 
-        var isActiveSave = !saveAs &&
-            !files.IsRecoveredNamed &&
-            (chosenPath is null || SessionStore.PathComparer.Equals( chosenPath, files.ActivePath ));
-
-        if ( isActiveSave )
+        if ( files.IsActiveSave( chosenPath, saveAs ) )
         {
             if ( _sessionFlight is not null )
             {
@@ -139,20 +135,37 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
 
             if ( !IsCurrentDrawing( ) )
             {
-                return false;
+                return new( Saved: false, Failure: null );
             }
 
-            return !explicitFile && pending?.HasSaved( snapshot ) == true || await _saver.SaveAsync( snapshot, explicitFile, force );
+            // Save As and Rename can already have published this exact snapshot under the new name.
+            if ( !explicitFile && pending?.HasSaved( snapshot ) == true )
+            {
+                return new( Saved: true, Failure: null );
+            }
+
+            return await _saver.SaveAsync( snapshot, explicitFile, force );
         }
 
+        // Only a picker fixes a destination. Otherwise Prepare snapshots the current path with its revision.
         // Save As / Rename / recovered named drawings still run through PreviewSessionFiles.
         await _saver.WaitForSaveAsync( );
         await _sessionWriter.WaitAsync( );
         try
         {
-            return IsCurrentDrawing( ) &&
-                (!explicitFile && pending?.HasSaved( snapshot ) == true ||
-                 await _saver.SaveViaFilesAsync( snapshot, chosenPath, saveAs, explicitFile, IsCurrentDrawing ));
+            if ( !IsCurrentDrawing( ) )
+            {
+                return new( Saved: false, Failure: null );
+            }
+
+            if ( !explicitFile && pending?.HasSaved( snapshot ) == true )
+            {
+                return new( Saved: true, Failure: null );
+            }
+
+            var saved = await _saver.SaveViaFilesAsync( snapshot, chosenPath, saveAs, explicitFile, IsCurrentDrawing );
+
+            return new( saved, Failure: null );
         }
         finally
         {
@@ -273,10 +286,6 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
             var transfer = await Task.Run( work, stop );
             flight.Transfer = transfer;
             stop.ThrowIfCancellationRequested( );
-            if ( request.Action == SessionFileAction.Open && !transfer.Result.Success && transfer.Result.Active is null && target is not null )
-            {
-                _saver.ShowUnopenedSession( target, transfer.Result );
-            }
 
             return transfer.Completion( _session.Controller.UiText );
         }

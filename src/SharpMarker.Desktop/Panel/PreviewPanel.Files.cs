@@ -192,9 +192,14 @@ internal sealed partial class PreviewPanel
             }
         }
 
-        var saved = await SaveSessionSnapshotAsync( _session.Snapshot, explicitFile: true, chosenPath, saveAs );
-        if ( !saved || _gate.Quitting )
+        var result = await SaveSessionSnapshotAsync( _session.Snapshot, explicitFile: true, chosenPath, saveAs );
+        if ( !result.Saved || _gate.Quitting )
         {
+            if ( !_gate.Quitting && result.Failure is { } failure )
+            {
+                _status.Set( failure );
+            }
+
             return false;
         }
 
@@ -231,11 +236,6 @@ internal sealed partial class PreviewPanel
             if ( _gate.Quitting )
             {
                 return false;
-            }
-
-            if ( !delivery.Result.Success && delivery.Result.Active is null )
-            {
-                _saver.ShowUnopenedSession( path, delivery.Result );
             }
 
             delivery.RequirePublished( );

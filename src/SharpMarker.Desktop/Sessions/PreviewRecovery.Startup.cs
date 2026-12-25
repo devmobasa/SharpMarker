@@ -258,13 +258,13 @@ internal sealed partial class PreviewRecovery
         }
 
         _host.DrawingPath = IsDefaultCheckpoint( snapshot ) ? null : snapshot.FilePath;
-        _session.Restore( WithRestoreTools( snapshot.Drawing ), snapshot.HasChanges );
-
         var source = windows ? _host.DrawingPath : RecoveredNamedPath( );
         if ( windows || source is not null || snapshot.Retained is not null )
         {
             _host.SessionFiles.RestoreAssets( snapshot.Retained, snapshot.Drawing, source );
         }
+
+        _session.Restore( WithRestoreTools( snapshot.Drawing ), snapshot.HasChanges );
 
         if ( OperatingSystem.IsWindows( ) && snapshot.HasChanges )
         {

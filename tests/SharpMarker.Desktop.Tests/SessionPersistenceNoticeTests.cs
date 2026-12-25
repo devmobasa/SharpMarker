@@ -93,7 +93,7 @@ public sealed class SessionPersistenceNoticeTests
     }
 
     [AvaloniaFact]
-    public async Task OpeningAnUnreadableFileShowsTheUnopenedCardAndKeepsTheCurrentDrawing( )
+    public async Task OpeningAnUnreadableFileReportsFailureWithoutUnopenedCardAndKeepsTheCurrentDrawing( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         var broken = directory.File( "Broken.wayscriber" );
@@ -109,7 +109,9 @@ public sealed class SessionPersistenceNoticeTests
 
             await panel.OpenDrawingAsync( );
 
-            AssertUnopenedCard( session, "Broken.wayscriber" );
+            Assert.DoesNotContain( "a new session was started", RenderedText( session ), StringComparison.Ordinal );
+            Assert.DoesNotContain( "Not opened", RenderedText( session ), StringComparison.Ordinal );
+            Assert.Contains( "failed", panel.DisplayStatus, StringComparison.OrdinalIgnoreCase );
             Assert.Same( expected, session.Snapshot.Document );
         }
         finally

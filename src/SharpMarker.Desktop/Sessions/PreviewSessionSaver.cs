@@ -32,6 +32,8 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     private TaskCompletionSource? _activeSave;
 
+    private TaskCompletionSource<WorkerNotice?>? _queuedReport;
+
     private Task _fileWork = Task.CompletedTask;
 
     private ImmutableDictionary<AssetId, byte[]> _syncedAssets = ImmutableDictionary<AssetId, byte[]>.Empty;
@@ -41,6 +43,8 @@ internal sealed partial class PreviewSessionSaver : IDisposable
     private SaveRequest? _running;
 
     private SaveRequest? _queued;
+
+    private Session? _cleanSnapshot;
 
     private long _generation;
 
@@ -84,12 +88,13 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     internal StoredSession Capture( Session snapshot )
     {
-        if ( !_host.SessionFiles.IsRecoveredNamed && _persistence is { } persistence )
+        var files = _host.SessionFiles;
+        if ( !files.IsRecoveredNamed && _persistence is { OwnedPath: not null } persistence )
         {
             return persistence.RetainSnapshot( snapshot );
         }
 
-        return _host.SessionFiles.Capture( snapshot );
+        return files.Capture( snapshot );
     }
 
     internal void SyncSettings( )
@@ -122,18 +127,37 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
         SyncSettings( );
         SyncPendingAssets( persistence );
-        persistence.Observe( _session.Snapshot, _session.Controller.MissingImages );
+        var snapshot = _session.Snapshot;
+        persistence.Observe( snapshot, _session.Controller.MissingImages );
+        RecordCleanSnapshot( persistence, snapshot );
         ScheduleFromPersistence( persistence );
     }
 
     internal void Resume( )
     {
-        if ( _disposed || _timer is not null || _host.AutosaveBlocked )
+        if ( _disposed || _timer is not null || !_host.CanAutosave || IsCleanIdle || _host.AutosaveBlocked )
         {
             return;
         }
 
         Observe( );
+    }
+
+    private bool IsCleanIdle =>
+        !_session.HasChanges &&
+        _persistence is { Dirty: false, Saving: false, SaveFailed: false, OpenedBackup: null } &&
+        ReferenceEquals( _session.Snapshot, _cleanSnapshot ) &&
+        ReferenceEquals( _session.ImageAssets, _syncedAssets ) &&
+        _session.Controller.MissingImages.IsDefaultOrEmpty;
+
+    private void RecordCleanSnapshot( SessionPersistence persistence, Session snapshot )
+    {
+        var isClean = !_session.HasChanges &&
+            persistence is { Dirty: false, Saving: false, SaveFailed: false, OpenedBackup: null } &&
+            ReferenceEquals( _session.ImageAssets, _syncedAssets ) &&
+            _session.Controller.MissingImages.IsDefaultOrEmpty;
+
+        _cleanSnapshot = isClean ? snapshot : null;
     }
 
     internal void OnStateApplied( )
@@ -204,56 +228,62 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         ReplacePersistence( SessionStore.ResolvePath( path ), snapshot, files.DefaultOwnershipFor( path ) );
     }
 
-    internal Task<bool> SaveAsync( Session snapshot, bool explicitFile, bool force = false )
+    internal Task<SaveOutcome> SaveAsync( Session snapshot, bool explicitFile, bool force = false )
     {
         if ( _disposed || _host.Quitting || !_host.ProfileAvailable )
         {
-            return Task.FromResult( false );
+            return Task.FromResult( new SaveOutcome( Saved: false, Failure: null ) );
         }
 
         var files = _host.SessionFiles;
         if ( files.IsRecoveredNamed )
         {
-            return Task.FromResult( false );
+            return Task.FromResult( new SaveOutcome( Saved: false, Failure: null ) );
         }
 
         EnsurePersistenceForSave( files );
         if ( _persistence is not { } persistence )
         {
-            return Task.FromResult( false );
+            return Task.FromResult( new SaveOutcome( Saved: false, Failure: null ) );
         }
 
         if ( OperatingSystem.IsWindows( ) && !files.DefaultReady && files.IsDefault( persistence.ActivePath ) )
         {
-            return Task.FromResult( false );
+            return Task.FromResult( new SaveOutcome( Saved: false, Failure: null ) );
         }
 
         SyncSettings( );
         SyncPendingAssets( persistence );
         persistence.Observe( snapshot, _session.Controller.MissingImages );
+        _cleanSnapshot = null;
 
         if ( !explicitFile && !force && !persistence.Saving && !persistence.Dirty )
         {
-            return Task.FromResult( true );
+            return Task.FromResult( new SaveOutcome( Saved: true, Failure: null ) );
         }
 
+        var isExplicit = explicitFile || force;
         var request = new SaveRequest( _generation, explicitFile, _session.Snapshot.Info.Id, snapshot, _session.Controller );
-        var report = explicitFile || force
-            ? new TaskCompletionSource<WorkerNotice?>( TaskCreationOptions.RunContinuationsAsynchronously )
-            : null;
-
         if ( persistence.Saving )
         {
-            if ( report is null )
+            if ( !isExplicit )
             {
                 return WaitForActiveSaveAsync( );
             }
 
-            _queued = request;
+            // SessionPersistence keeps the first queued completion source when coalescing requests.
+            var queuedReport = _queuedReport ??= new( TaskCreationOptions.RunContinuationsAsynchronously );
+            _queued = request with { Explicit = (_queued?.Explicit ?? false) || explicitFile };
             EnsureActiveSave( );
-            persistence.Save( snapshot, force: true, report );
+            persistence.Save( snapshot, force: true, queuedReport );
 
-            return WaitForExplicitAsync( report.Task );
+            return WaitForExplicitAsync( queuedReport.Task );
+        }
+
+        TaskCompletionSource<WorkerNotice?>? report = null;
+        if ( isExplicit )
+        {
+            report = new( TaskCreationOptions.RunContinuationsAsynchronously );
         }
 
         StopTimer( );
@@ -261,7 +291,12 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         EnsureActiveSave( );
         persistence.Save( snapshot, force: report is not null, report );
 
-        return report is not null ? WaitForExplicitAsync( report.Task ) : WaitForActiveSaveAsync( );
+        if ( report is not null )
+        {
+            return WaitForExplicitAsync( report.Task );
+        }
+
+        return WaitForActiveSaveAsync( );
     }
 
     internal Task WaitForSaveAsync( ) => _activeSave?.Task ?? Task.CompletedTask;
@@ -272,98 +307,14 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         StopTimer( );
         _generation++;
         DrainAndDisposeQueue( );
+        AbandonQueuedReport( );
         _persistence?.Dispose( );
         _persistence = null;
         _running = null;
         _queued = null;
+        _cleanSnapshot = null;
         _activeSave?.TrySetResult( );
         _activeSave = null;
-    }
-
-    private bool TryPrepareForObserve( )
-    {
-        if ( !_host.CanAutosave || !_host.ProfileAvailable )
-        {
-            return false;
-        }
-
-        var files = _host.CurrentSessionFiles ?? _host.SessionFiles;
-        if ( files.IsRecoveredNamed || files.ResolvedDefaultPath is null && _persistence is null )
-        {
-            return false;
-        }
-
-        EnsurePersistenceForSave( files );
-
-        return _persistence is not null;
-    }
-
-    private void ScheduleFromPersistence( SessionPersistence persistence )
-    {
-        if ( persistence.NextDelay( gesture: false ) is not { } delay )
-        {
-            _wasBlocked = false;
-            StopTimer( );
-
-            return;
-        }
-
-        var blocked = _host.AutosaveBlocked;
-        _wasBlocked = blocked;
-        if ( _timer is null || !blocked )
-        {
-            StopTimer( );
-            ArmTimer( delay > TimeSpan.Zero ? delay : BlockedRetry );
-        }
-    }
-
-    private void ArmTimer( TimeSpan delay )
-    {
-        var epoch = _timerEpoch;
-        var due = delay > MinimumDelay ? delay : MinimumDelay;
-        _timer = _time.CreateTimer( _ => Dispatcher.UIThread.Post( ( ) =>
-        {
-            if ( !_disposed && epoch == _timerEpoch )
-            {
-                Check( );
-            }
-        } ), null, due, Timeout.InfiniteTimeSpan );
-    }
-
-    private void EnsurePersistenceForSave( PreviewSessionFiles files )
-    {
-        var activePath = SessionStore.ResolvePath( files.ActivePath );
-        if ( _persistence is null )
-        {
-            var baseline = _session.HasChanges ? Session.Create( ) : _session.Snapshot;
-            ReplacePersistence( activePath, baseline, files.DefaultOwnershipFor( activePath ) );
-
-            return;
-        }
-
-        if ( _persistence.OwnedPath is null && files.OwnsDefault( activePath ) && SessionStore.PathComparer.Equals( _persistence.ActivePath, activePath ) )
-        {
-            _persistence.PrepareAdoption( activePath, files.DefaultOwnershipFor( activePath ) );
-        }
-    }
-
-    private void SyncPendingAssets( SessionPersistence persistence )
-    {
-        var current = _session.ImageAssets;
-        if ( ReferenceEquals( current, _syncedAssets ) )
-        {
-            return;
-        }
-
-        foreach ( var (id, bytes) in current )
-        {
-            if ( !persistence.PendingAssets.ContainsKey( id ) )
-            {
-                persistence.InstallAsset( id, bytes );
-            }
-        }
-
-        _syncedAssets = current;
     }
 
     private void Post( OwnerResult result )
@@ -421,17 +372,15 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         {
             _running = queued with { Snapshot = _session.Snapshot };
             _queued = null;
+            _queuedReport = null;
         }
         else if ( !persistence.Saving )
         {
+            AbandonQueuedReport( );
             _queued = null;
         }
 
-        var isCurrent = completed is not null &&
-            completed.Generation == _generation &&
-            ReferenceEquals( completed.Controller, _session.Controller ) &&
-            !_host.Quitting;
-
+        var isCurrent = IsCurrentRequest( completed );
         if ( isCurrent && saved.Result.Active is { } active )
         {
             _host.SessionFiles.SyncActive( active );
@@ -458,27 +407,15 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         }
     }
 
+    private bool IsCurrentRequest( SaveRequest? completed ) =>
+        completed is not null &&
+        completed.Generation == _generation &&
+        ReferenceEquals( completed.Controller, _session.Controller ) &&
+        !_host.Quitting;
+
     private void EnsureActiveSave( ) => _activeSave ??= new( TaskCreationOptions.RunContinuationsAsynchronously );
-
-    private static async Task<bool> WaitForExplicitAsync( Task<WorkerNotice?> report ) => await report is null;
-
-    private async Task<bool> WaitForActiveSaveAsync( )
-    {
-        if ( _activeSave is { } active )
-        {
-            await active.Task;
-        }
-
-        return _persistence is not { SaveFailed: true };
-    }
-
-    private void DrainAndDisposeQueue( )
-    {
-        while ( _completions.TryDequeue( out var stale ) )
-        {
-            stale.Dispose( );
-        }
-    }
 
     private sealed record SaveRequest( long Generation, bool Explicit, Guid DrawingId, Session Snapshot, InteractionController Controller );
 }
+
+internal readonly record struct SaveOutcome( bool Saved, string? Failure );
