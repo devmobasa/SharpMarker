@@ -143,22 +143,18 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         Observe( );
     }
 
-    private bool IsCleanIdle =>
-        !_session.HasChanges &&
-        _persistence is { Dirty: false, Saving: false, SaveFailed: false, OpenedBackup: null } &&
-        ReferenceEquals( _session.Snapshot, _cleanSnapshot ) &&
+    private bool IsIdlePersistence( SessionPersistence persistence ) =>
+        persistence is { Dirty: false, Saving: false, SaveFailed: false, OpenedBackup: null } &&
         ReferenceEquals( _session.ImageAssets, _syncedAssets ) &&
         _session.Controller.MissingImages.IsDefaultOrEmpty;
 
-    private void RecordCleanSnapshot( SessionPersistence persistence, Session snapshot )
-    {
-        var isClean = !_session.HasChanges &&
-            persistence is { Dirty: false, Saving: false, SaveFailed: false, OpenedBackup: null } &&
-            ReferenceEquals( _session.ImageAssets, _syncedAssets ) &&
-            _session.Controller.MissingImages.IsDefaultOrEmpty;
+    private bool IsCleanIdle =>
+        _persistence is { } persistence &&
+        IsIdlePersistence( persistence ) &&
+        ReferenceEquals( _session.Snapshot, _cleanSnapshot );
 
-        _cleanSnapshot = isClean ? snapshot : null;
-    }
+    private void RecordCleanSnapshot( SessionPersistence persistence, Session snapshot ) =>
+        _cleanSnapshot = IsIdlePersistence( persistence ) ? snapshot : null;
 
     internal void OnStateApplied( )
     {
