@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using SharpMarker.Config.Storage;
@@ -53,7 +52,6 @@ public sealed class WindowsDirectInstallTests
     }
 
     [Fact]
-    [SupportedOSPlatform( "windows" )]
     public void DirectInstallResolvesGuiAndConsoleLaunchersAndDefersToActiveBundle( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "The Windows installation uses ordinary local NTFS storage." );
@@ -78,7 +76,6 @@ public sealed class WindowsDirectInstallTests
     }
 
     [Fact]
-    [SupportedOSPlatform( "windows" )]
     public void DirectInstallRejectsMissingManifestTamperedInventoryAndMissingBundle( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "The Windows installation uses ordinary local NTFS storage." );
@@ -101,7 +98,6 @@ public sealed class WindowsDirectInstallTests
     }
 
     [Theory]
-    [SupportedOSPlatform( "windows" )]
     [InlineData( "app" )]
     [InlineData( "companion" )]
     [InlineData( "runtime-file" )]
@@ -138,7 +134,6 @@ public sealed class WindowsDirectInstallTests
         Assert.Throws<UnauthorizedAccessException>( ( ) => installation.ChildStartInfo( [] ) );
     }
 
-    [SupportedOSPlatform( "windows" )]
     private static string StageDirectInstall( WindowsPreviewInstallationTests.InstallationFixture fixture, string root, string version )
     {
         var source = fixture.Bundle( version );

@@ -1,10 +1,11 @@
 using System.Diagnostics;
 using System.Globalization;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.TestSupport;
 
 /// <summary>Records each helper process so its caller can join every invocation before deleting its files.</summary>
-[System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[System.Runtime.Versioning.SupportedOSPlatform( OsPlatformNames.Linux )]
 internal sealed class RecordedTool : IAsyncDisposable
 {
     private const string InvocationSuffix = ".invocations";

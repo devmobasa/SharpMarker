@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
+using SharpMarker.Foundation;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.App.Mac.Tests;
@@ -11,7 +12,7 @@ public sealed partial class NativeCaptureCatalogTests
     [InlineData( true )]
     [InlineData( false )]
     [Trait( "Category", "Mac" )]
-    [SupportedOSPlatform( "macos14.0" )]
+    [SupportedOSPlatform( OsPlatformNames.MacOsCaptureMinimum )]
     public unsafe void SyntheticWindowDictionaryCopiesGlobalPointBoundsAndIdentity( bool hasBounds )
     {
         Assert.SkipUnless( OperatingSystem.IsMacOSVersionAtLeast( 14 ), "The capture code under test needs macOS 14." );

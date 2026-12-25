@@ -1,11 +1,9 @@
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Avalonia;
 
 namespace SharpMarker.App.Windows;
 
 /// <summary>Reads active source-to-target paths without changing display or window state.</summary>
-[SupportedOSPlatform( "windows" )]
 internal static unsafe partial class WindowsActiveDisplays
 {
     internal static IReadOnlyList<WindowsDisplayPath> Read( )

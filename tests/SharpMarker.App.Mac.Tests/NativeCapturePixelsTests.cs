@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.App.Mac.Tests;
@@ -8,7 +9,7 @@ public sealed partial class NativeCapturePixelsTests
 {
     [Fact]
     [Trait( "Category", "Mac" )]
-    [SupportedOSPlatform( "macos14.0" )]
+    [SupportedOSPlatform( OsPlatformNames.MacOsCaptureMinimum )]
     public unsafe void QuartzCopyPreservesRowsAndChannelsFlattensAlphaAndOwnsItsBytes( )
     {
         Assert.SkipUnless( OperatingSystem.IsMacOSVersionAtLeast( 14 ), "The capture code under test needs macOS 14." );

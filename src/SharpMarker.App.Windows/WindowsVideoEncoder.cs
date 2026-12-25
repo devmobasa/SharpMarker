@@ -1,5 +1,4 @@
 using System.Runtime.ExceptionServices;
-using System.Runtime.Versioning;
 using SharpMarker.Domain;
 using Windows.Media.Core;
 using Windows.Media.MediaProperties;
@@ -13,7 +12,6 @@ internal readonly record struct WindowsVideoFrame( TimeSpan Timestamp, RasterPix
 internal readonly record struct WindowsVideoFormat( int Width, int Height, uint FramesPerSecond, uint Bitrate );
 
 /// <summary>A finite, video-only encode into a caller-owned empty scratch stream. Source timestamps and the end use the same clock.</summary>
-[SupportedOSPlatform( "windows10.0.19041" )]
 internal static class WindowsVideoEncoder
 {
     /// <summary>

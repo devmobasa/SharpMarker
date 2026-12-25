@@ -2,6 +2,7 @@
   <Import Project="../../licenses/Notices.props" />
   <PropertyGroup>
     <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <OutputType>Exe</OutputType>
     <AssemblyName>SharpMarker.App.Windows</AssemblyName>

@@ -1,13 +1,11 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using SharpMarker.Desktop;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services.Clipboard;
 
 namespace SharpMarker.App.Windows;
 
-[SupportedOSPlatform( "windows" )]
 internal sealed unsafe class NativeWindowsClipboard : IWindowsClipboard
 {
     // A message-only window supplies ownership to EmptyClipboard without a visible or activatable window.

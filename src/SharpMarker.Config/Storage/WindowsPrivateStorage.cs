@@ -1,5 +1,6 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Config.Storage;
 
@@ -39,7 +40,7 @@ internal static class WindowsPrivateStorage
         }
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform( "windows" )]
+    [System.Runtime.Versioning.SupportedOSPlatform( OsPlatformNames.Windows )]
     private static void RequirePrivateProfile( string path )
     {
         const FileSystemRights WriteRights = FileSystemRights.Write | FileSystemRights.Delete |
@@ -86,7 +87,7 @@ internal static class WindowsPrivateStorage
         }
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform( "windows" )]
+    [System.Runtime.Versioning.SupportedOSPlatform( OsPlatformNames.Windows )]
     internal static void CreatePrivateDirectory( string path )
     {
         using var identity = WindowsIdentity.GetCurrent( );
@@ -102,7 +103,7 @@ internal static class WindowsPrivateStorage
         new DirectoryInfo( path ).Create( security );
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform( "windows" )]
+    [System.Runtime.Versioning.SupportedOSPlatform( OsPlatformNames.Windows )]
     internal static FileStream CreatePrivateFile( string path, FileShare share = FileShare.None )
     {
         using var identity = WindowsIdentity.GetCurrent( );

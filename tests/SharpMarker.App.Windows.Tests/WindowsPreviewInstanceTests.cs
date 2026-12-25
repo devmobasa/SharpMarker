@@ -1,12 +1,10 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Pipes;
-using System.Runtime.Versioning;
 using SharpMarker.Config.Storage;
 
 namespace SharpMarker.App.Windows.Tests;
 
-[SupportedOSPlatform( "windows" )]
 public sealed class WindowsPreviewInstanceTests
 {
     [Fact]

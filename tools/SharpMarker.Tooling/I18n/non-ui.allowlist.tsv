@@ -1627,7 +1627,6 @@ src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"w
 src/SharpMarker.Config/Storage/WindowsPathAdmission.cs	WindowsPathAdmission	literal	"COM"	Windows storage admission platform metadata, reserved names, or native path syntax.
 src/SharpMarker.Config/Storage/WindowsPathAdmission.cs	WindowsPathAdmission	literal	"LPT"	Windows storage admission platform metadata, reserved names, or native path syntax.
 src/SharpMarker.Config/Storage/WindowsPathAdmission.cs	WindowsPathAdmission	literal	"NTFS"	Windows storage admission platform metadata, reserved names, or native path syntax.
-src/SharpMarker.Config/Storage/WindowsPrivateStorage.cs	WindowsPrivateStorage	literal	"windows"	Windows storage admission platform metadata, reserved names, or native path syntax.
 src/SharpMarker.Config/Storage/WindowsStorage.cs	WindowsStorage	concatenated	"\"Cannot open Windows storage path \" + path"	Invariant native storage failure detail for Windows diagnostics.
 src/SharpMarker.Config/Storage/WindowsStorage.cs	WindowsStorage	interpolated	"$\"Cannot verify Windows directory case sensitivity at {path}\""	Invariant native Windows storage failure detail.
 src/SharpMarker.Config/Storage/WindowsStorage.cs	WindowsStorage	interpolated	"$\"{ExtendedPrefix}{full}\""	Windows local path with the extended prefix added.
@@ -2492,7 +2491,6 @@ src/SharpMarker.Platform.Mac/MacRecognitionLanguages.cs	MacRecognitionLanguages	
 src/SharpMarker.Platform.Mac/MacRecognitionLanguages.cs	MacRecognitionLanguages	literal	"zh-Hans"	Vision recognition language identifier passed to VNRecognizeTextRequest; Apple's spelling, matched against supportedRecognitionLanguages.
 src/SharpMarker.Platform.Mac/MacRecognitionLanguages.cs	MacRecognitionLanguages	literal	"zh-Hant"	Vision recognition language identifier passed to VNRecognizeTextRequest; Apple's spelling, matched against supportedRecognitionLanguages.
 src/SharpMarker.Platform.Mac/MacRecordingFinalization.cs	MacRecordingFinalization	literal	"The recording stream did not report its start; stopping without it."	Invariant stderr diagnostic when a recording stream's start never answered; the stop goes on and nothing on screen is composed from it.
-src/SharpMarker.Platform.Mac/MacScreenCapture.cs	MacCaptureSupport	literal	"macos14.0"	SupportedOSPlatform attribute platform name for the ScreenCaptureKit minimum.
 src/SharpMarker.Platform.Mac/MacScreenCaptureBackend.Block.cs	BlockMetadata	literal	"_NSConcreteStackBlock"	Apple framework exported symbol name resolved with dlsym or used as a CFDictionary key.
 src/SharpMarker.Platform.Mac/MacScreenCaptureBackend.Catalog.cs	MacScreenCaptureBackend	literal	"NSString"	Objective-C runtime class, selector, protocol or method type encoding sent through objc_msgSend.
 src/SharpMarker.Platform.Mac/MacScreenCaptureBackend.Catalog.cs	MacScreenCaptureBackend	literal	"NSWorkspace"	Objective-C runtime class, selector, protocol or method type encoding sent through objc_msgSend.

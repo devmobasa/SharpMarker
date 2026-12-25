@@ -1,10 +1,8 @@
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 
 namespace SharpMarker.App.Windows;
 
 /// <summary>The Win32 calls the proof makes, with the constants from the Windows SDK headers (winuser.h, wtsapi32.h).</summary>
-[SupportedOSPlatform( "windows" )]
 internal static unsafe partial class NativeMethods
 {
     // Extended window styles (winuser.h).

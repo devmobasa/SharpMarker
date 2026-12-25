@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO.Pipes;
-using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
@@ -16,7 +15,6 @@ internal enum PreviewActivation : byte
     OpenSettings = 2
 }
 
-[SupportedOSPlatform( "windows" )]
 internal readonly record struct PreviewInstanceScope( string LeasePath, string PipeName, uint SessionId )
 {
     internal static PreviewInstanceScope ForProfile( string profile )
@@ -38,7 +36,6 @@ internal readonly record struct PreviewInstanceScope( string LeasePath, string P
 }
 
 /// <summary>Own one admitted profile and serve its activation requests in the current Windows session.</summary>
-[SupportedOSPlatform( "windows" )]
 internal sealed class WindowsPreviewInstance( IDisposable lease, PreviewInstanceScope scope, Func<NamedPipeServerStream>? listen = null ) : IDisposable
 {
     private readonly CancellationTokenSource _shutdown = new( );

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Avalonia.Threading;
 
 namespace SharpMarker.App.Windows;
@@ -9,7 +8,6 @@ namespace SharpMarker.App.Windows;
 /// A hidden top-level window on the UI thread that receives hotkeys, session changes and power broadcasts. Broadcasts reach only
 /// top-level windows, so this is not a message-only window. Avalonia's message loop on the same thread dispatches its messages.
 /// </summary>
-[SupportedOSPlatform( "windows" )]
 internal sealed unsafe class MessageWindow : IDisposable
 {
     private GCHandle _self;

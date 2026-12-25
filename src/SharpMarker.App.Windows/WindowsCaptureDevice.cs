@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using SharpMarker.Domain;
 using Windows.Graphics.DirectX.Direct3D11;
 using WinRT;
@@ -7,7 +6,6 @@ using WinRT;
 namespace SharpMarker.App.Windows;
 
 /// <summary>D3D11 resource ownership for one capture on a worker thread.</summary>
-[SupportedOSPlatform( "windows10.0.19041" )]
 internal sealed unsafe class WindowsCaptureDevice : IDisposable
 {
     private readonly ComReference _device;
@@ -249,7 +247,6 @@ internal sealed unsafe class WindowsCaptureDevice : IDisposable
     }
 }
 
-[SupportedOSPlatform( "windows" )]
 internal sealed class ComReference( nint handle ) : IDisposable
 {
     internal nint Handle { get; private set; } = handle;

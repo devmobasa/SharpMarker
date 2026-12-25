@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Controls;
 using SharpMarker.Desktop;
@@ -14,7 +13,6 @@ namespace SharpMarker.App.Windows;
 /// only WS_EX_TRANSPARENT and WS_EX_NOACTIVATE to the drawing window (TransparentOnly, which Win32 does not document as click-through
 /// for other processes and which the proof checks).
 /// </summary>
-[SupportedOSPlatform( "windows" )]
 internal sealed class WindowsDisplays( Func<Window?> owner, ProofPassthrough passthrough, Func<SKBitmap?> frame, Func<bool> enginePassesThrough,
     Action<string> invalidRun, bool twoWayF6 = false ) : IPreviewDisplays, IDisposable
 {

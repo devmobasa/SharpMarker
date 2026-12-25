@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Avalonia;
 using SkiaSharp;
 
@@ -11,7 +10,6 @@ namespace SharpMarker.App.Windows;
 /// Avalonia's windows use CS_OWNDC, which Win32 does not allow with WS_EX_LAYERED, so the drawing window itself cannot be layered.
 /// Its pixels are the session's premultiplied BGRA target, copied into a DIB and handed to UpdateLayeredWindow.
 /// </summary>
-[SupportedOSPlatform( "windows" )]
 internal sealed unsafe class LayeredInkWindow : IDisposable
 {
     private nint _context;

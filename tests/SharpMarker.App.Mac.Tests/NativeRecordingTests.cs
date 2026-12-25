@@ -1,11 +1,12 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.App.Mac.Tests;
 
-[SupportedOSPlatform( "macos14.0" )]
+[SupportedOSPlatform( OsPlatformNames.MacOsCaptureMinimum )]
 
 public sealed partial class NativeRecordingTests
 {

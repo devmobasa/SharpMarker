@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Avalonia;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
@@ -45,7 +44,6 @@ internal static class Program
         return Run( options );
     }
 
-    [SupportedOSPlatform( "windows10.0.19041" )]
     private static int Run( ProofOptions options )
     {
         try
@@ -74,7 +72,6 @@ internal static class Program
         }
     }
 
-    [SupportedOSPlatform( "windows10.0.19041" )]
     private static int RunOwner( ProofOptions options, bool profileAvailable, WindowsPreviewInstance? instance )
     {
         using var log = profileAvailable

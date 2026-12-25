@@ -1,4 +1,3 @@
-using System.Runtime.Versioning;
 using SharpMarker.Desktop;
 using SharpMarker.Interaction.Operations;
 using Windows.Storage.Streams;
@@ -11,7 +10,6 @@ internal readonly record struct WindowsVideoClipResult( int Frames, long Skipped
 /// A finite capture-to-encoder proof. The whole clip fits a fixed CPU memory budget and is encoded only after acquisition completes.
 /// The caller owns the scratch stream and its disposal. There is no file publication here.
 /// </summary>
-[SupportedOSPlatform( "windows10.0.19041" )]
 internal static class WindowsVideoClip
 {
     internal static async Task<WindowsVideoClipResult> EncodeAsync( IWindowsDisplayFrameSource source, PreviewDisplayCaptureTarget target,

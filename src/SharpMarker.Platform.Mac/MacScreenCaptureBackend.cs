@@ -4,7 +4,7 @@ using SharpMarker.Foundation;
 namespace SharpMarker.Platform.Mac;
 
 /// <summary>Public ScreenCaptureKit screenshot API. Native objects live only in the callback that borrows them.</summary>
-[SupportedOSPlatform( "macos14.0" )]
+[SupportedOSPlatform( OsPlatformNames.MacOsCaptureMinimum )]
 public sealed partial class MacScreenCaptureBackend : IMacCaptureBackend
 {
     public bool HasAccess( ) => Preflight( );

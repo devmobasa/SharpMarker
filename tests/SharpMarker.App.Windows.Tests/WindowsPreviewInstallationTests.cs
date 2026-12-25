@@ -1,5 +1,4 @@
 using System.Reflection.PortableExecutable;
-using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using SharpMarker.Config.Storage;
@@ -7,7 +6,6 @@ using SharpMarker.WindowsLauncher;
 
 namespace SharpMarker.App.Windows.Tests;
 
-[SupportedOSPlatform( "windows" )]
 public sealed class WindowsPreviewInstallationTests
 {
     [Fact]
