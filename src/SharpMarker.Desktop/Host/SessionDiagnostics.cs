@@ -3,33 +3,48 @@ using SharpMarker.Interaction;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed class SessionDiagnostics
 {
+    private readonly PreviewSession _session;
+
+    private readonly TimeProvider _time;
+
+    private CancellationTokenSource? _debugCopy;
+
+    internal SessionDiagnostics( PreviewSession session, TimeProvider time )
+    {
+        ArgumentNullException.ThrowIfNull( session );
+        ArgumentNullException.ThrowIfNull( time );
+
+        _session = session;
+        _time = time;
+    }
+
     internal Func<string>? DiagnosticsRequested { get; set; }
 
     internal Func<string, CancellationToken, Task>? DebugTextRequested { get; set; }
 
-    internal event Action<string>? HostNoticeChanged;
-
     internal Task DebugInfoWork { get; private set; } = Task.CompletedTask;
 
-    private CancellationTokenSource? _debugCopy;
+    private PreviewSessionLinks Links => _session.Links;
 
-    private void StartCopyDebugInfo( )
+    private float Scale => _session.Scale;
+
+    internal void StartCopyDebugInfo( )
     {
-        if ( !CanRestoreOperations )
+        if ( !_session.CanRestoreOperations )
         {
             return;
         }
 
         if ( _debugCopy is not null )
         {
-            TellHostNotice( Controller.UiText.AppNotices.DebugInfoAlreadyCollecting );
+            _session.TellHostNotice( _session.Controller.UiText.AppNotices.DebugInfoAlreadyCollecting );
 
             return;
         }
 
-        var controller = Controller;
+        var controller = _session.Controller;
         var source = new CancellationTokenSource( );
         _debugCopy = source;
         DebugInfoWork = CopyDebugInfoAsync( controller, source );
@@ -41,7 +56,7 @@ internal sealed partial class PreviewSession
         var stop = source.Token;
         try
         {
-            TellHostNotice( notices.DebugInfoCollecting );
+            _session.TellHostNotice( notices.DebugInfoCollecting );
             if ( !IsDebugCopyCurrent( controller, source ) )
             {
                 return;
@@ -60,7 +75,7 @@ internal sealed partial class PreviewSession
 
             if ( IsDebugCopyCurrent( controller, source ) )
             {
-                TellHostNotice( notices.DebugInfoCopied );
+                _session.TellHostNotice( notices.DebugInfoCopied );
             }
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
@@ -68,7 +83,7 @@ internal sealed partial class PreviewSession
             if ( IsDebugCopyCurrent( controller, source ) )
             {
                 Links.Failures.Report( PreviewFailureNames.DebugInfo, error );
-                TellHostNotice( error is PreviewClipboardException clipboard
+                _session.TellHostNotice( error is PreviewClipboardException clipboard
                     ? new FixedWorkerNotice( clipboard.Notice ).Format( controller.UiText )
                     : notices.DebugInfoNotCopied );
             }
@@ -95,7 +110,7 @@ internal sealed partial class PreviewSession
             $"Avalonia: {avalonia}",
             $"Render scale: {Scale}",
             context,
-            ScreenCapture is not null || HasDisplayCapture ? "Desktop acquisition: available" : "Desktop acquisition: unavailable",
+            _session.ScreenCapture is not null || _session.HasDisplayCapture ? "Desktop acquisition: available" : "Desktop acquisition: unavailable",
             DescribeCapturePermission( ),
             DescribeScreenRecording( ),
             $"Recent failures: {Links.Failures.DescribeRecent( )}",
@@ -107,15 +122,15 @@ internal sealed partial class PreviewSession
 
     private string DescribeCapturePermission( )
     {
-        if ( ScreenCapture is null )
+        if ( _session.ScreenCapture is null )
         {
             return "Screen Recording permission: unknown";
         }
 
-        return ScreenCapture.HasAccess ? "Screen Recording permission: granted" : "Screen Recording permission: not granted";
+        return _session.ScreenCapture.HasAccess ? "Screen Recording permission: granted" : "Screen Recording permission: not granted";
     }
 
-    private string DescribeScreenRecording( ) => Controller.State.Recording switch
+    private string DescribeScreenRecording( ) => _session.Controller.State.Recording switch
     {
         RecordingPhase.Ready => "Screen recording: ready",
         RecordingPhase.Starting => "Screen recording: starting",
@@ -125,20 +140,15 @@ internal sealed partial class PreviewSession
     };
 
     private bool IsDebugCopyCurrent( InteractionController controller, CancellationTokenSource source ) =>
-        CanRestoreOperations && ReferenceEquals( controller, Controller ) && ReferenceEquals( _debugCopy, source ) && !source.IsCancellationRequested;
+        _session.CanRestoreOperations &&
+        ReferenceEquals( controller, _session.Controller ) &&
+        ReferenceEquals( _debugCopy, source ) &&
+        !source.IsCancellationRequested;
 
-    private void CancelDebugInfo( )
+    internal void Cancel( )
     {
         _debugCopy?.Cancel( );
         _debugCopy = null;
-    }
-
-    internal void TellHostNotice( string text )
-    {
-        Notice = text;
-        Controller.Tell( text );
-        HostNoticeChanged?.Invoke( text );
-        NotifyOperationChanged( );
     }
 }
 

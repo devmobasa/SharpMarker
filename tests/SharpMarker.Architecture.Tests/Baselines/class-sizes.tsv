@@ -3,7 +3,7 @@ src/SharpMarker.App:SharpMarker.App.DesktopIntegration	1400	34
 src/SharpMarker.App:SharpMarker.App.ShowingLifecycle	1500	31
 src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2000	56
 src/SharpMarker.Configurator:SharpMarker.Configurator.KeybindingRow	650	36
-src/SharpMarker.Desktop:SharpMarker.Desktop.PreviewSession	2750	78
+src/SharpMarker.Desktop:SharpMarker.Desktop.PreviewSession	2650	73
 src/SharpMarker.Interaction:SharpMarker.Interaction.Boards.BoardsPanelSurface	1450	38
 src/SharpMarker.Interaction:SharpMarker.Interaction.Chrome.ToolbarPopupSurface	1750	28
 src/SharpMarker.Interaction:SharpMarker.Interaction.Menus.CommandPanelSurface	1800	41

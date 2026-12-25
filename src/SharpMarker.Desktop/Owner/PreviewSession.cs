@@ -34,6 +34,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly PreviewSessionLinks Links;
 
+    internal readonly SessionDiagnostics Diagnostics;
+
     private bool _applying;
 
     private bool _disposed;
@@ -50,6 +52,7 @@ internal sealed partial class PreviewSession : IDisposable
         var memoryClipboard = new PreviewMemoryClipboard( );
         _imageClipboard = services?.ImageClipboard ?? memoryClipboard;
         Links = new( this, services?.Launcher ?? new PreviewLauncher( ), services?.LogFolder, services?.Failures ?? new( ) );
+        Diagnostics = new( this, _time );
         Exports = new( _imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile, failures: Links.Failures );
         ScreenCapture = services?.ScreenCapture;
         ScreenRecording = services?.ScreenRecording;
@@ -115,7 +118,7 @@ internal sealed partial class PreviewSession : IDisposable
         _replacing = true;
         try
         {
-            CancelDebugInfo( );
+            Diagnostics.Cancel( );
             CancelInput( );
             _operations.CancelAll( );
             _ = ShutdownRecordingAsync( );
@@ -272,7 +275,7 @@ internal sealed partial class PreviewSession : IDisposable
 
         _disposed = true;
         Profile.StopFollowingPlatformLanguage( );
-        CancelDebugInfo( );
+        Diagnostics.Cancel( );
         Links.Dispose( );
         _operations.Dispose( );
         _ = ShutdownRecordingAsync( );

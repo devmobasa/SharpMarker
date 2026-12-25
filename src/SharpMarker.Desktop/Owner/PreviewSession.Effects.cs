@@ -10,7 +10,41 @@ internal sealed partial class PreviewSession
 
     internal event Action? RecoveryDismissRequested;
 
+    internal event Action<string>? HostNoticeChanged;
+
     private int _recoveryNoticeCount;
+
+    internal Func<string>? DiagnosticsRequested
+    {
+        get => Diagnostics.DiagnosticsRequested;
+        set => Diagnostics.DiagnosticsRequested = value;
+    }
+
+    internal Func<string, CancellationToken, Task>? DebugTextRequested
+    {
+        get => Diagnostics.DebugTextRequested;
+        set => Diagnostics.DebugTextRequested = value;
+    }
+
+    internal Task DebugInfoWork => Diagnostics.DebugInfoWork;
+
+    internal string DescribeDebugInfo( ) => Diagnostics.DescribeDebugInfo( );
+
+    internal Func<OperationRequest, CancellationToken, Task<OperationCompletion>>? CompanionRequested
+    {
+        get => Links.CompanionRequested;
+        set => Links.CompanionRequested = value;
+    }
+
+    internal Task CompanionWork => Links.CompanionWork;
+
+    internal void TellHostNotice( string text )
+    {
+        Notice = text;
+        Controller.Tell( text );
+        HostNoticeChanged?.Invoke( text );
+        NotifyOperationChanged( );
+    }
 
     internal void ShowRecoveryNotices( int count )
     {
@@ -55,7 +89,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Companion:
-                CompanionWork = RunCompanionEffect( ( OperationRequest ) effect );
+                Links.RunCompanionEffect( ( OperationRequest ) effect );
 
                 break;
             case MacEffectHandler.Folder:
@@ -175,7 +209,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case CopyDebugInfo:
-                StartCopyDebugInfo( );
+                Diagnostics.StartCopyDebugInfo( );
 
                 break;
             case FocusOutput:
