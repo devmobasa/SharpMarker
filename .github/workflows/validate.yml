@@ -119,14 +119,14 @@ jobs:
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
         run: dotnet test tests/SharpMarker.App.Windows.Tests -c Release --filter 'Category!=WindowsKnownFailure' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
-      - name: Profile reload, recovery lease, companion launch and vector export files
+      - name: Profile reload, companion launch, legacy checkpoint import and vector export files
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~WindowsRecoveryLeaseTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
-      - name: Session start, recovery store and held session report
+        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~LegacyCheckpointImporterTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
+      - name: Session start, recovery codec, shutdown and held session report
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsRecoveryDiscardTests|FullyQualifiedName~WindowsRecoveryStoreTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
+        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~RecoveryCodecTests|FullyQualifiedName~RecoveryShutdownTests|FullyQualifiedName~SessionPersistenceNoticeTests|FullyQualifiedName~SessionSaverRegressionTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
       - name: Services run log
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout

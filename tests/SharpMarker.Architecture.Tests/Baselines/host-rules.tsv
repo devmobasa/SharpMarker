@@ -87,7 +87,6 @@ src/SharpMarker.Desktop/Panel/PreviewPanel.Companion.cs	waits on the system cloc
 src/SharpMarker.Desktop/Panel/PreviewPanel.Files.cs	reads System.DateTimeOffset.Now	1
 src/SharpMarker.Desktop/Panel/PreviewPanel.cs	reads System.TimeProvider.System	1
 src/SharpMarker.Desktop/Capture/PreviewPermissionHelper.cs	uses System.Diagnostics.Process	2
-src/SharpMarker.Desktop/Sessions/PreviewRecovery.cs	waits on the system clock with DispatcherTimer.RunOnce	1
 src/SharpMarker.Desktop/Sessions/PreviewRecoveryCodec.cs	reads System.DateTimeOffset.UtcNow	1
 src/SharpMarker.Desktop/Capture/SessionCapture.Sampling.cs	uses SkiaSharp.SKBitmap	6
 src/SharpMarker.Desktop/Capture/SessionCapture.Sampling.cs	uses SkiaSharp.SKColor	2

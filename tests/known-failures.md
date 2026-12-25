@@ -33,7 +33,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
 | Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
-| Desktop | RecoveryPanelTests | SaveSessionKeepsAReopenedNamedDrawingOnScreenAndRefusesItWhileBusy | Assert.Equal() Failure: Values differ |
 | Rendering | AntialiasingTests | (whole class) | Assert.Equal() Failure: Collections differ |
 | Rendering | DocumentSvgTests | TextIsOutlinedSoAFileNeedsNoFont | Assert.NotEmpty() Failure: Collection was empty |
 | Rendering | ListGlyphRenderingTests | PngPdfAndSvgExportEachSymbolUsingCoveredGlyphs | Assert.InRange() Failure: Value not in range |
