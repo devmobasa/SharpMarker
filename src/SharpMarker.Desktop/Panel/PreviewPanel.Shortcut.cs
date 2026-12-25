@@ -10,7 +10,7 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
     /// <summary>The global drawing shortcuts, their saved settings and the hold a held shortcut keeps.</summary>
     internal PreviewShortcuts Shortcuts { get; }
 
-    internal string ShortcutStatus => _shortcutStatus.Text ?? string.Empty;
+    internal string ShortcutStatus => _shortcutControls.StatusText;
 
     internal string ReturnToDrawInstruction
     {
@@ -129,16 +129,16 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
 
     void IPreviewShortcutsHost.ReportStatus( string message ) => _status.Set( message );
 
-    void IPreviewShortcutsHost.ShowShortcutStatus( string message ) => _shortcutStatus.Text = message;
+    void IPreviewShortcutsHost.ShowShortcutStatus( string message ) => _shortcutControls.ShowStatus( message );
 
     void IPreviewShortcutsHost.ReportShortcutStatus( string message )
     {
-        _shortcutStatus.Text = message;
+        _shortcutControls.ShowStatus( message );
         Console.WriteLine( message );
         StateChanged?.Invoke( );
     }
 
-    void IPreviewShortcutsHost.ShowChoice( PreviewShortcutAction action, string text ) => _shortcutChoices[action].Text = text;
+    void IPreviewShortcutsHost.ShowChoice( PreviewShortcutAction action, string text ) => _shortcutControls.ShowChoice( action, text );
 
     void IPreviewShortcutsHost.RefreshPassthroughNotice( ) => RefreshPassthroughNotice( );
 }

@@ -32,7 +32,9 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private readonly FrameMetricsText _metrics = new( );
 
-    private readonly TextBlock _shortcutStatus = new( ) { TextWrapping = TextWrapping.Wrap };
+    private readonly PanelChoosers _choosers;
+
+    private readonly ShortcutControls _shortcutControls;
 
     private readonly ComboBox _displays = new( ) { HorizontalAlignment = HorizontalAlignment.Stretch };
 
@@ -65,7 +67,6 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _canvas = new( _session, services?.Clipboard, _composition ) { Focusable = true };
         _profile = new( _session, _canvas, _gate, _status, StateDirectory, CurrentRecoveryStart, InitializeRecoveryAsync );
         _profile.Applied += ApplyLoadedProfile;
-        _profile.ConfigChanged += RefreshLocalShortcut;
         _lifecycle = new( services?.Lifecycle, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
         _recovery = new( this, _session, _lifecycle, _profile.SettingsSaves, options.ProfileAvailable, options.WindowedSample,
             options.RevealRecoveredInk, _readinessTime );
@@ -74,6 +75,9 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _canvas.InputCancellationRequested += LoseFocus;
         _overlay = CreateOverlay( );
         _foregroundReturn = new( this, options.Windowed ? null : services?.TemporaryF6, _overlay, _displayHost, _lifecycle, options.Windowed );
+        _choosers = new( this, _session, _dialogs, _gate, _displayHost, ( ) => _screen, SuppressCaptureControls, ShowControls, SetDialogMode );
+        _shortcutControls = new( Shortcuts, _session, _foregroundReturn );
+        _profile.ConfigChanged += _shortcutControls.RefreshLocalShortcut;
 
         ConnectSession( );
         ConnectWindowEvents( );
@@ -154,7 +158,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
     private void ApplyLoadedProfile( PreviewPreferences preferences )
     {
         _autosave.Observe( );
-        RefreshLocalShortcut( );
+        _shortcutControls.RefreshLocalShortcut( );
         if ( _displaySelection.Prefer( preferences.Authored.Overlay.PreferredOutput ) )
         {
             RefreshDisplays( resetSelection: true );
@@ -198,8 +202,8 @@ internal sealed partial class PreviewPanel : Window, IDisposable
                 : "US keyboard layout • ⌘ chords act as Ctrl • Escape twice hides • Save drawing keeps editable ink",
             TextWrapping = TextWrapping.Wrap
         } );
-        content.Children.Add( _shortcutStatus );
-        content.Children.Add( ShortcutControls( ) );
+        content.Children.Add( _shortcutControls.Status );
+        content.Children.Add( _shortcutControls.Build( ) );
         content.Children.Add( _displays );
         ConfigureDisplayChoices( );
         content.Children.Add( Row( ("Draw", ( ) => ShowOverlay( true )), ("Pass through", ( ) => ShowOverlay( false )),

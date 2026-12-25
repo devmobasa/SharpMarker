@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using SharpMarker.Interaction;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop;
 
@@ -51,7 +53,7 @@ internal sealed partial class PreviewPanel
         _session.DisplayCaptureTargetRequested = ReadDisplayCaptureTarget;
         _session.DisplayRegionVisibleRequested = ( ) => !_windowed && _overlay.IsVisible && _lifecycle.CanShow;
         _session.DisplayRegionAlignmentRequested = target => !_windowed && _displayHost.IsValid( _overlay, target.Display, windowed: false );
-        _session.RecordingDisplayRequested = ChooseRecordingDisplayAsync;
+        _session.RecordingDisplayRequested = _choosers.ChooseRecordingDisplayAsync;
         _session.SampleLocationRequested = SampleLocation;
         if ( _profileAvailable )
         {
@@ -59,9 +61,9 @@ internal sealed partial class PreviewPanel
             _session.ReloadImageRequested = PrepareImageReload;
         }
 
-        _session.ImageFileRequested = ChooseImageFileAsync;
-        _session.PdfFileRequested = ChoosePdfFileAsync;
-        _session.VectorFileRequested = ChooseVectorFileAsync;
+        _session.ImageFileRequested = _choosers.ChooseImageFileAsync;
+        _session.PdfFileRequested = _choosers.ChoosePdfFileAsync;
+        _session.VectorFileRequested = _choosers.ChooseVectorFileAsync;
         _session.CompanionRequested = OpenCompanionAsync;
         _session.DiagnosticsRequested = DescribeDiagnostics;
         _session.RecoveryDismissRequested += _recovery.DismissNotices;
@@ -87,6 +89,14 @@ internal sealed partial class PreviewPanel
         Deactivated += ( _, _ ) => DeactivateControls( );
         _lifecycle.WatchApplication( this, _overlay, _session.Links );
         Closing += ( _, args ) => CloseControls( args );
+    }
+
+    private Func<CancellationToken, OperationCompletion> PrepareImageReload( LoadImage request )
+    {
+        var policy = SessionStorePolicy.From( _session.Controller.State.Config );
+
+        // Retry missing images at the drawing's source even before the first explicit save after recovery.
+        return SessionFiles.PrepareImageReload( request, _session.Snapshot, policy, _drawingPath );
     }
 
     private void CloseControls( WindowClosingEventArgs args )
