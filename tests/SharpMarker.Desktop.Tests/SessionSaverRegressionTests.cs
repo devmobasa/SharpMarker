@@ -59,6 +59,13 @@ public sealed class SessionSaverRegressionTests
                 Assert.True( bytes.Value.Length > 0 );
             }
 
+            if ( OperatingSystem.IsWindows( ) )
+            {
+                time.Advance( 120_000 );
+                Assert.False( panel.CheckSessionAutosave( ) );
+                session.AddTestScene( );
+            }
+
             time.Advance( 120_000 );
             Assert.True( panel.CheckSessionAutosave( ) );
             await PreviewTestDispatcher.RunAsync( TimeSpan.FromSeconds( 5 ), ( ) => File.Exists( defaultPath ) && panel.SessionWork.IsCompleted );
