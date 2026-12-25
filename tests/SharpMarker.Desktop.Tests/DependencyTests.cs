@@ -95,7 +95,8 @@ public sealed class DependencyTests
             ["SharpMarker.Services"] = ["TokenNames"],
             ["SharpMarker.Services.Persistence"] =
             [
-                "SessionCodec", "LoadResult", "StoredSession", "LoadError", "HistoryWarning", "SessionStore", "SessionStorePolicy", "AutosaveDeadline",
+                "SessionCodec", "LoadResult", "StoredSession", "LoadError", "HistoryWarning", "OpenedBackup",
+                "SessionStore", "SessionStorePolicy", "AutosaveDeadline",
                 "SessionOperations", "SessionOperationResult", "SessionOperationError", "ActiveSession", "RetainedAsset",
                 "SessionCatalogue", "CatalogueResult", "CatalogueEntry", "RecentSession", "SaveResult", "SaveError",
                 "SessionInspection", "SessionClearing", "SessionClearResult", "SavedSessionState", "RecoverySessions",
