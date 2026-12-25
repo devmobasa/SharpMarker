@@ -172,11 +172,16 @@ public sealed class DisplayReliabilityTests
             Assert.False( session.Controller.Router.AcceptsText );
             Assert.False( panel.IsDrawing );
             Assert.Equal( passThrough, panel.IsInkVisible );
-            Assert.True( await panel.FlushRecoveryAsync( ) );
-            var recovered = PreviewRecoveryCodec.Decode( File.ReadAllBytes( directory.File( "recovery.json" ) ) );
-            var text = Assert.Single( recovered.Drawing.Document.Active.Shapes.OfType<TextShape>( ) );
+            panel.CloseForSystemShutdown( );
+            var defaultPath = AppPaths.ForProfile( directory.Root ).DefaultSession;
+            using var store = new SharpMarker.Services.Persistence.SessionStore( defaultPath );
+            var loaded = store.Load( allowMissingImages: true );
+            using var stored = loaded.Value;
+            Assert.True( loaded.Success );
+            Assert.NotNull( stored );
+            var text = Assert.Single( stored.Session.Document.Active.Shapes.OfType<TextShape>( ) );
             Assert.Equal( "Keep this text", text.Text );
-            Assert.True( recovered.HasChanges );
+            Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile ) ) );
         }
         finally
         {

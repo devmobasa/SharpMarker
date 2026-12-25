@@ -28,16 +28,7 @@ public sealed class ToolbarRecoveryTests
         await panel.SettingsSaved;
         Assert.False( session.HasChanges );
         Assert.True( File.Exists( directory.File( "ui.json" ) ) );
-        Assert.True( await panel.FlushRecoveryAsync( ) );
-        var checkpoint = directory.File( "recovery.json" );
-        if ( OperatingSystem.IsWindows( ) )
-        {
-            Assert.False( File.Exists( checkpoint ) );
-        }
-        else
-        {
-            Assert.DoesNotContain( "\"toolbar\"", File.ReadAllText( checkpoint ) );
-        }
+        Assert.False( File.Exists( directory.File( "recovery.json" ) ) );
 
         await panel.CloseRecoveryAsync( );
         panel.Dispose( );

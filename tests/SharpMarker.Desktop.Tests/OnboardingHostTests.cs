@@ -10,13 +10,11 @@ namespace SharpMarker.Desktop.Tests;
 
 public sealed class OnboardingHostTests
 {
-    [AvaloniaTheory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public async Task ReopeningAfterLeavingMidPracticeKeepsOriginalInkAndHistory( bool quit )
+    [AvaloniaFact]
+    public async Task ReopeningAfterLeavingMidPracticeKeepsOriginalInkAndHistory( )
     {
         using var directory = new PreviewTemporaryDirectory( );
-        var (ink, redone) = await LeavePracticeAsync( directory, quit );
+        var (ink, redone) = await LeavePracticeAsync( directory );
         using var session = new PreviewSession( );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
         PreviewTestSteps.ShowPanel( panel );
@@ -40,21 +38,16 @@ public sealed class OnboardingHostTests
         await panel.CloseRecoveryAsync( );
     }
 
-    private static async Task<(ImmutableArray<Shape> Ink, ImmutableArray<Shape> Redone)> LeavePracticeAsync( PreviewTemporaryDirectory directory, bool quit )
+    private static async Task<(ImmutableArray<Shape> Ink, ImmutableArray<Shape> Redone)> LeavePracticeAsync( PreviewTemporaryDirectory directory )
     {
-        var savePath = directory.File( "saved.wayscriber" );
-        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = savePath };
         var quits = 0;
         using var session = new PreviewSession( );
-        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, null, directory.File( "settings.json" ), windowedSample: false );
         PreviewTestSteps.ShowPanel( panel );
         await panel.InitializeRecoveryAsync( );
-        session.AddTestScene( );
-        await panel.SaveDrawingAsync( );
-        var saved = Assert.Single( SavedDrawings.Load( savePath ).Document.Active.Shapes );
-
         panel.ToggleDrawing( );
         EditingTestHost.Pump( );
+        session.AddTestScene( );
         session.AddTestScene( );
         var ink = session.Snapshot.Document.Active.Shapes;
         session.AddTestScene( );
@@ -74,19 +67,9 @@ public sealed class OnboardingHostTests
         Assert.NotNull( session.Controller.DrawingBeforeTour );
         Assert.Equal( sample + 1, session.Controller.State.Scene.Shapes.Length );
 
-        if ( quit )
-        {
-            await panel.RequestQuitAsync( );
-        }
-        else
-        {
-            // End with a completed checkpoint and release the store without running Quit.
-            Assert.True( await panel.FlushRecoveryAsync( ) );
-            Assert.Equal( saved, Assert.Single( SavedDrawings.Load( savePath ).Document.Active.Shapes ) );
-        }
-
+        await panel.RequestQuitAsync( );
         await panel.CloseRecoveryAsync( );
-        Assert.Equal( quit ? 1 : 0, quits );
+        Assert.Equal( 1, quits );
         panel.Dispose( );
         panel.Close( );
 

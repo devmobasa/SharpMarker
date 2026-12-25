@@ -88,13 +88,12 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     internal StoredSession Capture( Session snapshot )
     {
-        var files = _host.SessionFiles;
-        if ( !files.IsRecoveredNamed && _persistence is { OwnedPath: not null } persistence )
+        if ( _persistence is { OwnedPath: not null } persistence )
         {
             return persistence.RetainSnapshot( snapshot );
         }
 
-        return files.Capture( snapshot );
+        return _host.SessionFiles.Capture( snapshot );
     }
 
     internal void SyncSettings( )
@@ -207,23 +206,6 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         _timer = null;
     }
 
-    internal void MarkAutosaved( Session snapshot )
-    {
-        StopTimer( );
-        if ( _disposed || _host.CurrentSessionFiles is not { } files )
-        {
-            return;
-        }
-
-        var path = files.ResolvedDefaultPath;
-        if ( path is null || files.IsRecoveredNamed )
-        {
-            return;
-        }
-
-        ReplacePersistence( SessionStore.ResolvePath( path ), snapshot, files.DefaultOwnershipFor( path ) );
-    }
-
     internal Task<SaveOutcome> SaveAsync( Session snapshot, bool explicitFile, bool force = false )
     {
         if ( _disposed || _host.Quitting || !_host.ProfileAvailable )
@@ -232,11 +214,6 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         }
 
         var files = _host.SessionFiles;
-        if ( files.IsRecoveredNamed )
-        {
-            return Task.FromResult( new SaveOutcome( Saved: false, Failure: null ) );
-        }
-
         EnsurePersistenceForSave( files );
         if ( _persistence is not { } persistence )
         {

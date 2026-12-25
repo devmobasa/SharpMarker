@@ -132,7 +132,7 @@ internal sealed partial class PreviewSessionSaver
     internal void FinishForShutdown( Session snapshot, TimeSpan timeout )
     {
         StopTimer( );
-        if ( _disposed || _persistence is not { } persistence || _host.CurrentSessionFiles is { IsRecoveredNamed: true } )
+        if ( _disposed )
         {
             return;
         }
@@ -141,6 +141,18 @@ internal sealed partial class PreviewSessionSaver
         {
             Drain( );
 
+            return;
+        }
+
+        if ( _persistence is null && _host.ProfileAvailable && _session.HasChanges &&
+             _host.CurrentSessionFiles is { ResolvedDefaultPath: not null } files &&
+             (!OperatingSystem.IsWindows( ) || files.DefaultReady) )
+        {
+            EnsurePersistenceForSave( files );
+        }
+
+        if ( _persistence is not { } persistence )
+        {
             return;
         }
 
@@ -189,7 +201,7 @@ internal sealed partial class PreviewSessionSaver
         }
 
         var files = _host.CurrentSessionFiles ?? _host.SessionFiles;
-        if ( files.IsRecoveredNamed || files.ResolvedDefaultPath is null && _persistence is null )
+        if ( files.ResolvedDefaultPath is null && _persistence is null )
         {
             return false;
         }

@@ -97,15 +97,17 @@ public sealed class SessionFeatureTests
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]
-    public async Task RestoreOnStartControlsWhetherRecoveryIsInstalled( bool restore )
+    public async Task RestoreOnStartControlsWhetherSavedDefaultIsOpened( bool restore )
     {
         using var directory = new PreviewTemporaryDirectory( );
         using var original = new PreviewSession( );
         original.AddTestScene( );
-        await using ( var recovery = PreviewRecoveryStore.Open( directory.Root ) )
+        var defaultPath = AppPaths.ForProfile( directory.Root ).DefaultSession;
+        using ( var store = new SessionStore( defaultPath ) )
         {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, original.Snapshot, null, true ) );
+            var saved = store.Save( original.Snapshot, 0 );
+            Assert.True( saved.Success );
+            saved.Value!.Dispose( );
         }
 
         var config = PreviewProfile.DefaultConfig;
@@ -115,32 +117,6 @@ public sealed class SessionFeatureTests
         await panel.InitializeRecoveryAsync( );
 
         Assert.Equal( restore ? 1 : 0, session.Snapshot.Document.Active.Shapes.Length );
-        await panel.CloseRecoveryAsync( );
-    }
-
-    [AvaloniaFact]
-    public async Task RestoreOffStillAllowsNewRecoveryToReplaceAHigherSavedRevision( )
-    {
-        using var directory = new PreviewTemporaryDirectory( );
-        await using ( var recovery = PreviewRecoveryStore.Open( directory.Root ) )
-        {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 42, SharpMarker.Domain.Session.Create( ), null, HasChanges: false ) );
-        }
-
-        var config = PreviewProfile.DefaultConfig;
-        new PreviewProfile( directory.Root ).PrepareConfig( config with { Session = config.Session with { RestoreOnStart = false } } )( );
-        var session = new PreviewSession( );
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );
-        await panel.InitializeRecoveryAsync( );
-        session.AddTestScene( );
-
-        await panel.FlushRecoveryAsync( );
-
-        var stored = PreviewRecoveryCodec.Decode( File.ReadAllBytes( directory.File( "recovery.json" ) ) );
-        Assert.True( stored.Revision > 42 );
-        Assert.Equal( session.Snapshot.Info.Id, stored.Drawing.Info.Id );
-        Assert.Single( stored.Drawing.Document.Active.Shapes );
         await panel.CloseRecoveryAsync( );
     }
 

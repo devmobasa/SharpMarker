@@ -66,8 +66,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _profile.Applied += ApplyLoadedProfile;
         _lifecycle = new( services?.Lifecycle, action => _overlay?.ApplyLifecycleTransition( action ),
             unavailable => _overlay?.LifecycleAvailabilityChanged( unavailable ), _canvas.DeactivateApplication );
-        _recovery = new( this, _session, _lifecycle, _profile.SettingsSaves, options.ProfileAvailable, options.WindowedSample,
-            options.RevealRecoveredInk, readinessTime );
+        _recovery = new( this, _session, _profile.SettingsSaves, options.ProfileAvailable, options.WindowedSample, readinessTime );
         Shortcuts = new( this, _session, settingsPath, services?.ShortcutRegister, readinessTime );
         var platform = new PreviewOverlayPlatform( this, displayHost, composition, readinessTime, options.Windowed ? null : services?.TemporaryF6,
             options.Windowed );
@@ -109,7 +108,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         Shortcuts.Dispose( );
         _session.HideRequested -= HideOverlay;
         _session.DrawingChanged -= UpdateDrawingStatus;
-        _session.DrawingChanged -= _recovery.Schedule;
+        _session.DrawingChanged -= _saver.Observe;
         _session.SettingsChanged -= _profile.SaveSettings;
         _session.SessionEffectRequested -= SessionEffect;
         _session.RecoveryDismissRequested -= _recovery.DismissNotices;

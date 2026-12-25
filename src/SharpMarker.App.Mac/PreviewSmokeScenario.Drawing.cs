@@ -140,27 +140,29 @@ internal sealed partial class PreviewSmokeScenario
     private async Task<MacSmokeEvent> Checkpoint( )
     {
         DrawAnnotations( );
-        _recovery = PreviewRecoveryStore.Open( _options.Profile );
-        _recovery.Load( );
-        using var retained = _files.Capture( Session.Snapshot );
-        await _recovery.SaveAsync( new( 1, Session.Snapshot, null, HasChanges: true ) { Retained = retained } );
+        var defaultPath = AppPaths.ForProfile( _options.Profile ).DefaultSession;
+        using var store = new SessionStore( defaultPath );
+        var saved = store.Save( Session.Snapshot, expectedRevision: 0 );
+        using var stored = saved.Value;
+        Require( saved.Success && stored is not null, "Session persistence checkpoint failed." );
         await File.WriteAllBytesAsync( Artifact( MacSmokeProtocol.RecoveryExpected ), Canonical( Session.Snapshot ) );
 
-        return Success( MacSmokeProtocol.RecoveryReady, "Unsaved ink durably checkpointed; waiting for tool-owned forced termination." );
+        return Success( MacSmokeProtocol.RecoveryReady, "Unsaved ink durably saved; waiting for tool-owned forced termination." );
     }
 
     private Task<MacSmokeEvent> Recover( )
     {
-        _recovery = PreviewRecoveryStore.Open( _options.Profile );
-        var loaded = _recovery.Load( );
-        var snapshot = loaded.Snapshot;
-        Require( snapshot is { HasChanges: true }, "Unsaved recovery checkpoint was not found." );
+        var defaultPath = AppPaths.ForProfile( _options.Profile ).DefaultSession;
+        using var store = new SessionStore( defaultPath );
+        var loaded = store.Load( allowMissingImages: true );
+        using var stored = loaded.Value;
+        Require( loaded.Success && stored is not null, "Saved session was not found." );
         var expected = File.ReadAllBytes( Artifact( MacSmokeProtocol.RecoveryExpected ) );
-        Require( expected.SequenceEqual( Canonical( snapshot!.Drawing ) ),
-            "Recovery changed unsaved drawing/history." );
-        Session.Restore( snapshot.Drawing, snapshot.HasChanges );
+        Require( expected.SequenceEqual( Canonical( stored!.Session ) ),
+            "Recovery changed saved drawing/history." );
+        Session.Restore( stored.Session );
 
-        return Task.FromResult( Success( MacSmokeProtocol.RecoveryRead, "Relaunch restored the exact unsaved ink and history after forced termination." ) );
+        return Task.FromResult( Success( MacSmokeProtocol.RecoveryRead, "Relaunch restored the exact saved ink and history after forced termination." ) );
     }
 
     private static byte[] Canonical( Session snapshot ) => SessionCodec.Encode( snapshot, 0, CanonicalAssets, DateTimeOffset.UnixEpoch );

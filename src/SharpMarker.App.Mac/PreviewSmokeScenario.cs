@@ -18,8 +18,6 @@ internal sealed partial class PreviewSmokeScenario : IAsyncDisposable
 
     private readonly bool _ownsSession;
 
-    private PreviewRecoveryStore? _recovery;
-
     private Task _settings = Task.CompletedTask;
 
     private readonly IPreviewTextRecognizer? _recognizer;
@@ -131,11 +129,6 @@ internal sealed partial class PreviewSmokeScenario : IAsyncDisposable
     public async ValueTask DisposeAsync( )
     {
         await _settings;
-        if ( _recovery is { } recovery )
-        {
-            await recovery.DisposeAsync( );
-        }
-
         _files.Dispose( );
         Session.RetainAssetsRequested = null;
         Session.SettingsChanged -= SaveSettings;

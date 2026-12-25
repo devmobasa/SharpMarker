@@ -69,7 +69,7 @@ public sealed class SessionStorageSafetyTests
         using var value = saved.Value;
         Assert.True( saved.Success );
         using var files = new PreviewSessionFiles( directory.Root );
-        files.RestoreAssets( value, drawing );
+        files.SyncActive( new( sourcePath, value! ), replacesDrawing: true );
         Directory.Delete( directory.File( "Source.assets" ), recursive: true );
         File.Delete( sourcePath );
         using var snapshot = files.Capture( drawing );

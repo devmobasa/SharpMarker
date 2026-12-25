@@ -1,11 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Media;
-using SharpMarker.Domain;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop;
 
-/// <summary>The panel's entry points to automatic recovery, and what <see cref="PreviewRecovery"/> asks of the panel.</summary>
+/// <summary>The panel's entry points to startup session opening, and what <see cref="PreviewRecovery"/> asks of the panel.</summary>
 internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 {
     private readonly PreviewRecovery _recovery;
@@ -14,11 +13,8 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     private string StateDirectory => _profile.StateDirectory;
 
-    /// <summary>Waits for a busy action, then reopens the last recovery copy and toolbar position. Only unsaved ink shows, in Pass through.</summary>
+    /// <summary>Waits for a busy action, migrates any legacy checkpoint, and opens the default session.</summary>
     internal Task InitializeRecoveryAsync( ) => _recovery.InitializeAsync( );
-
-    internal Task<bool> FlushRecoveryAsync( bool discardPrevious = false, bool discardCurrentDrawing = false ) =>
-        _recovery.FlushAsync( discardPrevious, discardCurrentDrawing );
 
     internal async Task CloseRecoveryAsync( bool forQuit = false )
     {
@@ -71,32 +67,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.RequestProfileReload( TimeSpan delay ) => _profile.RequestReload( delay );
 
-    async Task<Session> IPreviewRecoveryHost.ReadSavedDrawingAsync( string path )
-    {
-        await _saver.WaitForSaveAsync( );
-        await _sessionWriter.WaitAsync( );
-        try
-        {
-            var files = SessionFiles;
-            using var captured = _saver.Capture( _session.Snapshot );
-            var policy = SessionStorePolicy.From( _session.Controller.State.Config );
-            var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None,
-                sourceOwned: _saver.OwnsPath( files.ActivePath ) );
-            using var delivery = await Task.Run( work );
-            delivery.RequirePublished( );
-            AdoptDelivery( delivery, replacesDrawing: true );
-
-            return delivery.Result.Active!.Value.Session;
-        }
-        finally
-        {
-            _sessionWriter.Release( );
-        }
-    }
-
     void IPreviewRecoveryHost.HideOverlay( ) => HideOverlay( );
-
-    void IPreviewRecoveryHost.ShowRecoveredInk( ) => _overlay.ShowOverlay( drawing: false, automatic: true );
 
     void IPreviewRecoveryHost.UpdateDrawingStatus( ) => UpdateDrawingStatus( );
 
@@ -109,6 +80,4 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.ReportUnopenedSession( string path, SessionOperationResult result ) =>
         _saver.ShowUnopenedSession( path, result );
-
-    void IPreviewRecoveryHost.MarkSessionAutosaved( ) => _saver.MarkAutosaved( _session.Snapshot );
 }

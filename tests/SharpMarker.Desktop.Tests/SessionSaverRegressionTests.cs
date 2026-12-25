@@ -11,21 +11,14 @@ namespace SharpMarker.Desktop.Tests;
 /// <summary>Regression tests for shared session saving, recovery asset retention, failure feedback, and named-session ownership.</summary>
 public sealed class SessionSaverRegressionTests
 {
-    private static async Task CrashWithUntitledImageAsync( string settings )
+    private static async Task ShutdownWithUntitledImageAsync( string settings )
     {
         var time = new ReadinessTestTime( );
         using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: settings, windowedSample: false );
-        try
-        {
-            await panel.InitializeRecoveryAsync( );
-            ImageFeatureTests.ImportScene( session );
-            Assert.True( await panel.FlushRecoveryAsync( ) );
-        }
-        finally
-        {
-            await panel.CloseRecoveryAsync( );
-        }
+        await panel.InitializeRecoveryAsync( );
+        ImageFeatureTests.ImportScene( session );
+        await panel.RequestQuitAsync( );
     }
 
     private static (bool Success, int RetainedAssets, int MissingAssets) ReadStoredAssets( string path )
@@ -43,7 +36,7 @@ public sealed class SessionSaverRegressionTests
         using var directory = new PreviewTemporaryDirectory( );
         var settings = directory.File( "settings.json" );
         var defaultPath = directory.File( "default.wayscriber" );
-        await CrashWithUntitledImageAsync( settings );
+        await ShutdownWithUntitledImageAsync( settings );
 
         var time = new ReadinessTestTime( );
         using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
@@ -59,13 +52,7 @@ public sealed class SessionSaverRegressionTests
                 Assert.True( bytes.Value.Length > 0 );
             }
 
-            if ( OperatingSystem.IsWindows( ) )
-            {
-                time.Advance( 120_000 );
-                Assert.False( panel.CheckSessionAutosave( ) );
-                session.AddTestScene( );
-            }
-
+            session.AddTestScene( );
             time.Advance( 120_000 );
             Assert.True( panel.CheckSessionAutosave( ) );
             await PreviewTestDispatcher.RunAsync( TimeSpan.FromSeconds( 5 ), ( ) => File.Exists( defaultPath ) && panel.SessionWork.IsCompleted );
@@ -92,7 +79,7 @@ public sealed class SessionSaverRegressionTests
         using var directory = new PreviewTemporaryDirectory( );
         var settings = directory.File( "settings.json" );
         var named = directory.File( "Named.wayscriber" );
-        await CrashWithUntitledImageAsync( settings );
+        await ShutdownWithUntitledImageAsync( settings );
 
         var time = new ReadinessTestTime( );
         using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
@@ -117,25 +104,15 @@ public sealed class SessionSaverRegressionTests
     }
 
     [AvaloniaFact]
-    public async Task RecoveredUntitledImageSurvivesQuitWithSave( )
+    public async Task SavedUntitledImageSurvivesSilentQuit( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         var settings = directory.File( "settings.json" );
-        var named = directory.File( "Named.wayscriber" );
-        await CrashWithUntitledImageAsync( settings );
+        var defaultPath = directory.File( "default.wayscriber" );
+        await ShutdownWithUntitledImageAsync( settings );
 
-        var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
-        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = named, Decision = UnsavedDecision.Save };
-        var quits = 0;
-        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, settings, windowedSample: false );
-        await panel.InitializeRecoveryAsync( );
-
-        await panel.RequestQuitAsync( );
-
-        Assert.Equal( 1, quits );
-        Assert.True( File.Exists( named ) );
-        var stored = ReadStoredAssets( named );
+        Assert.True( File.Exists( defaultPath ) );
+        var stored = ReadStoredAssets( defaultPath );
         Assert.True( stored.Success );
         Assert.Equal( 1, stored.RetainedAssets );
         Assert.Equal( 0, stored.MissingAssets );
@@ -220,13 +197,9 @@ public sealed class SessionSaverRegressionTests
 
                 (( IPreviewShortcutsHost ) panel).ReportStatus( "ready" );
                 await panel.RequestQuitAsync( );
-                Assert.Equal( 0, quits );
-                Assert.Equal( firstFailure, panel.DisplayStatus );
+                Assert.Equal( 1, quits );
+                Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
             }
-
-            await panel.SaveDrawingAsync( );
-            Assert.Equal( session.Controller.UiText.HostFiles.DrawingSaved, panel.DisplayStatus );
-            Assert.False( session.HasChanges );
         }
         finally
         {

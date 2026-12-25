@@ -78,23 +78,11 @@ internal sealed partial class PreviewPanel
     private async Task QuitCoreAsync( )
     {
         _session.Apply( _session.Controller.PrepareShutdown( ) );
-
-        var decision = await ResolveUnsavedDrawingAsync( );
-        if ( decision == UnsavedDecision.Cancel || _gate.Quitting )
-        {
-            return;
-        }
-
         HideOverlay( );
 
         // Finish reserves up to half of the 2-second drain budget (1 s) for a recovery copy when the primary save does not land.
-        // Both Finish and the recovery checkpoint complete before CloseRecoveryAsync releases the recovery/default leases.
-        if ( decision != UnsavedDecision.Discard )
-        {
-            _saver.FinishForShutdown( _session.Controller.PersistenceSnapshot, TimeSpan.FromSeconds( RecoveryShutdownTiming.DrainSeconds ) );
-        }
-
-        await _recovery.RetainForQuitAsync( decision );
+        // Always complete Finish before releasing the session file lock.
+        _saver.FinishForShutdown( _session.Controller.PersistenceSnapshot, TimeSpan.FromSeconds( RecoveryShutdownTiming.DrainSeconds ) );
         if ( _gate.Quitting )
         {
             return;
@@ -165,7 +153,7 @@ internal sealed partial class PreviewPanel
             {
                 SetDialogMode( active: false );
                 UpdateDrawingStatus( );
-                _recovery.Schedule( );
+                _saver.Observe( );
             }
         }
     }
@@ -204,7 +192,6 @@ internal sealed partial class PreviewPanel
         }
 
         _status.Set( FilesText.DrawingSaved );
-        await FlushRecoveryAsync( );
 
         return true;
     }
@@ -249,7 +236,6 @@ internal sealed partial class PreviewPanel
         }
 
         _status.Set( FilesText.DrawingOpened );
-        await FlushRecoveryAsync( discardCurrentDrawing: decision == UnsavedDecision.Discard );
 
         return true;
     }

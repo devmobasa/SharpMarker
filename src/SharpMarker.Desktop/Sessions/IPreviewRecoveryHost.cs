@@ -42,20 +42,11 @@ internal interface IPreviewRecoveryHost
 
     void RequestProfileReload( TimeSpan delay );
 
-    /// <summary>Opens a saved drawing and adopts its file, as Open drawing does.</summary>
-    Task<Session> ReadSavedDrawingAsync( string path );
-
     void HideOverlay( );
-
-    /// <summary>Shows recovered ink in Pass through without a request; a refused Pass through keeps it hidden.</summary>
-    void ShowRecoveredInk( );
 
     void UpdateDrawingStatus( );
 
     void ScheduleSessionAutosave( );
-
-    /// <summary>Treats the current drawing as the last autosave, so a restored recovery copy is not saved again until it changes.</summary>
-    void MarkSessionAutosaved( );
 
     /// <summary>Adopts a startup session delivery into the shared persistence owner.</summary>
     void AdoptStartupDelivery( PreviewSessionFileDelivery delivery );

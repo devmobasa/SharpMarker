@@ -116,8 +116,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     private IDisposable? _ownership;
 
-    private bool _recoveredNamed;
-
     private string? _configuredDefaultPath;
 
     private IDisposable? _defaultOwnership;
@@ -156,11 +154,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     internal bool IsActiveSave( string? chosenPath, bool saveAs ) =>
         !saveAs &&
-        !IsRecoveredNamed &&
         (chosenPath is null || SessionStore.PathComparer.Equals( chosenPath, ActivePath ));
-
-    /// <summary>Whether the start reopened a named drawing that has not been saved since. Recovery checkpoints continue until an explicit save.</summary>
-    internal bool IsRecoveredNamed => _recoveredNamed;
 
     internal bool DefaultReady { get; private set; } = !deferredDefault;
 
@@ -243,7 +237,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         var next = new ActiveSession( active.Path, active.Value.Retain( ) );
         _active?.Value.Dispose( );
         _active = next;
-        _recoveredNamed = false;
         if ( replacesDrawing )
         {
             DrawingGeneration++;
@@ -271,25 +264,11 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
         _active?.Value.Dispose( );
         _active = next;
-        _recoveredNamed = false;
 
         if ( ReplacesDrawing( delivery.Action ) )
         {
             DrawingGeneration++;
         }
-    }
-
-    internal void RestoreAssets( StoredSession? stored, Session drawing, string? namedSource = null )
-    {
-        _active?.Value.Dispose( );
-        _ownership?.Dispose( );
-        _ownership = null;
-        var path = namedSource ?? DefaultPath;
-        var folder = Path.GetFileNameWithoutExtension( path ) + StorageNames.Assets;
-        _active = new( path, stored is null
-            ? new( drawing, 0, folder, DateTimeOffset.MinValue )
-            : stored with { Revision = 0, AssetsDir = deferredDefault || namedSource is not null ? folder : stored.AssetsDir } );
-        _recoveredNamed = namedSource is not null;
     }
 
     internal PreviewSessionFileDelivery Save( StoredSession snapshot, string destination, SessionStorePolicy policy, CancellationToken stop ) =>
@@ -308,7 +287,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             DefaultPath, !deferredDefault || _defaultOwnership is not null && (DefaultReady || startup), deferredDefault,
             pending?.Invoke( ) ?? ImmutableDictionary<AssetId, byte[]>.Empty )
         {
-            RecoveredNamed = _recoveredNamed,
             DamagedCopies = damagedCopies ?? DamagedSessionCopies.None
         };
 
@@ -441,10 +419,9 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         return RunAdditionalAction( operations, source, snapshot, action.Value, destination, initial, stop, canvas, fileSource.Assets );
     }
 
-    // A named checkpoint owns its retained bytes. An unrelated destination needs only its own lease.
     private static bool RequiresSource( FileSource source, SessionFileAction? action, bool sameFile ) =>
         sameFile || action is SessionFileAction.Rename or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies ||
-        !source.DeferredDefault && !source.RecoveredNamed;
+        !source.DeferredDefault;
 
     private static SessionOperationResult SaveCopy( SessionOperations operations, SessionStore? source, StoredSession snapshot, string destination,
         IReadOnlyDictionary<AssetId, byte[]> assets ) => source is null
@@ -463,8 +440,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
     private sealed record FileSource( string Path, bool Owned, bool SaveAs, string DefaultPath, bool DefaultReady,
         bool DeferredDefault, ImmutableDictionary<AssetId, byte[]> Assets )
     {
-        internal bool RecoveredNamed { get; init; }
-
         internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
     }
 }

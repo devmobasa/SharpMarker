@@ -103,58 +103,6 @@ public sealed class SessionVisibilityTests
     }
 
     [AvaloniaTheory]
-    [InlineData( Row.New )]
-    [InlineData( Row.Open )]
-    [InlineData( Row.Clear )]
-    [InlineData( Row.Home )]
-    public async Task RefusingACommandDuringRecoveredSaveKeepsDrawActive( Row row )
-    {
-        using var host = new DisplayTestHost( dialogs: new SessionFeatureTests.SessionDialogs( ) );
-        var path = host.Profile.File( "Original.wayscriber" );
-        await SessionLifetimeTests.CreateCheckpointAsync( host.Profile, path );
-        var original = File.ReadAllBytes( path );
-        var profile = AppPaths.ForProfile( host.ProfileDirectory );
-        new OnboardingStore( profile.Onboarding ).Load( existingProfile: true );
-
-        await host.Panel.InitializeRecoveryAsync( );
-        host.Draw( );
-        IPreviewRecoveryHost recovery = host.Panel;
-        Assert.True( recovery.SessionFiles.IsRecoveredNamed );
-        Assert.True( host.Panel.IsDrawing );
-
-        var hidden = false;
-        host.Panel.StateChanged += ( ) => hidden |= !host.Panel.IsInkVisible;
-        Task saving;
-        using ( var lease = NativeFiles.TryLock( path + PathNames.Lock ) )
-        {
-            Assert.NotNull( lease );
-            saving = Choose( host, Row.Save );
-            Assert.True( recovery.Busy );
-
-            SelectRow( host.Session, Row.Save, row );
-            await SessionFeatureTests.WaitForSessionOperation( host.Session );
-
-            Assert.True( recovery.Busy );
-            Assert.True( host.Panel.IsDrawing );
-            Assert.True( host.Displays.HasInput );
-            Assert.Contains( "Finish the current file action first.", host.Session.Controller.State.Notices.Text, StringComparison.Ordinal );
-        }
-
-        await saving;
-        EditingTestHost.Pump( );
-
-        Assert.False( hidden );
-        Assert.True( host.Panel.IsDrawing );
-        Assert.True( host.Displays.HasInput );
-        Assert.False( recovery.Busy );
-        Assert.Equal( original, File.ReadAllBytes( path ) );
-
-        var copy = Assert.Single( Directory.GetFiles( host.ProfileDirectory, "Original (conflict *.wayscriber" ) );
-        SessionActionTests.AssertActiveDrawing( host.Panel, host.Session, copy, 2 );
-        await host.Panel.CloseRecoveryAsync( );
-    }
-
-    [AvaloniaTheory]
     [InlineData( Interruption.Hide )]
     [InlineData( Interruption.RemoveDisplay )]
     [InlineData( Interruption.Quit )]
@@ -203,7 +151,7 @@ public sealed class SessionVisibilityTests
     }
 
     [AvaloniaFact]
-    public async Task CancelingQueuedQuitRestoresTheUnsavedDrawingAfterFailedOpen( )
+    public async Task QueuedQuitCompletesSilentlyAfterFailedOpen( )
     {
         var dialogs = new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard };
         using var host = new DisplayTestHost( dialogs: dialogs );
@@ -213,15 +161,11 @@ public sealed class SessionVisibilityTests
 
         var opening = Choose( host, Row.Open );
         Assert.True( (( IPreviewRecoveryHost ) host.Panel).Busy );
-        dialogs.Decision = UnsavedDecision.Cancel;
         await host.Panel.RequestQuitAsync( );
         await opening;
 
-        Assert.False( (( IPreviewRecoveryHost ) host.Panel).Quitting );
-        Assert.True( host.Session.HasChanges );
-        Assert.Equal( 2, host.Session.Snapshot.Document.Active.Shapes.Length );
-        AssertDrawResumes( host );
-        await host.Panel.CloseRecoveryAsync( );
+        Assert.True( (( IPreviewRecoveryHost ) host.Panel).Quitting );
+        Assert.True( File.Exists( dialogs.SavePath! ) );
     }
 
     private static async Task StartDrawingAsync( DisplayTestHost host, SessionFeatureTests.SessionDialogs dialogs )

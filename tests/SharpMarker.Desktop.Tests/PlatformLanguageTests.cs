@@ -23,7 +23,7 @@ public sealed class PlatformLanguageTests
             EditingTestHost.Pump( );
             await panel.InitializeRecoveryAsync( );
             Assert.True( session.Controller.State.Config.Session.Save );
-            var primary = directory.File( PreviewRecoveryStore.PrimaryFile );
+            var primary = directory.File( LegacyCheckpointImporter.PrimaryFile );
             Assert.False( File.Exists( primary ) );
 
             platform.ChangeTo( "zh-Hans-CN" );

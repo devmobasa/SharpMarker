@@ -89,11 +89,8 @@ public sealed class RecoveryAcknowledgmentTests
 
         var alias = directory.File( "alias" );
         Directory.CreateSymbolicLink( alias, directory.Root );
-        await using ( var recovery = PreviewRecoveryStore.Open( directory.Root ) )
-        {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, Session.Create( ), Path.Combine( alias, "Named.wayscriber" ), HasChanges: true ) );
-        }
+        var aliasedRecovery = Path.Combine( alias, Path.GetFileName( path ) );
+        Assert.True( File.Exists( aliasedRecovery ) );
 
         var session = new PreviewSession( );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );

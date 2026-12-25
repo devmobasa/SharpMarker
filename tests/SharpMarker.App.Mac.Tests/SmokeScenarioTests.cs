@@ -58,7 +58,7 @@ public sealed class SmokeScenarioTests
     }
 
     [AvaloniaFact]
-    public async Task RecoveryPhaseRestoresTheCheckpointAsUnsavedInk( )
+    public async Task RecoveryPhaseRestoresTheSavedSession( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         var events = new List<MacSmokeEvent>( );
@@ -66,7 +66,7 @@ public sealed class SmokeScenarioTests
         await using var recovered = new PreviewSmokeScenario( Options( directory, "recover" ), events.Add );
         await recovered.RunAsync( );
 
-        Assert.True( recovered.Session.HasChanges );
+        Assert.False( recovered.Session.HasChanges );
         Assert.Equal( 3, recovered.Session.Controller.State.Scene.Shapes.Length );
         Assert.Equal( ["recovery-checkpoint", "recovery-relaunch"], events.Select( item => item.Step ) );
         Assert.All( events, item => Assert.Equal( "pass", item.Status ) );

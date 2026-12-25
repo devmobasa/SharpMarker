@@ -55,11 +55,8 @@ public sealed class LifecycleFilesTests
         using var host = new LifecycleTestHost( );
         using var original = new PreviewSession( );
         original.AddTestScene( );
-        await using ( var store = PreviewRecoveryStore.Open( Path.GetDirectoryName( host.SettingsPath )! ) )
-        {
-            store.Load( );
-            await store.SaveAsync( new( 1, original.Snapshot, null, true ) );
-        }
+        var defaultPath = AppPaths.ForProfile( Path.GetDirectoryName( host.SettingsPath )! ).DefaultSession;
+        SavedDrawings.Save( defaultPath, original.Snapshot );
 
         var suspended = false;
         host.Session.DrawingChanged += ( ) =>
@@ -75,7 +72,7 @@ public sealed class LifecycleFilesTests
 
         await host.Panel.InitializeRecoveryAsync( );
         Assert.True( suspended );
-        Assert.True( host.Session.HasChanges );
+        Assert.False( host.Session.HasChanges );
         Assert.False( host.Panel.IsInkVisible );
         await host.Panel.CloseRecoveryAsync( );
     }
@@ -98,23 +95,6 @@ public sealed class LifecycleFilesTests
         Assert.False( host.Session.HasChanges );
         var saved = SavedDrawings.Load( path );
         Assert.Equal( "typed", Assert.Single( saved.Document.Active.Shapes.OfType<SharpMarker.Domain.TextShape>( ) ).Text );
-    }
-
-    [AvaloniaFact]
-    public async Task LifecycleDuringCancelledQuitDoesNotRevealAndAllowsALaterExplicitDraw( )
-    {
-        var dialogs = new LifecycleDialogs( );
-        using var host = new LifecycleTestHost( dialogs );
-        var quitting = host.Panel.RequestQuitAsync( );
-        host.Source.Send( PreviewLifecycleSignal.MachineSleep );
-        host.Source.Send( PreviewLifecycleSignal.MachineWake );
-        EditingTestHost.Pump( );
-        dialogs.Decision.SetResult( UnsavedDecision.Cancel );
-        await quitting;
-        Assert.False( host.Panel.IsInkVisible );
-        host.Panel.ToggleDrawing( );
-        EditingTestHost.Pump( );
-        Assert.True( host.Panel.IsDrawing );
     }
 
     [AvaloniaFact]

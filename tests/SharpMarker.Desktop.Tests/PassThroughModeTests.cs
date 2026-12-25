@@ -218,16 +218,18 @@ public sealed class PassThroughModeTests
     }
 
     [AvaloniaFact]
-    public async Task RecoveredBoardInkStaysHiddenWhenPassThroughIsRefused( )
+    public async Task ReopenedBoardInkStaysHiddenUntilDraw( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         using var original = new PreviewSession( );
         original.AddTestScene( );
         original.Execute( CommandNames.ToggleWhiteboard );
-        await using ( var store = PreviewRecoveryStore.Open( directory.Root ) )
+        var defaultPath = AppPaths.ForProfile( directory.Root ).DefaultSession;
+        using ( var store = new SharpMarker.Services.Persistence.SessionStore( defaultPath ) )
         {
-            store.Load( );
-            await store.SaveAsync( new( 1, original.Snapshot, null, HasChanges: true ) );
+            var saved = store.Save( original.Snapshot, 0 );
+            Assert.True( saved.Success );
+            saved.Value!.Dispose( );
         }
 
         var restored = new PreviewSession( );
@@ -237,7 +239,7 @@ public sealed class PassThroughModeTests
             panel.Show( );
             EditingTestHost.Pump( );
             await panel.InitializeRecoveryAsync( );
-            Assert.True( restored.HasChanges );
+            Assert.False( restored.HasChanges );
             Assert.False( panel.IsInkVisible );
             Assert.False( panel.IsDrawing );
         }

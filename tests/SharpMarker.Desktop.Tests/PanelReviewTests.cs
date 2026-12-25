@@ -108,7 +108,7 @@ public sealed class PanelReviewTests
     }
 
     [AvaloniaFact]
-    public async Task CancelledDeferredQuitAllowsANewQuitRequest( )
+    public async Task DeferredQuitRunsSilentlyAfterOpenDialogCloses( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         var dialogs = new BlockingDialogs { Decision = UnsavedDecision.Cancel };
@@ -125,9 +125,6 @@ public sealed class PanelReviewTests
             dialogs.Opened.SetResult( null );
             await opening;
             await quitting;
-            Assert.Equal( 0, quits );
-            dialogs.Decision = UnsavedDecision.Discard;
-            await panel.RequestQuitAsync( );
             Assert.Equal( 1, quits );
         }
         finally
@@ -193,11 +190,14 @@ public sealed class PanelReviewTests
             panel.CloseForSystemShutdown( );
             Assert.Equal( 0, quits );
 
-            await using var store = PreviewRecoveryStore.Open( directory.Root );
-            var recovered = store.Load( ).Snapshot;
-            Assert.NotNull( recovered );
-            Assert.True( recovered.HasChanges );
-            Assert.Equal( shapes, recovered.Drawing.Document.Active.Shapes );
+            var defaultPath = AppPaths.ForProfile( directory.Root ).DefaultSession;
+            using var store = new SharpMarker.Services.Persistence.SessionStore( defaultPath );
+            var loaded = store.Load( allowMissingImages: true );
+            using var stored = loaded.Value;
+            Assert.True( loaded.Success );
+            Assert.NotNull( stored );
+            Assert.Equal( shapes, stored.Session.Document.Active.Shapes );
+            Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile ) ) );
 
             dialogs.Opened.SetResult( null );
             await opening;

@@ -3,13 +3,14 @@ using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop.Tests;
 
 public sealed class LifecycleShutdownTests
 {
     [AvaloniaFact]
-    public async Task SystemShutdownFinishesCommittedTextBeforeRecoveryAndDropsPreedit( )
+    public async Task SystemShutdownFinishesCommittedTextBeforeSavingAndDropsPreedit( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         var session = new PreviewSession( );
@@ -31,14 +32,17 @@ public sealed class LifecycleShutdownTests
             panel.CloseForSystemShutdown( );
             panel.CloseForSystemShutdown( );
 
-            await using var store = PreviewRecoveryStore.Open( directory.Root );
-            var recovered = store.Load( ).Snapshot;
-            Assert.NotNull( recovered );
-            var text = Assert.Single( recovered.Drawing.Document.Active.Shapes.OfType<TextShape>( ) );
+            var defaultPath = AppPaths.ForProfile( directory.Root ).DefaultSession;
+            using var store = new SessionStore( defaultPath );
+            var loaded = store.Load( allowMissingImages: true );
+            using var stored = loaded.Value;
+            Assert.True( loaded.Success );
+            Assert.NotNull( stored );
+            var text = Assert.Single( stored.Session.Document.Active.Shapes.OfType<TextShape>( ) );
             Assert.Equal( "Keep typed text", text.Text );
-            Assert.Equal( before + 1, recovered.Drawing.Histories[recovered.Drawing.Document.ActiveScene].Undo.Length );
-            Assert.True( recovered.HasChanges );
+            Assert.Equal( before + 1, stored.Session.Histories[stored.Session.Document.ActiveScene].Undo.Length );
             Assert.False( panel.IsInkVisible );
+            Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile ) ) );
         }
         finally
         {

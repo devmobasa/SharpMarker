@@ -62,7 +62,6 @@ public sealed class SessionCompletionTests
             if ( !quit )
             {
                 SessionActionTests.AssertActiveDrawing( panel, session, destination, shapes );
-                await panel.FlushRecoveryAsync( );
                 await panel.CloseRecoveryAsync( );
             }
         }
@@ -78,12 +77,10 @@ public sealed class SessionCompletionTests
 
         Assert.Empty( Directory.GetFiles( directory.Root, "* (conflict *.wayscriber", SearchOption.AllDirectories ) );
 
-        using var reopened = new PreviewSession( );
-        using var restart = PanelTestFactory.Create( true, ( ) => { }, reopened, settingsPath: settings, windowedSample: false );
-        await restart.InitializeRecoveryAsync( );
-
-        SessionActionTests.AssertActiveDrawing( restart, reopened, destination, shapes );
-        await restart.CloseRecoveryAsync( );
+        using var store = new SessionStore( destination );
+        using var loaded = store.Load( ).Value;
+        Assert.NotNull( loaded );
+        Assert.Equal( shapes, loaded.Session.Document.Active.Shapes.Length );
     }
 
     private static Task QueueDuringWrite( PreviewPanel panel, PreviewSession session, SessionFileAction action, FollowUp next, string destination )
@@ -103,10 +100,17 @@ public sealed class SessionCompletionTests
         {
             FollowUp.IdleSave => host.RunWhenIdleAsync( ( ) => panel.SaveDrawingAsync( ) ),
             FollowUp.Quit => panel.RequestQuitAsync( ),
-            _ => SessionActionTests.SaveAsync( panel, session, saveSession: true )
+            _ => SaveSessionAsync( panel, session )
         };
 
         return Task.WhenAll( request, operation, queued );
+    }
+
+    private static Task SaveSessionAsync( PreviewPanel panel, PreviewSession session )
+    {
+        session.Execute( CommandNames.SaveSession );
+
+        return panel.SessionWork;
     }
 
     [AvaloniaTheory]

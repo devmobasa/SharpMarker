@@ -113,17 +113,21 @@ public sealed class ScreenRecordingTests
     }
 
     [AvaloniaTheory]
-    [InlineData( false, false )]
-    [InlineData( true, false )]
-    [InlineData( true, true )]
-    public async Task QuitWaitsForTheWriterBeforePromptingOrExiting( bool dirty, bool cancelQuit )
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task QuitWaitsForTheWriterBeforeExitingWithoutPrompting( bool dirty )
     {
         using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         var exited = false;
         var prompted = false;
-        var dialogs = new RecordingPickerDialogs( ConfirmUnsaved );
+        var dialogs = new RecordingPickerDialogs( ( ) =>
+        {
+            prompted = true;
+
+            return UnsavedDecision.Cancel;
+        } );
         using var panel = PanelTestFactory.Create( true, ( ) => exited = true, session, dialogs, files.File( "settings.json" ) );
         var timeout = TimeSpan.FromSeconds( 5 );
         var stop = TestContext.Current.CancellationToken;
@@ -159,39 +163,36 @@ public sealed class ScreenRecordingTests
 
         await quitting;
 
-        Assert.Equal( dirty, prompted );
-        Assert.Equal( !cancelQuit, exited );
+        Assert.False( prompted );
+        Assert.True( exited );
         Assert.Equal( 1, native.Stream.Stops );
+        if ( dirty )
+        {
+            Assert.Single( Directory.GetFiles( files.File( "saved" ), "*.mp4" ) );
+        }
 
         await session.RecordingCleanup;
         panel.Close( );
-
-        UnsavedDecision ConfirmUnsaved( )
-        {
-            prompted = true;
-            Assert.Single( Directory.GetFiles( files.File( "saved" ), "*.mp4" ) );
-
-            return cancelQuit ? UnsavedDecision.Cancel : UnsavedDecision.Discard;
-        }
     }
 
     [AvaloniaFact]
-    public async Task QuitPromptsAfterTheGracePeriodWhenTheRecordingWriterStalls( )
+    public async Task QuitProceedsAfterTheGracePeriodWhenTheRecordingWriterStalls( )
     {
         using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         var time = new ReadinessTestTime( );
-        var prompted = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var prompted = false;
+        var exited = false;
         var dialogs = new RecordingPickerDialogs( ( ) =>
         {
-            prompted.TrySetResult( );
+            prompted = true;
 
             return UnsavedDecision.Cancel;
         } );
         using var panel = new PreviewPanel(
             new PreviewPanelOptions( Windowed: true ) { SettingsPath = files.File( "settings.json" ), ProfileAvailable = false, WindowedSample = false },
-            ( ) => { }, session,
+            ( ) => exited = true, session,
             new PreviewPanelServices
             {
                 Dialogs = dialogs,
@@ -219,11 +220,14 @@ public sealed class ScreenRecordingTests
         {
             await Task.WhenAny( native.Stream.StopStarted.Task, quitting ).WaitAsync( timeout, stop );
             Assert.True( native.Stream.StopStarted.Task.IsCompletedSuccessfully );
-            Assert.False( prompted.Task.IsCompleted );
+            Assert.False( exited );
 
             time.Advance( 5_000 );
-            await prompted.Task.WaitAsync( timeout, stop );
+            await PreviewTestDispatcher.RunAsync( timeout, ( ) => exited || quitting.IsCompleted );
+            time.Advance( 5_000 );
             await quitting.WaitAsync( timeout, stop );
+            Assert.False( prompted );
+            Assert.True( exited );
         }
         finally
         {

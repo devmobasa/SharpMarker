@@ -43,7 +43,7 @@ internal sealed partial class PreviewPanel
         _canvas.FramePresented += UpdateFrameMetrics;
         _session.HideRequested += HideOverlay;
         _session.DrawingChanged += UpdateDrawingStatus;
-        _session.DrawingChanged += _recovery.Schedule;
+        _session.DrawingChanged += _saver.Observe;
         _session.SettingsChanged += _profile.SaveSettings;
         _session.SessionEffectRequested += SessionEffect;
         _session.PassthroughChanged += _overlay.EnginePassthroughChanged;

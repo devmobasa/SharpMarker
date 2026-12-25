@@ -45,7 +45,6 @@ public sealed class ImageFeatureTests
         await panel.InitializeRecoveryAsync( );
         ImportScene( session );
 
-        Assert.True( await panel.FlushRecoveryAsync( ) );
         await panel.SaveDrawingAsync( );
         Assert.True( File.Exists( path ), panel.DrawingStatus );
         using ( var store = new SessionStore( path ) )
@@ -56,12 +55,6 @@ public sealed class ImageFeatureTests
         }
 
         await panel.CloseRecoveryAsync( );
-        File.Delete( path );
-        Directory.Delete( directory.File( "Image.assets" ), recursive: true );
-        await using var recovery = PreviewRecoveryStore.Open( directory.Root );
-        var restored = recovery.Load( ).Snapshot;
-        Assert.NotNull( restored?.Retained );
-        Assert.Single( restored.Retained.RetainedAssets );
     }
 
     internal static void ImportScene( PreviewSession session )

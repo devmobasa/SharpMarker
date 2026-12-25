@@ -10,37 +10,6 @@ namespace SharpMarker.Desktop.Tests;
 
 public sealed class ImagePersistenceTests
 {
-    [AvaloniaFact]
-    public async Task RecoveredNamedImageReloadUsesTheRecordedSourcePath( )
-    {
-        using var directory = new PreviewTemporaryDirectory( );
-        var path = directory.File( "Original.wayscriber" );
-        using var source = new PreviewSession( );
-        ImageFeatureTests.ImportScene( source );
-        using var writer = new SessionStore( path );
-        using var saved = writer.Save( source.Snapshot, 0, source.ImageAssets ).Value;
-        Assert.NotNull( saved );
-        var profile = directory.File( "profile" );
-        await using ( var recovery = PreviewRecoveryStore.Open( profile ) )
-        {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, source.Snapshot, path, true ) { Retained = saved } );
-        }
-
-        var session = new PreviewSession( );
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: Path.Combine( profile, "settings.json" ) );
-        await panel.InitializeRecoveryAsync( );
-
-        session.Execute( CommandNames.RetrySceneImage );
-        await session.ImageWork;
-
-        Assert.Single( session.ImageAssets );
-        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Import ) );
-        await panel.CloseRecoveryAsync( );
-        panel.Dispose( );
-        await panel.SettingsSaved;
-    }
-
     [Fact]
     public void RetainedAssetReaderReusesOneEncodedBufferPerSnapshot( )
     {
@@ -58,59 +27,6 @@ public sealed class ImagePersistenceTests
         Assert.NotNull( first );
         Assert.NotNull( second );
         Assert.True( first.Value.Equals( second.Value ) );
-    }
-
-    [AvaloniaFact]
-    public async Task DeletedObjectPixelsSurviveNamedSaveRecoveryRestartAndUndo( )
-    {
-        using var directory = new PreviewTemporaryDirectory( );
-        var path = directory.File( "Drawing.wayscriber" );
-        var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
-        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = path, OpenPath = path };
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        panel.Show( );
-        EditingTestHost.Pump( );
-        await panel.InitializeRecoveryAsync( );
-        session.Restore( Session.Create( ) );
-        session.Execute( CommandNames.SwitchBoard, BoardId.Whiteboard );
-        session.Resize( new( 320, 240 ), 1 );
-        session.Handle( new PointerMoved( session.Now, new( 160, 120 ), PointerButtons.None, Modifiers.None ) );
-        session.Execute( CommandNames.PasteShapes );
-        await session.ImageWork;
-        session.Execute( CommandNames.DeleteSelected );
-        Assert.Empty( session.Snapshot.Document.Active.Shapes );
-
-        await panel.SaveDrawingAsync( );
-        Assert.True( File.Exists( path ) );
-        Assert.Empty( session.ImageAssets );
-        await panel.FlushRecoveryAsync( );
-        await panel.CloseRecoveryAsync( );
-        await using var recovery = PreviewRecoveryStore.Open( directory.Root );
-        var restored = recovery.Load( ).Snapshot;
-        Assert.NotNull( restored?.Retained );
-        Assert.Single( restored.Retained.RetainedAssets );
-        Assert.True( restored.Drawing.Histories[restored.Drawing.Document.ActiveScene].Undo.Length >= 2 );
-        using var reopened = new PreviewSession( );
-        reopened.RetainAssetsRequested = snapshot => restored.Retained with { Session = snapshot };
-        reopened.Restore( restored.Drawing );
-        Assert.Equal( restored.Drawing.Document.ActiveScene, reopened.Snapshot.Document.ActiveScene );
-        var history = reopened.Snapshot.Histories[reopened.Snapshot.Document.ActiveScene];
-        Assert.Single( history.Undo[^1].Before.Shapes );
-        var undo = HistoryEdits.Undo( reopened.Snapshot, reopened.Snapshot.Document.ActiveScene, reopened.Controller.State.Kinds );
-        Assert.True( undo.Success, undo.Refusal.ToString( ) );
-        reopened.Resize( new( 320, 240 ), 1 );
-        File.Delete( path );
-        Directory.Delete( directory.File( "Drawing.assets" ), recursive: true );
-        reopened.Execute( CommandNames.Undo );
-        Assert.True( !reopened.Snapshot.Document.Active.Shapes.IsEmpty, reopened.Controller.State.Notices.Text );
-        Assert.Single( reopened.Snapshot.Document.Active.Shapes );
-        reopened.Execute( CommandNames.EnterPenMode );
-
-        await ImageFeatureTests.WaitForPixels( reopened );
-
-        Assert.IsType<ImageShape>( Assert.Single( reopened.Snapshot.Document.Active.Shapes ) );
-        Assert.Equal( SKColors.Red, reopened.Target!.GetPixel( 160, 120 ) );
     }
 
     [AvaloniaTheory]

@@ -10,7 +10,6 @@ internal sealed partial class PreviewPanel
     bool IPreviewSessionSaverHost.CanAutosave =>
         !_gate.Quitting && _recovery.Start is not (RecoveryStart.NotStarted or RecoveryStart.Restoring) &&
         _session.Controller.State.Config.Session.Save &&
-        !HasRecoveredNamedDrawing &&
         (!OperatingSystem.IsWindows( ) || _sessionFiles is { } files && (files.DefaultReady || files.IsOwnedNamedSession( _saver.OwnsPath )));
 
     bool IPreviewSessionSaverHost.AutosaveBlocked =>

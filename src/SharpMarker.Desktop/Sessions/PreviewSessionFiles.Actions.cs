@@ -21,11 +21,6 @@ internal sealed partial class PreviewSessionFiles
             return "The active file does not match the displayed drawing. Reopen the drawing you want to clear.";
         }
 
-        if ( IsRecoveredNamed )
-        {
-            return "To clear the saved drawing, reopen it first. Your recovered changes are still available.";
-        }
-
         return null;
     }
 

@@ -1,7 +1,6 @@
 using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using SharpMarker.Desktop;
 
 namespace SharpMarker.App.Windows.Tests;
@@ -10,53 +9,9 @@ namespace SharpMarker.App.Windows.Tests;
 public sealed class ProofStartupTests
 {
     [AvaloniaTheory]
-    [InlineData( true, false )]
-    [InlineData( true, true )]
-    [InlineData( false, false )]
-    [InlineData( false, true )]
-    public async Task StartupFailureWaitsForTheOutcomeOfQuit( bool confirmQuit, bool cancelled )
-    {
-        using var session = new PreviewSession( );
-        var dialogs = new QuitDialogs( );
-        var proof = new ProofApplication( new( AppContext.BaseDirectory ), profileAvailable: false, instance: null, log: null );
-        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: true ) { ProfileAvailable = false, WindowedSample = false }, proof.Quit,
-            session, new PreviewPanelServices { Dialogs = dialogs } );
-        session.AddTestScene( );
-        var error = new NotSupportedException( "The recovery startup failed." );
-        var reports = new List<(string Where, Exception Error)>( );
-        var stop = TestContext.Current.CancellationToken;
-
-        var startup = FailedStartup( cancelled, error );
-
-        Task observed = Task.CompletedTask;
-        var quitting = Task.CompletedTask;
-        try
-        {
-            quitting = panel.RequestQuitAsync( );
-            var readiness = proof.ObserveStartupAsync( startup, panel, ( where, fault ) => reports.Add( (where, fault) ) );
-            observed = readiness;
-
-            Assert.False( readiness.IsCompleted );
-            Assert.Empty( reports );
-
-            dialogs.Decision.SetResult( confirmQuit ? UnsavedDecision.Discard : UnsavedDecision.Cancel );
-            var ready = await readiness.WaitAsync( TestTimeout, stop );
-
-            Assert.False( ready );
-            AssertStartupReport( confirmQuit, cancelled, error, reports );
-        }
-        finally
-        {
-            await FinishQuitTestAsync( panel, dialogs, quitting, observed );
-        }
-    }
-
-    [AvaloniaTheory]
-    [InlineData( true, false )]
-    [InlineData( true, true )]
-    [InlineData( false, false )]
-    [InlineData( false, true )]
-    public async Task QuitQueuedDuringRecoveryDecidesWhetherStartupFailureReports( bool confirmQuit, bool cancelled )
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task QuitQueuedDuringRecoverySilentlyCompletesWithoutFaulting( bool cancelled )
     {
         using var profile = new TemporaryProfile( );
         using var session = new PreviewSession( );
@@ -78,7 +33,6 @@ public sealed class ProofStartupTests
         };
 
         var startup = panel.InitializeWindowsOwnerAsync( );
-
         var readiness = proof.ObserveStartupAsync( startup, panel, ( where, fault ) => reports.Add( (where, fault) ) );
         var quitting = Task.CompletedTask;
         try
@@ -94,33 +48,31 @@ public sealed class ProofStartupTests
             quitting = panel.RequestQuitAsync( );
 
             Assert.False( quitting.IsCompleted );
-            Assert.False( dialogs.Requested.Task.IsCompleted );
 
             ReleaseRecovery( release, cancelled, error );
 
-            await Task
-                .WhenAny( startup )
-                .WaitAsync( TestTimeout, stop );
-
-            await dialogs.Requested.Task.WaitAsync( TestTimeout, stop );
-            await Dispatcher.Yield( DispatcherPriority.Background );
-
-            Assert.Equal( cancelled ? TaskStatus.Canceled : TaskStatus.Faulted, startup.Status );
-            Assert.False( readiness.IsCompleted );
-            Assert.Empty( reports );
-
-            dialogs.Decision.SetResult( confirmQuit ? UnsavedDecision.Discard : UnsavedDecision.Cancel );
             var ready = await readiness.WaitAsync( TestTimeout, stop );
             await quitting.WaitAsync( TestTimeout, stop );
 
             Assert.False( ready );
-            AssertStartupReport( confirmQuit, cancelled, error, reports );
+            Assert.False( dialogs.Requested.Task.IsCompleted );
+            Assert.Empty( reports );
         }
         finally
         {
             release.TrySetCanceled( );
 
-            await FinishQuitTestAsync( panel, dialogs, quitting, readiness );
+            try
+            {
+                await Task
+                    .WhenAll( quitting, readiness )
+                    .WaitAsync( TestTimeout );
+            }
+            finally
+            {
+                panel.Dispose( );
+                panel.Close( );
+            }
         }
     }
 
@@ -152,7 +104,7 @@ public sealed class ProofStartupTests
                 .WaitAsync( TestTimeout, stop );
 
             Assert.False( ready );
-            AssertStartupReport( false, cancelled, error, reports );
+            AssertStartupReport( cancelled, error, reports );
         }
         finally
         {
@@ -183,31 +135,8 @@ public sealed class ProofStartupTests
         }
     }
 
-    private static async Task FinishQuitTestAsync( PreviewPanel panel, QuitDialogs dialogs, Task quitting, Task observed )
+    private static void AssertStartupReport( bool cancelled, Exception error, List<(string Where, Exception Error)> reports )
     {
-        dialogs.Decision.TrySetResult( UnsavedDecision.Discard );
-        try
-        {
-            await Task
-                .WhenAll( quitting, observed )
-                .WaitAsync( TestTimeout );
-        }
-        finally
-        {
-            panel.Dispose( );
-            panel.Close( );
-        }
-    }
-
-    private static void AssertStartupReport( bool committed, bool cancelled, Exception error, List<(string Where, Exception Error)> reports )
-    {
-        if ( committed )
-        {
-            Assert.Empty( reports );
-
-            return;
-        }
-
         var report = Assert.Single( reports );
         Assert.Equal( "profile start", report.Where );
         if ( cancelled )
@@ -243,13 +172,11 @@ public sealed class ProofStartupTests
     {
         internal TaskCompletionSource Requested { get; } = new( TaskCreationOptions.RunContinuationsAsynchronously );
 
-        internal TaskCompletionSource<UnsavedDecision> Decision { get; } = new( TaskCreationOptions.RunContinuationsAsynchronously );
-
         public Task<UnsavedDecision> ConfirmUnsavedAsync( Window owner )
         {
             Requested.TrySetResult( );
 
-            return Decision.Task;
+            return Task.FromResult( UnsavedDecision.Cancel );
         }
 
         public Task<string?> OpenDrawingAsync( Window owner ) => throw new NotSupportedException( );

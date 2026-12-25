@@ -83,8 +83,6 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
         }
     }
 
-    private bool HasRecoveredNamedDrawing => _sessionFiles is { IsRecoveredNamed: true };
-
     private async Task SaveSessionEffectAsync( Session snapshot, bool automatic = false )
     {
         if ( !_session.Controller.State.Config.Session.Save || _gate.Quitting || !_profileAvailable )
@@ -94,16 +92,6 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
 
         try
         {
-            if ( HasRecoveredNamedDrawing )
-            {
-                if ( !automatic )
-                {
-                    await _recovery.SaveReopenedDrawingAsync( ( ) => SaveDrawingCoreAsync( saveAs: false ) );
-                }
-
-                return;
-            }
-
             await SaveSessionSnapshotAsync( snapshot, force: !automatic );
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
@@ -181,10 +169,6 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
         try
         {
             await _session.RunOperation( request, stop => PrepareSessionRequestAsync( flight, stop ) );
-            if ( flight.Transfer is { Accepted: true, Adopt: true } && !_gate.Quitting )
-            {
-                await FlushRecoveryAsync( discardCurrentDrawing: flight.DiscardPrevious && flight.Transfer.Result.Success );
-            }
         }
         finally
         {
@@ -318,7 +302,7 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
 
         ConfigureSessionPanel( transfer );
         UpdateDrawingStatus( );
-        _recovery.Schedule( );
+        _saver.Observe( );
     }
 
     private void AdoptDelivery( PreviewSessionFileDelivery delivery, bool replacesDrawing ) =>

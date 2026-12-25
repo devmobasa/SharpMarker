@@ -121,48 +121,43 @@ public sealed class SessionPersistenceNoticeTests
     }
 
     [AvaloniaFact]
-    public async Task AFailedSaveLeavesTheRecoveryCheckpointHoldingTheLatestInk( )
+    public async Task AFailedFinalSaveWritesARecoveryCopyHoldingTheLatestInk( )
     {
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Locked.wayscriber" );
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = path };
         var time = new ReadinessTestTime( );
+        var quits = 0;
         using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
-        try
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        await panel.InitializeRecoveryAsync( );
+        session.AddTestScene( );
+        await panel.SaveDrawingAsync( );
+        Assert.False( session.HasChanges );
+
+        session.AddTestScene( );
+        var latestShapes = session.Snapshot.Document.Active.Shapes
+            .Select( shape => shape.Id )
+            .ToArray( );
+
+        Assert.Equal( 2, latestShapes.Length );
+
+        using ( var lease = NativeFiles.TryLock( path + PathNames.Lock ) )
         {
-            await panel.InitializeRecoveryAsync( );
-            session.AddTestScene( );
-            await panel.SaveDrawingAsync( );
-            Assert.False( session.HasChanges );
-
-            session.AddTestScene( );
-            var latestShapes = session.Snapshot.Document.Active.Shapes
-                .Select( shape => shape.Id )
-                .ToArray( );
-
-            Assert.Equal( 2, latestShapes.Length );
-
-            using ( var lease = NativeFiles.TryLock( path + PathNames.Lock ) )
-            {
-                Assert.NotNull( lease );
-                time.Advance( 31_000 );
-                panel.CheckSessionAutosave( );
-                await panel.SessionWork;
-            }
-
-            Assert.True( session.HasChanges );
-            Assert.True( await panel.FlushRecoveryAsync( ) );
-            var decoded = PreviewRecoveryCodec.Decode( File.ReadAllBytes( directory.File( PreviewRecoveryStore.PrimaryFile ) ) );
-            Assert.True( decoded.HasChanges );
-            Assert.Equal( latestShapes, decoded.Drawing.Document.Active.Shapes
-                .Select( shape => shape.Id )
-                .ToArray( ) );
+            Assert.NotNull( lease );
+            await panel.RequestQuitAsync( );
         }
-        finally
-        {
-            await panel.CloseRecoveryAsync( );
-        }
+
+        Assert.Equal( 1, quits );
+        var recoveryCopy = Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
+        using var store = new SessionStore( recoveryCopy );
+        var loaded = store.Load( allowMissingImages: true );
+        using var stored = loaded.Value;
+        Assert.True( loaded.Success );
+        Assert.NotNull( stored );
+        Assert.Equal( latestShapes, stored.Session.Document.Active.Shapes
+            .Select( shape => shape.Id )
+            .ToArray( ) );
     }
 
     private static string RenderedText( PreviewSession session ) => string.Join( " ", session.Controller

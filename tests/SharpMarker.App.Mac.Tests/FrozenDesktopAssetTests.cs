@@ -53,22 +53,22 @@ public sealed class FrozenDesktopAssetTests
         await session.CaptureWork;
         Assert.NotNull( session.Controller.State.Viewport.Frozen );
         var drawing = session.Snapshot;
-        using var store = new SessionStore( directory.File( "Drawing.wayscriber" ) );
-        using var saved = store.Save( drawing, 0, session.ImageAssets ).Value;
-        Assert.NotNull( saved );
-        Assert.Empty( saved.RetainedAssets );
-        await using ( var recovery = PreviewRecoveryStore.Open( directory.File( "recovery" ) ) )
+        var path = directory.File( "Drawing.wayscriber" );
+        using ( var store = new SessionStore( path ) )
         {
-            recovery.Load( );
-            await recovery.SaveAsync( new( 1, drawing, null, true ) { Retained = saved } );
+            using var saved = store.Save( drawing, 0, session.ImageAssets ).Value;
+            Assert.NotNull( saved );
+            Assert.Empty( saved.RetainedAssets );
         }
 
-        await using var reopened = PreviewRecoveryStore.Open( directory.File( "recovery" ) );
-        var restored = reopened.Load( ).Snapshot;
+        using var reopened = new SessionStore( path );
+        var loaded = reopened.Load( );
+        using var restored = loaded.Value;
+        Assert.True( loaded.Success );
         Assert.NotNull( restored );
-        Assert.Empty( restored.Drawing.Document.Assets );
-        Assert.Equal( drawing.Document.Active.Shapes, restored.Drawing.Document.Active.Shapes );
-        Assert.Single( restored.Drawing.Histories[drawing.Document.ActiveScene].Undo );
+        Assert.Empty( restored.Session.Document.Assets );
+        Assert.Equal( drawing.Document.Active.Shapes, restored.Session.Document.Active.Shapes );
+        Assert.Single( restored.Session.Histories[drawing.Document.ActiveScene].Undo );
     }
 
     private static RasterPixels BluePixels( )

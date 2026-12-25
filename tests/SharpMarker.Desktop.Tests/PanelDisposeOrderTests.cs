@@ -21,8 +21,15 @@ public sealed class PanelDisposeOrderTests
 
         using var directory = new PreviewTemporaryDirectory( );
         var settingsPath = directory.File( "settings.json" );
-        var lockPath = directory.File( "recovery.lock" );
         var profile = AppPaths.ForProfile( directory.Root );
+        var lockPath = profile.DefaultSession + ".active.lock";
+        using ( var seed = new SharpMarker.Services.Persistence.SessionStore( profile.DefaultSession ) )
+        {
+            var saved = seed.Save( Session.Create( ), 0 );
+            Assert.True( saved.Success );
+            saved.Value!.Dispose( );
+        }
+
         new OnboardingStore( profile.Onboarding ).Load( existingProfile: true );
 
         var time = new ReadinessTestTime( );
