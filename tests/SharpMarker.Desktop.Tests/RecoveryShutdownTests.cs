@@ -51,7 +51,8 @@ public sealed class RecoveryShutdownTests
         using var session = new PreviewSession( );
         using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );
         var files = (( IPreviewRecoveryHost ) panel).SessionFiles;
-        var path = files.DefaultPath;
+        var path = files.Paths.DefaultSession;
+        files.SetDefaultPath( path );
         Directory.CreateDirectory( Path.GetDirectoryName( path )! );
         using var ownership = SessionStore.TryAcquireOwnership( path );
         Assert.NotNull( ownership );

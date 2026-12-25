@@ -149,10 +149,11 @@ public sealed class SessionSaverRegressionTests
             session.AddTestScene( );
             time.Advance( 120_000 );
             Assert.True( panel.CheckSessionAutosave( ) );
-            await PreviewTestDispatcher.RunAsync( TimeSpan.FromSeconds( 5 ), ( ) => !before.SequenceEqual( File.ReadAllBytes( path ) ) );
+            await PreviewTestDispatcher.RunAsync( TimeSpan.FromSeconds( 5 ), ( ) => panel.SessionWork.IsCompleted && !session.HasChanges );
 
             Assert.False( session.HasChanges );
             Assert.True( panel.SessionWork.IsCompleted );
+            Assert.False( before.SequenceEqual( File.ReadAllBytes( path ) ) );
         }
         finally
         {
