@@ -23,7 +23,7 @@ public sealed class ReplayExportTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayClipboard( );
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         Configure( session, directory.Root );
 
         session.AddTestScene( );
@@ -71,7 +71,7 @@ public sealed class ReplayExportTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayClipboard { After = after, Accepts = accepts };
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         Configure( session, directory.Root );
 
         session.AddTestScene( );
@@ -109,7 +109,7 @@ public sealed class ReplayExportTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayClipboard { Pending = pending };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         Configure( session, directory.Root );
         session.AddTestScene( );
 
@@ -146,7 +146,7 @@ public sealed class ReplayExportTests
         using var directory = PreviewTemporaryDirectory.ForExports( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayClipboard { Pending = pending };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         Configure( session, directory.Root );
         session.AddTestScene( );
         var snapshot = session.Snapshot;

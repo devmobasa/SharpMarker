@@ -152,13 +152,17 @@ public sealed class DisplayRegionCaptureTests
         bool review, TextRecognizer? recognizer = null )
     {
         var lease = new TestLease( );
-        var session = new PreviewSession( imageClipboard: clipboard, displayCapture: source )
+        var session = new PreviewSession( new PreviewSessionServices
+        {
+            ImageClipboard = clipboard,
+            DisplayCapture = source,
+            DisplayTextRecognizer = recognizer
+        } )
         {
             DisplayCaptureTargetRequested = ( ) => Target,
             ExcludeDisplayCaptureWindowsRequested = ( ) => lease,
             DisplayRegionVisibleRequested = ( ) => true,
-            DisplayRegionAlignmentRequested = _ => true,
-            DisplayTextRecognizer = recognizer
+            DisplayRegionAlignmentRequested = _ => true
         };
         session.Resize( new( NativeWidth / Scale, NativeHeight / Scale ), Scale );
         PreviewTestSteps.ConfigureRegionCapture( session, files, review );

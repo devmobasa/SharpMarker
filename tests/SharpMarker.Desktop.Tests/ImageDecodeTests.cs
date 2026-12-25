@@ -13,7 +13,7 @@ public sealed class ImageDecodeTests
     {
         var at = new Point2( 500, 450 );
         var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         session.Resize( new( 1000, 700 ), 1 );
         await PasteAt( session, at );
         var original = session.Snapshot.Document;
@@ -56,7 +56,7 @@ public sealed class ImageDecodeTests
     {
         var time = new ReadinessTestTime( );
         var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        using var session = new PreviewSession( time, shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time, ShapeClipboard = clipboard } );
         session.Resize( new( 320, 240 ), 1 );
         session.Execute( CommandNames.PasteShapes );
         await session.ImageWork;
@@ -84,7 +84,7 @@ public sealed class ImageDecodeTests
         var time = new ReadinessTestTime( );
         var codec = new PreviewImageCodec( );
         var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
-        using var session = new PreviewSession( time, shapeClipboard: clipboard, imageCodec: codec );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time, ShapeClipboard = clipboard, ImageCodec = codec } );
         session.Resize( new( 320, 240 ), 1 );
         session.Handle( new PointerMoved( session.Now, new( 160, 120 ), PointerButtons.None, Modifiers.None ) );
         session.Execute( background ? CommandNames.PasteImageScene : CommandNames.PasteShapes );

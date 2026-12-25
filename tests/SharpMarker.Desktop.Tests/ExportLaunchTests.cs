@@ -67,7 +67,7 @@ public sealed class ExportLaunchTests
     {
         using var files = new ExportTestDirectory( );
         var launcher = new RecordingLauncher( );
-        using var session = new PreviewSession( launcher: launcher );
+        using var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher } );
         var policy = session.Controller.State.Operations;
         var directory = Path.Combine( files.Path, "new folder" );
         var folder = policy.Admit( OperationSlot.CaptureFolder, UiText.English.Operations );
@@ -86,7 +86,7 @@ public sealed class ExportLaunchTests
     {
         using var files = new ExportTestDirectory( );
         var launcher = new RecordingLauncher( );
-        using var session = new PreviewSession( launcher: launcher, logFolder: files.Path );
+        using var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher, LogFolder = files.Path } );
         var outcome = session.Controller.Execute( CommandNames.OpenLogFolder );
         var request = Assert.Single( outcome.Effects.OfType<LaunchTrayLink>( ) );
 
@@ -100,7 +100,7 @@ public sealed class ExportLaunchTests
     public async Task AFolderRequestedAfterTheLinksEndedOpensNothing( )
     {
         var launcher = new RecordingLauncher( );
-        using var session = new PreviewSession( launcher: launcher );
+        using var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher } );
         var links = new PreviewSessionLinks( session, launcher, null, new( ) );
         links.Dispose( );
 

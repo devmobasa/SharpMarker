@@ -105,7 +105,7 @@ internal sealed partial class PreviewSessionDisplayCapture
         {
             stop.ThrowIfCancellationRequested( );
             await write( text, stop )
-                .WaitAsync( TimeSpan.FromSeconds( PreviewSession.RecognitionNames.ClipboardTimeoutSeconds ), time, stop );
+                .WaitAsync( TimeSpan.FromSeconds( SessionCapture.RecognitionNames.ClipboardTimeoutSeconds ), time, stop );
         }
         catch ( PreviewClipboardException error )
         {

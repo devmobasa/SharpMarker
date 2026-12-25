@@ -4,16 +4,18 @@ using SharpMarker.Services.Capture;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed partial class SessionExports
 {
     internal Func<ReplayExportService> CreateReplayExporter { get; set; } = PreviewReplayEncoder.CreateExporter;
 
     internal Task ReplayWork { get; private set; } = Task.CompletedTask;
 
-    private Task RunReplayEffect( SaveReplay request )
+    internal void ExecuteReplayEffect( SaveReplay request ) => ReplayWork = RunReplayEffect( request );
+
+    internal Task RunReplayEffect( SaveReplay request )
     {
-        CheckOwner( );
-        var controller = Controller;
+        _session.CheckOwner( );
+        var controller = _session.Controller;
 
         try
         {
@@ -24,15 +26,15 @@ internal sealed partial class PreviewSession
             var colors = controller.ExportColors;
             var createExporter = CreateReplayExporter;
 
-            return RunOperation( request, async stop =>
+            return _session.RunOperation( request, async stop =>
             {
-                using var retained = CaptureAssets( request.Snapshot );
+                using var retained = _session.CaptureAssets( request.Snapshot );
 
                 var before = request.Copy ? await ReplayFingerprintAsync( stop ) : null;
 
                 stop.ThrowIfCancellationRequested( );
 
-                var progress = ReportOperationProgress( request.Operation, stop );
+                var progress = _session.ReportOperationProgress( request.Operation, stop );
 
                 var saved = await Task.Run( ( ) =>
                 {
@@ -61,10 +63,10 @@ internal sealed partial class PreviewSession
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            if ( ReferenceEquals( controller, Controller ) )
+            if ( ReferenceEquals( controller, _session.Controller ) )
             {
                 using var failure = request.Fail( error.Message );
-                Handle( new Completed( Now, request.Operation, failure ) );
+                _session.Handle( new Completed( _session.Now, request.Operation, failure ) );
             }
 
             return Task.CompletedTask;
@@ -75,7 +77,7 @@ internal sealed partial class PreviewSession
     {
         try
         {
-            return await _shapeTransport.FingerprintAsync( stop );
+            return await _transport.FingerprintAsync( stop );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
         {
@@ -94,7 +96,7 @@ internal sealed partial class PreviewSession
 
         try
         {
-            return await _shapeTransport.WriteIfUnchangedAsync( new( PreviewClipboardTypes.FileUrl, bytes ), before, stop );
+            return await _transport.WriteIfUnchangedAsync( new( PreviewClipboardTypes.FileUrl, bytes ), before, stop );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
         {

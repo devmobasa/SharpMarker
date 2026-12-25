@@ -180,7 +180,7 @@ public sealed class UpdateCheckTests
             _owned = directory is null ? new( ) : null;
             var root = (directory ?? _owned!).Root;
             Time = time ?? new( );
-            Session = new( launcher: launcher );
+            Session = new( new PreviewSessionServices { Launcher = launcher } );
             Session.ApplyPreferences( Session.Preferences with { Authored = Session.Preferences.Authored with { Daemon = settings } } );
             Updates = new( Session, new HttpClient( Feed ), AppPaths.ForProfile( root ).UpdateCheckRecord, timers ?? Time );
             Session.Links.Updates = Updates;

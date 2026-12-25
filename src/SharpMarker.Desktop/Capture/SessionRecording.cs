@@ -4,9 +4,25 @@ using SharpMarker.Interaction;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed class SessionRecording
 {
-    internal IPreviewScreenRecording? ScreenRecording { get; init; }
+    private readonly PreviewSession _session;
+
+    private readonly IPreviewScreenRecording? _recording;
+
+    private Task _recordingStart = Task.CompletedTask;
+
+    private long _recordingGeneration;
+
+    internal SessionRecording( PreviewSession session, IPreviewScreenRecording? recording )
+    {
+        ArgumentNullException.ThrowIfNull( session );
+
+        _session = session;
+        _recording = recording;
+    }
+
+    internal IPreviewScreenRecording? Backend => _recording;
 
     internal Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>>? RecordingDisplayRequested { get; set; }
 
@@ -14,11 +30,7 @@ internal sealed partial class PreviewSession
 
     internal Task RecordingCleanup { get; private set; } = Task.CompletedTask;
 
-    private Task _recordingStart = Task.CompletedTask;
-
-    private long _recordingGeneration;
-
-    private void ExecuteRecordingEffect( Effect effect )
+    internal void ExecuteEffect( Effect effect )
     {
         switch ( effect )
         {
@@ -42,17 +54,53 @@ internal sealed partial class PreviewSession
         }
     }
 
+    internal async Task OfferRecoveryAsync( )
+    {
+        _session.CheckOwner( );
+        var controller = _session.Controller;
+        var generation = _recordingGeneration;
+        try
+        {
+            if ( _recording is { } recorder && await recorder.FindAsync( ) && IsRecordingOwner( controller, generation ) )
+            {
+                controller.RecordingFound( );
+                _session.NotifyOperationChanged( );
+            }
+        }
+        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        {
+            if ( IsRecordingOwner( controller, generation ) )
+            {
+                _session.TellHostNotice( "Unfinished recordings could not be checked: " + error.Message );
+            }
+        }
+    }
+
+    internal Task ShutdownAsync( )
+    {
+        _session.CheckOwner( );
+        _recordingGeneration++;
+        RecordingCleanup = RetireRecordingAsync( RecordingCleanup, _recordingStart );
+
+        return RecordingCleanup;
+    }
+
+    internal void RestoreRecovery( )
+    {
+        RecordingCleanup = RestoreRecordingRecoveryAsync( RecordingCleanup );
+    }
+
     private Task StartRecordingAsync( StartScreenRecording request )
     {
-        var controller = Controller;
+        var controller = _session.Controller;
         var generation = _recordingGeneration;
-        _captureRetryCommand = CommandNames.RecordScreen;
-        if ( ScreenRecording is not { } recorder )
+        _session.SetCaptureRetryCommand( CommandNames.RecordScreen );
+        if ( _recording is not { } recorder )
         {
-            return RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( PreviewCaptureNotice.Unavailable ) ) );
+            return _session.RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( PreviewCaptureNotice.Unavailable ) ) );
         }
 
-        return RunAuthorizedCapture( request, async stop =>
+        return _session.RunAuthorizedCapture( request, async stop =>
         {
             await RecordingCleanup;
             stop.ThrowIfCancellationRequested( );
@@ -64,25 +112,25 @@ internal sealed partial class PreviewSession
                 }
 
                 var target = await choose( remembered, token );
-                if ( !IsOperationCurrent( controller, request.Operation, token ) )
+                if ( !_session.IsOperationCurrent( controller, request.Operation, token ) )
                 {
                     throw new OperationCanceledException( token );
                 }
 
-                _operations.RestoreAcquisition( request.Operation );
+                _session.RestoreAcquisition( request.Operation );
 
                 return target;
             }, ( ) => Dispatcher.UIThread.Post( ( ) =>
             {
                 if ( IsRecordingOwner( controller, generation ) )
                 {
-                    Apply( controller.RecordingEnded( request.Operation ) );
+                    _session.Apply( controller.RecordingEnded( request.Operation ) );
                 }
             } ), stop );
-            if ( IsOperationCurrent( controller, request.Operation, stop ) )
+            if ( _session.IsOperationCurrent( controller, request.Operation, stop ) )
             {
-                CapturePermissionDenied = result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
-                TellHostNotice( result.Describe( controller.UiText ) );
+                _session.SetCapturePermissionDenied( result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied } );
+                _session.TellHostNotice( result.Describe( controller.UiText ) );
             }
 
             return result;
@@ -91,13 +139,13 @@ internal sealed partial class PreviewSession
 
     private Task FinishRecordingAsync( FinishScreenRecording request )
     {
-        var controller = Controller;
+        var controller = _session.Controller;
         var generation = _recordingGeneration;
         var capture = controller.State.Config.Capture;
 
-        return RunOperation( request, async stop =>
+        return _session.RunOperation( request, async stop =>
         {
-            if ( ScreenRecording is not { } recorder )
+            if ( _recording is not { } recorder )
             {
                 return request.Fail( PreviewCaptureNotice.Unavailable );
             }
@@ -110,7 +158,7 @@ internal sealed partial class PreviewSession
             {
                 if ( IsRecordingOwner( controller, generation ) )
                 {
-                    await OfferRecordingRecoveryAsync( );
+                    await OfferRecoveryAsync( );
                 }
             }
         } );
@@ -118,37 +166,37 @@ internal sealed partial class PreviewSession
 
     private async Task AbandonRecordingAsync( )
     {
-        var controller = Controller;
+        var controller = _session.Controller;
         var generation = _recordingGeneration;
         try
         {
             await _recordingStart;
-            if ( ScreenRecording is { } recorder )
+            if ( _recording is { } recorder )
             {
                 await recorder.AbandonAsync( );
             }
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Links.Failures.Report( PreviewFailureNames.RecordingAbandon, error );
+            _session.Links.Failures.Report( PreviewFailureNames.RecordingAbandon, error );
         }
         finally
         {
             if ( IsRecordingOwner( controller, generation ) )
             {
                 controller.RecordingAbandoned( );
-                NotifyOperationChanged( );
+                _session.NotifyOperationChanged( );
             }
         }
     }
 
     private async Task DiscardRecordingAsync( )
     {
-        var controller = Controller;
+        var controller = _session.Controller;
         var generation = _recordingGeneration;
         try
         {
-            if ( ScreenRecording is { } recorder )
+            if ( _recording is { } recorder )
             {
                 await recorder.DiscardAsync( );
             }
@@ -157,45 +205,14 @@ internal sealed partial class PreviewSession
         {
             if ( IsRecordingOwner( controller, generation ) )
             {
-                TellHostNotice( "The unfinished recording could not be discarded: " + error.Message );
-                await OfferRecordingRecoveryAsync( );
+                _session.TellHostNotice( "The unfinished recording could not be discarded: " + error.Message );
+                await OfferRecoveryAsync( );
             }
         }
     }
 
-    internal async Task OfferRecordingRecoveryAsync( )
-    {
-        CheckOwner( );
-        var controller = Controller;
-        var generation = _recordingGeneration;
-        try
-        {
-            if ( ScreenRecording is { } recorder && await recorder.FindAsync( ) && IsRecordingOwner( controller, generation ) )
-            {
-                controller.RecordingFound( );
-                NotifyOperationChanged( );
-            }
-        }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
-        {
-            if ( IsRecordingOwner( controller, generation ) )
-            {
-                TellHostNotice( "Unfinished recordings could not be checked: " + error.Message );
-            }
-        }
-    }
-
-    private bool IsRecordingOwner( InteractionController controller, long generation ) => !_disposed &&
-        generation == _recordingGeneration && ReferenceEquals( controller, Controller );
-
-    internal Task ShutdownRecordingAsync( )
-    {
-        CheckOwner( );
-        _recordingGeneration++;
-        RecordingCleanup = RetireRecordingAsync( RecordingCleanup, _recordingStart );
-
-        return RecordingCleanup;
-    }
+    private bool IsRecordingOwner( InteractionController controller, long generation ) => !_session.IsDisposed &&
+        generation == _recordingGeneration && ReferenceEquals( controller, _session.Controller );
 
     private async Task RetireRecordingAsync( Task previous, Task starting )
     {
@@ -203,28 +220,28 @@ internal sealed partial class PreviewSession
         {
             await previous;
             await starting;
-            if ( ScreenRecording is { } recorder )
+            if ( _recording is { } recorder )
             {
                 await recorder.ShutdownAsync( );
             }
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Links.Failures.Report( PreviewFailureNames.RecordingShutdown, error );
+            _session.Links.Failures.Report( PreviewFailureNames.RecordingShutdown, error );
         }
 
-        if ( !_disposed && !_replacing )
+        if ( !_session.IsDisposed && !_session.IsReplacing )
         {
-            await OfferRecordingRecoveryAsync( );
+            await OfferRecoveryAsync( );
         }
     }
 
     private async Task RestoreRecordingRecoveryAsync( Task cleanup )
     {
         await cleanup;
-        if ( !_disposed )
+        if ( !_session.IsDisposed )
         {
-            await OfferRecordingRecoveryAsync( );
+            await OfferRecoveryAsync( );
         }
     }
 }

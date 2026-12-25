@@ -21,15 +21,56 @@ internal sealed record MacFeatureUnavailable( HostFeature Feature, OperationId? 
 }
 
 /// <summary>The complete effect boundary of the desktop hosts. The same explicit table drives dispatch and the engine coverage contract.</summary>
-internal sealed class PreviewEffectExecutor( PreviewSession session )
+internal sealed class PreviewEffectExecutor
 {
+    private readonly PreviewSession _session;
+
+    private readonly Queue<Effect> _effects = new( );
+
+    private bool _applying;
+
+    internal PreviewEffectExecutor( PreviewSession session )
+    {
+        ArgumentNullException.ThrowIfNull( session );
+
+        _session = session;
+    }
+
     internal static IReadOnlyDictionary<Type, MacEffectDisposition> Coverage { get; } = CreateCoverage( );
+
+    internal bool Drain( IEnumerable<Effect> effects )
+    {
+        foreach ( var effect in effects )
+        {
+            _effects.Enqueue( effect );
+        }
+
+        if ( _applying )
+        {
+            return false;
+        }
+
+        _applying = true;
+        try
+        {
+            while ( _effects.TryDequeue( out var effect ) )
+            {
+                Execute( effect );
+            }
+        }
+        finally
+        {
+            _applying = false;
+        }
+
+        return true;
+    }
 
     internal void Execute( Effect effect )
     {
         if ( effect is ReadPaste { AsNotes: true } )
         {
-            session.Unavailable( effect, HostFeature.PasteAsNotes );
+            _session.Unavailable( effect, HostFeature.PasteAsNotes );
 
             return;
         }
@@ -41,12 +82,12 @@ internal sealed class PreviewEffectExecutor( PreviewSession session )
 
         if ( disposition.Pending is { } pending )
         {
-            session.Unavailable( effect, pending );
+            _session.Unavailable( effect, pending );
 
             return;
         }
 
-        session.ExecuteHostEffect( effect, disposition.Handler );
+        _session.ExecuteHostEffect( effect, disposition.Handler );
     }
 
     private static FrozenDictionary<Type, MacEffectDisposition> CreateCoverage( )

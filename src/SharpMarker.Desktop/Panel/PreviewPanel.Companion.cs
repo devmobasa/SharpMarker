@@ -10,7 +10,7 @@ internal sealed partial class PreviewPanel
 
     internal void OpenSettings( ) => Command( SharpMarker.Config.CommandNames.OpenConfigurator );
 
-    internal Task OpenSettingsWhenIdleAsync( ) => RunWhenIdleAsync( ( ) =>
+    internal Task OpenSettingsWhenIdleAsync( ) => _gate.RunWhenIdleAsync( ( ) =>
     {
         OpenSettings( );
 
@@ -21,8 +21,8 @@ internal sealed partial class PreviewPanel
     {
         if ( OperatingSystem.IsWindows( ) )
         {
-            await (_windowsProfileStartup ?? Task.CompletedTask);
-            if ( _profile is null )
+            await _profile.WindowsStartup;
+            if ( !_profile.HasProfile )
             {
                 return request.Fail( "The Windows settings profile is unavailable." );
             }
@@ -60,7 +60,7 @@ internal sealed partial class PreviewPanel
             }
         }
 
-        if ( !stop.IsCancellationRequested && owner?.IsCancellationRequested != true && !_quitting )
+        if ( !stop.IsCancellationRequested && owner?.IsCancellationRequested != true && !_gate.Quitting )
         {
             await ReloadProfileAsync( );
         }

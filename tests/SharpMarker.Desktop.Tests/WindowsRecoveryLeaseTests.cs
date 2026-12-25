@@ -25,7 +25,7 @@ public sealed class WindowsRecoveryLeaseTests
         await lease.SaveAsync( new( 1, previous.Snapshot, null, HasChanges: true ) );
 
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = Panel( directory, session );
         try
         {
@@ -73,7 +73,7 @@ public sealed class WindowsRecoveryLeaseTests
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = path };
         var time = new ReadinessTestTime( );
         var retries = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = Panel( directory, session, dialogs, retries );
         await panel.InitializeRecoveryAsync( );
         Assert.Equal( 1, retries.ActiveTimers );
@@ -142,7 +142,7 @@ public sealed class WindowsRecoveryLeaseTests
 
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = directory.File( "working.WAYSCRIBER" ) };
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = Panel( directory, session, dialogs );
         try
         {

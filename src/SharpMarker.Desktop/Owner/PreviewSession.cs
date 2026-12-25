@@ -22,8 +22,6 @@ internal sealed partial class PreviewSession : IDisposable
 
     private readonly TimeProvider _time;
 
-    private readonly Queue<Effect> _effects = new( );
-
     private readonly PreviewEffectExecutor _executor;
 
     private readonly PreviewOperationRunner _operations;
@@ -34,32 +32,45 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly PreviewSessionLinks Links;
 
-    private bool _applying;
+    internal readonly SessionDiagnostics Diagnostics;
+
+    internal readonly SessionClipboard Clipboard;
+
+    internal readonly SessionImports Imports;
+
+    private readonly SessionExports _exports;
+
+    internal readonly SessionRecording Recording;
+
+    internal readonly SessionFrozenDesktop Frozen;
+
+    internal readonly SessionCapture Capture;
 
     private bool _disposed;
 
     private readonly int _owner = Environment.CurrentManagedThreadId;
 
-    internal PreviewSession( TimeProvider? time = null, IPreviewImageClipboard? imageClipboard = null, IPreviewLauncher? launcher = null,
-        IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, IPreviewScreenCapture? screenCapture = null,
-        IPlatformSettings? platformSettings = null, Func<string, string?>? readEnvironment = null, IPreviewDisplayCapture? displayCapture = null,
-        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null, string? reportProfile = null,
-        PreviewFailures? failures = null )
+    internal PreviewSession( PreviewSessionServices? services = null )
     {
-        _time = time ?? TimeProvider.System;
-        Profile = new( this, platformSettings, readEnvironment ?? Environment.GetEnvironmentVariable );
+        _time = services?.Time ?? TimeProvider.System;
+        Profile = new( this, services?.PlatformSettings, services?.ReadEnvironment ?? Environment.GetEnvironmentVariable );
 
-        _imageCodec = imageCodec ?? new( );
+        _imageCodec = services?.ImageCodec ?? new( );
 
         var memoryClipboard = new PreviewMemoryClipboard( );
-        _imageClipboard = imageClipboard ?? memoryClipboard;
-        Links = new( this, launcher ?? new PreviewLauncher( ), logFolder, failures ?? new( ) );
-        Exports = new( _imageClipboard, recents: recents, reportProfile: reportProfile, failures: Links.Failures );
-        ScreenCapture = screenCapture;
-        Display = new( this, displayCapture, Exports, _time );
+        var imageClipboard = services?.ImageClipboard ?? memoryClipboard;
+        var shapeTransport = services?.ShapeClipboard ?? memoryClipboard;
+        Links = new( this, services?.Launcher ?? new PreviewLauncher( ), services?.LogFolder, services?.Failures ?? new( ) );
+        Diagnostics = new( this, _time );
+        var exportService = new PreviewExportService( imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile,
+            failures: Links.Failures );
+        _exports = new( this, exportService, shapeTransport, _time );
+        Recording = new( this, services?.ScreenRecording );
+        Frozen = new( this );
+        Capture = new( this, services?.ScreenCapture, services?.DisplayCapture, services?.DisplayTextRecognizer, Frozen, exportService, _time );
 
-        _shapeTransport = shapeClipboard ?? memoryClipboard;
-        _shapesClipboard = new( _shapeTransport, _imageCodec );
+        Clipboard = new( this, shapeTransport, imageClipboard, _imageCodec );
+        Imports = new( this, _imageCodec, new( ) );
 
         _executor = new( this );
 
@@ -76,6 +87,10 @@ internal sealed partial class PreviewSession : IDisposable
     }
 
     internal InteractionController Controller { get; private set; }
+
+    internal PreviewImageCodec ImageCodec => _imageCodec;
+
+    internal void InvalidatePresentationImages( AssetId asset ) => _presentation.InvalidateImages( asset );
 
     internal Session Snapshot => Controller.DrawingBeforeTour ?? Controller.State.Session;
 
@@ -117,12 +132,12 @@ internal sealed partial class PreviewSession : IDisposable
         _replacing = true;
         try
         {
-            CancelDebugInfo( );
+            Diagnostics.Cancel( );
             CancelInput( );
             _operations.CancelAll( );
-            _ = ShutdownRecordingAsync( );
+            _ = Recording.ShutdownAsync( );
             Apply( Controller.PrepareShutdown( ) );
-            ClearFrozenDesktop( );
+            Frozen.Clear( );
             var scale = Scale;
             _presentation.Dispose( );
             _decodes.Reset( );
@@ -139,7 +154,7 @@ internal sealed partial class PreviewSession : IDisposable
         _saved = snapshot;
         _lastSnapshot = snapshot;
         _restoredChanges = hasChanges;
-        RecordingCleanup = RestoreRecordingRecoveryAsync( RecordingCleanup );
+        Recording.RestoreRecovery( );
         ObservePassthrough( );
         DrawingChanged?.Invoke( );
     }
@@ -161,34 +176,16 @@ internal sealed partial class PreviewSession : IDisposable
     internal void Execute( string name, object? value = null )
     {
         CheckOwner( );
-        RememberCaptureIntent( name );
+        Capture.RememberCaptureIntent( name );
         Apply( Controller.Execute( name, value ) );
     }
 
     internal void Apply( Outcome outcome )
     {
         CheckOwner( );
-        foreach ( var effect in outcome.Effects )
-        {
-            _effects.Enqueue( effect );
-        }
-
-        if ( _applying )
+        if ( !_executor.Drain( outcome.Effects ) )
         {
             return;
-        }
-
-        _applying = true;
-        try
-        {
-            while ( _effects.TryDequeue( out var effect ) )
-            {
-                _executor.Execute( effect );
-            }
-        }
-        finally
-        {
-            _applying = false;
         }
 
         _operations.Refresh( );
@@ -249,7 +246,7 @@ internal sealed partial class PreviewSession : IDisposable
     internal void Suspend( )
     {
         CheckOwner( );
-        _capturePermissionEpoch++;
+        Capture.AdvancePermissionEpoch( );
         PauseImageDecodes( );
         Apply( Controller.Suspend( ) );
     }
@@ -274,14 +271,14 @@ internal sealed partial class PreviewSession : IDisposable
 
         _disposed = true;
         Profile.StopFollowingPlatformLanguage( );
-        CancelDebugInfo( );
+        Diagnostics.Cancel( );
         Links.Dispose( );
         _operations.Dispose( );
-        _ = ShutdownRecordingAsync( );
+        _ = Recording.ShutdownAsync( );
         _decodes.Dispose( );
         Apply( Controller.PrepareShutdown( ) );
         Controller.State.Operations.Cancel( OperationSlot.ZoomFreeze );
-        ClearFrozenDesktop( );
+        Frozen.Clear( );
         _presentation.Dispose( );
         _text.Dispose( );
     }

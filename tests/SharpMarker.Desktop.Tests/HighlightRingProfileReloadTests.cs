@@ -10,7 +10,7 @@ public sealed class HighlightRingProfileReloadTests
     public void ReloadingTheProfilePreservesThePendingRingSave( )
     {
         var time = new ManualTimeProvider( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var changes = new List<PreviewSettingsChange>( );
         session.SettingsChanged += changes.Add;
 

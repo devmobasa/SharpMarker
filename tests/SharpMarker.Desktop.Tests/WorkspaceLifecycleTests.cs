@@ -14,8 +14,8 @@ public sealed class WorkspaceLifecycleTests
         using var directory = new PreviewTemporaryDirectory( );
         var source = new LifecycleSource( );
         var displays = new FakeDisplays( );
-        using var panel = new PreviewPanel( true, ( ) => { }, settingsPath: directory.File( "settings.json" ),
-            lifecycleSource: source, displays: displays, composition: new ImmediateComposition( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: true ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            services: new PreviewPanelServices { Lifecycle = source, Displays = displays, Composition = new ImmediateComposition( ) } );
 
         try
         {
@@ -46,8 +46,8 @@ public sealed class WorkspaceLifecycleTests
         var source = new LifecycleSource( );
         var displays = new FakeDisplays( );
         var session = new PreviewSession( );
-        using var panel = new PreviewPanel( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
-            lifecycleSource: source, displays: displays, composition: new ImmediateComposition( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: true ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            session, new PreviewPanelServices { Lifecycle = source, Displays = displays, Composition = new ImmediateComposition( ) } );
 
         try
         {

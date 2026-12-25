@@ -59,24 +59,42 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         var clipboard = WindowsClipboard.Start( );
         PreviewPanel? panel = null;
         var paths = profileAvailable ? AppPaths.ForProfile( options.ProfileDirectory ) : null;
-        var session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ),
-            shapeClipboard: clipboard, displayCapture: new WindowsDisplayCapture( ),
-            logFolder: paths is null ? null : WindowsRunLog.DirectoryFor( paths ),
-            recents: paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ), reportProfile: paths?.StateDirectory )
+        var sessionServices = new PreviewSessionServices
         {
+            ImageClipboard = new WindowsImageClipboard( ( ) => panel?.Clipboard ),
+            ShapeClipboard = clipboard,
+            DisplayCapture = new WindowsDisplayCapture( ),
             DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
-                AppContext.BaseDirectory )
+                AppContext.BaseDirectory ),
+            LogFolder = paths is null ? null : WindowsRunLog.DirectoryFor( paths ),
+            Recents = paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ),
+            ReportProfile = paths?.StateDirectory
         };
+
+        var session = new PreviewSession( sessionServices );
 
         session.Links.Failures.SendTo( PreviewFailures.LogTo( log ) );
 
         var displays = new WindowsDisplays( ( ) => panel, options.Passthrough, ( ) => session.Target, ( ) => session.Controller.PassingThrough,
             reason => Fault( "passthrough", new InvalidOperationException( reason ) ), options.CanEnableTwoWayF6 );
-        panel = new PreviewPanel( options.Windowed, Quit, session, settingsPath: options.SettingsPath,
-            lifecycleSource: lifecycle, displays: displays, shortcutRegister: RegisterShortcut,
-            clipboard: clipboard, profileAvailable: profileAvailable, windowedSample: !profileAvailable && options.StartsWithControls,
-            registerTemporaryF6: options.CanEnableTwoWayF6 ? hotkeys.TryRegisterTemporaryF6 : null,
-            revealRecoveredInk: options.StartsWithControls );
+        var panelOptions = new PreviewPanelOptions( options.Windowed )
+        {
+            SettingsPath = options.SettingsPath,
+            ProfileAvailable = profileAvailable,
+            WindowedSample = !profileAvailable && options.StartsWithControls,
+            RevealRecoveredInk = options.StartsWithControls
+        };
+
+        var panelServices = new PreviewPanelServices
+        {
+            Lifecycle = lifecycle,
+            Displays = displays,
+            Clipboard = clipboard,
+            ShortcutRegister = RegisterShortcut,
+            TemporaryF6 = options.CanEnableTwoWayF6 ? hotkeys.TryRegisterTemporaryF6 : null
+        };
+
+        panel = new PreviewPanel( panelOptions, Quit, session, panelServices );
         session.ExcludeDisplayCaptureWindowsRequested = ( ) => displays.ExcludeScreenshotWindows( panel );
         if ( log is not null )
         {

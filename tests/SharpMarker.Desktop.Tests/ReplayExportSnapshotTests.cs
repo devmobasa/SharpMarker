@@ -26,7 +26,7 @@ public sealed class ReplayExportSnapshotTests
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayExportTests.ReplayClipboard { Pending = pending };
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         session.Restore( saved.Session );
         session.RetainAssetsRequested = snapshot => saved.Retain( ) with { Session = snapshot };
         ReplayExportTests.Configure( session, directory.Root );
@@ -54,7 +54,7 @@ public sealed class ReplayExportSnapshotTests
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayExportTests.ReplayClipboard { Pending = pending };
 
-        using var session = new PreviewSession( shapeClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = clipboard } );
         ReplayExportTests.Configure( session, directory.Root );
         session.AddTestScene( );
         var snapshot = session.Snapshot;

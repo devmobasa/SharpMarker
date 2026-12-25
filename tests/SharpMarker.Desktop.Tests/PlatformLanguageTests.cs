@@ -15,7 +15,7 @@ public sealed class PlatformLanguageTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var platform = new PreferredLanguage( "en-GB" );
-        using var session = new PreviewSession( platformSettings: platform, readEnvironment: _ => null );
+        using var session = new PreviewSession( new PreviewSessionServices { PlatformSettings = platform, ReadEnvironment = _ => null } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );
         try
         {
@@ -46,7 +46,7 @@ public sealed class PlatformLanguageTests
     public void APlatformLanguageChangeRollsBackTheToolbarGrip( )
     {
         var platform = new PreferredLanguage( "en-GB" );
-        using var session = new PreviewSession( platformSettings: platform, readEnvironment: _ => null );
+        using var session = new PreviewSession( new PreviewSessionServices { PlatformSettings = platform, ReadEnvironment = _ => null } );
         using var host = new EditingTestHost( session: session );
         var original = session.Controller.State.Toolbar;
         var toolbar = host.Toolbar;
@@ -68,7 +68,7 @@ public sealed class PlatformLanguageTests
     public void UsesThePlatformTagOnStartupAndReappliesItWithoutSaving( )
     {
         var platform = new PreferredLanguage( "zh-Hans-CN" );
-        using var session = new PreviewSession( platformSettings: platform, readEnvironment: _ => null );
+        using var session = new PreviewSession( new PreviewSessionServices { PlatformSettings = platform, ReadEnvironment = _ => null } );
         Assert.Equal( "zh-CN", session.Controller.UiText.Language );
 
         var writes = 0;
@@ -94,7 +94,13 @@ public sealed class PlatformLanguageTests
     public void AnExplicitOrPosixLanguageWinsWhenThePlatformChanges( string setting, string? lang )
     {
         var platform = new PreferredLanguage( "en-GB" );
-        using var session = new PreviewSession( platformSettings: platform, readEnvironment: name => name == "LANG" ? lang : null );
+
+        using var session = new PreviewSession( new PreviewSessionServices
+        {
+            PlatformSettings = platform,
+            ReadEnvironment = name => name == "LANG" ? lang : null
+        } );
+
         var preferences = PreviewPreferences.Defaults;
         var authored = preferences.Authored;
         session.ApplyPreferences( preferences with { Authored = authored with { Ui = authored.Ui with { Language = setting } } } );
@@ -111,7 +117,7 @@ public sealed class PlatformLanguageTests
     public void DisposalUnsubscribesFromThePlatform( )
     {
         var platform = new PreferredLanguage( "zh-Hans-CN" );
-        var session = new PreviewSession( platformSettings: platform, readEnvironment: _ => null );
+        var session = new PreviewSession( new PreviewSessionServices { PlatformSettings = platform, ReadEnvironment = _ => null } );
         Assert.True( platform.HasSubscriber );
         session.Dispose( );
 

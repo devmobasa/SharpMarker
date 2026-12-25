@@ -27,10 +27,8 @@ internal sealed partial class PreviewPanel
 
     private void HideControls( )
     {
-        if ( _captureControls is { } suppression )
+        if ( _overlay.TryDeferHideControls( ) )
         {
-            suppression.Restore = false;
-
             return;
         }
 
@@ -42,15 +40,12 @@ internal sealed partial class PreviewPanel
 
     internal void ShowControls( )
     {
-        if ( _captureControls is { } suppression )
+        if ( _overlay.TryDeferShowControls( ) )
         {
-            suppression.Restore = true;
-            suppression.Epoch = _lifecycle.Epoch;
-
             return;
         }
 
-        if ( !_quitting )
+        if ( !_gate.Quitting )
         {
             Show( );
             _metrics.Refresh( );
@@ -58,7 +53,7 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    internal void PassThrough( ) => ShowOverlay( drawing: false );
+    internal void PassThrough( ) => _overlay.ShowOverlay( drawing: false );
 
     internal Task SaveDrawingAsync( bool saveAs = false ) => RunFileActionAsync( async ( ) => await SaveDrawingCoreAsync( saveAs ) );
 
@@ -74,7 +69,7 @@ internal sealed partial class PreviewPanel
 
         if ( opened && _lifecycle.IsCurrent( revealEpoch ) )
         {
-            ShowOverlay( drawing: true );
+            _overlay.ShowOverlay( drawing: true );
         }
     }
 
@@ -85,7 +80,7 @@ internal sealed partial class PreviewPanel
         _session.Apply( _session.Controller.PrepareShutdown( ) );
 
         var decision = await ResolveUnsavedDrawingAsync( );
-        if ( decision == UnsavedDecision.Cancel || _quitting )
+        if ( decision == UnsavedDecision.Cancel || _gate.Quitting )
         {
             return;
         }
@@ -93,7 +88,7 @@ internal sealed partial class PreviewPanel
         HideOverlay( );
 
         await _recovery.RetainForQuitAsync( decision );
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -101,7 +96,7 @@ internal sealed partial class PreviewPanel
         await CloseWindowsCompanionAsync( ); // Keep the default session file's lease until Settings closes.
         await CloseRecoveryAsync( forQuit: true );
         await SettingsSaved;
-        await RecordingShutdownPolicy.WaitForShutdownAsync( _session, _session.ShutdownRecordingAsync( ), _readinessTime );
+        await RecordingShutdownPolicy.WaitForShutdownAsync( _session, _session.ShutdownRecordingAsync( ), _overlay.Time );
         Dispose( );
         _quit( );
     }
@@ -109,21 +104,21 @@ internal sealed partial class PreviewPanel
     private async Task RunFileActionAsync( Func<Task> action, bool quitting = false )
     {
         var recording = _session.Controller.State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing;
-        if ( _busy || _quitting || !quitting && (recording || _canvas.RefuseTourFileAction( ) || _canvas.RefuseFileActionDuringPaste( )) )
+        if ( _gate.Busy || _gate.Quitting || !quitting && (recording || _canvas.RefuseTourFileAction( ) || _canvas.RefuseFileActionDuringPaste( )) )
         {
             return;
         }
 
         IDisposable? overlay = null;
         var finishBeforePrompt = recording && _session.HasChanges;
-        BeginBusy( );
+        _gate.BeginBusy( );
 
         try
         {
             if ( finishBeforePrompt )
             {
                 _canvas.CancelInput( );
-                finishBeforePrompt = await RecordingShutdownPolicy.SaveBeforePromptAsync( _session, _readinessTime );
+                finishBeforePrompt = await RecordingShutdownPolicy.SaveBeforePromptAsync( _session, _overlay.Time );
             }
 
             if ( quitting )
@@ -135,12 +130,12 @@ internal sealed partial class PreviewPanel
                 HideOverlay( );
             }
 
-            if ( (!recording || finishBeforePrompt) && _captureControls is { } suppression )
+            if ( (!recording || finishBeforePrompt) && _overlay.CaptureControlsReleased is { } released )
             {
-                await suppression.Released.Task;
+                await released;
             }
 
-            if ( _quitting )
+            if ( _gate.Quitting )
             {
                 return;
             }
@@ -151,15 +146,15 @@ internal sealed partial class PreviewPanel
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            _status.Text = PreviewFileIO.Describe( error, _session.Controller.UiText );
+            _status.Set( PreviewFileIO.Describe( error, _session.Controller.UiText ) );
             _session.Links.Failures.Report( PreviewFailureNames.FileAction, error );
         }
         finally
         {
             using var suppressedOverlay = overlay;
-            EndBusy( );
+            _gate.EndBusy( );
 
-            if ( !_quitting )
+            if ( !_gate.Quitting )
             {
                 SetDialogMode( active: false );
                 UpdateDrawingStatus( );
@@ -172,7 +167,7 @@ internal sealed partial class PreviewPanel
     {
         if ( !_windowed )
         {
-            _displayHost.SetPanelDialogMode( this, active );
+            _overlay.Displays.SetPanelDialogMode( this, active );
         }
     }
 
@@ -184,19 +179,19 @@ internal sealed partial class PreviewPanel
             chosenPath = await _dialogs.SaveFileAsync( this, FilesText.SaveDrawing, PreviewSessionFileNames.Extension,
                 Path.ChangeExtension( SuggestedDrawingPath( ), PreviewSessionFileNames.Extension ) );
 
-            if ( chosenPath is null || _quitting )
+            if ( chosenPath is null || _gate.Quitting )
             {
                 return false;
             }
         }
 
         var saved = await SaveSessionSnapshotAsync( _session.Snapshot, explicitFile: true, chosenPath, saveAs );
-        if ( !saved || _quitting )
+        if ( !saved || _gate.Quitting )
         {
             return false;
         }
 
-        _status.Text = FilesText.DrawingSaved;
+        _status.Set( FilesText.DrawingSaved );
         await FlushRecoveryAsync( );
 
         return true;
@@ -205,13 +200,13 @@ internal sealed partial class PreviewPanel
     private async Task<bool> OpenDrawingCoreAsync( )
     {
         var path = await _dialogs.OpenDrawingAsync( this );
-        if ( path is null || _quitting )
+        if ( path is null || _gate.Quitting )
         {
             return false;
         }
 
         var decision = await ResolveUnsavedDrawingAsync( );
-        if ( decision == UnsavedDecision.Cancel || _quitting )
+        if ( decision == UnsavedDecision.Cancel || _gate.Quitting )
         {
             return false;
         }
@@ -224,7 +219,7 @@ internal sealed partial class PreviewPanel
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
             var work = files.Prepare( snapshot, SessionFileAction.Open, path, null, policy, CancellationToken.None );
             using var delivery = await Task.Run( work );
-            if ( _quitting )
+            if ( _gate.Quitting )
             {
                 return false;
             }
@@ -239,7 +234,7 @@ internal sealed partial class PreviewPanel
             _sessionWriter.Release( );
         }
 
-        _status.Text = FilesText.DrawingOpened;
+        _status.Set( FilesText.DrawingOpened );
         await FlushRecoveryAsync( discardCurrentDrawing: decision == UnsavedDecision.Discard );
 
         return true;
@@ -248,7 +243,7 @@ internal sealed partial class PreviewPanel
     private async Task ExportPngCoreAsync( )
     {
         var path = await _dialogs.SaveFileAsync( this, FilesText.ExportPng, PreviewDrawingFiles.PngExtension, SuggestedPngPath( ) );
-        if ( PreviewChosenFile.Of( path ) is not { } chosen || _quitting )
+        if ( PreviewChosenFile.Of( path ) is not { } chosen || _gate.Quitting )
         {
             return;
         }
@@ -262,9 +257,9 @@ internal sealed partial class PreviewPanel
             var bytes = PreviewDrawingFiles.RenderPng( snapshot, viewport, scale, id => assets.Read( id, CancellationToken.None ), antialiasing );
             new PreviewVectorFiles( PreviewDrawingFiles.PngFiles ).Save( chosen, [bytes], false, CancellationToken.None );
         } );
-        if ( !_quitting )
+        if ( !_gate.Quitting )
         {
-            _status.Text = FilesText.PngExported;
+            _status.Set( FilesText.PngExported );
         }
     }
 
@@ -299,7 +294,7 @@ internal sealed partial class PreviewPanel
         }
 
         var decision = await _dialogs.ConfirmUnsavedAsync( this );
-        if ( _quitting || decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
+        if ( _gate.Quitting || decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
         {
             return UnsavedDecision.Cancel;
         }
@@ -313,7 +308,7 @@ internal sealed partial class PreviewPanel
     {
         RefreshDisplays( );
         var viewport = _session.Controller.State.Viewport;
-        if ( !_windowed && _screen is { } screen )
+        if ( !_windowed && _overlay.SelectedDisplay is { } screen )
         {
             var scale = ( float ) screen.BackingScale;
             var size = new Size2( ( float ) screen.LogicalSize.Width, ( float ) screen.LogicalSize.Height );

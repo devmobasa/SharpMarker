@@ -23,8 +23,8 @@ public sealed class WindowCatalogTests
         using var session = CaptureAreaTests.Session( files, clipboard, backend, catalog );
         var composition = new DeferredComposition( );
         var displays = new FakeDisplays( );
-        using var panel = new PreviewPanel( false, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
-            displays: displays, composition: composition, readinessTime: new ReadinessTestTime( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            session, new PreviewPanelServices { Displays = displays, Composition = composition, Time = new ReadinessTestTime( ) } );
 
         try
         {
@@ -102,8 +102,12 @@ public sealed class WindowCatalogTests
         using var files = new ExportTestDirectory( );
         using var catalog = new DelayedWindowCatalog( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard,
-            screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+        using var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = new ReadinessTestTime( ),
+            ImageClipboard = clipboard,
+            ScreenCapture = new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog )
+        } );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );

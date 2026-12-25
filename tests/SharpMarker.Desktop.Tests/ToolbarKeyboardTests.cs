@@ -21,7 +21,7 @@ public sealed class ToolbarKeyboardTests
     [InlineData( RawInputModifiers.Meta | RawInputModifiers.Shift )]
     public void CommandHistoryKeysLeaveWidthEntryEditableAndCanvasHistoryUntouched( RawInputModifiers modifiers )
     {
-        var session = new PreviewSession( new ManualTimeProvider( ) );
+        var session = new PreviewSession( new PreviewSessionServices { Time = new ManualTimeProvider( ) } );
         using var canvas = new PreviewCanvas( session ) { Focusable = true };
         var window = new Window { Width = 960, Height = 640, Content = canvas };
         try
@@ -55,7 +55,7 @@ public sealed class ToolbarKeyboardTests
     [AvaloniaFact]
     public void CommandAAndBackspaceEditTheWidthWithoutSelectingOrDeletingDrawings( )
     {
-        var session = new PreviewSession( new ManualTimeProvider( ) );
+        var session = new PreviewSession( new PreviewSessionServices { Time = new ManualTimeProvider( ) } );
         using var canvas = new PreviewCanvas( session ) { Focusable = true };
         var window = new Window { Width = 960, Height = 640, Content = canvas };
         try
@@ -85,7 +85,7 @@ public sealed class ToolbarKeyboardTests
     [AvaloniaFact]
     public void KeypadDigitsAndDecimalPermitCommittedTextInWidthEntry( )
     {
-        var session = new PreviewSession( new ManualTimeProvider( ) );
+        var session = new PreviewSession( new PreviewSessionServices { Time = new ManualTimeProvider( ) } );
         using var canvas = new PreviewCanvas( session ) { Focusable = true };
         var window = new Window { Width = 960, Height = 640, Content = canvas };
         try
@@ -110,7 +110,7 @@ public sealed class ToolbarKeyboardTests
     public void EscapeCancelsWidthEntryAndHidesTheOverlayOnceTheGuardHasPassed( )
     {
         var time = new ManualTimeProvider( );
-        var session = new PreviewSession( time );
+        var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var canvas = new PreviewCanvas( session ) { Focusable = true };
         var window = new Window { Width = 960, Height = 640, Content = canvas };
         var hides = 0;

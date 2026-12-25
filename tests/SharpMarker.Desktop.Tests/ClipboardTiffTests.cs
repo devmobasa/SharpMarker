@@ -18,7 +18,7 @@ public sealed class ClipboardTiffTests
     public async Task TheTransportConvertsATiffImageItHandedOver( )
     {
         var transport = new TiffTransport( );
-        using var session = new PreviewSession( shapeClipboard: transport );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = transport } );
 
         session.Execute( CommandNames.PasteShapes );
         await session.ImageWork;
@@ -32,7 +32,7 @@ public sealed class ClipboardTiffTests
     public async Task ATransportThatCannotConvertTiffRefusesIt( )
     {
         var transport = new ImageClipboardTests.ShapeTransport { Data = new( PreviewClipboardTypes.Tiff, Tiff ) };
-        using var session = new PreviewSession( shapeClipboard: transport );
+        using var session = new PreviewSession( new PreviewSessionServices { ShapeClipboard = transport } );
 
         session.Execute( CommandNames.PasteShapes );
         await session.ImageWork;

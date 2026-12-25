@@ -221,7 +221,7 @@ internal sealed class LifecycleTestHost : IDisposable
 
     internal LifecycleTestHost( IPreviewDialogs? dialogs = null, TimeProvider? time = null )
     {
-        Session = new( time );
+        Session = new( new PreviewSessionServices { Time = time } );
         Panel = PanelTestFactory.Create( true, ( ) => { }, Session, dialogs, SettingsPath, Source );
         Panel.Show( );
         EditingTestHost.Pump( );

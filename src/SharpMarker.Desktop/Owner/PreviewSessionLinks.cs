@@ -26,8 +26,26 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
 
     internal Func<string, bool> FileExists { get; set; } = File.Exists;
 
+    internal Func<OperationRequest, CancellationToken, Task<OperationCompletion>>? CompanionRequested { get; set; }
+
+    internal Task CompanionWork { get; private set; } = Task.CompletedTask;
+
     /// <summary>Cancelled when the session is disposed.</summary>
     internal CancellationToken Lifetime => _linkLifetime.Token;
+
+    internal void RunCompanionEffect( OperationRequest request )
+    {
+        CompanionWork = session.RunOperation( request, stop =>
+        {
+            var companion = CompanionRequested;
+            if ( companion is null )
+            {
+                return Task.FromResult( request.Fail( "The Settings/About companion is unavailable." ) );
+            }
+
+            return companion( request, stop );
+        }, suppress: true );
+    }
 
     internal void CheckUpdates( )
     {

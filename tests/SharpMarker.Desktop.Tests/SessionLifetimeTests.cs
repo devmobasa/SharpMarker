@@ -130,7 +130,7 @@ public sealed partial class SessionLifetimeTests
         var homeBytes = hasDefault ? File.ReadAllBytes( home ) : null;
         var before = Directory.GetFiles( directory.Root, "*.wayscriber" );
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
 
         await panel.InitializeRecoveryAsync( );
@@ -240,7 +240,7 @@ public sealed partial class SessionLifetimeTests
         await CreateCheckpointAsync( directory, original );
         var bytes = File.ReadAllBytes( original );
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
         await panel.InitializeRecoveryAsync( );
         session.SetPassthrough( false );

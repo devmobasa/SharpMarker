@@ -8,11 +8,15 @@ using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed partial class SessionCapture
 {
     internal Task WindowWork { get; private set; } = Task.CompletedTask;
 
-    internal PreviewCaptureAssets CaptureDesktopAssets( Session snapshot ) => new( CaptureAssets( snapshot ), _frozenPixels, _frozenPngs );
+    internal PreviewCaptureAssets CaptureDesktopAssets( Session snapshot ) => _frozen.CaptureAssets( _session.CaptureAssets( snapshot ) );
+
+    internal void ExecuteRegionEffect( OperationRequest request ) => CaptureWork = RunRegionEffect( request );
+
+    internal void ExecuteWindowsEffect( ListWindows request ) => WindowWork = ListPickerWindowsAsync( request );
 
     internal async Task RunRetainedCapture( OperationRequest request, PreviewCaptureAssets assets,
         Func<CancellationToken, Task<OperationCompletion>> worker, bool suppress = false, bool authorize = false )
@@ -25,24 +29,24 @@ internal sealed partial class PreviewSession
             }
             else
             {
-                await RunOperation( request, worker, suppress );
+                await _session.RunOperation( request, worker, suppress );
             }
         }
     }
 
-    private Task RunRegionEffect( OperationRequest request )
+    internal Task RunRegionEffect( OperationRequest request )
     {
-        CheckOwner( );
+        _session.CheckOwner( );
         if ( request is PrepareReviewCuts cuts )
         {
-            return RunOperation( cuts, stop => Task.Run<OperationCompletion>(
+            return _session.RunOperation( cuts, stop => Task.Run<OperationCompletion>(
                 ( ) => OperationCompletion.Of( ReviewCutPreparation.Prepare( cuts, stop ) ), stop ) );
         }
 
-        var style = Snapshot.Tools.StyleFor( Tool.Image );
+        var style = _session.Snapshot.Tools.StyleFor( Tool.Image );
         if ( request is InsertReviewedRegion reviewed )
         {
-            return RunOperation( reviewed, stop => Task.Run<OperationCompletion>(
+            return _session.RunOperation( reviewed, stop => Task.Run<OperationCompletion>(
                 ( ) => CapturedObject( ExportPixels.Crop( reviewed.Png, reviewed.Crop ), reviewed.Scene, reviewed.Bounds, style, stop ), stop ) );
         }
 
@@ -52,7 +56,7 @@ internal sealed partial class PreviewSession
         }
 
         var capture = ( CaptureRegionObject ) request;
-        var assets = CaptureDesktopAssets( Snapshot );
+        var assets = CaptureDesktopAssets( _session.Snapshot );
         var geometry = Display.FrozenDisplayGeometry( capture.Frozen );
 
         return RunRetainedCapture( request, assets, stop => Display.WithRegionGeometry( request, geometry, stop, ( ) => Task.Run<OperationCompletion>( ( ) =>
@@ -74,8 +78,8 @@ internal sealed partial class PreviewSession
     private Task PrepareRegionAsync( PrepareRegionReview request )
     {
         var assets = CaptureDesktopAssets( request.Snapshot );
-        var antialiasing = Controller.Antialiasing;
-        var colors = Controller.ExportColors.OverScreen( request.Viewport );
+        var antialiasing = _session.Controller.Antialiasing;
+        var colors = _session.Controller.ExportColors.OverScreen( request.Viewport );
         var geometry = Display.FrozenDisplayGeometry( request.Frozen );
 
         return RunRetainedCapture( request, assets, stop => Display.WithRegionGeometry( request, geometry, stop, ( ) => Task.Run<OperationCompletion>( ( ) =>
@@ -92,9 +96,9 @@ internal sealed partial class PreviewSession
 
     private Task CaptureFrozenRegionAsync( CaptureScreen request, Rect2 region, AssetId frozen )
     {
-        var snapshot = Controller.State.Session;
+        var snapshot = _session.Controller.State.Session;
         var assets = CaptureDesktopAssets( snapshot );
-        var config = Controller.State.Config.Capture;
+        var config = _session.Controller.State.Config.Capture;
         var displayCapture = Display.DisplayCapture is not null;
         if ( displayCapture )
         {
@@ -102,9 +106,9 @@ internal sealed partial class PreviewSession
         }
 
         var geometry = Display.FrozenDisplayGeometry( frozen );
-        var viewport = Controller.State.Viewport with { Frozen = new( frozen, true ) };
-        var antialiasing = Controller.Antialiasing;
-        var colors = Controller.ExportColors.OverScreen( viewport );
+        var viewport = _session.Controller.State.Viewport with { Frozen = new( frozen, true ) };
+        var antialiasing = _session.Controller.Antialiasing;
+        var colors = _session.Controller.ExportColors.OverScreen( viewport );
         var name = PreviewExportService.Name( snapshot, snapshot.Document.ActiveScene );
 
         return RunRetainedCapture( request, assets, async stop =>
@@ -128,7 +132,7 @@ internal sealed partial class PreviewSession
 
             if ( displayCapture )
             {
-                return await Exports.DeliverCaptureAsync( bytes, bytes, request.Sink, config, name, stop, config.IncludeDrawings );
+                return await _exports.DeliverCaptureAsync( bytes, bytes, request.Sink, config, name, stop, config.IncludeDrawings );
             }
 
             return ScreenCapture is { } service
@@ -155,7 +159,7 @@ internal sealed partial class PreviewSession
 
     private OperationCompletion<ShapeClipboardResult> CapturedObject( byte[] png, SceneId scene, Rect2 bounds, Style style, CancellationToken stop )
     {
-        var admitted = _imageCodec.Run( stop, ( ) => ImageImporter.Admit( png, stop ) );
+        var admitted = _session.ImageCodec.Run( stop, ( ) => ImageImporter.Admit( png, stop ) );
         if ( admitted.Asset is not { } asset || admitted.Png is not { } bytes )
         {
             return new OperationFailure( admitted.Failure ?? new FixedWorkerNotice( WorkerNoticeId.CapturedImageInsertFailed ) );
@@ -187,30 +191,30 @@ internal sealed partial class PreviewSession
 
     private static Rect2 WithinDesktop( Rect2 region, Size2 size ) => region.Intersect( new( 0, 0, size.Width, size.Height ) ) ?? new( 0, 0, 0, 0 );
 
-    private async Task ListPickerWindowsAsync( ListWindows request )
+    internal async Task ListPickerWindowsAsync( ListWindows request )
     {
-        var controller = Controller;
+        var controller = _session.Controller;
         var service = ScreenCapture;
         var target = ReadCaptureTarget( );
         var viewport = controller.State.Viewport.Size;
-        if ( service is null || target is null || _disposed || !ReferenceEquals( controller, Controller ) )
+        if ( service is null || target is null || _session.IsDisposed || !ReferenceEquals( controller, _session.Controller ) )
         {
             return;
         }
 
         try
         {
-            var desktop = await Task.Run( service.ReadDesktop, Links.Lifetime );
-            if ( !_disposed && ReferenceEquals( controller, Controller ) && desktop is not null &&
+            var desktop = await Task.Run( service.ReadDesktop, _session.Links.Lifetime );
+            if ( !_session.IsDisposed && ReferenceEquals( controller, _session.Controller ) && desktop is not null &&
                  PreviewCaptureLayout.Selected( desktop.Displays, target, viewport ) is { } display )
             {
-                Apply( controller.ShowPickerWindows( request.Picker, PreviewCaptureLayout.PickerWindows( desktop, display, viewport ) ) );
-                NotifyOperationChanged( );
+                _session.Apply( controller.ShowPickerWindows( request.Picker, PreviewCaptureLayout.PickerWindows( desktop, display, viewport ) ) );
+                _session.NotifyOperationChanged( );
             }
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Links.Failures.Report( PreviewFailureNames.WindowList, error );
+            _session.Links.Failures.Report( PreviewFailureNames.WindowList, error );
         }
     }
 }

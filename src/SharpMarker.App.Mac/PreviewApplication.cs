@@ -47,12 +47,21 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var approvedShutdown = false;
         PreviewPanel? owner = null;
 
-        var panel = new PreviewPanel( windowed, ( ) =>
+        var panelOptions = new PreviewPanelOptions( windowed );
+
+        var panelServices = new PreviewPanelServices
+        {
+            Lifecycle = CreateLifecycleSource( ),
+            Displays = CreateDisplays( ( ) => owner ),
+            Clipboard = clipboard,
+            ShortcutRegister = CreateShortcutRegister( )
+        };
+
+        var panel = new PreviewPanel( panelOptions, ( ) =>
         {
             approvedShutdown = true;
             desktop.Shutdown( );
-        }, session, lifecycleSource: CreateLifecycleSource( ), displays: CreateDisplays( ( ) => owner ), clipboard: clipboard,
-            shortcutRegister: CreateShortcutRegister( ) );
+        }, session, panelServices );
 
         owner = panel;
         var bundle = PreviewPermissionHelper.BundlePath( Environment.ProcessPath );
@@ -196,14 +205,24 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             recording = new( root, backend, failures: failures );
         }
 
-        return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture,
-            platformSettings: platformSettings, logFolder: WindowsRunLog.DirectoryFor( paths ), recents: recents, reportProfile: profile,
-            failures: failures )
+        var services = new PreviewSessionServices
+        {
+            ImageClipboard = images,
+            ShapeClipboard = new MacShapeClipboard( ),
+            ScreenCapture = capture,
+            ScreenRecording = recording,
+            PlatformSettings = platformSettings,
+            LogFolder = WindowsRunLog.DirectoryFor( paths ),
+            Recents = recents,
+            ReportProfile = profile,
+            Failures = failures
+        };
+
+        return new( services )
         {
             TextRecognizer = new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
             PdfImporter = new( MacPdfDocument.Open ),
-            CaptureActivationRequested = MacWindow.ActivateCaptureApplicationAsync,
-            ScreenRecording = recording
+            CaptureActivationRequested = MacWindow.ActivateCaptureApplicationAsync
         };
     }
 

@@ -12,7 +12,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     private readonly TextBlock _recoveryStatus = new( ) { TextWrapping = TextWrapping.Wrap };
 
-    private string StateDirectory => Path.GetDirectoryName( Path.GetFullPath( _settingsPath ) )!;
+    private string StateDirectory => _profile.StateDirectory;
 
     /// <summary>Waits for a busy action, then reopens the last recovery copy and toolbar position. Only unsaved ink shows, in Pass through.</summary>
     internal Task InitializeRecoveryAsync( ) => _recovery.InitializeAsync( );
@@ -35,11 +35,11 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
         }
     }
 
-    bool IPreviewRecoveryHost.Quitting => _quitting;
+    bool IPreviewRecoveryHost.Quitting => _gate.Quitting;
 
-    bool IPreviewRecoveryHost.QuitPending => _quitRequest is { IsCompleted: false };
+    bool IPreviewRecoveryHost.QuitPending => _gate.QuitPending;
 
-    bool IPreviewRecoveryHost.Busy => _busy;
+    bool IPreviewRecoveryHost.Busy => _gate.Busy;
 
     string IPreviewRecoveryHost.RecoveryStatus
     {
@@ -57,17 +57,17 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     PreviewSessionFiles IPreviewRecoveryHost.SessionFiles => SessionFiles;
 
-    bool IPreviewRecoveryHost.HasProfile => _profile is not null;
+    bool IPreviewRecoveryHost.HasProfile => _profile.HasProfile;
 
-    Task IPreviewRecoveryHost.RunWhenIdleAsync( Func<Task> action ) => RunWhenIdleAsync( action );
+    Task IPreviewRecoveryHost.RunWhenIdleAsync( Func<Task> action ) => _gate.RunWhenIdleAsync( action );
 
-    void IPreviewRecoveryHost.BeginBusy( ) => BeginBusy( );
+    void IPreviewRecoveryHost.BeginBusy( ) => _gate.BeginBusy( );
 
-    void IPreviewRecoveryHost.EndBusy( ) => EndBusy( );
+    void IPreviewRecoveryHost.EndBusy( ) => _gate.EndBusy( );
 
-    Task IPreviewRecoveryHost.LoadProfileAsync( ) => OperatingSystem.IsWindows( ) ? InitializeWindowsProfileAsync( ) : RestoreProfileAsync( );
+    Task IPreviewRecoveryHost.LoadProfileAsync( ) => OperatingSystem.IsWindows( ) ? _profile.InitializeWindowsAsync( ) : _profile.RestoreAsync( );
 
-    void IPreviewRecoveryHost.RequestProfileReload( TimeSpan delay ) => RequestProfileReload( delay );
+    void IPreviewRecoveryHost.RequestProfileReload( TimeSpan delay ) => _profile.RequestReload( delay );
 
     async Task<Session> IPreviewRecoveryHost.ReadSavedDrawingAsync( string path )
     {
@@ -92,7 +92,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.HideOverlay( ) => HideOverlay( );
 
-    void IPreviewRecoveryHost.ShowRecoveredInk( ) => ShowOverlay( drawing: false, automatic: true );
+    void IPreviewRecoveryHost.ShowRecoveredInk( ) => _overlay.ShowOverlay( drawing: false, automatic: true );
 
     void IPreviewRecoveryHost.UpdateDrawingStatus( ) => UpdateDrawingStatus( );
 

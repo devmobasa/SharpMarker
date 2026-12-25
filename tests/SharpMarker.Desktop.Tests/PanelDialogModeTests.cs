@@ -19,8 +19,8 @@ public sealed class PanelDialogModeTests
         using var session = new PreviewSession( );
         var displays = new FakeDisplays( );
         var dialogs = new PdfDialogs( );
-        using var panel = new PreviewPanel( windowed, ( ) => { }, session, dialogs, directory.File( "settings.json" ), displays: displays,
-            composition: new ImmediateComposition( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( windowed ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { }, session,
+            new PreviewPanelServices { Dialogs = dialogs, Displays = displays, Composition = new ImmediateComposition( ) } );
 
         session.Execute( CommandNames.ImportPdf );
         await session.PdfWork;
@@ -37,8 +37,8 @@ public sealed class PanelDialogModeTests
         using var session = new PreviewSession( );
         PreviewPanel? owner = null;
         var displays = new DialogModeDisplays( ( ) => owner );
-        using var panel = new PreviewPanel( false, ( ) => { }, session, new PdfDialogs( ), directory.File( "settings.json" ),
-            displays: displays, composition: new ImmediateComposition( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            session, new PreviewPanelServices { Dialogs = new PdfDialogs( ), Displays = displays, Composition = new ImmediateComposition( ) } );
 
         owner = panel;
         session.Execute( CommandNames.ImportPdf );
@@ -51,7 +51,8 @@ public sealed class PanelDialogModeTests
     public void ThePortableDisplaysHostLeavesTheDialogModeAlone( )
     {
         using var directory = new PreviewTemporaryDirectory( );
-        using var panel = new PreviewPanel( false, ( ) => { }, settingsPath: directory.File( "settings.json" ), displays: new FakeDisplays( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            services: new PreviewPanelServices { Displays = new FakeDisplays( ) } );
         IPreviewDisplays portable = new PreviewDisplays( ( ) => panel );
         panel.Topmost = true;
 

@@ -82,7 +82,7 @@ public sealed class PresentationTests
     public void CancellationDoesNotConnectNextStrokeAndExitOnlyRequestsHide( )
     {
         // A fixed clock: time passing after the cancel lets chrome return under the next press, which would take it.
-        using var session = new PreviewSession( new ReadinessTestTime( ) );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = new ReadinessTestTime( ) } );
         session.Execute( CommandNames.EnterRectangleMode );
         session.Handle( new PointerButton( session.Now, new( 20, 20 ), MouseButton.Left, true, Modifiers.None ) );
         session.Handle( new PointerMoved( session.Now, new( 80, 80 ), PointerButtons.Left, Modifiers.None ) );

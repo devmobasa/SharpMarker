@@ -208,8 +208,13 @@ public sealed class ScreenCaptureTests
     {
         var images = clipboard ?? new ExportTestClipboard( );
         var launcher = new PreviewLauncher( ( _, _ ) => Task.CompletedTask );
-        var session = new PreviewSession( time ?? new ReadinessTestTime( ), imageClipboard: images, launcher: launcher,
-            screenCapture: new PreviewScreenCapture( new( backend ), images ) );
+        var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = time ?? new ReadinessTestTime( ),
+            ImageClipboard = images,
+            Launcher = launcher,
+            ScreenCapture = new PreviewScreenCapture( new( backend ), images )
+        } );
         session.CaptureTargetRequested = ( ) => PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
 

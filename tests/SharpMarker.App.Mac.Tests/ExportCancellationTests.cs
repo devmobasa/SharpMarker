@@ -17,7 +17,14 @@ public sealed class ExportCancellationTests
         File.WriteAllBytes( file, TestImages.Png( ) );
         var time = new ManualTimeProvider( );
         var launcher = new PendingLauncher( );
-        using var session = new PreviewSession( time, launcher: launcher, readEnvironment: name => name == UiLanguageNames.Override ? language : null );
+
+        using var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = time,
+            Launcher = launcher,
+            ReadEnvironment = name => name == UiLanguageNames.Override ? language : null
+        } );
+
         using var host = new EditingTestHost( session: session );
         session.HideRequested += host.Window.Hide;
 
@@ -64,7 +71,7 @@ public sealed class ExportCancellationTests
     public async Task ControllerReplacementCancelsLinkAndRejectsItsLateFailure( )
     {
         var launcher = new PendingLauncher( );
-        using var session = new PreviewSession( launcher: launcher );
+        using var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher } );
         var policy = session.Controller.State.Operations;
         var admission = policy.Admit( OperationSlot.TrayLink, UiText.English.Operations );
         var delivery = session.RunLaunchEffect( new LaunchTrayLink( admission.Id, "open_release_page", "https://example.com" ) );
@@ -85,7 +92,7 @@ public sealed class ExportCancellationTests
         var file = Path.Combine( files.Path, "Saved.png" );
         File.WriteAllBytes( file, TestImages.Png( ) );
         var launcher = new PendingLauncher( );
-        using var session = new PreviewSession( launcher: launcher );
+        using var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher } );
         using var host = new EditingTestHost( session: session );
         session.HideRequested += host.Window.Hide;
 
@@ -108,7 +115,7 @@ public sealed class ExportCancellationTests
         var release = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var launcher = new PendingLauncher( );
         launcher.Finished.SetResult( );
-        using var session = new PreviewSession( launcher: launcher );
+        using var session = new PreviewSession( new PreviewSessionServices { Launcher = launcher } );
         var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
         using var closing = PanelTestFactory.Closing( panel );
         session.Links.FileExists = Exists;

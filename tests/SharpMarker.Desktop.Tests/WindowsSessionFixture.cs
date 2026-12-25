@@ -17,7 +17,8 @@ internal static class WindowsSessionFixture
     /// <summary>A windowed panel on the test profile. <paramref name="time"/> is its clock, which also times recovery's lease retries.</summary>
     internal static PreviewPanel Panel( PreviewTemporaryDirectory directory, PreviewSession session, IPreviewDialogs? dialogs = null,
         TimeProvider? time = null ) =>
-        new( windowed: true, ( ) => { }, session, dialogs, settingsPath: directory.File( "settings.json" ), readinessTime: time, windowedSample: false );
+        new( new PreviewPanelOptions( Windowed: true ) { SettingsPath = directory.File( "settings.json" ), WindowedSample = false }, ( ) => { },
+            session, new PreviewPanelServices { Dialogs = dialogs, Time = time } );
 
     internal static void SaveConfiguration( PreviewTemporaryDirectory directory, SessionConfig session ) =>
         new PreviewProfile( directory.Root ).PrepareConfig( PreviewProfile.DefaultConfig with { Session = session } )( );

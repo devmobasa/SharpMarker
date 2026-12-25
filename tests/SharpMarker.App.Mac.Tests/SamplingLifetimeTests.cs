@@ -104,8 +104,12 @@ public sealed class SamplingLifetimeTests
         {
             Displays = selectedChanged ? [selected with { Rotation = 90 }, AreaCaptureCatalog.Other] : [selected]
         };
-        using var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard,
-            screenCapture: new PreviewScreenCapture( new( backend ), clipboard, catalog ) );
+        using var session = new PreviewSession( new PreviewSessionServices
+        {
+            Time = new ReadinessTestTime( ),
+            ImageClipboard = clipboard,
+            ScreenCapture = new PreviewScreenCapture( new( backend ), clipboard, catalog )
+        } );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( 400, 300 ), 2 );

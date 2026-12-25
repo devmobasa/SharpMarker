@@ -15,7 +15,7 @@ public sealed class PreparedResultExhaustivenessTests
     [InlineData( "PdfPrepared", "PdfExportService.cs", "CaptureCoordinator.Export.cs", "SavePdf", "PreviewVectorExport.cs", "Save" )]
     [InlineData( "SvgPrepared", "SvgExportService.cs", "CaptureCoordinator.Svg.cs", "SaveSvg", "PreviewVectorExport.cs", "SaveSvg" )]
     [InlineData( "ExportPrepared", "ExportPreparationService.cs", "CaptureCoordinator.Export.cs", "StartExport.Work",
-        "PreviewSession.Exports.cs", "StartCanvasPreparation" )]
+        "SessionExports.cs", "StartCanvasPreparation" )]
     public void ANewCaseRequiresBothConsumersToHandleIt( string result, string producerFile, string appFile, string appMethod,
         string previewFile, string previewMethod )
     {

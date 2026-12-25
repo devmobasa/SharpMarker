@@ -337,9 +337,15 @@ internal sealed class HeldShortcutHost : IDisposable
 
     internal HeldShortcutHost( bool toggle = false )
     {
-        Session = new( Time );
-        Panel = new( false, ( ) => { }, Session, settingsPath: _directory.File( "settings.json" ), lifecycleSource: Source,
-            displays: Displays, composition: Composition, readinessTime: Time );
+        Session = new( new PreviewSessionServices { Time = Time } );
+        Panel = new( new PreviewPanelOptions( Windowed: false ) { SettingsPath = _directory.File( "settings.json" ) }, ( ) => { }, Session,
+            new PreviewPanelServices
+            {
+                Lifecycle = Source,
+                Displays = Displays,
+                Composition = Composition,
+                Time = Time
+            } );
         var action = toggle ? PreviewShortcutAction.Toggle : PreviewShortcutAction.Hold;
         Action? release = toggle ? null : Panel.Shortcuts.ReleaseHoldShortcut;
         Delivery = new( ( ) => Panel.Shortcuts.PressShortcut( action ), Queued.Enqueue, release );

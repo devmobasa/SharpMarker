@@ -96,7 +96,7 @@ public sealed class VectorExportLifetimeTests
 
         var time = new ReadinessTestTime( );
 
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
 
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
 

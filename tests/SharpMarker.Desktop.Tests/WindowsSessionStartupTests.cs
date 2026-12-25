@@ -33,7 +33,7 @@ public sealed class WindowsSessionStartupTests
 
         var originalBytes = File.ReadAllBytes( path );
         var time = new ReadinessTestTime( );
-        using var session = new PreviewSession( time );
+        using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         using var panel = Panel( directory, session );
         try
         {
@@ -290,7 +290,7 @@ public sealed class WindowsSessionStartupTests
         var paths = AppPaths.ForProfile( directory.Root );
         SaveConfiguration( directory, new( ) { AutosaveIdleMs = 1500, PersistHistory = false, Compress = SessionCompression.On } );
         var time = new ReadinessTestTime( );
-        using ( var session = new PreviewSession( time ) )
+        using ( var session = new PreviewSession( new PreviewSessionServices { Time = time } ) )
         {
             using var panel = Panel( directory, session );
             try

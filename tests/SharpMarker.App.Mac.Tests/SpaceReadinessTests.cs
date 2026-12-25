@@ -14,8 +14,14 @@ public sealed class SpaceReadinessTests
         var source = new MacWorkspaceLifecycleSource( notifications );
         var displays = new FakeDisplays( );
         var composition = new DeferredComposition( );
-        using var panel = new PreviewPanel( false, ( ) => { }, settingsPath: directory.File( "settings.json" ),
-            lifecycleSource: source, displays: displays, composition: composition, readinessTime: new ReadinessTestTime( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            services: new PreviewPanelServices
+            {
+                Lifecycle = source,
+                Displays = displays,
+                Composition = composition,
+                Time = new ReadinessTestTime( )
+            } );
 
         try
         {

@@ -42,9 +42,16 @@ public sealed class ScreenRecordingTests
         using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
-        using var panel = new PreviewPanel( true, ( ) => { }, session, new RecordingPickerDialogs( ), files.File( "settings.json" ),
-            displays: new FakeDisplays( ), composition: new ImmediateComposition( ), readinessTime: new ReadinessTestTime( ), profileAvailable: false,
-            windowedSample: false );
+        using var panel = new PreviewPanel(
+            new PreviewPanelOptions( Windowed: true ) { SettingsPath = files.File( "settings.json" ), ProfileAvailable = false, WindowedSample = false },
+            ( ) => { }, session,
+            new PreviewPanelServices
+            {
+                Dialogs = new RecordingPickerDialogs( ),
+                Displays = new FakeDisplays( ),
+                Composition = new ImmediateComposition( ),
+                Time = new ReadinessTestTime( )
+            } );
         var timeout = TimeSpan.FromSeconds( 5 );
         var stop = TestContext.Current.CancellationToken;
         panel.Show( );
@@ -182,9 +189,16 @@ public sealed class ScreenRecordingTests
 
             return UnsavedDecision.Cancel;
         } );
-        using var panel = new PreviewPanel( true, ( ) => { }, session, dialogs, files.File( "settings.json" ),
-            displays: new FakeDisplays( ), composition: new ImmediateComposition( ), readinessTime: time, profileAvailable: false,
-            windowedSample: false );
+        using var panel = new PreviewPanel(
+            new PreviewPanelOptions( Windowed: true ) { SettingsPath = files.File( "settings.json" ), ProfileAvailable = false, WindowedSample = false },
+            ( ) => { }, session,
+            new PreviewPanelServices
+            {
+                Dialogs = dialogs,
+                Displays = new FakeDisplays( ),
+                Composition = new ImmediateComposition( ),
+                Time = time
+            } );
         var timeout = TimeSpan.FromSeconds( 5 );
         var stop = TestContext.Current.CancellationToken;
         panel.Show( );

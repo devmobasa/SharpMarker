@@ -19,7 +19,7 @@ public sealed class CanvasReviewTests
     {
         using var files = new ExportTestDirectory( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         session.Resize( new( 400, 300 ), 2 );
         var preferences = PreviewPreferences.Defaults;
         session.ApplyPreferences( preferences with { Authored = preferences.Authored with { Capture = files.Config } } );
@@ -50,7 +50,7 @@ public sealed class CanvasReviewTests
     {
         using var files = new ExportTestDirectory( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         var preferences = PreviewPreferences.Defaults;
         var capture = files.Config with { CopyToClipboard = configuredCopy };
         session.ApplyPreferences( preferences with { Authored = preferences.Authored with { Capture = capture } } );
@@ -74,7 +74,7 @@ public sealed class CanvasReviewTests
     public async Task ReplacementDuringGeometryRefreshCannotStartTheReplacementsMatchingOperation( )
     {
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         var admission = session.Controller.State.Operations.Admit( OperationSlot.Export, UiText.English.Operations );
         session.ExportGeometryRequested = ( ) =>
         {
@@ -94,7 +94,7 @@ public sealed class CanvasReviewTests
     public async Task GeometryFailureAndMalformedReviewRetireOperationsWithoutPublication( )
     {
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = clipboard } );
         session.ExportGeometryRequested = ( ) => throw new InvalidOperationException( "No selected display" );
         var policy = session.Controller.State.Operations;
         var export = policy.Admit( OperationSlot.Export, UiText.English.Operations );
@@ -138,7 +138,7 @@ public sealed class CanvasReviewTests
     {
         using var files = new ExportTestDirectory( );
         var images = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: images );
+        using var session = new PreviewSession( new PreviewSessionServices { ImageClipboard = images } );
         var preferences = PreviewPreferences.Defaults;
         session.ApplyPreferences( preferences with { Authored = preferences.Authored with { Capture = files.Config } } );
         var policy = session.Controller.State.Operations;
