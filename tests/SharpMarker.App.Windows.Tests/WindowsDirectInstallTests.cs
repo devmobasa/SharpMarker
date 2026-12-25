@@ -84,8 +84,11 @@ public sealed class WindowsDirectInstallTests
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "The Windows installation uses ordinary local NTFS storage." );
         using var fixture = new WindowsPreviewInstallationTests.InstallationFixture( );
         var installation = fixture.Installation;
-        var emptyRoot = Directory.CreateDirectory( installation.Root ).FullName;
-        var missing = Assert.Throws<IOException>( ( ) => new WindowsPreviewInstallation( emptyRoot ).ActiveBundle( ) );
+        using ( NativeFiles.PinWindowsProfile( installation.Root ) )
+        {
+        }
+
+        var missing = Assert.Throws<IOException>( ( ) => new WindowsPreviewInstallation( installation.Root ).ActiveBundle( ) );
         Assert.Equal( "Install a published Wayscriber bundle before starting the launcher.", missing.Message );
 
         var direct = StageDirectInstall( fixture, installation.Root, "direct" );
@@ -112,6 +115,8 @@ public sealed class WindowsDirectInstallTests
         using var fixture = new WindowsPreviewInstallationTests.InstallationFixture( );
         var installation = fixture.Installation;
         var direct = StageDirectInstall( fixture, installation.Root, "direct" );
+        Assert.NotNull( installation.ChildStartInfo( [] ) );
+
         FileSystemInfo target = entry switch
         {
             "app" => new DirectoryInfo( direct ),
@@ -144,7 +149,7 @@ public sealed class WindowsDirectInstallTests
         var source = fixture.Bundle( version );
         WindowsPreviewInstallation.SealPublishedBundle( source );
 
-        Directory.CreateDirectory( root );
+        using var rootPin = NativeFiles.PinWindowsProfile( root );
         File.Copy( Path.Combine( source, "launcher", WindowsPreviewLayout.LauncherFile ), Path.Combine( root, WindowsPreviewLayout.LauncherFile ) );
 
         var bin = Directory.CreateDirectory( Path.Combine( root, WindowsBundlePath.ConsoleFolder ) ).FullName;
