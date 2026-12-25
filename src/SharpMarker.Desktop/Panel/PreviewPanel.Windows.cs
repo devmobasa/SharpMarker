@@ -71,7 +71,7 @@ internal sealed partial class PreviewPanel
         _session.HideRequested += HideOverlay;
         _session.DrawingChanged += UpdateDrawingStatus;
         _session.DrawingChanged += _recovery.Schedule;
-        _session.SettingsChanged += SaveSettings;
+        _session.SettingsChanged += _profile.SaveSettings;
         _session.SessionEffectRequested += SessionEffect;
         _session.PassthroughChanged += EnginePassthroughChanged;
         _session.CursorRequested += _canvas.SetCursorShape;

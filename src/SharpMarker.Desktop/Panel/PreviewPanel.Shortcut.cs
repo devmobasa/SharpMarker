@@ -81,7 +81,7 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
 
     bool IPreviewShortcutsHost.Busy => _gate.Busy;
 
-    bool IPreviewShortcutsHost.HasProfile => _profile is not null;
+    bool IPreviewShortcutsHost.HasProfile => _profile.HasProfile;
 
     void IPreviewShortcutsHost.BeginBusy( ) => _gate.BeginBusy( );
 

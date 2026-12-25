@@ -21,8 +21,8 @@ internal sealed partial class PreviewPanel
     {
         if ( OperatingSystem.IsWindows( ) )
         {
-            await (_windowsProfileStartup ?? Task.CompletedTask);
-            if ( _profile is null )
+            await _profile.WindowsStartup;
+            if ( !_profile.HasProfile )
             {
                 return request.Fail( "The Windows settings profile is unavailable." );
             }

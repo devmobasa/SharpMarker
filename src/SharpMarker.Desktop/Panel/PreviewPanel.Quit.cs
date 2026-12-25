@@ -17,17 +17,7 @@ internal sealed partial class PreviewPanel
         _lifecycle.Dispose( );
         HideOverlay( );
         _recovery.CloseForSystemShutdown( );
-        DrainProfileWritesForShutdown( );
+        _profile.DrainForShutdown( );
         Dispose( );
     }
-
-    private void DrainProfileWritesForShutdown( )
-    {
-        if ( !_settingsSaves.DrainForShutdown( TimeSpan.FromSeconds( SettingsShutdownTimeoutSeconds ) ) )
-        {
-            _session.Links.Failures.Report( PreviewFailureNames.SettingsShutdown );
-        }
-    }
-
-    private const int SettingsShutdownTimeoutSeconds = 2;
 }

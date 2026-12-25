@@ -28,6 +28,8 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private readonly PanelGate _gate;
 
+    private readonly PanelProfile _profile;
+
     private readonly FrameMetricsText _metrics = new( );
 
     private readonly TextBlock _shortcutStatus = new( ) { TextWrapping = TextWrapping.Wrap };
@@ -45,7 +47,6 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _session = session ?? new( );
         _dialogs = services?.Dialogs ?? new PreviewDialogs( );
         _settingsPath = options.SettingsPath ?? PreviewFileIO.SettingsPath;
-        _settingsSaves = new( ReportSettingsError, _session.Links.Failures );
         _quit = quit;
         _windowed = options.Windowed;
         _profileAvailable = options.ProfileAvailable;
@@ -58,13 +59,16 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         MaxHeight = PanelMaximumHeight;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
-        _canvas = new( _session, services?.Clipboard, _composition ) { Focusable = true };
-        _lifecycle = new( services?.Lifecycle, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
-        _recovery = new( this, _session, _lifecycle, _settingsSaves, options.ProfileAvailable, options.WindowedSample,
-            options.RevealRecoveredInk, _readinessTime );
         _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
         _gate = new( ( ) => _autosave.Observe( ) );
         _status = new( _session );
+        _canvas = new( _session, services?.Clipboard, _composition ) { Focusable = true };
+        _profile = new( _session, _canvas, _gate, _status, StateDirectory, CurrentRecoveryStart, InitializeRecoveryAsync );
+        _profile.Applied += ApplyLoadedProfile;
+        _profile.ConfigChanged += RefreshLocalShortcut;
+        _lifecycle = new( services?.Lifecycle, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
+        _recovery = new( this, _session, _lifecycle, _profile.SettingsSaves, options.ProfileAvailable, options.WindowedSample,
+            options.RevealRecoveredInk, _readinessTime );
         Shortcuts = new( this, _session, _settingsPath, services?.ShortcutRegister, _readinessTime );
         _displaySelection = new( _displayHost, _session, _canvas );
         _canvas.InputCancellationRequested += LoseFocus;
@@ -83,14 +87,13 @@ internal sealed partial class PreviewPanel : Window, IDisposable
             return;
         }
 
-        _profileMonitor?.Dispose( );
-        _profileReloadTimer?.Dispose( );
+        _profile.StopWatching( );
         _metrics.Dispose( );
         // Quit and system shutdown drain first. A panel disposed without them must not leave a queued write, such as the first-run
         // tour progress, landing in a profile folder that its owner is already removing.
-        if ( !_settingsSaves.Saved.IsCompleted )
+        if ( !_profile.SettingsSaved.IsCompleted )
         {
-            DrainProfileWritesForShutdown( );
+            _profile.DrainForShutdown( );
         }
 
         CancelShowing( );
@@ -101,7 +104,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _session.HideRequested -= HideOverlay;
         _session.DrawingChanged -= UpdateDrawingStatus;
         _session.DrawingChanged -= _recovery.Schedule;
-        _session.SettingsChanged -= SaveSettings;
+        _session.SettingsChanged -= _profile.SaveSettings;
         _session.SessionEffectRequested -= SessionEffect;
         _session.RecoveryDismissRequested -= _recovery.DismissNotices;
         _session.HostNoticeChanged -= ShowHostNotice;
@@ -131,6 +134,32 @@ internal sealed partial class PreviewPanel : Window, IDisposable
     internal bool IsDrawing => _overlay.IsVisible && _canvas.Drawing;
 
     internal bool IsInkVisible => _overlay.IsVisible;
+
+    /// <summary>Completes after all queued writes have succeeded or reported their failure.</summary>
+    internal Task SettingsSaved => _profile.SettingsSaved;
+
+    /// <summary>Raised on the owner thread with the preferences a reload read and then put off, because a stroke was held.</summary>
+    internal event Action<PreviewPreferences>? ProfileReloadDeferred
+    {
+        add => _profile.ReloadDeferred += value;
+        remove => _profile.ReloadDeferred -= value;
+    }
+
+    internal Task InitializeWindowsProfileAsync( ) => _profile.InitializeWindowsAsync( );
+
+    internal Task ReloadProfileAsync( ) => _profile.ReloadAsync( );
+
+    private RecoveryStart CurrentRecoveryStart( ) => _recovery.Start;
+
+    private void ApplyLoadedProfile( PreviewPreferences preferences )
+    {
+        _autosave.Observe( );
+        RefreshLocalShortcut( );
+        if ( _displaySelection.Prefer( preferences.Authored.Overlay.PreferredOutput ) )
+        {
+            RefreshDisplays( resetSelection: true );
+        }
+    }
 
     internal void ToggleDrawing( )
     {

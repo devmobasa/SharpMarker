@@ -57,7 +57,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     PreviewSessionFiles IPreviewRecoveryHost.SessionFiles => SessionFiles;
 
-    bool IPreviewRecoveryHost.HasProfile => _profile is not null;
+    bool IPreviewRecoveryHost.HasProfile => _profile.HasProfile;
 
     Task IPreviewRecoveryHost.RunWhenIdleAsync( Func<Task> action ) => _gate.RunWhenIdleAsync( action );
 
@@ -65,9 +65,9 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.EndBusy( ) => _gate.EndBusy( );
 
-    Task IPreviewRecoveryHost.LoadProfileAsync( ) => OperatingSystem.IsWindows( ) ? InitializeWindowsProfileAsync( ) : RestoreProfileAsync( );
+    Task IPreviewRecoveryHost.LoadProfileAsync( ) => OperatingSystem.IsWindows( ) ? _profile.InitializeWindowsAsync( ) : _profile.RestoreAsync( );
 
-    void IPreviewRecoveryHost.RequestProfileReload( TimeSpan delay ) => RequestProfileReload( delay );
+    void IPreviewRecoveryHost.RequestProfileReload( TimeSpan delay ) => _profile.RequestReload( delay );
 
     async Task<Session> IPreviewRecoveryHost.ReadSavedDrawingAsync( string path )
     {
