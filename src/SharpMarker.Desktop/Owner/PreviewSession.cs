@@ -38,6 +38,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly SessionClipboard Clipboard;
 
+    internal readonly SessionRecording Recording;
+
     private bool _applying;
 
     private bool _disposed;
@@ -58,7 +60,7 @@ internal sealed partial class PreviewSession : IDisposable
         Diagnostics = new( this, _time );
         Exports = new( imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile, failures: Links.Failures );
         ScreenCapture = services?.ScreenCapture;
-        ScreenRecording = services?.ScreenRecording;
+        Recording = new( this, services?.ScreenRecording );
         DisplayTextRecognizer = services?.DisplayTextRecognizer;
         Display = new( this, services?.DisplayCapture, Exports, _time );
 
@@ -123,7 +125,7 @@ internal sealed partial class PreviewSession : IDisposable
             Diagnostics.Cancel( );
             CancelInput( );
             _operations.CancelAll( );
-            _ = ShutdownRecordingAsync( );
+            _ = Recording.ShutdownAsync( );
             Apply( Controller.PrepareShutdown( ) );
             ClearFrozenDesktop( );
             var scale = Scale;
@@ -142,7 +144,7 @@ internal sealed partial class PreviewSession : IDisposable
         _saved = snapshot;
         _lastSnapshot = snapshot;
         _restoredChanges = hasChanges;
-        RecordingCleanup = RestoreRecordingRecoveryAsync( RecordingCleanup );
+        Recording.RestoreRecovery( );
         ObservePassthrough( );
         DrawingChanged?.Invoke( );
     }
@@ -280,7 +282,7 @@ internal sealed partial class PreviewSession : IDisposable
         Diagnostics.Cancel( );
         Links.Dispose( );
         _operations.Dispose( );
-        _ = ShutdownRecordingAsync( );
+        _ = Recording.ShutdownAsync( );
         _decodes.Dispose( );
         Apply( Controller.PrepareShutdown( ) );
         Controller.State.Operations.Cancel( OperationSlot.ZoomFreeze );

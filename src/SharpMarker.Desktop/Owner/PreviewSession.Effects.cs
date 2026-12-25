@@ -38,6 +38,22 @@ internal sealed partial class PreviewSession
 
     internal Task CompanionWork => Links.CompanionWork;
 
+    internal IPreviewScreenRecording? ScreenRecording => Recording.Backend;
+
+    internal Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>>? RecordingDisplayRequested
+    {
+        get => Recording.RecordingDisplayRequested;
+        set => Recording.RecordingDisplayRequested = value;
+    }
+
+    internal Task RecordingWork => Recording.RecordingWork;
+
+    internal Task RecordingCleanup => Recording.RecordingCleanup;
+
+    internal Task OfferRecordingRecoveryAsync( ) => Recording.OfferRecoveryAsync( );
+
+    internal Task ShutdownRecordingAsync( ) => Recording.ShutdownAsync( );
+
     internal void TellHostNotice( string text )
     {
         Notice = text;
@@ -65,7 +81,7 @@ internal sealed partial class PreviewSession
         switch ( handler )
         {
             case MacEffectHandler.Recording:
-                ExecuteRecordingEffect( effect );
+                Recording.ExecuteEffect( effect );
 
                 break;
             case MacEffectHandler.Host:

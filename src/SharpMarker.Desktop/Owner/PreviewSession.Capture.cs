@@ -32,6 +32,10 @@ internal sealed partial class PreviewSession
 
     private string _captureRetryCommand = CommandNames.CaptureFullScreen;
 
+    internal void SetCaptureRetryCommand( string command ) => _captureRetryCommand = command;
+
+    internal void SetCapturePermissionDenied( bool denied ) => CapturePermissionDenied = denied;
+
     internal void RetryScreenCapture( )
     {
         CheckOwner( );

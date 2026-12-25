@@ -15,11 +15,15 @@ internal sealed partial class PreviewSession
 
     internal bool IsDisposed => _disposed;
 
+    internal bool IsReplacing => _replacing;
+
     private bool _replacing;
 
     internal Task RunOperation( OperationRequest request, Func<CancellationToken, Task<OperationCompletion>> worker, bool suppress = false,
         Func<CancellationToken, Task<OperationCompletion?>>? prepare = null ) =>
         _operations.Run( request, worker, suppress, prepare );
+
+    internal void RestoreAcquisition( OperationId operation ) => _operations.RestoreAcquisition( operation );
 
     internal IDisposable? AcquireForOperation( ) => AcquisitionRequested?.Invoke( );
 

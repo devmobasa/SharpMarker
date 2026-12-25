@@ -83,7 +83,7 @@ internal sealed partial class PreviewSession
     private bool CanResolveCaptureAccess( InteractionController controller, long epoch ) =>
         !_disposed && epoch == _capturePermissionEpoch && ReferenceEquals( controller, Controller );
 
-    private Task RunAuthorizedCapture( OperationRequest request, Func<CancellationToken, Task<OperationCompletion>> worker,
+    internal Task RunAuthorizedCapture( OperationRequest request, Func<CancellationToken, Task<OperationCompletion>> worker,
         bool suppress = false, Func<bool>? authorize = null )
     {
         return RunOperation( request, worker, suppress, async stop =>
