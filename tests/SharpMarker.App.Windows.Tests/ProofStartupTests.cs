@@ -19,7 +19,8 @@ public sealed class ProofStartupTests
         using var session = new PreviewSession( );
         var dialogs = new QuitDialogs( );
         var proof = new ProofApplication( new( AppContext.BaseDirectory ), profileAvailable: false, instance: null, log: null );
-        using var panel = new PreviewPanel( windowed: true, proof.Quit, session, dialogs, profileAvailable: false, windowedSample: false );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: true ) { ProfileAvailable = false, WindowedSample = false }, proof.Quit,
+            session, new PreviewPanelServices { Dialogs = dialogs } );
         session.AddTestScene( );
         var error = new NotSupportedException( "The recovery startup failed." );
         var reports = new List<(string Where, Exception Error)>( );
@@ -61,7 +62,8 @@ public sealed class ProofStartupTests
         using var session = new PreviewSession( );
         var dialogs = new QuitDialogs( );
         var proof = new ProofApplication( new( profile.DirectoryPath ), profileAvailable: true, instance: null, log: null );
-        using var panel = new PreviewPanel( windowed: true, proof.Quit, session, dialogs, settingsPath: profile.SettingsPath, windowedSample: false );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: true ) { SettingsPath = profile.SettingsPath, WindowedSample = false },
+            proof.Quit, session, new PreviewPanelServices { Dialogs = dialogs } );
         var error = new NotSupportedException( "The recovery startup failed." );
         var reports = new List<(string Where, Exception Error)>( );
         var stop = TestContext.Current.CancellationToken;
@@ -131,7 +133,8 @@ public sealed class ProofStartupTests
     {
         using var session = new PreviewSession( );
         var proof = new ProofApplication( new( AppContext.BaseDirectory ), profileAvailable: false, instance: null, log: null );
-        using var panel = new PreviewPanel( windowed: true, proof.Quit, session, profileAvailable: false, windowedSample: false );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: true ) { ProfileAvailable = false, WindowedSample = false }, proof.Quit,
+            session );
         var error = new NotSupportedException( "The recovery startup failed." );
         var reports = new List<(string Where, Exception Error)>( );
         var stop = TestContext.Current.CancellationToken;

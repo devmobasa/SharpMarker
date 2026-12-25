@@ -38,37 +38,36 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private bool _initializedWindows;
 
-    internal PreviewPanel( bool windowed, Action quit, PreviewSession? session = null, IPreviewDialogs? dialogs = null,
-        string? settingsPath = null, IPreviewLifecycleSource? lifecycleSource = null, IPreviewDisplays? displays = null,
-        IPreviewComposition? composition = null, TimeProvider? readinessTime = null, IPreviewClipboard? clipboard = null,
-        PreviewShortcutRegister? shortcutRegister = null, bool profileAvailable = true, bool windowedSample = true,
-        PreviewTemporaryShortcutRegister? registerTemporaryF6 = null, bool revealRecoveredInk = true )
+    internal PreviewPanel( PreviewPanelOptions options, Action quit, PreviewSession? session = null, PreviewPanelServices? services = null )
     {
+        ArgumentNullException.ThrowIfNull( options );
+
         _session = session ?? new( );
-        _dialogs = dialogs ?? new PreviewDialogs( );
-        _settingsPath = settingsPath ?? PreviewFileIO.SettingsPath;
+        _dialogs = services?.Dialogs ?? new PreviewDialogs( );
+        _settingsPath = options.SettingsPath ?? PreviewFileIO.SettingsPath;
         _settingsSaves = new( ReportSettingsError, _session.Links.Failures );
         _quit = quit;
-        _windowed = windowed;
-        _profileAvailable = profileAvailable;
-        _windowedSample = windowedSample;
-        _displayHost = displays ?? new PreviewDisplays( ( ) => this );
-        _composition = composition ?? new PreviewComposition( );
-        _readinessTime = readinessTime ?? TimeProvider.System;
+        _windowed = options.Windowed;
+        _profileAvailable = options.ProfileAvailable;
+        _windowedSample = options.WindowedSample;
+        _displayHost = services?.Displays ?? new PreviewDisplays( ( ) => this );
+        _composition = services?.Composition ?? new PreviewComposition( );
+        _readinessTime = services?.Time ?? TimeProvider.System;
         Title = $"{PreviewBuild.AppName} — controls";
         Width = PanelWidth;
         MaxHeight = PanelMaximumHeight;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
-        _canvas = new( _session, clipboard, _composition ) { Focusable = true };
-        _lifecycle = new( lifecycleSource, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
-        _recovery = new( this, _session, _lifecycle, _settingsSaves, profileAvailable, windowedSample, revealRecoveredInk, _readinessTime );
+        _canvas = new( _session, services?.Clipboard, _composition ) { Focusable = true };
+        _lifecycle = new( services?.Lifecycle, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
+        _recovery = new( this, _session, _lifecycle, _settingsSaves, options.ProfileAvailable, options.WindowedSample,
+            options.RevealRecoveredInk, _readinessTime );
         _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
-        Shortcuts = new( this, _session, _settingsPath, shortcutRegister, _readinessTime );
+        Shortcuts = new( this, _session, _settingsPath, services?.ShortcutRegister, _readinessTime );
         _displaySelection = new( _displayHost, _session, _canvas );
         _canvas.InputCancellationRequested += LoseFocus;
         _overlay = CreateOverlay( );
-        _foregroundReturn = new( this, windowed ? null : registerTemporaryF6, _overlay, _displayHost, _lifecycle, windowed );
+        _foregroundReturn = new( this, options.Windowed ? null : services?.TemporaryF6, _overlay, _displayHost, _lifecycle, options.Windowed );
 
         ConnectSession( );
         ConnectWindowEvents( );

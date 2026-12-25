@@ -38,8 +38,21 @@ internal sealed class ProofHost : IDisposable
         _displays = new WindowsDisplays( ( ) => panel, ProofPassthrough.Window, ( ) => Session.Target, ( ) => Session.Controller.PassingThrough,
             _ => { } );
 
-        panel = new PreviewPanel( windowed, ( ) => { }, Session, dialogs, Path.Combine( _folder.FullName, ProofNames.SettingsFile ), displays: _displays,
-            clipboard: _clipboard, shortcutRegister: shortcutRegister, profileAvailable: false );
+        var panelOptions = new PreviewPanelOptions( windowed )
+        {
+            SettingsPath = Path.Combine( _folder.FullName, ProofNames.SettingsFile ),
+            ProfileAvailable = false
+        };
+
+        var panelServices = new PreviewPanelServices
+        {
+            Dialogs = dialogs,
+            Displays = _displays,
+            Clipboard = _clipboard,
+            ShortcutRegister = shortcutRegister
+        };
+
+        panel = new PreviewPanel( panelOptions, ( ) => { }, Session, panelServices );
 
         Panel = panel;
     }

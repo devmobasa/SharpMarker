@@ -74,11 +74,24 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
 
         var displays = new WindowsDisplays( ( ) => panel, options.Passthrough, ( ) => session.Target, ( ) => session.Controller.PassingThrough,
             reason => Fault( "passthrough", new InvalidOperationException( reason ) ), options.CanEnableTwoWayF6 );
-        panel = new PreviewPanel( options.Windowed, Quit, session, settingsPath: options.SettingsPath,
-            lifecycleSource: lifecycle, displays: displays, shortcutRegister: RegisterShortcut,
-            clipboard: clipboard, profileAvailable: profileAvailable, windowedSample: !profileAvailable && options.StartsWithControls,
-            registerTemporaryF6: options.CanEnableTwoWayF6 ? hotkeys.TryRegisterTemporaryF6 : null,
-            revealRecoveredInk: options.StartsWithControls );
+        var panelOptions = new PreviewPanelOptions( options.Windowed )
+        {
+            SettingsPath = options.SettingsPath,
+            ProfileAvailable = profileAvailable,
+            WindowedSample = !profileAvailable && options.StartsWithControls,
+            RevealRecoveredInk = options.StartsWithControls
+        };
+
+        var panelServices = new PreviewPanelServices
+        {
+            Lifecycle = lifecycle,
+            Displays = displays,
+            Clipboard = clipboard,
+            ShortcutRegister = RegisterShortcut,
+            TemporaryF6 = options.CanEnableTwoWayF6 ? hotkeys.TryRegisterTemporaryF6 : null
+        };
+
+        panel = new PreviewPanel( panelOptions, Quit, session, panelServices );
         session.ExcludeDisplayCaptureWindowsRequested = ( ) => displays.ExcludeScreenshotWindows( panel );
         if ( log is not null )
         {

@@ -23,8 +23,8 @@ public sealed class WindowCatalogTests
         using var session = CaptureAreaTests.Session( files, clipboard, backend, catalog );
         var composition = new DeferredComposition( );
         var displays = new FakeDisplays( );
-        using var panel = new PreviewPanel( false, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
-            displays: displays, composition: composition, readinessTime: new ReadinessTestTime( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            session, new PreviewPanelServices { Displays = displays, Composition = composition, Time = new ReadinessTestTime( ) } );
 
         try
         {

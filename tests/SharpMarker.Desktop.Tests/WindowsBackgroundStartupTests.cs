@@ -22,8 +22,16 @@ public sealed class WindowsBackgroundStartupTests
         var registrar = new FakeShortcutRegistrar( callbacks );
         var composition = new DeferredComposition( );
         using var session = new PreviewSession( );
-        using var panel = new PreviewPanel( windowed: false, ( ) => { }, session, settingsPath: temporary.File( "settings.json" ),
-            displays: new FakeDisplays( ), composition: composition, shortcutRegister: registrar.Register, windowedSample: false, revealRecoveredInk: false );
+        var panelOptions = new PreviewPanelOptions( Windowed: false )
+        {
+            SettingsPath = temporary.File( "settings.json" ),
+            WindowedSample = false,
+            RevealRecoveredInk = false
+        };
+
+        var panelServices = new PreviewPanelServices { Displays = new FakeDisplays( ), Composition = composition, ShortcutRegister = registrar.Register };
+
+        using var panel = new PreviewPanel( panelOptions, ( ) => { }, session, panelServices );
         try
         {
             await panel.InitializeWindowsOwnerAsync( );

@@ -10,8 +10,14 @@ internal sealed class DisplayTestHost : IDisposable
 
     internal DisplayTestHost( bool windowed = false, IPreviewDialogs? dialogs = null )
     {
-        Panel = new( windowed, ( ) => { }, Session, dialogs, settingsPath: Profile.File( "settings.json" ), displays: Displays,
-            composition: Composition, readinessTime: Time );
+        Panel = new( new PreviewPanelOptions( windowed ) { SettingsPath = Profile.File( "settings.json" ) }, ( ) => { }, Session,
+            new PreviewPanelServices
+            {
+                Dialogs = dialogs,
+                Displays = Displays,
+                Composition = Composition,
+                Time = Time
+            } );
 
         Panel.Show( );
     }

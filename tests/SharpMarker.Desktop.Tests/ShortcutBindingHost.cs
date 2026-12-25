@@ -44,9 +44,16 @@ internal sealed class ShortcutBindingHost : IDisposable
 
     internal FakeShortcutRegistrar Registrar { get; }
 
-    internal PreviewPanel CreatePanel( ) => new( false, ( ) => { }, Session, settingsPath: Path, lifecycleSource: Source,
-        displays: Displays, composition: Composition, readinessTime: Time, shortcutRegister: Registrar.Register,
-        registerTemporaryF6: TwoWayF6 ? Registrar.RegisterTemporaryF6 : null );
+    internal PreviewPanel CreatePanel( ) => new( new PreviewPanelOptions( Windowed: false ) { SettingsPath = Path }, ( ) => { }, Session,
+        new PreviewPanelServices
+        {
+            Lifecycle = Source,
+            Displays = Displays,
+            Composition = Composition,
+            ShortcutRegister = Registrar.Register,
+            TemporaryF6 = TwoWayF6 ? Registrar.RegisterTemporaryF6 : null,
+            Time = Time
+        } );
 
     internal async Task InitializeAsync( PreviewPanel? panel = null )
     {

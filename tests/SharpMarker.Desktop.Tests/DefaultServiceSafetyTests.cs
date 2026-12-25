@@ -76,7 +76,8 @@ public sealed class DefaultServiceSafetyTests
     public void DefaultPanelUsesOnlySafeSessionAndCanvasServices( )
     {
         using var directory = new PreviewTemporaryDirectory( );
-        using var panel = new PreviewPanel( false, ( ) => { }, settingsPath: directory.File( "settings.json" ), displays: new FakeDisplays( ) );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            services: new PreviewPanelServices { Displays = new FakeDisplays( ) } );
         var session = Field<PreviewSession>( panel, Fields.Session );
         var canvas = Field<PreviewCanvas>( panel, Fields.Canvas );
 
@@ -94,8 +95,8 @@ public sealed class DefaultServiceSafetyTests
         using var directory = new PreviewTemporaryDirectory( );
         var composed = injected ? new PreviewMemoryClipboard( ) : null;
 
-        using var panel = new PreviewPanel( false, ( ) => { }, settingsPath: directory.File( "settings.json" ),
-            displays: new FakeDisplays( ), clipboard: composed );
+        using var panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = directory.File( "settings.json" ) }, ( ) => { },
+            services: new PreviewPanelServices { Displays = new FakeDisplays( ), Clipboard = composed } );
 
         var session = Field<PreviewSession>( panel, Fields.Session );
         var canvas = Field<PreviewCanvas>( panel, Fields.Canvas );

@@ -77,9 +77,16 @@ public sealed class PanelDisposeOrderTests
                 } );
         }
 
-        panel = new PreviewPanel( windowed: false, ( ) => { }, session, settingsPath: settingsPath,
-            lifecycleSource: lifecycle, displays: displays, composition: new ImmediateComposition( ),
-            readinessTime: time, shortcutRegister: RegisterShortcut, registerTemporaryF6: RegisterTemporaryF6 );
+        panel = new PreviewPanel( new PreviewPanelOptions( Windowed: false ) { SettingsPath = settingsPath }, ( ) => { }, session,
+            new PreviewPanelServices
+            {
+                Lifecycle = lifecycle,
+                Displays = displays,
+                Composition = new ImmediateComposition( ),
+                ShortcutRegister = RegisterShortcut,
+                TemporaryF6 = RegisterTemporaryF6,
+                Time = time
+            } );
 
         using var lifetimeRegistration = session.Links.Lifetime.Register( ( ) => Record( events, recording, "session.links-lifetime-canceled" ) );
         session.DrawingChanged += ( ) => Record( events, recording, "session.drawing-changed" );

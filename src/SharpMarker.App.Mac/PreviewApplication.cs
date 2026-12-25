@@ -47,12 +47,21 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var approvedShutdown = false;
         PreviewPanel? owner = null;
 
-        var panel = new PreviewPanel( windowed, ( ) =>
+        var panelOptions = new PreviewPanelOptions( windowed );
+
+        var panelServices = new PreviewPanelServices
+        {
+            Lifecycle = CreateLifecycleSource( ),
+            Displays = CreateDisplays( ( ) => owner ),
+            Clipboard = clipboard,
+            ShortcutRegister = CreateShortcutRegister( )
+        };
+
+        var panel = new PreviewPanel( panelOptions, ( ) =>
         {
             approvedShutdown = true;
             desktop.Shutdown( );
-        }, session, lifecycleSource: CreateLifecycleSource( ), displays: CreateDisplays( ( ) => owner ), clipboard: clipboard,
-            shortcutRegister: CreateShortcutRegister( ) );
+        }, session, panelServices );
 
         owner = panel;
         var bundle = PreviewPermissionHelper.BundlePath( Environment.ProcessPath );

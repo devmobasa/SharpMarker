@@ -23,9 +23,16 @@ internal static class PanelTestFactory
 
         // Drawing readiness runs on a clock only a test moves: on a loaded machine the real second it allows can pass before the first frame,
         // and the expired showing hides the overlay and cancels the input a test holds.
-        var panel = new PreviewPanel( windowed, quit, session, dialogs, path, lifecycleSource, new WindowedDisplays( ),
-            composition ?? new ImmediateComposition( ), readinessTime: readinessTime ?? new ReadinessTestTime( ), windowedSample: windowedSample,
-            shortcutRegister: shortcutRegister );
+        var panel = new PreviewPanel( new PreviewPanelOptions( windowed ) { SettingsPath = path, WindowedSample = windowedSample }, quit, session,
+            new PreviewPanelServices
+            {
+                Dialogs = dialogs,
+                Lifecycle = lifecycleSource,
+                Displays = new WindowedDisplays( ),
+                Composition = composition ?? new ImmediateComposition( ),
+                ShortcutRegister = shortcutRegister,
+                Time = readinessTime ?? new ReadinessTestTime( )
+            } );
 
         panel.Closed += ( _, _ ) => temporary?.Dispose( );
 
