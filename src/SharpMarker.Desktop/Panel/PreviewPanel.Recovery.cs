@@ -100,14 +100,10 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.UpdateDrawingStatus( ) => UpdateDrawingStatus( );
 
-    void IPreviewRecoveryHost.ScheduleSessionAutosave( ) => _autosave.Observe( );
+    void IPreviewRecoveryHost.ScheduleSessionAutosave( ) => _saver.Observe( );
 
     void IPreviewRecoveryHost.AdoptStartupDelivery( PreviewSessionFileDelivery delivery ) =>
         AdoptDelivery( delivery, replacesDrawing: true );
 
-    void IPreviewRecoveryHost.MarkSessionAutosaved( )
-    {
-        _autosave.Saved( _session.Snapshot );
-        _saver.MarkAutosaved( _session.Snapshot );
-    }
+    void IPreviewRecoveryHost.MarkSessionAutosaved( ) => _saver.MarkAutosaved( _session.Snapshot );
 }

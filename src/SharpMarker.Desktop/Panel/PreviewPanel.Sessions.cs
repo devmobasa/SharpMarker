@@ -50,15 +50,6 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
         }
 
         ConfigureSessionPanel( result.Active?.Value.SavedAtUtc, result.Active?.Value.AssetBytes, recent, damagedCopies );
-        if ( result.Success )
-        {
-            _autosave.Saved( savedSnapshot );
-        }
-        else
-        {
-            _autosave.Failed( );
-        }
-
         UpdateDrawingStatus( );
     }
 
@@ -113,15 +104,10 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
                 return;
             }
 
-            var saved = await SaveSessionSnapshotAsync( snapshot, force: !automatic );
-            if ( !saved )
-            {
-                _autosave.Failed( );
-            }
+            await SaveSessionSnapshotAsync( snapshot, force: !automatic );
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            _autosave.Failed( );
             if ( !_gate.Quitting )
             {
                 _session.Controller.Tell( "Could not save the session: " + error.Message );

@@ -49,7 +49,7 @@ internal sealed partial class PreviewPanel
     private void UpdateFrameMetrics( PreviewFrameMetrics metrics )
     {
         _metrics.Observe( metrics );
-        _autosave.Resume( );
+        _saver.Resume( );
         if ( _overlay.ForegroundReturn.TryRearmTemporaryF6( ) )
         {
             _overlay.RefreshPassthroughNotice( );

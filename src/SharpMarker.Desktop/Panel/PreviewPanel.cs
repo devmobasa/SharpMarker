@@ -58,9 +58,8 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         MaxHeight = PanelMaximumHeight;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
-        _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
         _saver = new( _session, this );
-        _gate = new( ( ) => _autosave.Observe( ) );
+        _gate = new( ( ) => _saver.Observe( ) );
         _status = new( _session );
         _canvas = new( _session, services?.Clipboard, composition ) { Focusable = true };
         _profile = new( _session, _canvas, _gate, _status, stateDirectory, CurrentRecoveryStart, InitializeRecoveryAsync );
@@ -74,7 +73,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
             options.Windowed );
         _overlay = new( _session, _canvas, _gate, _status, _lifecycle, Shortcuts, CurrentRecoveryStart, platform );
         _overlay.StateChanged += ( ) => StateChanged?.Invoke( );
-        _overlay.Hidden += _autosave.Resume;
+        _overlay.Hidden += _saver.Resume;
         _overlay.RecoveryNotice += text => _recoveryStatus.Text = text;
         _overlay.HideControlsRequested += HideControls;
         _canvas.InputCancellationRequested += _overlay.LoseFocus;
@@ -115,7 +114,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _session.SessionEffectRequested -= SessionEffect;
         _session.RecoveryDismissRequested -= _recovery.DismissNotices;
         _session.HostNoticeChanged -= ShowHostNotice;
-        _autosave.Stop( );
+        _session.StateApplied -= _saver.OnStateApplied;
         RetireSessionFiles( );
         _session.PassthroughChanged -= _overlay.EnginePassthroughChanged;
         _session.CursorRequested -= _canvas.SetCursorShape;
@@ -185,7 +184,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
     private void ApplyLoadedProfile( PreviewPreferences preferences )
     {
         _saver.SyncSettings( );
-        _autosave.Observe( );
+        _saver.Observe( );
         _shortcutControls.RefreshLocalShortcut( );
         _overlay.PreferDisplay( preferences.Authored.Overlay.PreferredOutput );
     }

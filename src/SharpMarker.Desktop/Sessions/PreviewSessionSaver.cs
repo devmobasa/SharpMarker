@@ -9,11 +9,15 @@ using SharpMarker.Services.Persistence;
 namespace SharpMarker.Desktop;
 
 /// <summary>
-/// Owns the preview's shared <see cref="SessionPersistence"/> instance on the UI thread, marshaling worker completions through a queue
-/// and <see cref="Dispatcher.UIThread"/>.
+/// Owns the preview's shared <see cref="SessionPersistence"/> instance and autosave timer on the UI thread, marshaling worker completions
+/// through a queue and <see cref="Dispatcher.UIThread"/>.
 /// </summary>
 internal sealed partial class PreviewSessionSaver : IDisposable
 {
+    private static readonly TimeSpan MinimumDelay = TimeSpan.FromMilliseconds( 1 );
+
+    private static readonly TimeSpan BlockedRetry = TimeSpan.FromSeconds( 1 );
+
     private readonly PreviewSession _session;
 
     private readonly IPreviewSessionSaverHost _host;
@@ -23,6 +27,8 @@ internal sealed partial class PreviewSessionSaver : IDisposable
     private readonly ConcurrentQueue<OwnerResult> _completions = new( );
 
     private SessionPersistence? _persistence;
+
+    private ITimer? _timer;
 
     private TaskCompletionSource? _activeSave;
 
@@ -38,7 +44,11 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     private long _generation;
 
+    private long _timerEpoch;
+
     private int _drainScheduled;
+
+    private bool _wasBlocked;
 
     private bool _disposed;
 
@@ -53,10 +63,6 @@ internal sealed partial class PreviewSessionSaver : IDisposable
     }
 
     internal SessionPersistence? Persistence => _persistence;
-
-    internal TimeSpan? NextDelay( bool gesture ) => _persistence?.NextDelay( gesture );
-
-    internal bool Due( bool gesture ) => _persistence is { } persistence && persistence.Due( gesture );
 
     internal Task SessionWork
     {
@@ -78,7 +84,7 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     internal StoredSession Capture( Session snapshot )
     {
-        if ( _persistence is { } persistence )
+        if ( !_host.SessionFiles.IsRecoveredNamed && _persistence is { } persistence )
         {
             return persistence.RetainSnapshot( snapshot );
         }
@@ -100,18 +106,90 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     internal void Observe( )
     {
-        if ( _disposed || _persistence is not { } persistence )
+        if ( _disposed )
         {
+            StopTimer( );
+
+            return;
+        }
+
+        if ( !TryPrepareForObserve( ) || _persistence is not { } persistence )
+        {
+            StopTimer( );
+
             return;
         }
 
         SyncSettings( );
         SyncPendingAssets( persistence );
         persistence.Observe( _session.Snapshot, _session.Controller.MissingImages );
+        ScheduleFromPersistence( persistence );
+    }
+
+    internal void Resume( )
+    {
+        if ( _disposed || _timer is not null || _host.AutosaveBlocked )
+        {
+            return;
+        }
+
+        Observe( );
+    }
+
+    internal void OnStateApplied( )
+    {
+        if ( _disposed || !_wasBlocked || _host.AutosaveBlocked )
+        {
+            return;
+        }
+
+        _wasBlocked = false;
+        Check( );
+    }
+
+    internal bool Check( )
+    {
+        StopTimer( );
+        if ( _disposed || !TryPrepareForObserve( ) || _persistence is not { } persistence )
+        {
+            return false;
+        }
+
+        SyncSettings( );
+        SyncPendingAssets( persistence );
+        persistence.Observe( _session.Snapshot, _session.Controller.MissingImages );
+        if ( persistence.NextDelay( gesture: false ) is not { } delay )
+        {
+            _wasBlocked = false;
+
+            return false;
+        }
+
+        var blocked = _host.AutosaveBlocked;
+        if ( delay > TimeSpan.Zero || blocked )
+        {
+            _wasBlocked = blocked;
+            ArmTimer( delay > TimeSpan.Zero ? delay : BlockedRetry );
+
+            return true;
+        }
+
+        _wasBlocked = false;
+        _host.StartAutosave( _session.Controller.PersistenceSnapshot );
+
+        return true;
+    }
+
+    internal void StopTimer( )
+    {
+        _timerEpoch++;
+        _timer?.Dispose( );
+        _timer = null;
     }
 
     internal void MarkAutosaved( Session snapshot )
     {
+        StopTimer( );
         if ( _disposed || _host.CurrentSessionFiles is not { } files )
         {
             return;
@@ -178,6 +256,7 @@ internal sealed partial class PreviewSessionSaver : IDisposable
             return WaitForExplicitAsync( report.Task );
         }
 
+        StopTimer( );
         _running = request;
         EnsureActiveSave( );
         persistence.Save( snapshot, force: report is not null, report );
@@ -197,6 +276,7 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     internal void WaitForShutdown( )
     {
+        StopTimer( );
         _persistence?.Wait( );
         Drain( );
     }
@@ -204,6 +284,7 @@ internal sealed partial class PreviewSessionSaver : IDisposable
     public void Dispose( )
     {
         _disposed = true;
+        StopTimer( );
         _generation++;
         DrainAndDisposeQueue( );
         _persistence?.Dispose( );
@@ -212,6 +293,56 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         _queued = null;
         _activeSave?.TrySetResult( );
         _activeSave = null;
+    }
+
+    private bool TryPrepareForObserve( )
+    {
+        if ( !_host.CanAutosave || !_host.ProfileAvailable )
+        {
+            return false;
+        }
+
+        var files = _host.CurrentSessionFiles ?? _host.SessionFiles;
+        if ( files.IsRecoveredNamed || files.ResolvedDefaultPath is null && _persistence is null )
+        {
+            return false;
+        }
+
+        EnsurePersistenceForSave( files );
+
+        return _persistence is not null;
+    }
+
+    private void ScheduleFromPersistence( SessionPersistence persistence )
+    {
+        if ( persistence.NextDelay( gesture: false ) is not { } delay )
+        {
+            _wasBlocked = false;
+            StopTimer( );
+
+            return;
+        }
+
+        var blocked = _host.AutosaveBlocked;
+        _wasBlocked = blocked;
+        if ( _timer is null || !blocked )
+        {
+            StopTimer( );
+            ArmTimer( delay > TimeSpan.Zero ? delay : BlockedRetry );
+        }
+    }
+
+    private void ArmTimer( TimeSpan delay )
+    {
+        var epoch = _timerEpoch;
+        var due = delay > MinimumDelay ? delay : MinimumDelay;
+        _timer = _time.CreateTimer( _ => Dispatcher.UIThread.Post( ( ) =>
+        {
+            if ( !_disposed && epoch == _timerEpoch )
+            {
+                Check( );
+            }
+        } ), null, due, Timeout.InfiniteTimeSpan );
     }
 
     private void EnsurePersistenceForSave( PreviewSessionFiles files )
@@ -338,6 +469,7 @@ internal sealed partial class PreviewSessionSaver : IDisposable
             var finished = _activeSave;
             _activeSave = null;
             finished?.TrySetResult( );
+            Observe( );
         }
     }
 

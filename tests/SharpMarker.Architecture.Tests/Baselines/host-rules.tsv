@@ -55,7 +55,6 @@ src/SharpMarker.App.Windows/WindowsTextRecognition.cs	reads System.TimeProvider.
 src/SharpMarker.App.Windows/WindowsVideoClip.cs	waits on the system clock with CancellationTokenSource.CancelAfter	2
 src/SharpMarker.Desktop/Canvas/BackendProbe.cs	uses SkiaSharp.GRContext	1
 src/SharpMarker.Desktop/Canvas/FrameMetricsText.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-src/SharpMarker.Desktop/Sessions/PreviewAutosave.cs	waits on the system clock with DispatcherTimer.RunOnce	1
 src/SharpMarker.Desktop/Canvas/PreviewCanvas.Clipboard.cs	waits on the system clock with Task.WaitAsync	4
 src/SharpMarker.Desktop/Canvas/PreviewCanvas.cs	uses SkiaSharp.SKBitmap	7
 src/SharpMarker.Desktop/Canvas/PreviewCanvas.cs	waits on the system clock with DispatcherTimer.RunOnce	1

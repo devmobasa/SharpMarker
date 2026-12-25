@@ -38,6 +38,7 @@ internal sealed partial class PreviewPanel
         _session.DiagnosticsRequested = DescribeDiagnostics;
         _session.RecoveryDismissRequested += _recovery.DismissNotices;
         _session.HostNoticeChanged += ShowHostNotice;
+        _session.StateApplied += _saver.OnStateApplied;
         _canvas.ShowingFrameComposed += _overlay.ShowingFrameComposed;
         _canvas.FramePresented += UpdateFrameMetrics;
         _session.HideRequested += HideOverlay;

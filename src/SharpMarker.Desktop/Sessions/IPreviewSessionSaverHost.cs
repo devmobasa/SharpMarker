@@ -18,6 +18,12 @@ internal interface IPreviewSessionSaverHost
 
     PreviewSessionFiles? CurrentSessionFiles { get; }
 
+    bool CanAutosave { get; }
+
+    bool AutosaveBlocked { get; }
+
+    void StartAutosave( Session snapshot );
+
     void OnSaveAccepted( Session savedSnapshot, SessionOperationResult result, ImmutableArray<RecentSessionItem> recent,
         DamagedSessionCopies damagedCopies, bool explicitFile, Guid drawingId, SessionInfo savedInfo );
 }
