@@ -10,7 +10,10 @@ internal static class TransformedText
     private static readonly HashSet<(string Type, string Property)> PreservedProperties =
     [
         (typeof( SessionsText ).FullName!, nameof( SessionsText.SavedDatePattern )),
-        (typeof( CommandPanelText ).FullName!, nameof( CommandPanelText.CommandListSeparator ))
+        (typeof( CommandPanelText ).FullName!, nameof( CommandPanelText.CommandListSeparator )),
+        ("SharpMarker.Configurator.EditorText", "ExamplePage"),
+        ("SharpMarker.Configurator.EditorText", "LowercaseDragButton"),
+        ("SharpMarker.Configurator.ControlsText", "LowercaseLabel")
     ];
 
     private static readonly HashSet<(string Type, string Property)> PreservedFirstElements =
@@ -60,6 +63,13 @@ internal static class TransformedText
                 continue;
             }
 
+            if ( value is IReadOnlyList<string> list )
+            {
+                property.SetValue( copy, TransformReadOnlyList( list, transform ) );
+
+                continue;
+            }
+
             if ( value is ImmutableArray<(string First, string Second)> pairs )
             {
                 var key = (typeof( T ).FullName!, property.Name);
@@ -101,6 +111,17 @@ internal static class TransformedText
         return builder.MoveToImmutable( );
     }
 
+    private static IReadOnlyList<string> TransformReadOnlyList( IReadOnlyList<string> items, Func<string, string> transform )
+    {
+        var copy = new string[items.Count];
+        for ( var index = 0; index < items.Count; index++ )
+        {
+            copy[index] = transform( items[index] );
+        }
+
+        return Array.AsReadOnly( copy );
+    }
+
     private static ImmutableArray<(string, string)> TransformPairs( ImmutableArray<(string First, string Second)> pairs, bool preserveFirst,
         bool preserveSecond, Func<string, string> transform )
     {
@@ -134,13 +155,6 @@ internal static class TransformedText
             return true;
         }
 
-        if ( type.BaseType?.IsAbstract != true )
-        {
-            transformed = null!;
-
-            return false;
-        }
-
         var constructors = type.GetConstructors( BindingFlags.Public | BindingFlags.Instance );
         if ( constructors.Length != 1 )
         {
@@ -150,16 +164,41 @@ internal static class TransformedText
         }
 
         var parameters = constructors[0].GetParameters( );
-        if ( parameters.Length != 1 || !parameters[0].IsOptional || parameters[0].ParameterType != typeof( Func<string, string> ) )
+        if ( type.BaseType?.IsAbstract == true &&
+             parameters.Length == 1 &&
+             parameters[0].IsOptional &&
+             parameters[0].ParameterType == typeof( Func<string, string> ) )
         {
-            transformed = null!;
+            transformed = constructors[0].Invoke( [transform] );
 
-            return false;
+            return true;
         }
 
-        transformed = constructors[0].Invoke( [transform] );
+        if ( parameters.Length > 0 && parameters.All( parameter => parameter.ParameterType == typeof( string ) ) )
+        {
+            var arguments = new object?[parameters.Length];
+            for ( var index = 0; index < parameters.Length; index++ )
+            {
+                var name = parameters[index].Name;
+                var property = name is null ? null : type.GetProperty( name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase );
+                if ( property is null || !property.CanRead || property.GetValue( value ) is not string text )
+                {
+                    transformed = null!;
 
-        return true;
+                    return false;
+                }
+
+                arguments[index] = transform( text );
+            }
+
+            transformed = constructors[0].Invoke( arguments );
+
+            return true;
+        }
+
+        transformed = null!;
+
+        return false;
     }
 
     private static bool TryTransformDictionary( Type propertyType, object value, Func<string, string> transform, out object transformed )

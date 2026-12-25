@@ -55,7 +55,6 @@ internal static class EnglishTextRules
 
     private static bool IsCatalogueReference( ISymbol? symbol )
     {
-        // InterfaceText has two instance properties with these names, the captions of the language choices.
         if ( symbol is IPropertySymbol { Name: "English" or "SimplifiedChinese", IsStatic: true } instance && IsTextArea( instance.ContainingType ) )
         {
             return true;

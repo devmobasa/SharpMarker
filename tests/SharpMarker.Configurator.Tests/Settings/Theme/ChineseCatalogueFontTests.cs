@@ -72,9 +72,9 @@ public sealed class ChineseCatalogueFontTests
     {
         Language = UiLanguageNames.SimplifiedChinese,
         Settings = new SimplifiedChineseSettingsText( ),
-        Interface = new SimplifiedChineseInterfaceText( ),
-        Editor = new SimplifiedChineseEditorText( ),
-        Controls = new SimplifiedChineseControlsText( )
+        Interface = InterfaceText.SimplifiedChinese,
+        Editor = EditorText.SimplifiedChinese,
+        Controls = ControlsText.SimplifiedChinese
     };
 
     private static bool HasHan( string? text ) => text is not null && text.Any( character => character is >= '\u3400' and <= '\u9fff' );

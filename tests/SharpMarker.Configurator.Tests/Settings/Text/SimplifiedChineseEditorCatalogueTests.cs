@@ -1,6 +1,9 @@
 using System.Collections;
 using System.Globalization;
+using System.Reflection;
 using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -24,14 +27,33 @@ public sealed class SimplifiedChineseEditorCatalogueTests
     {
         var assembly = typeof( ConfiguratorText ).Assembly;
         var contract = assembly.GetType( LocalNames.Namespace + area, throwOnError: true )!;
-        var english = Create( assembly.GetType( LocalNames.Namespace + LocalNames.English + area, throwOnError: true )! );
-        var chinese = Create( assembly.GetType( LocalNames.Namespace + LocalNames.Chinese + area, throwOnError: true )! );
-        CompareArea( area, contract, english, chinese );
+        var staticEnglish = contract.GetProperty( LocalNames.English, BindingFlags.Public | BindingFlags.Static );
+        if ( staticEnglish?.PropertyType == contract )
+        {
+            var staticChinese = contract.GetProperty( LocalNames.Chinese, BindingFlags.Public | BindingFlags.Static );
+            Assert.NotNull( staticChinese );
+            var english = staticEnglish.GetValue( null )!;
+            var chinese = staticChinese.GetValue( null )!;
+            var compared = CompareArea( area, contract, english, chinese, singleClass: true );
+            Assert.True( compared > 0, $"{area} compared no members." );
+
+            return;
+        }
+
+        var legacyEnglish = Create( assembly.GetType( LocalNames.Namespace + LocalNames.English + area, throwOnError: true )! );
+        var legacyChinese = Create( assembly.GetType( LocalNames.Namespace + LocalNames.Chinese + area, throwOnError: true )! );
+        var legacyCompared = CompareArea( area, contract, legacyEnglish, legacyChinese, singleClass: false );
+        Assert.True( legacyCompared > 0, $"{area} compared no members." );
     }
 
-    private static void CompareArea( string area, Type contract, object english, object chinese )
+    private static int CompareArea( string area, Type contract, object english, object chinese, bool singleClass )
     {
-        foreach ( var property in contract.GetProperties( ) )
+        var compared = 0;
+        var properties = singleClass
+            ? contract.GetProperties( BindingFlags.Public | BindingFlags.Instance )
+            : contract.GetProperties( );
+
+        foreach ( var property in properties )
         {
             // Configuration notices are a separate translator's area, injected through its abstract base.
             if ( property.PropertyType == typeof( ConfigurationNoticesText ) )
@@ -39,10 +61,20 @@ public sealed class SimplifiedChineseEditorCatalogueTests
                 continue;
             }
 
+            if ( singleClass && IsSingleClassSkippedProperty( property ) )
+            {
+                continue;
+            }
+
             Compare( area + "." + property.Name, property.GetValue( english ), property.GetValue( chinese ) );
+            compared++;
         }
 
-        foreach ( var method in contract.GetMethods( ).Where( method => method.IsAbstract && !method.IsSpecialName ) )
+        var methods = singleClass
+            ? contract.GetMethods( BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly ).Where( method => !method.IsSpecialName )
+            : contract.GetMethods( ).Where( method => method.IsAbstract && !method.IsSpecialName );
+
+        foreach ( var method in methods )
         {
             foreach ( var variant in LocalNames.Variants )
             {
@@ -54,8 +86,17 @@ public sealed class SimplifiedChineseEditorCatalogueTests
                     Assert.Contains( argument, result, StringComparison.Ordinal );
                 }
             }
+
+            compared++;
         }
+
+        return compared;
     }
+
+    private static bool IsSingleClassSkippedProperty( PropertyInfo property ) =>
+        property.Name.EndsWith( "Format", StringComparison.Ordinal ) ||
+        property.DeclaringType == typeof( EditorText ) && property.Name == nameof( EditorText.LowercaseDragButton ) ||
+        property.DeclaringType == typeof( ControlsText ) && property.Name == nameof( ControlsText.LowercaseLabel );
 
     [Fact]
     public void InvariantNumbersAndSinglePluralFormFollowTheGlossary( )
@@ -77,7 +118,7 @@ public sealed class SimplifiedChineseEditorCatalogueTests
     public void TheWindowsShortcutNoteTranslatesTheEnglishNote( )
     {
         var english = ConfiguratorText.English.Editor.WindowsShortcutScope;
-        var chinese = new SimplifiedChineseEditorText( ).WindowsShortcutScope;
+        var chinese = EditorText.SimplifiedChinese.WindowsShortcutScope;
 
         Assert.Equal( english.Count( character => character == '.' ), chinese.Count( character => character == '。' ) );
         Assert.Equal( "画布快捷键需要画布获得焦点。请在 Wayscriber 控制面板中设置 Windows 全局快捷键。", chinese );
@@ -85,16 +126,16 @@ public sealed class SimplifiedChineseEditorCatalogueTests
 
     private static void AssertInvariantNumbers( )
     {
-        var editor = new SimplifiedChineseEditorText( );
-        var presets = new SimplifiedChinesePresetsText( );
+        var editor = EditorText.SimplifiedChinese;
+        var presets = PresetsText.SimplifiedChinese;
         Assert.Equal( "1.5%", editor.Percent( 1.5 ) );
         Assert.Equal( "1.25x", editor.AdjacentUnit( 1.25, "x" ) );
         Assert.Equal( "1.5 像素", editor.Pixels( "1.5" ) );
         Assert.Equal( "宽度 1.5 像素 · 不透明度 25%", presets.SlotSummary( 1.5f, 0.25 ) );
-        Assert.Equal( "重置 1000 项设置？", new SimplifiedChineseControlsText( ).ResetQuestion( 1000 ) );
+        Assert.Equal( "重置 1000 项设置？", ControlsText.SimplifiedChinese.ResetQuestion( 1000 ) );
         Assert.Equal( "快捷颜色 · 2 种颜色", presets.OneColor( 2 ) );
         Assert.Equal( presets.OneColor( 2 ), presets.ManyColors( 2 ) );
-        var bindings = new SimplifiedChineseKeybindingsText( );
+        var bindings = KeybindingsText.SimplifiedChinese;
         Assert.Equal( bindings.ResetOne( 2 ), bindings.ResetMany( 2 ) );
         Assert.Equal( bindings.ResetOneTaking( 2, "Ctrl+K" ), bindings.ResetManyTaking( 2, "Ctrl+K" ) );
     }
@@ -140,6 +181,82 @@ public sealed class SimplifiedChineseEditorCatalogueTests
             return new DragShortcutBinding( button, DragModifier.CtrlShift, null );
         }
 
+        if ( type == typeof( ConnectedOutput ) )
+        {
+            return new ConnectedOutput( 1, "DP-1", null, "Dell", "U2720Q", new( -1920, 0, 1920, 1080 ), 1.5, null, true );
+        }
+
+        if ( type == typeof( WindowsDisplayIdentityStatus ) )
+        {
+            return variant switch
+            {
+                0 => WindowsDisplayIdentityStatus.Mirrored,
+                1 => WindowsDisplayIdentityStatus.Ambiguous,
+                _ => WindowsDisplayIdentityStatus.Unavailable
+            };
+        }
+
+        if ( type == typeof( BindingProblem ) )
+        {
+            var kind = variant switch
+            {
+                0 => BindingProblemKind.Empty,
+                1 => BindingProblemKind.CannotBind,
+                _ => BindingProblemKind.UnsupportedKey
+            };
+
+            return new BindingProblem( kind, LocalNames.Argument );
+        }
+
+        if ( type == typeof( BindingIssue ) )
+        {
+            var ids = EnglishCommandText.Instance.Entries.Keys.Take( 2 ).ToArray( );
+
+            return variant switch
+            {
+                0 => new BindingIssue( BindingIssueKind.UnknownCommand, ids[0], LocalNames.Argument ),
+                1 => new BindingIssue( BindingIssueKind.UnsupportedBinding, ids[0], LocalNames.Argument ),
+                _ => new BindingIssue( BindingIssueKind.Collision, ids[0], "Ctrl+Shift+K", ids[1], WinnerExplicit: true )
+            };
+        }
+
+        if ( type == typeof( CommandText ) )
+        {
+            return EnglishCommandText.Instance;
+        }
+
+        if ( type == typeof( IReadOnlyList<CommandId> ) )
+        {
+            return EnglishCommandText.Instance.Entries.Keys.Take( variant == 0 ? 2 : 3 ).ToArray( );
+        }
+
+        if ( type == typeof( BoardTone ) )
+        {
+            return variant switch
+            {
+                0 => BoardTone.Light,
+                1 => BoardTone.Dark,
+                _ => BoardTone.Both
+            };
+        }
+
+        if ( type == typeof( PresetSlot ) )
+        {
+            var style = new Style( new Rgba( 0, 0, 0 ), 2, null, 1, LineCap.Round, LineJoin.Round );
+
+            return variant == 0 ? null! : new PresetSlot( Tool.Pen, style, new TextStyle( "Sans", 20 ) );
+        }
+
+        if ( type == typeof( SessionArtifacts ) )
+        {
+            return variant switch
+            {
+                0 => new SessionArtifacts( Primary: false, Backup: false, Damaged: false, Images: false, Bytes: 0 ),
+                1 => new SessionArtifacts( Primary: true, Backup: false, Damaged: true, Images: false, Bytes: 2048 ),
+                _ => new SessionArtifacts( Primary: true, Backup: true, Damaged: true, Images: true, Bytes: 2 * 1024 * 1024 )
+            };
+        }
+
         return Type.GetTypeCode( type ) switch
         {
             TypeCode.Int32 => variant,
@@ -155,7 +272,15 @@ public sealed class SimplifiedChineseEditorCatalogueTests
         if ( source is DragShortcutText englishDrag )
         {
             var chineseDrag = Assert.IsAssignableFrom<DragShortcutText>( target );
-            CompareArea( member, typeof( DragShortcutText ), englishDrag, chineseDrag );
+            CompareArea( member, typeof( DragShortcutText ), englishDrag, chineseDrag, singleClass: false );
+
+            return;
+        }
+
+        if ( source is ColorCaptionsText englishColors )
+        {
+            var chineseColors = Assert.IsAssignableFrom<ColorCaptionsText>( target );
+            CompareArea( member, typeof( ColorCaptionsText ), englishColors, chineseColors, singleClass: false );
 
             return;
         }

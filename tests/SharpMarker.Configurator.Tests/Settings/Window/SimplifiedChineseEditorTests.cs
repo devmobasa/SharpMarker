@@ -10,17 +10,17 @@ public sealed partial class SimplifiedChineseEditorTests
     internal static ConfiguratorText Text( ) => ConfiguratorText.English with
     {
         Companion = new SimplifiedChineseCompanionText( ),
-        Editor = new SimplifiedChineseEditorText( ),
-        Controls = new SimplifiedChineseControlsText( ),
-        Boards = new SimplifiedChineseBoardsEditorText( ),
+        Editor = EditorText.SimplifiedChinese,
+        Controls = ControlsText.SimplifiedChinese,
+        Boards = BoardsEditorText.SimplifiedChinese,
         Profiles = new SimplifiedChineseRenderProfilesText( ),
-        Presets = new SimplifiedChinesePresetsText( ),
-        ToolbarLayouts = new SimplifiedChineseToolbarLayoutsText( ),
+        Presets = PresetsText.SimplifiedChinese,
+        ToolbarLayouts = ToolbarLayoutsText.SimplifiedChinese,
         Documents = new SimplifiedChineseDocumentText( new EnglishConfigurationNoticesText( ) ),
-        Keybindings = new SimplifiedChineseKeybindingsText( ),
+        Keybindings = KeybindingsText.SimplifiedChinese,
         Background = new SimplifiedChineseBackgroundText( ),
-        SavedSessions = new SimplifiedChineseSavedSessionsText( ),
-        About = new SimplifiedChineseAboutText( )
+        SavedSessions = SavedSessionsText.SimplifiedChinese,
+        About = AboutText.SimplifiedChinese
     };
 
     [AvaloniaFact]

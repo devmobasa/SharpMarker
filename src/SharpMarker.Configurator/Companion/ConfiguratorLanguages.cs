@@ -35,27 +35,27 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
     private static ConfiguratorText CreateEnglish( ) => ConfiguratorText.English;
 
     private static ConfiguratorText CreateSimplifiedChinese( ) => new( UiLanguageNames.SimplifiedChinese,
-        new SimplifiedChineseInterfaceText( ), new SimplifiedChineseCompanionText( ), new SimplifiedChineseChoiceText( ),
+        InterfaceText.SimplifiedChinese, new SimplifiedChineseCompanionText( ), new SimplifiedChineseChoiceText( ),
         new SimplifiedChineseSettingsText( ), new SimplifiedChineseCommandText( ) )
     {
-        Controls = new SimplifiedChineseControlsText( ),
-        Boards = new SimplifiedChineseBoardsEditorText( ),
+        Controls = ControlsText.SimplifiedChinese,
+        Boards = BoardsEditorText.SimplifiedChinese,
         Profiles = new SimplifiedChineseRenderProfilesText( ),
-        Editor = new SimplifiedChineseEditorText( ),
-        Search = new SimplifiedChineseSettingsSearchText( ),
-        About = new SimplifiedChineseAboutText( ),
+        Editor = EditorText.SimplifiedChinese,
+        Search = SettingsSearchText.SimplifiedChinese,
+        About = AboutText.SimplifiedChinese,
         ConfigurationChoices = new SimplifiedChineseConfigurationChoicesText( ),
-        Keybindings = new SimplifiedChineseKeybindingsText( ),
-        ToolbarLayouts = new SimplifiedChineseToolbarLayoutsText( ),
-        Presets = new SimplifiedChinesePresetsText( ),
+        Keybindings = KeybindingsText.SimplifiedChinese,
+        ToolbarLayouts = ToolbarLayoutsText.SimplifiedChinese,
+        Presets = PresetsText.SimplifiedChinese,
         Documents = new SimplifiedChineseDocumentText( new SimplifiedChineseConfigurationNoticesText( ) ),
         Background = new SimplifiedChineseBackgroundText( ),
         Positions = new SimplifiedChinesePositionPickerText( ),
         Previews = new SimplifiedChineseStylePreviewText( ),
         ChromePreviews = new SimplifiedChineseChromePreviewText( ),
-        Diagnostics = new SimplifiedChineseDiagnosticsText( ),
+        Diagnostics = DiagnosticsText.SimplifiedChinese,
         Structure = new SimplifiedChineseSettingsStructureText( ),
-        SavedSessions = new SimplifiedChineseSavedSessionsText( ),
+        SavedSessions = SavedSessionsText.SimplifiedChinese,
         WhatsNew = new SimplifiedChineseWhatsNewText( ),
         CanonicalSearch = CreateEnglish( ).CanonicalSearch
     };

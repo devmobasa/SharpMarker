@@ -1,308 +1,122 @@
-using System.Collections.Frozen;
 using System.Globalization;
 using SharpMarker.Config;
 
 namespace SharpMarker.Configurator;
 
-/// <summary>Board editor captions and complete messages for structured template problems.</summary>
-public abstract class BoardsEditorText
+/// <summary>
+/// Board editor captions and complete messages for structured template problems, with one instance for each language. A property whose name
+/// ends in <c>Format</c> is a pattern that only the methods of this class fill in.
+/// </summary>
+public sealed partial class BoardsEditorText
 {
-    public abstract string Templates { get; }
+    public required string Templates { get; init; }
 
-    public abstract string TemplatesHelp { get; }
+    public required string TemplatesHelp { get; init; }
 
-    public abstract string Name { get; }
+    public required string Name { get; init; }
 
-    public abstract string NameHelp { get; }
+    public required string NameHelp { get; init; }
 
-    public abstract string Id { get; }
+    public required string Id { get; init; }
 
-    public abstract string IdHelp { get; }
+    public required string IdHelp { get; init; }
 
-    public abstract string Color { get; }
+    public required string Color { get; init; }
 
-    public abstract string ColorHelp { get; }
+    public required string ColorHelp { get; init; }
 
-    public abstract string Paper { get; }
+    public required string Paper { get; init; }
 
-    public abstract string Spacing { get; }
+    public required string Spacing { get; init; }
 
-    public abstract string SpacingHelp { get; }
+    public required string SpacingHelp { get; init; }
 
-    public abstract string PenColor { get; }
+    public required string PenColor { get; init; }
 
-    public abstract string PenColorHelp { get; }
+    public required string PenColorHelp { get; init; }
 
-    public abstract string Contrast { get; }
+    public required string Contrast { get; init; }
 
-    public abstract string ContrastHelp { get; }
+    public required string ContrastHelp { get; init; }
 
-    public abstract string Pinned { get; }
+    public required string Pinned { get; init; }
 
-    public abstract string PinnedHelp { get; }
+    public required string PinnedHelp { get; init; }
 
-    public abstract string Saved { get; }
+    public required string Saved { get; init; }
 
-    public abstract string SavedHelp { get; }
+    public required string SavedHelp { get; init; }
 
-    public abstract string UnnamedTemplate { get; }
+    public required string UnnamedTemplate { get; init; }
 
-    public abstract string AddTemplate { get; }
+    public required string AddTemplate { get; init; }
 
-    public abstract string DefaultModeBoard { get; }
+    public required string DefaultModeBoard { get; init; }
 
-    public abstract string Undo { get; }
+    public required string Undo { get; init; }
 
-    public abstract string BuiltIn { get; }
+    public required string BuiltIn { get; init; }
 
-    public abstract string Customised { get; }
+    public required string Customised { get; init; }
 
-    public abstract string Yours { get; }
+    public required string Yours { get; init; }
 
-    public abstract string StartBoard { get; }
+    public required string StartBoard { get; init; }
 
-    public abstract string PreviewHelp { get; }
+    public required string PreviewHelp { get; init; }
 
-    public abstract string Customise { get; }
+    public required string Customise { get; init; }
 
-    public abstract string ResetBuiltIn { get; }
+    public required string ResetBuiltIn { get; init; }
 
-    public abstract string Actions { get; }
+    public required string Actions { get; init; }
 
-    public abstract string Edit { get; }
+    public required string Edit { get; init; }
 
-    public abstract string Duplicate { get; }
+    public required string Duplicate { get; init; }
 
-    public abstract string UseStart { get; }
+    public required string UseStart { get; init; }
 
-    public abstract string Delete { get; }
+    public required string Delete { get; init; }
 
-    public abstract string DeleteTemplate { get; }
+    public required string DeleteTemplate { get; init; }
 
-    public abstract string GalleryKeywords { get; }
+    public required string GalleryKeywords { get; init; }
 
-    public abstract string DeleteQuestion( string name );
+    public required string DeleteQuestionFormat { get; init; }
 
-    public abstract string CopyName( string name, int number );
+    public required string CopyNameFormat { get; init; }
 
-    public abstract IReadOnlyDictionary<string, string> Papers { get; }
+    public required string NumberedCopyNameFormat { get; init; }
 
-    public abstract IReadOnlyDictionary<string, string> Shipped { get; }
+    public required string DuplicateIdFormat { get; init; }
 
-    public abstract IReadOnlyDictionary<BoardTemplateProblem, string> Problems { get; }
+    public required string TemplateCaptionFormat { get; init; }
 
-    public abstract string DuplicateId( string id );
+    public required string UnknownBoardFormat { get; init; }
 
-    public abstract string TemplateCaption( string id, string paper );
+    public required string RemovedFormat { get; init; }
 
-    public abstract string UnknownBoard( string id );
+    public required string UndoRemovalFormat { get; init; }
 
-    public abstract string Removed( string name );
+    public required IReadOnlyDictionary<string, string> Papers { get; init; }
 
-    public abstract string UndoRemoval( string name );
-}
+    public required IReadOnlyDictionary<string, string> Shipped { get; init; }
 
-public sealed class EnglishBoardsEditorText : BoardsEditorText
-{
-    private readonly string _duplicateId;
+    public required IReadOnlyDictionary<BoardTemplateProblem, string> Problems { get; init; }
 
-    private readonly string _templateCaption;
+    public string DeleteQuestion( string name ) => string.Format( CultureInfo.InvariantCulture, DeleteQuestionFormat, name );
 
-    private readonly string _unknownBoard;
-
-    private readonly string _removed;
+    public string CopyName( string name, int number ) =>
+        string.Format( CultureInfo.InvariantCulture, number == 1 ? CopyNameFormat : NumberedCopyNameFormat, name, number );
 
-    private readonly string _undoRemoval;
+    public string DuplicateId( string id ) => string.Format( CultureInfo.InvariantCulture, DuplicateIdFormat, id );
 
-    private readonly string _deleteQuestion;
+    public string TemplateCaption( string id, string paper ) => string.Format( CultureInfo.InvariantCulture, TemplateCaptionFormat, id, paper );
 
-    private readonly string _copyName;
+    public string UnknownBoard( string id ) => string.Format( CultureInfo.InvariantCulture, UnknownBoardFormat, id );
 
-    private readonly string _numberedCopyName;
+    public string Removed( string name ) => string.Format( CultureInfo.InvariantCulture, RemovedFormat, name );
 
-    public EnglishBoardsEditorText( Func<string, string>? transform = null )
-    {
-        transform ??= static value => value;
-        Templates = transform( "Board templates" );
-        TemplatesHelp = transform( "A template with a shipped board's ID, such as whiteboard, sets that board in a new session; any " +
-                                   "other is offered in New board › and can be a start board." );
-        Name = transform( "Name" );
-        NameHelp = transform( "Shown in New board › and the boards panel." );
-        Id = transform( "ID" );
-        IdHelp = transform( "Names the board for Start board and --mode." );
-        Color = transform( "Colour" );
-        ColorHelp = transform( "Nothing lets the desktop show through." );
-        Paper = transform( "Paper" );
-        Spacing = transform( "Spacing" );
-        SpacingHelp = transform( "How far apart the paper's lines or dots are." );
-        PenColor = transform( "Pen colour" );
-        PenColorHelp = transform( "The pen's colour while the board is shown; nothing for none. Needs a board colour." );
-        Contrast = transform( "Contrasting pen" );
-        ContrastHelp = transform( "Without a pen colour, the pen takes one that stands out on the board; off, it keeps yours." );
-        Pinned = transform( "Pinned" );
-        PinnedHelp = transform( "Listed first in the boards panel." );
-        Saved = transform( "Saved" );
-        SavedHelp = transform( "Its pages are saved with the session; off, they last until the overlay stops." );
-        UnnamedTemplate = transform( "Unnamed template" );
-        AddTemplate = transform( "+ New template" );
-        DefaultModeBoard = transform( "The default mode's board" );
-        Undo = transform( "Undo" );
-        BuiltIn = transform( "Built-in" );
-        Customised = transform( "Customized" );
-        Yours = transform( "Yours" );
-        StartBoard = transform( "Start board" );
-        PreviewHelp = transform( "Drawn with the overlay's own paper and ink, so this is what a new board from the template looks like." );
-        Customise = transform( "Customize" );
-        ResetBuiltIn = transform( "Reset to built-in" );
-        Actions = transform( "Template actions" );
-        Edit = transform( "Edit" );
-        Duplicate = transform( "Duplicate" );
-        UseStart = transform( "Use as start board" );
-        Delete = transform( "Delete…" );
-        DeleteTemplate = transform( "Delete template" );
-        GalleryKeywords = transform( "gallery preview sample duplicate copy customize customise built-in delete start" );
-        _deleteQuestion = transform( "Delete “{0}”? New boards stop offering it. Boards already made from it keep their look." );
-        _copyName = transform( "{0} copy" );
-        _numberedCopyName = transform( "{0} copy {1}" );
-        _duplicateId = transform( "Another template has the ID {0}. The template keeps its last usable settings until this is fixed." );
-        _templateCaption = transform( "{0} · {1}" );
-        _unknownBoard = transform( "{0} (no such board)" );
-        _removed = transform( "Removed “{0}”." );
-        _undoRemoval = transform( "Undo removing {0}" );
-        Papers = PaperCaptions.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
-        Shipped = ShippedCaptions.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
-        Problems = ProblemCaptions.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ) );
-    }
-
-    public override string Templates { get; }
-
-    public override string TemplatesHelp { get; }
-
-    public override string Name { get; }
-
-    public override string NameHelp { get; }
-
-    public override string Id { get; }
-
-    public override string IdHelp { get; }
-
-    public override string Color { get; }
-
-    public override string ColorHelp { get; }
-
-    public override string Paper { get; }
-
-    public override string Spacing { get; }
-
-    public override string SpacingHelp { get; }
-
-    public override string PenColor { get; }
-
-    public override string PenColorHelp { get; }
-
-    public override string Contrast { get; }
-
-    public override string ContrastHelp { get; }
-
-    public override string Pinned { get; }
-
-    public override string PinnedHelp { get; }
-
-    public override string Saved { get; }
-
-    public override string SavedHelp { get; }
-
-    public override string UnnamedTemplate { get; }
-
-    public override string AddTemplate { get; }
-
-    public override string DefaultModeBoard { get; }
-
-    public override string Undo { get; }
-
-    public override string BuiltIn { get; }
-
-    public override string Customised { get; }
-
-    public override string Yours { get; }
-
-    public override string StartBoard { get; }
-
-    public override string PreviewHelp { get; }
-
-    public override string Customise { get; }
-
-    public override string ResetBuiltIn { get; }
-
-    public override string Actions { get; }
-
-    public override string Edit { get; }
-
-    public override string Duplicate { get; }
-
-    public override string UseStart { get; }
-
-    public override string Delete { get; }
-
-    public override string DeleteTemplate { get; }
-
-    public override string GalleryKeywords { get; }
-
-    public override string DeleteQuestion( string name ) => string.Format( CultureInfo.InvariantCulture, _deleteQuestion, name );
-
-    public override string CopyName( string name, int number ) =>
-        string.Format( CultureInfo.InvariantCulture, number == 1 ? _copyName : _numberedCopyName, name, number );
-
-    public override IReadOnlyDictionary<string, string> Papers { get; }
-
-    public override IReadOnlyDictionary<string, string> Shipped { get; }
-
-    public override IReadOnlyDictionary<BoardTemplateProblem, string> Problems { get; }
-
-    public override string DuplicateId( string id ) => string.Format( CultureInfo.InvariantCulture, _duplicateId, id );
-
-    public override string TemplateCaption( string id, string paper ) => string.Format( CultureInfo.InvariantCulture, _templateCaption, id, paper );
-
-    public override string UnknownBoard( string id ) => string.Format( CultureInfo.InvariantCulture, _unknownBoard, id );
-
-    public override string Removed( string name ) => string.Format( CultureInfo.InvariantCulture, _removed, name );
-
-    public override string UndoRemoval( string name ) => string.Format( CultureInfo.InvariantCulture, _undoRemoval, name );
-
-    private static readonly IReadOnlyDictionary<string, string> PaperCaptions = new Dictionary<string, string>( StringComparer.Ordinal )
-    {
-        ["plain"] = "Plain",
-        ["grid"] = "Grid",
-        ["dots"] = "Dots",
-        ["lines"] = "Lines",
-        ["isometric-lines"] = "Isometric lines",
-        ["isometric-dots"] = "Isometric dots"
-    };
-
-    private static readonly IReadOnlyDictionary<string, string> ShippedCaptions = new Dictionary<string, string>( StringComparer.Ordinal )
-    {
-        ["overlay"] = "Transparent",
-        ["whiteboard"] = "Whiteboard",
-        ["blackboard"] = "Blackboard",
-        ["graph-paper"] = "Graph paper",
-        ["blueprint"] = "Blueprint"
-    };
-
-    private static readonly IReadOnlyDictionary<BoardTemplateProblem, string> ProblemCaptions = new Dictionary<BoardTemplateProblem, string>
-    {
-        [BoardTemplateProblem.InvalidId] = "An ID needs 1 to 32 lowercase letters, digits or hyphens, with no hyphen first, last or doubled. " +
-                                            "The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.InvalidName] = "A name needs 1 to 64 characters. The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.InvalidColor] = "A colour is #rrggbb or #rrggbbaa, or nothing for none. " +
-                                               "The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.InvalidPenColor] = "A pen colour is #rrggbb or #rrggbbaa, or nothing for none. " +
-                                                  "The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.UnknownPaper] = "Paper is plain, grid, dots, lines, isometric-lines or isometric-dots. " +
-                                               "The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.InvalidSpacing] = "Spacing is 8 to 200. The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.PenNeedsBoardColor] = "A pen colour needs a board colour; a board the desktop shows through keeps your pen. " +
-                                                    "The template keeps its last usable settings until this is fixed.",
-        [BoardTemplateProblem.InvalidDesktopBoard] = "The live desktop's board has no colour and plain paper. " +
-                                                      "The template keeps its last usable settings until this is fixed."
-    };
+    public string UndoRemoval( string name ) => string.Format( CultureInfo.InvariantCulture, UndoRemovalFormat, name );
 }

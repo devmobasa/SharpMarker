@@ -104,6 +104,10 @@ public sealed class EnglishTextRuleTests
     [InlineData( "class Probe { object Main() => SharpMarker.Services.Shortcuts.ServiceText.English; }" )]
     [InlineData( "class Probe { object Read() => new SharpMarker.Services.Images.EnglishFileChooserText(); }" )]
     [InlineData( "class Probe { void Read(SharpMarker.Services.Images.FileChooserText text = null) {} }" )]
+    [InlineData( "namespace SharpMarker.Configurator { class ConfiguratorLanguages { object CreateEnglish() => " +
+                 "SharpMarker.Configurator.EditorText.SimplifiedChinese; } }",
+        "src/SharpMarker.Configurator/Companion/ConfiguratorLanguages.cs" )]
+    [InlineData( "class Probe { string Read(SharpMarker.Configurator.EditorText text) => text.SearchPlaceholderFormat; }" )]
     [InlineData( "class Probe { object Read() => SharpMarker.Configurator.ConfiguratorText.English; }" )]
     [InlineData( "namespace SharpMarker.App { class ApplicationLanguages { object CreateEnglish() => " +
                  "SharpMarker.Interaction.Localization.UiText.SimplifiedChinese; } }",
@@ -137,7 +141,7 @@ public sealed class EnglishTextRuleTests
                  "new System.Collections.Generic.Dictionary<SharpMarker.Interaction.Input.MouseButton, string>()) {} " +
                  "string Caption(SharpMarker.Interaction.Operations.WorkerNotice n) => n.Diagnostic; } }",
         "src/SharpMarker.Interaction/Localization/EnglishProbeText.cs" )]
-    [InlineData( "class Probe { object Read() => new SharpMarker.Configurator.EnglishKeybindingsText(); }" )]
+    [InlineData( "class Probe { object Read() => new SharpMarker.Configurator.EnglishDocumentText(); }" )]
     [InlineData( "class Probe { void Read(SharpMarker.Configurator.KeybindingsText text = null) {} }" )]
     [InlineData( "class Probe { void Read(SharpMarker.Configurator.ToolbarLayoutsText text = null) {} }" )]
     [InlineData( "class Probe { string Read(SharpMarker.Config.BindingIssue issue) => SharpMarker.Config.BindingValidation.FormatDiagnostic(issue); }",
@@ -156,6 +160,30 @@ public sealed class EnglishTextRuleTests
         Assert.DoesNotContain( compilation.GetDiagnostics( TestContext.Current.CancellationToken ),
             diagnostic => diagnostic.Severity == DiagnosticSeverity.Error );
         Assert.NotEmpty( EnglishTextRules.Violations( compilation, tree ) );
+    }
+
+    [Fact]
+    public void ConfiguratorLanguagesMayUseStaticSimplifiedChineseTextInstance( )
+    {
+        const string source = """
+            namespace SharpMarker.Configurator;
+
+            internal sealed class ConfiguratorLanguages
+            {
+                private static object CreateSimplifiedChinese( ) => EditorText.SimplifiedChinese;
+            }
+            """;
+        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
+        var references = assemblies
+            .Split( Path.PathSeparator )
+            .Select( path => MetadataReference.CreateFromFile( path ) );
+        var tree = CSharpSyntaxTree.ParseText( source, path: "src/SharpMarker.Configurator/Companion/ConfiguratorLanguages.cs",
+            cancellationToken: TestContext.Current.CancellationToken );
+        var compilation = CSharpCompilation.Create( "ConfiguratorChineseSelection", [tree], references,
+            new CSharpCompilationOptions( OutputKind.DynamicallyLinkedLibrary ) );
+        Assert.DoesNotContain( compilation.GetDiagnostics( TestContext.Current.CancellationToken ),
+            diagnostic => diagnostic.Severity == DiagnosticSeverity.Error );
+        Assert.Empty( EnglishTextRules.Violations( compilation, tree ) );
     }
 
     [Theory]

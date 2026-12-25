@@ -1,4 +1,3 @@
-using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Services.Previews;
 
@@ -48,134 +47,30 @@ public sealed record ConfiguratorText(
 
     public required SettingsSearchMetadata CanonicalSearch { get; init; }
 
-    public static ConfiguratorText English { get; } = new( UiLanguageNames.English, new EnglishInterfaceText( ), new EnglishCompanionText( ),
+    public static ConfiguratorText English { get; } = new( UiLanguageNames.English, InterfaceText.English, new EnglishCompanionText( ),
         new EnglishChoiceText( ), new EnglishSettingsText( ), new EnglishCommandText( ) )
     {
-        Controls = new EnglishControlsText( ),
-        Boards = new EnglishBoardsEditorText( ),
+        Controls = ControlsText.English,
+        Boards = BoardsEditorText.English,
         Profiles = new EnglishRenderProfilesText( ),
-        Editor = new EnglishEditorText( ),
-        Search = new EnglishSettingsSearchText( ),
-        About = new EnglishAboutText( ),
+        Editor = EditorText.English,
+        Search = SettingsSearchText.English,
+        About = AboutText.English,
         ConfigurationChoices = new EnglishConfigurationChoicesText( ),
-        Keybindings = new EnglishKeybindingsText( ),
-        ToolbarLayouts = new EnglishToolbarLayoutsText( ),
-        Presets = new EnglishPresetsText( ),
+        Keybindings = KeybindingsText.English,
+        ToolbarLayouts = ToolbarLayoutsText.English,
+        Presets = PresetsText.English,
         Documents = new EnglishDocumentText( ),
         Background = new EnglishBackgroundText( ),
         Positions = new EnglishPositionPickerText( ),
         Previews = new EnglishStylePreviewText( ),
         ChromePreviews = new EnglishChromePreviewText( ),
-        Diagnostics = new EnglishDiagnosticsText( ),
+        Diagnostics = DiagnosticsText.English,
         Structure = new EnglishSettingsStructureText( ),
-        SavedSessions = new EnglishSavedSessionsText( ),
-        CanonicalSearch = new( new EnglishInterfaceText( ), new EnglishSettingsText( ), new EnglishBoardsEditorText( ),
-            new EnglishSettingsSearchText( ), new EnglishPresetsText( ), new EnglishToolbarLayoutsText( ), new EnglishConfigurationChoicesText( ),
-            new EnglishStylePreviewText( ), new EnglishDiagnosticsText( ), new EnglishSettingsStructureText( ), new EnglishDragShortcutText( ),
-            new EnglishSavedSessionsText( ) )
+        SavedSessions = SavedSessionsText.English,
+        CanonicalSearch = new( InterfaceText.English, new EnglishSettingsText( ), BoardsEditorText.English,
+            SettingsSearchText.English, PresetsText.English, ToolbarLayoutsText.English, new EnglishConfigurationChoicesText( ),
+            new EnglishStylePreviewText( ), DiagnosticsText.English, new EnglishSettingsStructureText( ), new EnglishDragShortcutText( ),
+            SavedSessionsText.English )
     };
-}
-
-public abstract class InterfaceText
-{
-    public abstract string InUse { get; }
-
-    public abstract string Dark { get; }
-
-    public abstract string Light { get; }
-
-    public abstract string Auto { get; }
-
-    public abstract string DefaultAccent { get; }
-
-    public abstract string DesktopAccent { get; }
-
-    public abstract string CustomAccent { get; }
-
-    public abstract string Title { get; }
-
-    public abstract string Description { get; }
-
-    public abstract string LanguageLabel { get; }
-
-    public abstract string LanguageDescription { get; }
-
-    public abstract string Automatic { get; }
-
-    public abstract string English { get; }
-
-    public abstract string SimplifiedChinese { get; }
-
-    public abstract string OverrideExplanation { get; }
-
-    public abstract string SearchKeywords { get; }
-
-    /// <summary>Replaces a Linux-only settings page in the Mac preview.</summary>
-    public abstract string MacPreviewUnavailable { get; }
-
-    public abstract string ActiveOverride( string language );
-}
-
-public sealed class EnglishInterfaceText : InterfaceText
-{
-    private readonly string _activeOverride;
-
-    public EnglishInterfaceText( Func<string, string>? transform = null )
-    {
-        transform ??= static value => value;
-        InUse = transform( "in use" );
-        Dark = transform( "Dark" );
-        Light = transform( "Light" );
-        Auto = transform( "Auto" );
-        DefaultAccent = transform( "Default" );
-        DesktopAccent = transform( "Desktop" );
-        CustomAccent = transform( "Colour" );
-        Title = transform( "Interface" );
-        Description = transform( "The language, theme, accent and motion of the interface." );
-        LanguageLabel = transform( "Language / 语言" );
-        LanguageDescription = transform( "Automatic follows the system language. Choose English or Simplified Chinese." );
-        Automatic = transform( "Automatic (system)" );
-        English = UiLanguageNames.EnglishEndonym;
-        SimplifiedChinese = UiLanguageNames.SimplifiedChineseEndonym;
-        OverrideExplanation = transform( "When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice." );
-        SearchKeywords = transform( "language locale english chinese 中文 语言 简体中文" );
-        MacPreviewUnavailable = transform( "This Linux integration is unavailable on macOS." );
-        _activeOverride = transform( "WAYSCRIBER_LANGUAGE is set to \"{0}\", so the saved choice does not apply while it is set." );
-    }
-
-    public override string Title { get; }
-
-    public override string InUse { get; }
-
-    public override string Dark { get; }
-
-    public override string Light { get; }
-
-    public override string Auto { get; }
-
-    public override string DefaultAccent { get; }
-
-    public override string DesktopAccent { get; }
-
-    public override string CustomAccent { get; }
-
-    public override string Description { get; }
-
-    public override string LanguageLabel { get; }
-
-    public override string LanguageDescription { get; }
-
-    public override string Automatic { get; }
-
-    public override string English { get; }
-
-    public override string SimplifiedChinese { get; }
-
-    public override string OverrideExplanation { get; }
-
-    public override string SearchKeywords { get; }
-
-    public override string MacPreviewUnavailable { get; }
-
-    public override string ActiveOverride( string language ) => string.Format( CultureInfo.InvariantCulture, _activeOverride, language );
 }

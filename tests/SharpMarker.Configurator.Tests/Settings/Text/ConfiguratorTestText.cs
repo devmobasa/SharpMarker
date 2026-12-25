@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Services.Previews;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -36,28 +37,28 @@ internal static class ConfiguratorTestText
 
     private static string Lengthen( string value ) => "[!! " + value + new string( '~', ( int ) Math.Ceiling( value.Length * Expansion ) ) + " !!]";
 
-    private static ConfiguratorText Create( Func<string, string> transform ) => new( "qps-ploc", new EnglishInterfaceText( transform ),
+    private static ConfiguratorText Create( Func<string, string> transform ) => new( "qps-ploc", TransformedText.Of( InterfaceText.English, transform ),
         new EnglishCompanionText( transform ),
         new EnglishChoiceText( transform ), new EnglishSettingsText( transform ), new EnglishCommandText( transform ) )
     {
-        Controls = new EnglishControlsText( transform ),
-        Boards = new EnglishBoardsEditorText( transform ),
+        Controls = TransformedText.Of( ControlsText.English, transform ),
+        Boards = TransformedText.Of( BoardsEditorText.English, transform ),
         Profiles = new EnglishRenderProfilesText( transform ),
-        Editor = new EnglishEditorText( transform ),
-        Search = new EnglishSettingsSearchText( transform ),
-        About = new EnglishAboutText( transform ),
+        Editor = TransformedText.Of( EditorText.English, transform ),
+        Search = TransformedText.Of( SettingsSearchText.English, transform ),
+        About = TransformedText.Of( AboutText.English, transform ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( transform ),
-        Keybindings = new EnglishKeybindingsText( transform ),
-        ToolbarLayouts = new EnglishToolbarLayoutsText( transform ),
-        Presets = new EnglishPresetsText( transform ),
+        Keybindings = TransformedText.Of( KeybindingsText.English, transform ),
+        ToolbarLayouts = TransformedText.Of( ToolbarLayoutsText.English, transform ),
+        Presets = TransformedText.Of( PresetsText.English, transform ),
         Documents = new EnglishDocumentText( transform ),
         Background = new EnglishBackgroundText( transform ),
         Positions = new EnglishPositionPickerText( transform ),
         Previews = new EnglishStylePreviewText( transform ),
         ChromePreviews = ConfiguratorText.English.ChromePreviews,
-        Diagnostics = new EnglishDiagnosticsText( transform ),
+        Diagnostics = TransformedText.Of( DiagnosticsText.English, transform ),
         Structure = new EnglishSettingsStructureText( transform ),
-        SavedSessions = new EnglishSavedSessionsText( transform ),
+        SavedSessions = TransformedText.Of( SavedSessionsText.English, transform ),
         WhatsNew = new EnglishWhatsNewText( transform ),
         CanonicalSearch = ConfiguratorText.English.CanonicalSearch
     };

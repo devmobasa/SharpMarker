@@ -1,229 +1,300 @@
-using System.Collections.Frozen;
+using System.Globalization;
+using SharpMarker.Configurator.Model;
 using SharpMarker.Domain;
+using SharpMarker.Services.Styles;
 
 namespace SharpMarker.Configurator;
 
-/// <summary>Captions, actions and messages for preset, slot and palette editors.</summary>
-public abstract partial class PresetsText
+/// <summary>
+/// Captions, actions and messages for preset, slot, palette and balanced-palette editors, with one instance for each language. A property
+/// whose name ends in <c>Format</c> is a pattern that only the methods of this class fill in.
+/// </summary>
+public sealed partial class PresetsText
 {
-    public abstract string Label { get; }
+    public required string Label { get; init; }
 
-    public abstract string QuickColors { get; }
+    public required string QuickColors { get; init; }
 
-    public abstract string QuickColorsHelp { get; }
+    public required string QuickColorsHelp { get; init; }
 
-    public abstract string AddPalette { get; }
+    public required string AddPalette { get; init; }
 
-    public abstract string AddBuiltInPalette { get; }
+    public required string AddBuiltInPalette { get; init; }
 
-    public abstract string RestorePalettes { get; }
+    public required string RestorePalettes { get; init; }
 
-    public abstract string Restore { get; }
+    public required string Restore { get; init; }
 
-    public abstract string RestoreQuestion { get; }
+    public required string RestoreQuestion { get; init; }
 
-    public abstract string Slots { get; }
+    public required string Slots { get; init; }
 
-    public abstract string SlotsHelp { get; }
+    public required string SlotsHelp { get; init; }
 
-    public abstract string NamedPresets { get; }
+    public required string NamedPresets { get; init; }
 
-    public abstract string NamedPresetsHelp { get; }
+    public required string NamedPresetsHelp { get; init; }
 
-    public abstract string ResetPage { get; }
+    public required string ResetPage { get; init; }
 
-    public abstract string PresetName { get; }
+    public required string PresetName { get; init; }
 
-    public abstract string Delete { get; }
+    public required string Delete { get; init; }
 
-    public abstract string DeletePresetHelp { get; }
+    public required string DeletePresetHelp { get; init; }
 
-    public abstract string KeepPreset { get; }
+    public required string KeepPreset { get; init; }
 
-    public abstract string MovePresetUp { get; }
+    public required string MovePresetUp { get; init; }
 
-    public abstract string MovePresetDown { get; }
+    public required string MovePresetDown { get; init; }
 
-    public abstract string PaletteName { get; }
+    public required string PaletteName { get; init; }
 
-    public abstract string DeletePalette { get; }
+    public required string DeletePalette { get; init; }
 
-    public abstract string DeletePaletteHelp { get; }
+    public required string DeletePaletteHelp { get; init; }
 
-    public abstract string KeepPalette { get; }
+    public required string KeepPalette { get; init; }
 
-    public abstract string DeleteUnnamedPalette { get; }
+    public required string DeleteUnnamedPalette { get; init; }
 
-    public abstract string AddColor { get; }
+    public required string AddColor { get; init; }
 
-    public abstract string Color { get; }
+    public required string Color { get; init; }
 
-    public abstract string WidthLabel { get; }
+    public required string WidthLabel { get; init; }
 
-    public abstract string OpacityLabel { get; }
+    public required string OpacityLabel { get; init; }
 
-    public abstract string Clear { get; }
+    public required string Clear { get; init; }
 
-    public abstract string Empty { get; }
+    public required string Empty { get; init; }
 
-    public abstract string NoPalette { get; }
+    public required string NoPalette { get; init; }
 
-    public abstract string NoPreset { get; }
+    public required string NoPreset { get; init; }
 
-    public abstract string NeedsName { get; }
+    public required string NeedsName { get; init; }
 
-    public abstract string NeedsColor { get; }
+    public required string NeedsColor { get; init; }
 
-    public abstract string NoControls { get; }
+    public required string NoControls { get; init; }
 
-    public abstract string NothingSaved { get; }
+    public required string NothingSaved { get; init; }
 
-    public abstract string PaletteKeywords { get; }
+    public required string PaletteKeywords { get; init; }
 
-    public abstract string SlotCaption { get; }
+    public required string SlotCaption { get; init; }
 
-    public abstract string PresetCaption { get; }
-}
+    public required string PresetCaption { get; init; }
 
-public sealed partial class EnglishPresetsText : PresetsText
-{
-    public EnglishPresetsText( Func<string, string>? transform = null )
+    public required string BalancedPalette { get; init; }
+
+    public required string BalancedPaletteTitle { get; init; }
+
+    public required string BalancedPaletteHelp { get; init; }
+
+    public required string ColorCount { get; init; }
+
+    public required string ReadsOn { get; init; }
+
+    public required string AddBalancedPalette { get; init; }
+
+    public required string HardToSeeOnWhiteboard { get; init; }
+
+    public required string HardToSeeOnBlackboard { get; init; }
+
+    public required string LightBoards { get; init; }
+
+    public required string DarkBoards { get; init; }
+
+    public required string BothBoards { get; init; }
+
+    public required string BalancedPaletteNameFormat { get; init; }
+
+    public required string ChipWarningFormat { get; init; }
+
+    public required string DeleteQuestionFormat { get; init; }
+
+    public required string DeletePresetNameFormat { get; init; }
+
+    public required string DeletePaletteNameFormat { get; init; }
+
+    public required string MoveColorLeftFormat { get; init; }
+
+    public required string MoveColorRightFormat { get; init; }
+
+    public required string RemoveColorFormat { get; init; }
+
+    public required string ColorNameFormat { get; init; }
+
+    public required string KeyedColorFormat { get; init; }
+
+    public required string OnlyFirstShownFormat { get; init; }
+
+    public required string SlotTitleFormat { get; init; }
+
+    public required string ClearSlotQuestionFormat { get; init; }
+
+    public required string ClearSlotNameFormat { get; init; }
+
+    public required string SlotColorFormat { get; init; }
+
+    public required string SlotWidthFormat { get; init; }
+
+    public required string SlotOpacityFormat { get; init; }
+
+    public required string WidthFormat { get; init; }
+
+    public required string PercentFormat { get; init; }
+
+    public required string SlotSummaryFormat { get; init; }
+
+    public required string UnboundSlotFormat { get; init; }
+
+    public required string SaveSlotFormat { get; init; }
+
+    public required string TooLongFormat { get; init; }
+
+    public required string TooManyColorsFormat { get; init; }
+
+    public required string TakenFormat { get; init; }
+
+    public required string PaletteIssueFormat { get; init; }
+
+    public required string PresetIssueFormat { get; init; }
+
+    public required string SlotIssueFormat { get; init; }
+
+    public required string OneColorFormat { get; init; }
+
+    public required string ManyColorsFormat { get; init; }
+
+    public required string SlotSearchFormat { get; init; }
+
+    public required string SlotSearchDetailFormat { get; init; }
+
+    public required string PresetSearchFormat { get; init; }
+
+    public required IReadOnlyDictionary<Tool, string> Tools { get; init; }
+
+    public required string AlternativeKeysSeparator { get; init; }
+
+    /// <summary>The boards a balanced palette is for, as its choice and in the new palette's name.</summary>
+    public string BoardTone( BoardTone tone ) => tone switch
     {
-        transform ??= static value => value;
-        Label = transform( "Label" );
-        QuickColors = transform( "Quick colours" );
-        QuickColorsHelp = transform( "The colours the overlay offers for the next drawing. Click a colour to change it. " +
-            "Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. " +
-            "The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette " +
-            "they keep their built-in colours." );
-        AddPalette = transform( "Add palette" );
-        AddBuiltInPalette = transform( "Add built-in palette" );
-        RestorePalettes = transform( "Restore built-in palettes" );
-        Restore = transform( "Restore" );
-        RestoreQuestion = transform( "Replace every palette with the built-in palettes?" );
-        Slots = transform( "Preset slots" );
-        SlotsHelp = transform( "Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be " +
-            "changed here; the overlay saves the tool itself." );
-        NamedPresets = transform( "Named presets" );
-        NamedPresetsHelp = transform( "Saved in the overlay with Save style preset. Rename, reorder or delete them here; their " +
-            "settings are edited in the overlay." );
-        ResetPage = transform( "Reset this page" );
-        PresetName = transform( "Preset name" );
-        Delete = transform( "Delete" );
-        DeletePresetHelp = transform( "Delete this preset" );
-        KeepPreset = transform( "Keep at least one preset" );
-        MovePresetUp = transform( "Move preset up" );
-        MovePresetDown = transform( "Move preset down" );
-        PaletteName = transform( "Palette name" );
-        DeletePalette = transform( "Delete palette" );
-        DeletePaletteHelp = transform( "Delete this palette" );
-        KeepPalette = transform( "Keep at least one palette" );
-        DeleteUnnamedPalette = transform( "Delete this palette?" );
-        AddColor = transform( "Add a colour" );
-        Color = transform( "Colour" );
-        WidthLabel = transform( "Width" );
-        OpacityLabel = transform( "Opacity" );
-        Clear = transform( "Clear" );
-        Empty = transform( "Empty" );
-        NoPalette = transform( "Keep at least one palette." );
-        NoPreset = transform( "Keep at least one named preset." );
-        NeedsName = transform( "Give it a name." );
-        NeedsColor = transform( "Add at least one colour." );
-        NoControls = transform( "Leave out control characters." );
-        NothingSaved = transform( "nothing saved" );
-        PaletteKeywords = transform( "palette" );
-        SlotCaption = transform( "Preset slot" );
-        PresetCaption = transform( "Named preset" );
-        InitializeMessages( transform );
-        InitializeBalance( transform );
-        BalancedPalette = transform( "Balanced palette…" );
-        BalancedPaletteTitle = transform( "Balanced palette" );
-        BalancedPaletteHelp = transform( "Evenly spaced hues at one perceived lightness, so no colour looks lighter or heavier than another. " +
-            "It adds a palette to the draft; Discard takes it back." );
-        ColorCount = transform( "Colours" );
-        ReadsOn = transform( "For" );
-        AddBalancedPalette = transform( "Add palette" );
-        HardToSeeOnWhiteboard = transform( "Hard to see on the whiteboard" );
-        HardToSeeOnBlackboard = transform( "Hard to see on the blackboard" );
-        _alternativeKeys = transform( " or " );
-        Tools = Enum.GetValues<Tool>( ).ToFrozenDictionary( tool => tool, tool => transform( ToolCaptions.Name( tool ) ) );
+        Domain.BoardTone.Light => LightBoards,
+        Domain.BoardTone.Dark => DarkBoards,
+        _ => BothBoards
+    };
+
+    /// <summary>A new balanced palette's name, such as "Balanced · light boards".</summary>
+    public string BalancedPaletteName( BoardTone tone ) =>
+        string.Format( CultureInfo.InvariantCulture, BalancedPaletteNameFormat, BoardTone( tone ) );
+
+    /// <summary>A palette chip's tooltip: its hex, then why it is hard to see.</summary>
+    public string ChipWarning( string hex, string warning ) => string.Format( CultureInfo.InvariantCulture, ChipWarningFormat, hex, warning );
+
+    public string DeleteQuestion( string name ) => string.Format( CultureInfo.InvariantCulture, DeleteQuestionFormat, name );
+
+    public string DeletePresetName( string name ) => string.Format( CultureInfo.InvariantCulture, DeletePresetNameFormat, name );
+
+    public string DeletePaletteName( string name ) => string.Format( CultureInfo.InvariantCulture, DeletePaletteNameFormat, name );
+
+    public string MoveColorLeft( string number ) => string.Format( CultureInfo.InvariantCulture, MoveColorLeftFormat, number );
+
+    public string MoveColorRight( string number ) => string.Format( CultureInfo.InvariantCulture, MoveColorRightFormat, number );
+
+    public string RemoveColor( string number ) => string.Format( CultureInfo.InvariantCulture, RemoveColorFormat, number );
+
+    public string ColorName( string number ) => string.Format( CultureInfo.InvariantCulture, ColorNameFormat, number );
+
+    /// <summary>A keyed colour's tooltip: the colour and the keys that choose its slot in the overlay.</summary>
+    public string KeyedColor( string color, string keys ) => string.Format( CultureInfo.InvariantCulture, KeyedColorFormat, color, keys );
+
+    /// <summary>Under a palette longer than the toolbar shows, as Wayscriber's quick-colour editor warns.</summary>
+    public string OnlyFirstShown( int count ) => string.Format( CultureInfo.InvariantCulture, OnlyFirstShownFormat, count );
+
+    public string SlotTitle( int number, string tool ) => string.Format( CultureInfo.InvariantCulture, SlotTitleFormat, number, tool );
+
+    public string ClearSlotQuestion( string slot ) => string.Format( CultureInfo.InvariantCulture, ClearSlotQuestionFormat, slot );
+
+    public string ClearSlotName( int number ) => string.Format( CultureInfo.InvariantCulture, ClearSlotNameFormat, number );
+
+    public string SlotColor( int number ) => string.Format( CultureInfo.InvariantCulture, SlotColorFormat, number );
+
+    public string SlotWidth( int number ) => string.Format( CultureInfo.InvariantCulture, SlotWidthFormat, number );
+
+    public string SlotOpacity( int number ) => string.Format( CultureInfo.InvariantCulture, SlotOpacityFormat, number );
+
+    public string Width( float width ) => string.Format( CultureInfo.InvariantCulture, WidthFormat, width );
+
+    public string Percent( double fraction ) =>
+        string.Format( CultureInfo.InvariantCulture, PercentFormat, Math.Round( fraction * PresetNames.PercentScale ) );
+
+    public string SlotSummary( float width, double opacity ) =>
+        string.Format( CultureInfo.InvariantCulture, SlotSummaryFormat, width, Math.Round( opacity * PresetNames.PercentScale ) );
+
+    public string UnboundSlot( int number ) => string.Format( CultureInfo.InvariantCulture, UnboundSlotFormat, number );
+
+    public string SaveSlot( string keys ) => string.Format( CultureInfo.InvariantCulture, SaveSlotFormat, keys );
+
+    public string TooLong( int maximum ) => string.Format( CultureInfo.InvariantCulture, TooLongFormat, maximum );
+
+    public string TooManyColors( int maximum ) => string.Format( CultureInfo.InvariantCulture, TooManyColorsFormat, maximum );
+
+    public string Taken( string name ) => string.Format( CultureInfo.InvariantCulture, TakenFormat, name );
+
+    public string PaletteIssue( int number, string problem ) => string.Format( CultureInfo.InvariantCulture, PaletteIssueFormat, number, problem );
+
+    public string PresetIssue( int number, string problem ) => string.Format( CultureInfo.InvariantCulture, PresetIssueFormat, number, problem );
+
+    public string SlotIssue( int number, string problem ) => string.Format( CultureInfo.InvariantCulture, SlotIssueFormat, number, problem );
+
+    public string OneColor( int count ) => string.Format( CultureInfo.InvariantCulture, OneColorFormat, count );
+
+    public string ManyColors( int count ) => string.Format( CultureInfo.InvariantCulture, ManyColorsFormat, count );
+
+    public string SlotSearch( string detail ) => string.Format( CultureInfo.InvariantCulture, SlotSearchFormat, detail );
+
+    public string SlotSearchDetail( float width, string color ) => string.Format( CultureInfo.InvariantCulture, SlotSearchDetailFormat, width, color );
+
+    public string PresetSearch( string tool ) => string.Format( CultureInfo.InvariantCulture, PresetSearchFormat, tool );
+
+    public string AlternativeKeys( IEnumerable<string> keys ) => string.Join( AlternativeKeysSeparator, keys );
+
+    public string Slot( int index, PresetSlot? slot ) => SlotTitle( index + 1, slot is null ? Empty : Tools[slot.Tool] );
+
+    public string PaletteDescription( int count ) => count == 1 ? OneColor( count ) : ManyColors( count );
+
+    internal string Problem( PresetIssue issue, DocumentText documents ) => issue.Kind switch
+    {
+        PresetProblem.NoPalette => NoPalette,
+        PresetProblem.NoPreset => NoPreset,
+        PresetProblem.NeedsName => NeedsName,
+        PresetProblem.NeedsColor => NeedsColor,
+        PresetProblem.NoControls => NoControls,
+        PresetProblem.TooLong => TooLong( StyleLibraryLimits.MaximumNameLength ),
+        PresetProblem.TooManyColors => TooManyColors( StyleLibraryLimits.MaximumColors ),
+        PresetProblem.Taken => Taken( issue.Name ?? "" ),
+        PresetProblem.InvalidLibrary => LibraryProblem( issue.LibraryProblem!, documents ),
+        _ => throw new ArgumentOutOfRangeException( nameof( issue ) )
+    };
+
+    internal string Describe( PresetIssue issue, DocumentText documents )
+    {
+        var problem = Problem( issue, documents );
+
+        return issue.Target switch
+        {
+            PresetIssueTarget.Palette => PaletteIssue( issue.Index + 1, problem ),
+            PresetIssueTarget.Preset => PresetIssue( issue.Index + 1, problem ),
+            PresetIssueTarget.Slot => SlotIssue( issue.Index + 1, problem ),
+            _ => problem
+        };
     }
 
-    public override string Label { get; }
-
-    public override string QuickColors { get; }
-
-    public override string QuickColorsHelp { get; }
-
-    public override string AddPalette { get; }
-
-    public override string AddBuiltInPalette { get; }
-
-    public override string RestorePalettes { get; }
-
-    public override string Restore { get; }
-
-    public override string RestoreQuestion { get; }
-
-    public override string Slots { get; }
-
-    public override string SlotsHelp { get; }
-
-    public override string NamedPresets { get; }
-
-    public override string NamedPresetsHelp { get; }
-
-    public override string ResetPage { get; }
-
-    public override string PresetName { get; }
-
-    public override string Delete { get; }
-
-    public override string DeletePresetHelp { get; }
-
-    public override string KeepPreset { get; }
-
-    public override string MovePresetUp { get; }
-
-    public override string MovePresetDown { get; }
-
-    public override string PaletteName { get; }
-
-    public override string DeletePalette { get; }
-
-    public override string DeletePaletteHelp { get; }
-
-    public override string KeepPalette { get; }
-
-    public override string DeleteUnnamedPalette { get; }
-
-    public override string AddColor { get; }
-
-    public override string Color { get; }
-
-    public override string WidthLabel { get; }
-
-    public override string OpacityLabel { get; }
-
-    public override string Clear { get; }
-
-    public override string Empty { get; }
-
-    public override string NoPalette { get; }
-
-    public override string NoPreset { get; }
-
-    public override string NeedsName { get; }
-
-    public override string NeedsColor { get; }
-
-    public override string NoControls { get; }
-
-    public override string NothingSaved { get; }
-
-    public override string PaletteKeywords { get; }
-
-    public override string SlotCaption { get; }
-
-    public override string PresetCaption { get; }
+    private static string LibraryProblem( StyleLibraryProblem problem, DocumentText documents ) =>
+        documents.ValidationProblem( problem.Kind, problem.ExpectedSlots );
 }

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using SharpMarker.Config;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -12,14 +13,14 @@ public sealed class SelectedFormattingTests
     [Fact]
     public void ResetQuestionUsesTheSelectedListSeparator( )
     {
-        var text = new EnglishKeybindingsText( TranslateSeparator );
+        var text = TransformedText.Of( KeybindingsText.English, TranslateSeparator );
         Assert.Equal( "Reset 2 shortcuts? This takes F、G from other commands.", text.ResetQuestion( 2, ["F", "G"] ) );
     }
 
     [AvaloniaFact]
     public async Task UnknownToolbarItemsUseTheSelectedListSeparator( )
     {
-        var text = ConfiguratorTestText.Pseudo( ) with { Controls = new EnglishControlsText( TranslateSeparator ) };
+        var text = ConfiguratorTestText.Pseudo( ) with { Controls = TransformedText.Of( ControlsText.English, TranslateSeparator ) };
         await SettingsWindowTests.WithText( text, ( window, document, _ ) =>
         {
             document.Update( config => config with { Toolbar = config.Toolbar with { ItemOrder = ["future_one", "future_two"] } } );

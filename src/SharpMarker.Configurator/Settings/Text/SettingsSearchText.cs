@@ -1,73 +1,64 @@
+using System.Collections.Immutable;
 using System.Globalization;
 
 namespace SharpMarker.Configurator;
 
-public abstract partial class SettingsSearchText
+/// <summary>The search results page, its sidebar of scopes and the way back from an opened result.</summary>
+public sealed partial class SettingsSearchText
 {
-    public abstract string Title { get; }
+    public required string Title { get; init; }
 
-    public abstract string Hint { get; }
+    public required string Hint { get; init; }
 
-    public abstract string Empty( string query );
+    public required string Unbound { get; init; }
 
-    public abstract string Summary( int results, int sections );
+    public required string TemplateCaption { get; init; }
 
-    public abstract string GroupTitle( string title, int count );
+    /// <summary>The first scope in the search sidebar, which shows every result.</summary>
+    public required string AllResults { get; init; }
 
-    public abstract string ResultName( string label, string section );
-}
+    /// <summary>The accessible name of the search sidebar's list of scopes.</summary>
+    public required string Scopes { get; init; }
 
-public sealed partial class EnglishSettingsSearchText : SettingsSearchText
-{
-    private readonly string _empty;
+    /// <summary>The button above an opened result's page.</summary>
+    public required string BackToResults { get; init; }
 
-    private readonly string _oneResultOneSection;
+    /// <summary>The Back button's tooltip, which names the keys.</summary>
+    public required string BackHelp { get; init; }
 
-    private readonly string _oneResultManySections;
+    public required string EmptyFormat { get; init; }
 
-    private readonly string _manyResultsOneSection;
+    public required string OneResultOneSectionFormat { get; init; }
 
-    private readonly string _manyResultsManySections;
+    public required string OneResultManySectionsFormat { get; init; }
 
-    private readonly string _groupTitle;
+    public required string ManyResultsOneSectionFormat { get; init; }
 
-    private readonly string _resultName;
+    public required string ManyResultsManySectionsFormat { get; init; }
 
-    public EnglishSettingsSearchText( Func<string, string>? transform = null )
-    {
-        transform ??= static value => value;
-        Title = transform( "Search results" );
-        Unbound = transform( "unbound" );
-        TemplateCaption = transform( "Board template" );
-        _chordSeparator = transform( ", " );
-        _templateDescription = transform( "Board template · {0}" );
-        _commandDescription = transform( "{0} · {1}" );
-        _changedCommandDescription = transform( "{0} · {1} · default {2}" );
-        Hint = transform( "Check the spelling, or try fewer or shorter words." );
-        _empty = transform( "No settings match “{0}”." );
-        _oneResultOneSection = transform( "{0} result in {1} section" );
-        _oneResultManySections = transform( "{0} result in {1} sections" );
-        _manyResultsOneSection = transform( "{0} results in {1} section" );
-        _manyResultsManySections = transform( "{0} results in {1} sections" );
-        _groupTitle = transform( "{0} · {1}" );
-        _resultName = transform( "{0}, {1}" );
-        AllResults = transform( "All results" );
-        Scopes = transform( "Results by section" );
-        BackToResults = transform( "Back to results" );
-        BackHelp = transform( "Back to results (Alt+Left). Alt+Right opens the result again." );
-        _oneScopeName = transform( "{0}, {1} result" );
-        _manyScopeName = transform( "{0}, {1} results" );
-        _oneScopeSummary = transform( "{0} · {1} result" );
-        _manyScopeSummary = transform( "{0} · {1} results" );
-    }
+    public required string GroupTitleFormat { get; init; }
 
-    public override string Title { get; }
+    public required string ResultNameFormat { get; init; }
 
-    public override string Hint { get; }
+    public required string ChordSeparator { get; init; }
 
-    public override string Empty( string query ) => string.Format( CultureInfo.InvariantCulture, _empty, query );
+    public required string TemplateDescriptionFormat { get; init; }
 
-    public override string Summary( int results, int sections )
+    public required string CommandDescriptionFormat { get; init; }
+
+    public required string ChangedCommandDescriptionFormat { get; init; }
+
+    public required string OneScopeNameFormat { get; init; }
+
+    public required string ManyScopeNameFormat { get; init; }
+
+    public required string OneScopeSummaryFormat { get; init; }
+
+    public required string ManyScopeSummaryFormat { get; init; }
+
+    public string Empty( string query ) => string.Format( CultureInfo.InvariantCulture, EmptyFormat, query );
+
+    public string Summary( int results, int sections )
     {
         if ( results == 0 )
         {
@@ -79,17 +70,35 @@ public sealed partial class EnglishSettingsSearchText : SettingsSearchText
         return string.Format( CultureInfo.InvariantCulture, template, results, sections );
     }
 
+    public string GroupTitle( string title, int count ) => string.Format( CultureInfo.InvariantCulture, GroupTitleFormat, title, count );
+
+    public string ResultName( string label, string section ) => string.Format( CultureInfo.InvariantCulture, ResultNameFormat, label, section );
+
+    public string Chords( ImmutableArray<string> chords ) => chords.IsDefaultOrEmpty ? Unbound : string.Join( ChordSeparator, chords );
+
+    public string TemplateDescription( string id ) => string.Format( CultureInfo.InvariantCulture, TemplateDescriptionFormat, id );
+
+    public string CommandDescription( string category, string chords ) =>
+        string.Format( CultureInfo.InvariantCulture, CommandDescriptionFormat, category, chords );
+
+    public string ChangedCommandDescription( string category, string chords, string defaults ) =>
+        string.Format( CultureInfo.InvariantCulture, ChangedCommandDescriptionFormat, category, chords, defaults );
+
+    /// <summary>The accessible name of a scope: its title and how many results it holds.</summary>
+    public string ScopeName( string title, int count ) =>
+        string.Format( CultureInfo.InvariantCulture, count == 1 ? OneScopeNameFormat : ManyScopeNameFormat, title, count );
+
+    /// <summary>The results' summary while a scope limits them, such as "Drawing · 3 results".</summary>
+    public string ScopeSummary( string title, int count ) =>
+        string.Format( CultureInfo.InvariantCulture, count == 1 ? OneScopeSummaryFormat : ManyScopeSummaryFormat, title, count );
+
     private string SelectSummary( int results, int sections )
     {
         if ( results == 1 )
         {
-            return sections == 1 ? _oneResultOneSection : _oneResultManySections;
+            return sections == 1 ? OneResultOneSectionFormat : OneResultManySectionsFormat;
         }
 
-        return sections == 1 ? _manyResultsOneSection : _manyResultsManySections;
+        return sections == 1 ? ManyResultsOneSectionFormat : ManyResultsManySectionsFormat;
     }
-
-    public override string GroupTitle( string title, int count ) => string.Format( CultureInfo.InvariantCulture, _groupTitle, title, count );
-
-    public override string ResultName( string label, string section ) => string.Format( CultureInfo.InvariantCulture, _resultName, label, section );
 }

@@ -15,9 +15,9 @@ public sealed class SavedSessionErrorsGoldenTests
     [Fact]
     public void EveryErrorKeepsItsTextInBothLanguages( )
     {
-        var english = new EnglishSavedSessionsText( );
-        var chinese = new SimplifiedChineseSavedSessionsText( );
-        var pseudo = new EnglishSavedSessionsText( PseudoLocale.Expand );
+        var english = SavedSessionsText.English;
+        var chinese = SavedSessionsText.SimplifiedChinese;
+        var pseudo = TransformedText.Of( SavedSessionsText.English, PseudoLocale.Expand );
 
         var rows = new StringBuilder( );
         foreach ( var error in Enum.GetValues<SessionLibraryError>( ) )

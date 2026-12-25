@@ -18,7 +18,7 @@ public sealed class RecoverySearchTests
         var text = ConfiguratorText.English with
         {
             Commands = new RecoveryLanguageFixture( ),
-            Interface = new EnglishInterfaceText( _ => "陌生文字" )
+            Interface = TransformedText.Of( InterfaceText.English, _ => "陌生文字" )
         };
         var results = SettingsSearch.Find( new AppConfig( ), query, text ).SelectMany( group => group.Results ).ToArray( );
         Assert.Contains( results, result => result is { Kind: SearchKind.Command, Key: "app.interface-language" } );

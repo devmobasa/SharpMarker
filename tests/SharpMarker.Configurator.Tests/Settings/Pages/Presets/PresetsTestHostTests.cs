@@ -61,7 +61,7 @@ public sealed class PresetsTestHostTests
             Assert.True( host.Find<Button>( EditorNames.Conflict + EditorNames.ReplaceSuffix ).IsEffectivelyEnabled );
 
             host.Click( EditorNames.Conflict + EditorNames.ReplaceSuffix );
-            var title = new SimplifiedChineseEditorText( ).WindowTitle;
+            var title = EditorText.SimplifiedChinese.WindowTitle;
             await host.UntilIdleAsync( ( ) => host.Window.Title == title );
             Assert.False( host.Document.Dirty );
             Assert.False( host.Styles.Dirty );

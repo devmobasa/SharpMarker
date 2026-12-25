@@ -1,218 +1,93 @@
-using System.Collections.Frozen;
 using System.Globalization;
 using SharpMarker.Config;
 
 namespace SharpMarker.Configurator;
 
-/// <summary>Selected text for the ToolbarLayouts controls and their feedback.</summary>
-public abstract class ToolbarLayoutsText
+/// <summary>
+/// Selected text for the ToolbarLayouts controls and their feedback, with one instance for each language. A property whose name ends in
+/// <c>Format</c> is a pattern that only the methods of this class fill in.
+/// </summary>
+public sealed partial class ToolbarLayoutsText
 {
-    public abstract IReadOnlyDictionary<ToolbarLayoutSetting, string> Settings { get; }
+    public required IReadOnlyDictionary<ToolbarLayoutSetting, string> Settings { get; init; }
 
-    public abstract IReadOnlyDictionary<string, string> Groups { get; }
+    public required IReadOnlyDictionary<string, string> Groups { get; init; }
 
-    public abstract string Title { get; }
+    public required string Title { get; init; }
 
-    public abstract string Note { get; }
+    public required string Note { get; init; }
 
-    public abstract string Presets { get; }
+    public required string Presets { get; init; }
 
-    public abstract string QuickColors { get; }
+    public required string QuickColors { get; init; }
 
-    public abstract string History { get; }
+    public required string History { get; init; }
 
-    public abstract string ShortcutHints { get; }
+    public required string ShortcutHints { get; init; }
 
-    public abstract string UseIcons { get; }
+    public required string UseIcons { get; init; }
 
-    public abstract string Items { get; }
+    public required string Items { get; init; }
 
-    public abstract string Shapes { get; }
+    public required string Shapes { get; init; }
 
-    public abstract string ItemsAlias { get; }
+    public required string ItemsAlias { get; init; }
 
-    public abstract string Description { get; }
+    public required string Description { get; init; }
 
-    public abstract string ShowAll { get; }
+    public required string ShowAll { get; init; }
 
-    public abstract string RestoreOrder { get; }
+    public required string RestoreOrder { get; init; }
 
-    public abstract string NoTools { get; }
+    public required string NoTools { get; init; }
 
-    public abstract string BuiltInOrder { get; }
+    public required string BuiltInOrder { get; init; }
 
-    public abstract string DefaultHidden { get; }
+    public required string DefaultHidden { get; init; }
 
-    public abstract string NoneHidden { get; }
+    public required string NoneHidden { get; init; }
 
-    public abstract string SeveralHidden { get; }
+    public required string SeveralHidden { get; init; }
 
-    public abstract string Absent { get; }
+    public required string Absent { get; init; }
 
-    public abstract string TurnOn { get; }
+    public required string TurnOn { get; init; }
 
-    public abstract string TurnOff { get; }
+    public required string TurnOff { get; init; }
 
-    public abstract string Current { get; }
+    public required string Current { get; init; }
 
-    public abstract string ToolsGroup { get; }
+    public required string ToolsGroup { get; init; }
 
-    public abstract string HistoryGroup { get; }
+    public required string HistoryGroup { get; init; }
 
-    public abstract string WindowGroup { get; }
+    public required string WindowGroup { get; init; }
 
-    public abstract string InLayout( string label, string layout );
+    public required string InLayoutFormat { get; init; }
 
-    public abstract string EveryLayout( string label );
+    public required string EveryLayoutFormat { get; init; }
 
-    public abstract string NotInLayout( string label, string layout );
+    public required string NotInLayoutFormat { get; init; }
 
-    public abstract string HiddenIn( int count, string layout );
+    public required string HiddenInFormat { get; init; }
 
-    public abstract string UnknownItems( string ids );
+    public required string UnknownItemsFormat { get; init; }
 
-    public abstract string SearchLabel( string label );
+    public required string SearchLabelFormat { get; init; }
 
-    public abstract string LayoutWords( string layout );
+    public required string LayoutWordsFormat { get; init; }
 
-}
+    public string InLayout( string label, string layout ) => string.Format( CultureInfo.InvariantCulture, InLayoutFormat, label, layout );
 
-/// <summary>The immutable English ToolbarLayouts catalogue.</summary>
-public sealed class EnglishToolbarLayoutsText : ToolbarLayoutsText
-{
-    private readonly string _inLayout;
+    public string EveryLayout( string label ) => string.Format( CultureInfo.InvariantCulture, EveryLayoutFormat, label );
 
-    private readonly string _everyLayout;
+    public string NotInLayout( string label, string layout ) => string.Format( CultureInfo.InvariantCulture, NotInLayoutFormat, label, layout );
 
-    private readonly string _notInLayout;
+    public string HiddenIn( int count, string layout ) => string.Format( CultureInfo.InvariantCulture, HiddenInFormat, count, layout );
 
-    private readonly string _hiddenIn;
+    public string UnknownItems( string ids ) => string.Format( CultureInfo.InvariantCulture, UnknownItemsFormat, ids );
 
-    private readonly string _unknownItems;
+    public string SearchLabel( string label ) => string.Format( CultureInfo.InvariantCulture, SearchLabelFormat, label );
 
-    private readonly string _searchLabel;
-
-    private readonly string _layoutWords;
-
-    public EnglishToolbarLayoutsText( Func<string, string>? transform = null )
-    {
-        transform ??= static value => value;
-        Title = transform( "Shown in each layout" );
-        Note = transform( "Click a name to set it in every layout. In the overlay, the toolbar's More menu › Settings and " +
-                         "Customize items… show the same grid." );
-        Presets = transform( "Show presets" );
-        QuickColors = transform( "Quick colours" );
-        History = transform( "History" );
-        ShortcutHints = transform( "Shortcut keys" );
-        UseIcons = transform( "Icons" );
-        Items = transform( "Toolbar items" );
-        Shapes = transform( "Shapes" );
-        ItemsAlias = transform( "Visible items" );
-        Description = transform( "Choose which toolbar settings Simple, Regular and Advanced show, one check box for each layout." );
-        ShowAll = transform( "Show all" );
-        RestoreOrder = transform( "Restore built-in order" );
-        NoTools = transform( "No tools." );
-        BuiltInOrder = transform( "built-in order" );
-        DefaultHidden = transform( "none hidden" );
-        NoneHidden = transform( "None hidden" );
-        SeveralHidden = transform( "Hidden in several layouts" );
-        Absent = transform( "—" );
-        TurnOn = transform( "Turn on in every layout" );
-        TurnOff = transform( "Turn off in every layout" );
-        Current = transform( "current" );
-        ToolsGroup = transform( "Tools" );
-        HistoryGroup = transform( "History" );
-        WindowGroup = transform( "Window" );
-        _inLayout = transform( "{0} in {1}" );
-        _everyLayout = transform( "{0} in every layout" );
-        _notInLayout = transform( "{0} is not in {1}" );
-        _hiddenIn = transform( "{0} hidden in {1}" );
-        _unknownItems = transform( "Kept in the file, though no toolbar item has them: {0}" );
-        _searchLabel = transform( "{0} — shown in each layout" );
-        _layoutWords = transform( "{0} layout" );
-        Settings = new Dictionary<ToolbarLayoutSetting, string>
-        {
-            [ToolbarLayoutSetting.Presets] = Presets,
-            [ToolbarLayoutSetting.QuickColors] = QuickColors,
-            [ToolbarLayoutSetting.History] = History,
-            [ToolbarLayoutSetting.ShortcutHints] = ShortcutHints,
-            [ToolbarLayoutSetting.UseIcons] = UseIcons
-        }.ToFrozenDictionary( );
-
-        Groups = new Dictionary<string, string>
-        {
-            [ToolbarCatalog.ToolsId] = ToolsGroup,
-            [ToolbarCatalog.HistoryId] = HistoryGroup,
-            [ToolbarCatalog.WindowId] = WindowGroup
-        }.ToFrozenDictionary( );
-    }
-
-    public override IReadOnlyDictionary<ToolbarLayoutSetting, string> Settings { get; }
-
-    public override IReadOnlyDictionary<string, string> Groups { get; }
-
-    public override string Title { get; }
-
-    public override string Note { get; }
-
-    public override string Presets { get; }
-
-    public override string QuickColors { get; }
-
-    public override string History { get; }
-
-    public override string ShortcutHints { get; }
-
-    public override string UseIcons { get; }
-
-    public override string Items { get; }
-
-    public override string Shapes { get; }
-
-    public override string ItemsAlias { get; }
-
-    public override string Description { get; }
-
-    public override string ShowAll { get; }
-
-    public override string RestoreOrder { get; }
-
-    public override string NoTools { get; }
-
-    public override string BuiltInOrder { get; }
-
-    public override string DefaultHidden { get; }
-
-    public override string NoneHidden { get; }
-
-    public override string SeveralHidden { get; }
-
-    public override string Absent { get; }
-
-    public override string TurnOn { get; }
-
-    public override string TurnOff { get; }
-
-    public override string Current { get; }
-
-    public override string ToolsGroup { get; }
-
-    public override string HistoryGroup { get; }
-
-    public override string WindowGroup { get; }
-
-    public override string InLayout( string label, string layout ) => string.Format( CultureInfo.InvariantCulture, _inLayout, label, layout );
-
-    public override string EveryLayout( string label ) => string.Format( CultureInfo.InvariantCulture, _everyLayout, label );
-
-    public override string NotInLayout( string label, string layout ) => string.Format( CultureInfo.InvariantCulture, _notInLayout, label, layout );
-
-    public override string HiddenIn( int count, string layout ) => string.Format( CultureInfo.InvariantCulture, _hiddenIn, count, layout );
-
-    public override string UnknownItems( string ids ) => string.Format( CultureInfo.InvariantCulture, _unknownItems, ids );
-
-    public override string SearchLabel( string label ) => string.Format( CultureInfo.InvariantCulture, _searchLabel, label );
-
-    public override string LayoutWords( string layout ) => string.Format( CultureInfo.InvariantCulture, _layoutWords, layout );
-
+    public string LayoutWords( string layout ) => string.Format( CultureInfo.InvariantCulture, LayoutWordsFormat, layout );
 }

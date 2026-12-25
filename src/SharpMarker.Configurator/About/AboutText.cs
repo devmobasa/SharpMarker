@@ -3,159 +3,73 @@ using SharpMarker.Config;
 
 namespace SharpMarker.Configurator;
 
-public abstract class AboutText
+/// <summary>The About dialog's captions, links and copy messages, with one instance for each language.</summary>
+public sealed partial class AboutText
 {
-    public abstract string Copied { get; }
+    public required string Copied { get; init; }
 
-    public abstract string CopyVersion { get; }
+    public required string CopyVersion { get; init; }
 
-    public abstract string CopyCommit { get; }
+    public required string CopyCommit { get; init; }
 
-    public abstract string Version { get; }
+    public required string Version { get; init; }
 
-    public abstract string Commit { get; }
+    public required string Commit { get; init; }
 
-    public abstract string UnavailableCommit { get; }
+    public required string UnavailableCommit { get; init; }
 
-    public abstract string UnavailableCommitHelp { get; }
+    public required string UnavailableCommitHelp { get; init; }
 
-    public abstract string CopyDetails { get; }
+    public required string CopyDetails { get; init; }
 
-    public abstract string CopyDetailsHelp { get; }
+    public required string CopyDetailsHelp { get; init; }
 
-    public abstract string Close { get; }
+    public required string Close { get; init; }
 
-    public abstract string ClipboardUnavailable { get; }
+    public required string ClipboardUnavailable { get; init; }
 
-    public abstract string OpenReleasePage { get; }
+    public required string OpenReleasePage { get; init; }
 
-    public abstract string Website { get; }
+    public required string Website { get; init; }
 
-    public abstract string Documentation { get; }
+    public required string Documentation { get; init; }
 
-    public abstract string DocumentationDetail { get; }
+    public required string DocumentationDetail { get; init; }
 
-    public abstract string ReleaseNotes { get; }
+    public required string ReleaseNotes { get; init; }
 
-    public abstract string ReleaseNotesDetail { get; }
+    public required string ReleaseNotesDetail { get; init; }
 
-    public abstract string ReportProblem { get; }
+    public required string ReportProblem { get; init; }
 
-    public abstract string ReportProblemDetail { get; }
+    public required string ReportProblemDetail { get; init; }
 
-    public abstract string License { get; }
+    public required string License { get; init; }
 
-    public abstract string SourceCommit( string revision );
+    public required string SourceCommitFormat { get; init; }
 
-    public abstract string CopyFailure( string detail );
+    public required string CopyFailureFormat { get; init; }
 
-    public abstract string UpdateAvailable( string version );
+    public required string UpdateAvailableFormat { get; init; }
 
-    public abstract string ReleasePageFailure( string detail );
+    public required string ReleasePageFailureFormat { get; init; }
 
-    public abstract string LinkFailure( string detail );
+    public required string LinkFailureFormat { get; init; }
 
-    public abstract string Details( BuildInfo build );
-}
+    public required string DetailsFormat { get; init; }
 
-public sealed class EnglishAboutText : AboutText
-{
-    private readonly string _sourceCommit;
+    public required string MissingCommit { get; init; }
 
-    private readonly string _copyFailure;
+    public string SourceCommit( string revision ) => string.Format( CultureInfo.InvariantCulture, SourceCommitFormat, revision );
 
-    private readonly string _details;
+    public string CopyFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, CopyFailureFormat, detail );
 
-    private readonly string _missingCommit;
+    public string UpdateAvailable( string version ) => string.Format( CultureInfo.InvariantCulture, UpdateAvailableFormat, version );
 
-    private readonly string _updateAvailable;
+    public string ReleasePageFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, ReleasePageFailureFormat, detail );
 
-    private readonly string _releasePageFailure;
+    public string LinkFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, LinkFailureFormat, detail );
 
-    private readonly string _linkFailure;
-
-    public EnglishAboutText( Func<string, string>? transform = null )
-    {
-        transform ??= static value => value;
-        Copied = transform( "Copied ✓" );
-        CopyVersion = transform( "Copy version" );
-        CopyCommit = transform( "Copy commit" );
-        Version = transform( "Version" );
-        Commit = transform( "Commit" );
-        UnavailableCommit = transform( "Source commit unavailable" );
-        UnavailableCommitHelp = transform( "This build did not record a recognizable source commit." );
-        CopyDetails = transform( "Copy details" );
-        CopyDetailsHelp = transform( "Copy the product name, version and source commit" );
-        Close = transform( "Close" );
-        ClipboardUnavailable = transform( "the clipboard is unavailable." );
-        OpenReleasePage = transform( "Open the release page; nothing is downloaded." );
-        Website = transform( "Website" );
-        Documentation = transform( "Documentation" );
-        DocumentationDetail = transform( "Setup, config, troubleshooting" );
-        ReleaseNotes = transform( "Release notes" );
-        ReleaseNotesDetail = transform( "What changed in each version" );
-        ReportProblem = transform( "Report a problem" );
-        ReportProblemDetail = transform( "Opens wayscriber.com · your app details come along" );
-        License = transform( "MIT licensed · made for Wayland" );
-        _sourceCommit = transform( "Source commit {0}" );
-        _copyFailure = transform( "Could not copy: {0}" );
-        _details = transform( "{0}\nVersion: {1}\nCommit: {2}" );
-        _missingCommit = transform( "unavailable" );
-        _updateAvailable = transform( "Update available: {0}" );
-        _releasePageFailure = transform( "Could not open the release page: {0}" );
-        _linkFailure = transform( "Could not open the page: {0}" );
-    }
-
-    public override string Copied { get; }
-
-    public override string CopyVersion { get; }
-
-    public override string CopyCommit { get; }
-
-    public override string Version { get; }
-
-    public override string Commit { get; }
-
-    public override string UnavailableCommit { get; }
-
-    public override string UnavailableCommitHelp { get; }
-
-    public override string CopyDetails { get; }
-
-    public override string CopyDetailsHelp { get; }
-
-    public override string Close { get; }
-
-    public override string ClipboardUnavailable { get; }
-
-    public override string OpenReleasePage { get; }
-
-    public override string Website { get; }
-
-    public override string Documentation { get; }
-
-    public override string DocumentationDetail { get; }
-
-    public override string ReleaseNotes { get; }
-
-    public override string ReleaseNotesDetail { get; }
-
-    public override string ReportProblem { get; }
-
-    public override string ReportProblemDetail { get; }
-
-    public override string License { get; }
-
-    public override string SourceCommit( string revision ) => string.Format( CultureInfo.InvariantCulture, _sourceCommit, revision );
-
-    public override string CopyFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, _copyFailure, detail );
-
-    public override string UpdateAvailable( string version ) => string.Format( CultureInfo.InvariantCulture, _updateAvailable, version );
-
-    public override string ReleasePageFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, _releasePageFailure, detail );
-
-    public override string LinkFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, _linkFailure, detail );
-
-    public override string Details( BuildInfo build ) =>
-        string.Format( CultureInfo.InvariantCulture, _details, BuildInfo.ProductName, build.Version, build.Revision ?? _missingCommit );
+    public string Details( BuildInfo build ) =>
+        string.Format( CultureInfo.InvariantCulture, DetailsFormat, BuildInfo.ProductName, build.Version, build.Revision ?? MissingCommit );
 }

@@ -9,15 +9,15 @@ public sealed class SimplifiedChineseSettingsMessagesTests
     [Fact]
     public void InterfaceKeepsTheGlossaryRecoveryTitleAndReadableEndonyms( )
     {
-        var english = new EnglishInterfaceText( );
-        var chinese = new SimplifiedChineseInterfaceText( );
+        var english = InterfaceText.English;
+        var chinese = InterfaceText.SimplifiedChinese;
         var source = InterfaceValues( english );
         var target = InterfaceValues( chinese );
         Assert.Equal( source.Keys.Order( ), target.Keys.Order( ) );
         foreach ( var (member, value) in source )
         {
             // Endonyms stay readable in either language; the bilingual recovery title puts the current language first.
-            if ( member is nameof( InterfaceText.English ) or nameof( InterfaceText.SimplifiedChinese ) )
+            if ( member is nameof( InterfaceText.EnglishName ) or nameof( InterfaceText.SimplifiedChineseName ) )
             {
                 Assert.Equal( value, target[member] );
             }
@@ -30,8 +30,8 @@ public sealed class SimplifiedChineseSettingsMessagesTests
 
         Assert.Equal( "Language / 语言", english.LanguageLabel );
         Assert.Equal( "语言 / Language", chinese.LanguageLabel );
-        Assert.Equal( "English", chinese.English );
-        Assert.Equal( "简体中文", chinese.SimplifiedChinese );
+        Assert.Equal( "English", chinese.EnglishName );
+        Assert.Equal( "简体中文", chinese.SimplifiedChineseName );
         Assert.Equal( "自动（跟随系统语言）", chinese.Automatic );
         Assert.Equal( "WAYSCRIBER_LANGUAGE 已设为“zh-CN”，只要该变量仍已设置，保存的选项就不会生效。", chinese.ActiveOverride( UiLanguageNames.SimplifiedChinese ) );
         Assert.Equal( "This Linux integration is unavailable on macOS.", english.MacPreviewUnavailable );
@@ -51,8 +51,8 @@ public sealed class SimplifiedChineseSettingsMessagesTests
     [InlineData( 23, 4, "在 4 个分区中找到 23 项结果" )]
     public void SearchSummaryUsesOneChinesePluralFormAndInvariantCounts( int results, int sections, string expected )
     {
-        var english = new EnglishSettingsSearchText( );
-        var chinese = new SimplifiedChineseSettingsSearchText( );
+        var english = SettingsSearchText.English;
+        var chinese = SettingsSearchText.SimplifiedChinese;
         Assert.Equal( expected, chinese.Summary( results, sections ) );
         if ( results > 0 )
         {
@@ -63,8 +63,8 @@ public sealed class SimplifiedChineseSettingsMessagesTests
     [Fact]
     public void EverySearchMessageTranslatesItsOwnWordsAndPreservesArguments( )
     {
-        var english = new EnglishSettingsSearchText( );
-        var chinese = new SimplifiedChineseSettingsSearchText( );
+        var english = SettingsSearchText.English;
+        var chinese = SettingsSearchText.SimplifiedChinese;
         var query = " 中文 & pen ";
         var id = "board-id";
         var chords = ImmutableArray.Create( "Ctrl+K", "Alt+Shift+P" );
@@ -108,8 +108,8 @@ public sealed class SimplifiedChineseSettingsMessagesTests
         [nameof( InterfaceText.LanguageLabel )] = text.LanguageLabel,
         [nameof( InterfaceText.LanguageDescription )] = text.LanguageDescription,
         [nameof( InterfaceText.Automatic )] = text.Automatic,
-        [nameof( InterfaceText.English )] = text.English,
-        [nameof( InterfaceText.SimplifiedChinese )] = text.SimplifiedChinese,
+        [nameof( InterfaceText.EnglishName )] = text.EnglishName,
+        [nameof( InterfaceText.SimplifiedChineseName )] = text.SimplifiedChineseName,
         [nameof( InterfaceText.OverrideExplanation )] = text.OverrideExplanation,
         [nameof( InterfaceText.SearchKeywords )] = text.SearchKeywords,
         [nameof( InterfaceText.MacPreviewUnavailable )] = text.MacPreviewUnavailable,
