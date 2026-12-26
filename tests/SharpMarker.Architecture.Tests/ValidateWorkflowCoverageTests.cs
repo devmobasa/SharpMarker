@@ -128,10 +128,10 @@ public sealed class ValidateWorkflowCoverageTests
         }
     }
 
-    private static string[] WorkflowLines( string root ) =>
+    internal static string[] WorkflowLines( string root ) =>
         File.ReadAllLines( Path.Combine( root, ".github", "workflows", "validate.yml" ) );
 
-    private static HashSet<string> SolutionTestProjects( string root )
+    internal static HashSet<string> SolutionTestProjects( string root )
     {
         var solution = XDocument.Load( Path.Combine( root, ProjectModel.SolutionFile ) );
 
@@ -145,7 +145,7 @@ public sealed class ValidateWorkflowCoverageTests
             .ToHashSet( StringComparer.Ordinal );
     }
 
-    private static string[] JobLines( string[] workflowLines, string jobName )
+    internal static string[] JobLines( string[] workflowLines, string jobName )
     {
         var start = Array.IndexOf( workflowLines, $"  {jobName}:" );
         Assert.True( start >= 0, $"validate.yml has no job {jobName}." );
@@ -246,7 +246,7 @@ public sealed class ValidateWorkflowCoverageTests
         }
     }
 
-    private static string Unquote( string value )
+    internal static string Unquote( string value )
     {
         var trimmed = value.Trim( );
         if ( trimmed.Length >= 2 &&
@@ -258,7 +258,7 @@ public sealed class ValidateWorkflowCoverageTests
         return trimmed;
     }
 
-    private static string[] DiscoverTestClasses( string projectDirectory )
+    internal static string[] DiscoverTestClasses( string projectDirectory )
     {
         var classes = new Dictionary<string, ClassInfo>( StringComparer.Ordinal );
         foreach ( var file in Directory.EnumerateFiles( projectDirectory, "*.cs", SearchOption.AllDirectories ) )

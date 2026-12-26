@@ -581,9 +581,45 @@ jobs:
           retention-days: 7
 
   macos:
-    name: macOS build and tests
+    name: macOS build and tests (${{ matrix.shard }})
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: configurator-a-bundle
+            build_targets: tests/SharpMarker.Configurator.Tests tools/SharpMarker.Tool
+            projects: tests/SharpMarker.Configurator.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_bundle: true
+            run_known: false
+          - shard: configurator-b-rendering
+            build_targets: tests/SharpMarker.Configurator.Tests tests/SharpMarker.Rendering.Tests
+            projects: tests/SharpMarker.Configurator.Tests tests/SharpMarker.Rendering.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+            expected: SharpMarker.Configurator.Tests,SharpMarker.Rendering.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_bundle: false
+            run_known: false
+          - shard: layout-services-interaction-desktop
+            build_targets: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests
+            projects: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Configurator.Layout.Tests,SharpMarker.Services.Tests,SharpMarker.Interaction.Tests,SharpMarker.Desktop.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Tooling.Tests
+            run_bundle: false
+            run_known: false
+          - shard: solution-fast-known
+            build_targets: SharpMarker.slnx
+            projects: tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Foundation.Tests
+            configurator_filter: ""
+            expected: SharpMarker.App.Mac.Tests,SharpMarker.Hosting.Tests,SharpMarker.Config.Tests,SharpMarker.Domain.Tests,SharpMarker.Proofs.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Tooling.Tests,SharpMarker.Foundation.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            run_bundle: false
+            run_known: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -599,38 +635,118 @@ jobs:
         run: dotnet restore SharpMarker.slnx
       - name: Release build
         id: build
-        run: dotnet build SharpMarker.slnx -c Release --no-restore
+        env:
+          BUILD_TARGETS: ${{ matrix.build_targets }}
+        run: |
+          set -euo pipefail
+          read -r -a targets <<< "$BUILD_TARGETS"
+          for target in "${targets[@]}"; do
+            dotnet build "$target" -c Release --no-restore
+          done
       - name: Tests
-        run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
-          --filter 'Category!=Linux&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=MacKnownFailure'
-          --logger trx --results-directory '${{ runner.temp }}/test-results/macos'
-          --blame-hang-timeout 5m --blame-hang-dump-type none
+        env:
+          LEG_PROJECTS: ${{ matrix.projects }}
+          CONFIGURATOR_FILTER: ${{ matrix.configurator_filter }}
+        run: |
+          set -euo pipefail
+          base_filter='Category!=Linux&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=MacKnownFailure'
+          read -r -a projects <<< "$LEG_PROJECTS"
+          results_dir="$RUNNER_TEMP/test-results/macos"
+          log_dir="$RUNNER_TEMP/macos-test-logs"
+          mkdir -p "$results_dir" "$log_dir"
+
+          max_jobs=3
+          active=''
+          active_count=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            filter="$base_filter"
+            if [ "$project" = 'tests/SharpMarker.Configurator.Tests' ] && [ -n "${CONFIGURATOR_FILTER:-}" ]; then
+              filter="($base_filter)&($CONFIGURATOR_FILTER)"
+            fi
+            while [ "$active_count" -ge "$max_jobs" ]; do
+              sleep 1
+              read -r -a entries <<< "$active"
+              next_active=''
+              active_count=0
+              for entry in "${entries[@]}"; do
+                entry_pid="${entry%%:*}"
+                entry_name="${entry#*:}"
+                if [ -f "$log_dir/$entry_name.rc" ] || ! kill -0 "$entry_pid" 2>/dev/null; then
+                  wait "$entry_pid" || true
+                else
+                  next_active="$next_active $entry"
+                  active_count=$((active_count + 1))
+                fi
+              done
+              active="$next_active"
+            done
+            (
+              rc=0
+              dotnet test "$project" -c Release --no-build --no-restore \
+                --filter "$filter" \
+                --logger "trx;LogFileName=$name.trx" --results-directory "$results_dir/$name" \
+                --blame-hang-timeout 5m --blame-hang-dump-type none \
+                > "$log_dir/$name.log" 2>&1 || rc=$?
+              printf '%s\n' "$rc" > "$log_dir/$name.rc.tmp"
+              mv "$log_dir/$name.rc.tmp" "$log_dir/$name.rc"
+              exit "$rc"
+            ) &
+            active="$active $!:$name"
+            active_count=$((active_count + 1))
+          done
+
+          wait || true
+
+          status=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            rc=1
+            if [ -f "$log_dir/$name.rc" ]; then
+              rc=$(cat "$log_dir/$name.rc")
+            fi
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::$name (passed)"
+              cat "$log_dir/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::$name failed (exit $rc)"
+              if [ -f "$log_dir/$name.log" ]; then
+                cat "$log_dir/$name.log"
+              fi
+              status=1
+            fi
+          done
+
+          exit "$status"
       - name: Every expected test project ran
         if: always()
+        env:
+          EXPECTED_ASSEMBLIES: ${{ matrix.expected }}
+          EXCLUDED_ASSEMBLIES: ${{ matrix.excluded }}
         run: >-
-          dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/macos'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          dotnet run --file tools/CheckLaneResults.cs -- "${RUNNER_TEMP}/test-results/macos"
+          "$EXPECTED_ASSEMBLIES" "$EXCLUDED_ASSEMBLIES"
       - name: Build the Mac app bundle
         id: bundle
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.run_bundle == true }}
         run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll mac-preview build --root . --output "$RUNNER_TEMP/mac"
       - name: Start the extracted app and render a frame
         # A hosted display may not render, so the evidence is kept without deciding the job; the launch check runs either way.
-        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' && matrix.run_bundle == true }}
         continue-on-error: true
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll mac-preview startup
           --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-checks/startup" --runs 1
       - name: Start the extracted app as a person would and reach panel readiness
         # The app composes its real panel and adapters in an isolated home, renders the panel and quits. Evidence, as above.
-        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' && matrix.run_bundle == true }}
         continue-on-error: true
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll mac-preview launch
           --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-checks/launch"
       - name: Keep the Mac app checks
-        if: always()
+        if: ${{ always() && matrix.run_bundle == true }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos-app-checks
@@ -638,7 +754,7 @@ jobs:
           if-no-files-found: ignore
       - name: Known macOS failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
-        if: always()
+        if: ${{ always() && matrix.run_known == true }}
         continue-on-error: true
         run: >-
           dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=MacKnownFailure&Category!=Performance&Category!=Measurement'
@@ -648,14 +764,60 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: macos-test-results
+          name: macos-test-results-${{ matrix.shard }}
           path: ${{ runner.temp }}/test-results
 
   windows-lane:
-    name: Windows build and tests
+    name: Windows build and tests (${{ matrix.shard }})
     # The whole solution under the Windows trait filter, beside the name-filtered job that also publishes and installs the preview.
     runs-on: windows-2025
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: configurator-a
+            build_targets: tests/SharpMarker.Configurator.Tests
+            projects: tests/SharpMarker.Configurator.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: configurator-b
+            build_targets: tests/SharpMarker.Configurator.Tests
+            projects: tests/SharpMarker.Configurator.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: layout
+            build_targets: tests/SharpMarker.Configurator.Layout.Tests
+            projects: tests/SharpMarker.Configurator.Layout.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Configurator.Layout.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: rendering-services
+            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests
+            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: desktop-interaction
+            build_targets: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests
+            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: solution-fast-known
+            build_targets: SharpMarker.slnx
+            projects: tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Foundation.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Hosting.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.Domain.Tests,SharpMarker.Tooling.Tests,SharpMarker.Foundation.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            run_known: true
     env:
       # The runner's D: drive, which holds the checkout, is ReFS; profile storage admits only NTFS, so test files go to C:.
       TEMP: C:\wayscriber-test-temp
@@ -681,27 +843,70 @@ jobs:
             ${{ runner.os }}-nuget-
       - name: Restore
         working-directory: Windows checkout
-        run: dotnet restore SharpMarker.slnx
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore SharpMarker.slnx
       - name: Release build
         working-directory: Windows checkout
-        run: dotnet build SharpMarker.slnx -c Release --no-restore
+        env:
+          BUILD_TARGETS: ${{ matrix.build_targets }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $targets = $env:BUILD_TARGETS -split '\s+' | Where-Object { $_ }
+          foreach ($target in $targets) {
+            dotnet build $target -c Release --no-restore
+          }
       - name: Tests
         # Run one test project at a time so headless dispatcher and I/O tests can meet their deadlines.
         working-directory: Windows checkout
-        run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore -m:1
-          --filter 'Category!=Linux&Category!=Unix&Category!=Mac&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=WindowsKnownFailure'
-          --logger trx --results-directory '${{ runner.temp }}/test-results/windows-lane'
-          --blame-hang-timeout 5m --blame-hang-dump-type none
+        env:
+          LEG_PROJECTS: ${{ matrix.projects }}
+          CONFIGURATOR_FILTER: ${{ matrix.configurator_filter }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $baseFilter = 'Category!=Linux&Category!=Unix&Category!=Mac&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=WindowsKnownFailure'
+          $projects = $env:LEG_PROJECTS -split '\s+' | Where-Object { $_ }
+          $resultsDir = Join-Path $env:RUNNER_TEMP 'test-results\windows-lane'
+          New-Item -ItemType Directory -Force -Path $resultsDir | Out-Null
+
+          $failed = $false
+          foreach ($project in $projects) {
+            $name = Split-Path -Leaf $project
+            $filter = $baseFilter
+            if ($project -eq 'tests/SharpMarker.Configurator.Tests' -and -not [string]::IsNullOrWhiteSpace($env:CONFIGURATOR_FILTER)) {
+              $filter = "($baseFilter)&($($env:CONFIGURATOR_FILTER))"
+            }
+
+            $projectResultsDir = Join-Path $resultsDir $name
+            $testArgs = @(
+              'test', $project, '-c', 'Release', '--no-build', '--no-restore', '-m:1',
+              '--filter', $filter,
+              '--logger', "trx;LogFileName=$name.trx",
+              '--results-directory', $projectResultsDir,
+              '--blame-hang-timeout', '5m',
+              '--blame-hang-dump-type', 'none'
+            )
+            & dotnet @testArgs
+            if ($LASTEXITCODE -ne 0) {
+              $failed = $true
+            }
+          }
+
+          if ($failed) {
+            exit 1
+          }
       - name: Every expected test project ran
         if: always()
         working-directory: Windows checkout
+        env:
+          EXPECTED_ASSEMBLIES: ${{ matrix.expected }}
+          EXCLUDED_ASSEMBLIES: ${{ matrix.excluded }}
         run: >-
           dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/windows-lane'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          "$env:EXPECTED_ASSEMBLIES" "$env:EXCLUDED_ASSEMBLIES"
       - name: Known Windows failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
-        if: always()
+        if: ${{ always() && matrix.run_known == true }}
         continue-on-error: true
         working-directory: Windows checkout
         run: >-
@@ -712,7 +917,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-lane-test-results
+          name: windows-lane-test-results-${{ matrix.shard }}
           path: ${{ runner.temp }}/test-results
 
   compositor-proofs:
