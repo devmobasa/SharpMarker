@@ -638,19 +638,19 @@ jobs:
       matrix:
         include:
           - shard: configurator-a
-            build_targets: tests/SharpMarker.Configurator.Tests
-            projects: tests/SharpMarker.Configurator.Tests
+            build_targets: tests/SharpMarker.Configurator.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests
+            projects: tests/SharpMarker.Configurator.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests
             configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
-            expected: SharpMarker.Configurator.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Configurator.Tests,SharpMarker.App.Mac.Tests,SharpMarker.Hosting.Tests,SharpMarker.Config.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_bundle: false
             run_known: false
-          - shard: configurator-b-interaction
-            build_targets: tests/SharpMarker.Configurator.Tests tests/SharpMarker.Interaction.Tests
-            projects: tests/SharpMarker.Configurator.Tests tests/SharpMarker.Interaction.Tests
+          - shard: configurator-b
+            build_targets: tests/SharpMarker.Configurator.Tests
+            projects: tests/SharpMarker.Configurator.Tests
             configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
-            expected: SharpMarker.Configurator.Tests,SharpMarker.Interaction.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_bundle: false
             run_known: false
           - shard: layout-bundle
@@ -661,20 +661,20 @@ jobs:
             excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_bundle: true
             run_known: false
-          - shard: rendering-services-desktop
-            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Desktop.Tests
-            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Desktop.Tests
+          - shard: core-suite
+            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests
+            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests
             configurator_filter: ""
-            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Desktop.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
             run_bundle: false
             run_known: false
           - shard: solution-fast-known
             build_targets: SharpMarker.slnx
-            projects: tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Foundation.Tests
+            projects: tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests
             configurator_filter: ""
-            expected: SharpMarker.App.Mac.Tests,SharpMarker.Hosting.Tests,SharpMarker.Config.Tests,SharpMarker.Domain.Tests,SharpMarker.Proofs.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Tooling.Tests,SharpMarker.Foundation.Tests
-            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            expected: SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Proofs.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Tooling.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
             run_bundle: false
             run_known: true
     steps:
