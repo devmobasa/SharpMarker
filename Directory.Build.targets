@@ -1,4 +1,4 @@
-<Project TreatAsLocalProperty="SharpMarkerFormattedGeneratorAssemblies">
+<Project TreatAsLocalProperty="SharpMarkerFormattedGeneratorAssemblies;SharpMarkerPassOneDiagnosticAnalyzers">
   <!-- A library initializer can run too late. Compile the guard into each test entry assembly before discovery. -->
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)tests/SharpMarker.TestSupport/DesktopSessionIsolation.cs" Link="DesktopSessionIsolation.cs" />
@@ -25,6 +25,10 @@
     <SharpMarkerGenerationIntermediatePath>$(SharpMarkerIntermediateDirectory)/generator-pass/</SharpMarkerGenerationIntermediatePath>
     <!-- The analyzer reads the same assembly names from the compiler's generated editorconfig. -->
     <SharpMarkerFormattedGeneratorAssemblies>Avalonia.Generators,Microsoft.Extensions.Configuration.Binder.SourceGeneration,Microsoft.Extensions.Logging.Generators,Microsoft.Extensions.Options.SourceGeneration,Microsoft.Interop.ComInterfaceGenerator,Microsoft.Interop.JavaScript.JSImportGenerator,Microsoft.Interop.LibraryImportGenerator,Microsoft.Interop.SourceGeneration,System.Text.Json.SourceGeneration,System.Text.RegularExpressions.Generator,Wayland.SourceGenerator,WinRT.SourceGenerator</SharpMarkerFormattedGeneratorAssemblies>
+    <!-- Pure diagnostic and code-fix analyzers trimmed only during Pass 1 generation.
+         Source generators, suppressor-bearing analyzers (xunit.analyzers), and SharpMarker.CodeStyle stay active in Pass 1,
+         and Pass 2 and all single-pass projects retain every analyzer. -->
+    <SharpMarkerPassOneDiagnosticAnalyzers>Avalonia.Analyzers.CodeFixes.CSharp,Avalonia.Analyzers.CSharp,Avalonia.Analyzers.VisualBasic,ILLink.CodeFixProvider,ILLink.RoslynAnalyzer,Microsoft.CodeAnalysis.Analyzers,Microsoft.CodeAnalysis.CodeStyle,Microsoft.CodeAnalysis.CodeStyle.Fixes,Microsoft.CodeAnalysis.CSharp.Analyzers,Microsoft.CodeAnalysis.CSharp.CodeStyle,Microsoft.CodeAnalysis.CSharp.CodeStyle.Fixes,Microsoft.CodeAnalysis.CSharp.NetAnalyzers,Microsoft.CodeAnalysis.NetAnalyzers,xunit.analyzers.fixes</SharpMarkerPassOneDiagnosticAnalyzers>
     <SharpMarkerDotnet Condition="'$(DotNetHostPath)' == ''">dotnet</SharpMarkerDotnet>
     <SharpMarkerDotnet Condition="'$(DotNetHostPath)' != ''">$(DotNetHostPath)</SharpMarkerDotnet>
   </PropertyGroup>
@@ -43,6 +47,13 @@
            Text="SharpMarkerGenerationPass requires this project's temporary generation admission." />
     <Error Condition="'$(RunAnalyzers)' == 'false' Or '$(RunAnalyzersDuringBuild)' == 'false' Or '$(EnforceCodeStyleInBuild)' == 'false'"
            Text="Readability analysis must remain enabled." />
+  </Target>
+  <!-- Trim after admission runs and before CoreCompile, once package and SDK analyzers are populated. -->
+  <Target Name="TrimRedundantPassOneAnalyzers" BeforeTargets="CoreCompile" DependsOnTargets="RejectReadabilityBypasses"
+          Condition="'$(SharpMarkerGenerationPass)' == 'true'">
+    <ItemGroup Condition="'@(SharpMarkerGenerationAdmission)' == '$(MSBuildProjectFullPath)'">
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy(',$(SharpMarkerPassOneDiagnosticAnalyzers),').Contains(',%(Analyzer.Filename),'))" />
+    </ItemGroup>
   </Target>
   <Target Name="CollectSdkGeneratedSources">
     <ItemGroup>
