@@ -9,6 +9,24 @@ internal static class ChineseFontFixture
 
     internal const string LatinFamily = "avares://SharpMarker.Configurator.Tests/Fonts#Liberation Sans";
 
+    private static readonly Lock CatalogueCoverageLock = new( );
+
+    private static bool _catalogueCoverageVerified;
+
+    internal static void AssertCatalogueCoverageOnce( )
+    {
+        lock ( CatalogueCoverageLock )
+        {
+            if ( _catalogueCoverageVerified )
+            {
+                return;
+            }
+
+            AssertCatalogueCoverage( );
+            _catalogueCoverageVerified = true;
+        }
+    }
+
     internal static void AssertCatalogueCoverage( )
     {
         var face = new Typeface( new FontFamily( Family ) ).GlyphTypeface;

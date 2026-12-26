@@ -58,7 +58,7 @@ public sealed class ProjectModelTests
             File.WriteAllLines( Path.Combine( output.FullName, "SharpMarker.Domain.CompilerArguments.rsp" ),
                 ["/target:library", "/nostdlib+", "Recorded.cs", CoreLibrary] );
 
-            var failure = Assert.Throws<InvalidOperationException>( ( ) => ProjectModel.Load( root.FullName, "Domain" ) );
+            var failure = Assert.Throws<InvalidOperationException>( ( ) => ProjectModel.LoadUncached( root.FullName, "Domain" ) );
 
             Assert.Contains( "stale", failure.Message, StringComparison.Ordinal );
             Assert.Contains( "Added.cs", failure.Message, StringComparison.Ordinal );
@@ -67,5 +67,17 @@ public sealed class ProjectModelTests
         {
             root.Delete( true );
         }
+    }
+
+    [Fact]
+    public void LoadCachesCompilationsAndLoadUncachedCreatesAFreshInstance( )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var first = ProjectModel.Load( root, "Domain" );
+        var second = ProjectModel.Load( root, "Domain" );
+        var fresh = ProjectModel.LoadUncached( root, "Domain" );
+
+        Assert.Same( first, second );
+        Assert.NotSame( first, fresh );
     }
 }

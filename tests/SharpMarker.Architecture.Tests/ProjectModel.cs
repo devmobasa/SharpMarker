@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
 using Microsoft.CodeAnalysis;
@@ -21,6 +22,8 @@ internal static class ProjectModel
     internal const string AppWindows = "App.Windows";
 
     internal const string WindowsLauncher = "WindowsLauncher";
+
+    private static readonly ConcurrentDictionary<(string Root, string ProjectPath), Lazy<CSharpCompilation>> LoadedCompilations = new( );
 
     public static string Configuration => typeof( ProjectModel ).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>( )!.Configuration;
 
@@ -53,6 +56,28 @@ internal static class ProjectModel
     }
 
     public static CSharpCompilation Load( string root, string project )
+    {
+        var normalizedRoot = Path.GetFullPath( root );
+        var projectPath = ProjectDirectory( normalizedRoot, project );
+        var key = (normalizedRoot, projectPath);
+        var lazy = LoadedCompilations.GetOrAdd( key, CreateLazyCompilation, project );
+
+        try
+        {
+            return lazy.Value;
+        }
+        catch
+        {
+            LoadedCompilations.TryRemove( KeyValuePair.Create( key, lazy ) );
+
+            throw;
+        }
+    }
+
+    private static Lazy<CSharpCompilation> CreateLazyCompilation( (string Root, string ProjectPath) entry, string name ) =>
+        new( ( ) => LoadUncached( entry.Root, name ), LazyThreadSafetyMode.ExecutionAndPublication );
+
+    public static CSharpCompilation LoadUncached( string root, string project )
     {
         var directory = ProjectDirectory( root, project );
         var compilation = Create( project, directory, RecordedArguments( root, project ) );
