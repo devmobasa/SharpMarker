@@ -17,8 +17,9 @@ internal static class WindowsPreviewBundle
         ReadTree( root, "", files, installTree );
         var companion = $"{ConfiguratorProfileNames.CompanionDirectory}/";
         var previewApp = SelectPreviewApp( files, installTree );
+        var companionApp = SelectCompanionApp( files, companion, installTree );
         var apps = RequiredFiles( previewApp, WindowsPreviewLayout.PreviewFile )
-            .Concat( RequiredFiles( ConfiguratorProfileNames.Executable, WindowsPreviewLayout.CompanionFile, companion ) );
+            .Concat( RequiredFiles( companionApp, WindowsPreviewLayout.CompanionFile, companion ) );
         foreach ( var path in apps )
         {
             if ( !files.TryGetValue( path, out var size ) || size == 0 )
@@ -112,12 +113,37 @@ internal static class WindowsPreviewBundle
             return WindowsPreviewLayout.PreviewApp;
         }
 
+        if ( files.ContainsKey( WindowsPreviewLayout.FormerPreviewApp + AssemblySuffix ) )
+        {
+            return WindowsPreviewLayout.FormerPreviewApp;
+        }
+
         if ( files.ContainsKey( WindowsPreviewLayout.LegacyPreviewApp + AssemblySuffix ) )
         {
             return WindowsPreviewLayout.LegacyPreviewApp;
         }
 
         return WindowsPreviewLayout.PreviewApp;
+    }
+
+    private static string SelectCompanionApp( SortedDictionary<string, long> files, string companion, WindowsInstallTree? installTree )
+    {
+        if ( installTree is null )
+        {
+            return ConfiguratorProfileNames.Executable;
+        }
+
+        if ( files.ContainsKey( companion + ConfiguratorProfileNames.Executable + AssemblySuffix ) )
+        {
+            return ConfiguratorProfileNames.Executable;
+        }
+
+        if ( files.ContainsKey( companion + WindowsPreviewLayout.LegacyCompanionApp + AssemblySuffix ) )
+        {
+            return WindowsPreviewLayout.LegacyCompanionApp;
+        }
+
+        return ConfiguratorProfileNames.Executable;
     }
 
     /// <summary>An app's renamed executable, the code files that keep its assembly name, and its runtime.</summary>

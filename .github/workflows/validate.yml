@@ -1149,7 +1149,7 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Sway image
         run: >-
-          podman build -t localhost/sharpmarker-compositor-sway
+          podman build -t localhost/wayscriber-compositor-sway
           -f tools/Wayscriber.Proofs/Compositors/sway.Containerfile tools/Wayscriber.Proofs/Compositors
       - name: Diagnostics app and proof tool
         run: |
@@ -1202,7 +1202,7 @@ jobs:
         run: >-
           dotnet publish src/Wayscriber.App/Wayscriber.App.csproj
           -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror
-          -o "${{ runner.temp }}/sharp-marker-native"
+          -o "${{ runner.temp }}/wayscriber-native"
       - name: Release instruction set
         # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
         run: |
@@ -1214,9 +1214,9 @@ jobs:
       - name: Build tooling
         run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       - name: Ordinary diagnostics channel exclusion
-        run: dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/Wayscriber.App"
+        run: dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/wayscriber-native/Wayscriber.App"
       - name: CLI smoke tests
-        run: dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/Wayscriber.App"
+        run: dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/wayscriber-native/Wayscriber.App"
       # Real installer transactions run only in temporary prefixes in the headless test lane.
 
   native-configurator:
@@ -1240,8 +1240,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
       - name: Configurator Native AOT publish
         run: |
-          dotnet publish src/Wayscriber.Configurator/Wayscriber.Configurator.csproj -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror -o "${{ runner.temp }}/sharp-marker-configurator"
-          "${{ runner.temp }}/sharp-marker-configurator/Wayscriber.Configurator" --version
+          dotnet publish src/Wayscriber.Configurator/Wayscriber.Configurator.csproj -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror -o "${{ runner.temp }}/wayscriber-configurator"
+          "${{ runner.temp }}/wayscriber-configurator/Wayscriber.Configurator" --version
       - name: Release instruction set
         # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
         run: |
@@ -1254,16 +1254,16 @@ jobs:
         run: >-
           dotnet publish tools/Wayscriber.AotChecks/Wayscriber.AotChecks.csproj -c Release -r linux-x64
           --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror
-          -o "${{ runner.temp }}/sharp-marker-aot-checks"
+          -o "${{ runner.temp }}/wayscriber-aot-checks"
       - name: Native persistence and rendering contracts
         run: >-
-          "${{ runner.temp }}/sharp-marker-aot-checks/Wayscriber.AotChecks" --contracts
+          "${{ runner.temp }}/wayscriber-aot-checks/Wayscriber.AotChecks" --contracts
           tests/Wayscriber.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
       - name: Native frame budgets
         # Shared runners vary in speed; log the measurements here and enforce the budgets in tools/check-ci.sh --native.
         continue-on-error: true
         run: >-
-          "${{ runner.temp }}/sharp-marker-aot-checks/Wayscriber.AotChecks" --frame-budgets
+          "${{ runner.temp }}/wayscriber-aot-checks/Wayscriber.AotChecks" --frame-budgets
           tests/Wayscriber.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
 
   native-diagnostics:
@@ -1289,5 +1289,5 @@ jobs:
         run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       - name: Diagnostics binary positive control
         run: |
-          dotnet publish src/Wayscriber.App/Wayscriber.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:WayscriberDiagnostics=true -warnaserror -o "${{ runner.temp }}/sharp-marker-diagnostics"
-          dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --diagnostics "${{ runner.temp }}/sharp-marker-diagnostics/Wayscriber.App"
+          dotnet publish src/Wayscriber.App/Wayscriber.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:WayscriberDiagnostics=true -warnaserror -o "${{ runner.temp }}/wayscriber-diagnostics"
+          dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --diagnostics "${{ runner.temp }}/wayscriber-diagnostics/Wayscriber.App"

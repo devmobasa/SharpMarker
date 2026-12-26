@@ -625,9 +625,9 @@ wayscriber-configurator   # from a package; or press F11 in the overlay
 在仓库根目录构建、测试并检查格式：
 
 ```sh
-dotnet build SharpMarker.slnx -c Release -warnaserror
-dotnet test SharpMarker.slnx -c Release
-dotnet format SharpMarker.slnx --verify-no-changes
+dotnet build Wayscriber.slnx -c Release -warnaserror
+dotnet test Wayscriber.slnx -c Release
+dotnet format Wayscriber.slnx --verify-no-changes
 tools/check-ci.sh    # the local CI lane, before every commit
 ```
 

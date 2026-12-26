@@ -1,9 +1,9 @@
 # Configurator headless tests
 
-The Settings tests are two projects, so that `dotnet test` on the solution runs them side by side. `SharpMarker.Configurator.Layout.Tests`
+The Settings tests are two projects, so that `dotnet test` on the solution runs them side by side. `Wayscriber.Configurator.Layout.Tests`
 holds the slow classes that walk every page in several languages or sizes; everything else is here. The headless application, the pinned
 fonts and the window helpers have one copy, in this project, which the layout project references. Its tests keep the namespace
-`SharpMarker.Configurator.Tests`, so a filter by name works the same in both. Put a helper that both need here.
+`Wayscriber.Configurator.Tests`, so a filter by name works the same in both. Put a helper that both need here.
 
 `AvaloniaFact` and `AvaloniaTheory` use one headless session with a fresh application and dispatcher for each test. Keep that isolation:
 tests exercise languages, culture, focus, timers and toolkit resources. Frames use the real Skia renderer and pinned font fixtures.
@@ -25,7 +25,7 @@ Run one of the two projects in a hard memory limit while investigating retention
 
 ```sh
 systemd-run --user --scope --quiet -p MemoryMax=10G -p MemorySwapMax=0 -- \
-  env -u DOTNET dotnet test tests/SharpMarker.Configurator.Tests -c Release --no-build \
+  env -u DOTNET dotnet test tests/Wayscriber.Configurator.Tests -c Release --no-build \
   --filter 'Category!=Performance&Category!=Measurement'
 ```
 

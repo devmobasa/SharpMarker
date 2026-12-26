@@ -5,7 +5,7 @@ namespace Wayscriber.Desktop.Tests;
 
 internal sealed class PreviewTemporaryDirectory : IDisposable
 {
-    private const string NamePrefix = "sharpmarker-mac-tests-";
+    private const string NamePrefix = "wayscriber-mac-tests-";
 
     private const string PersistentTemp = "/var/tmp";
 

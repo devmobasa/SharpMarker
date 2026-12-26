@@ -157,7 +157,7 @@ public sealed class ProofStartupTests
 
     private sealed class TemporaryProfile : IDisposable
     {
-        private const string FolderPrefix = "sharpmarker-proof-startup-";
+        private const string FolderPrefix = "wayscriber-proof-startup-";
 
         private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( FolderPrefix );
 

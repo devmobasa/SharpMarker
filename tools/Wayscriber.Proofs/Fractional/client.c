@@ -50,7 +50,7 @@ int main(int argc,char**argv){
     if(!compositor||!shm||!shell||!fractional||!viewporter){fprintf(stderr,"missing protocol\n");return 2;}
     struct wl_surface*s=wl_compositor_create_surface(compositor);
     struct wp_fractional_scale_v1*f=wp_fractional_scale_manager_v1_get_fractional_scale(fractional,s);wp_fractional_scale_v1_add_listener(f,&scale_listener,NULL);
-    struct zwlr_layer_surface_v1*l=zwlr_layer_shell_v1_get_layer_surface(shell,s,NULL,ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY,"sharpmarker-next-spike");
+    struct zwlr_layer_surface_v1*l=zwlr_layer_shell_v1_get_layer_surface(shell,s,NULL,ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY,"wayscriber-scale-spike");
     zwlr_layer_surface_v1_add_listener(l,&layer_listener,NULL);zwlr_layer_surface_v1_set_anchor(l,15);zwlr_layer_surface_v1_set_exclusive_zone(l,-1);
     wl_surface_commit(s);while(!ready)if(wl_display_dispatch(display)<0)return 2;
     // Hyprland sends preferred_scale when the surface enters its output, after mapping.

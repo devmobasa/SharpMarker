@@ -18,17 +18,17 @@ support obligation. The [principles](https://wayscriber.com/docs/ethos/gift-exch
 
 | Folder | What it holds |
 | --- | --- |
-| `src/` | The Linux app (`SharpMarker.App`), the macOS app (`SharpMarker.App.Mac`), the Windows app (`SharpMarker.App.Windows`, `SharpMarker.WindowsLauncher`), the shared desktop host (`SharpMarker.Desktop`), the Settings app (`SharpMarker.Configurator`), and the libraries they share: domain, interaction, rendering, services, hosting, platform and config |
-| `tests/` | One test project per library and host, a second one for the Settings tests that walk every page (`SharpMarker.Configurator.Layout.Tests`), plus architecture tests that check project references, file sizes and the code style rules |
-| `tools/` | `smtool` (packaging, release and install tasks), `SharpMarker.AotChecks`, the code style analyzers and the local CI lane |
+| `src/` | The Linux app (`Wayscriber.App`), the macOS app (`Wayscriber.App.Mac`), the Windows app (`Wayscriber.App.Windows`, `Wayscriber.WindowsLauncher`), the shared desktop host (`Wayscriber.Desktop`), the Settings app (`Wayscriber.Configurator`), and the libraries they share: domain, interaction, rendering, services, hosting, platform and config |
+| `tests/` | One test project per library and host, a second one for the Settings tests that walk every page (`Wayscriber.Configurator.Layout.Tests`), plus architecture tests that check project references, file sizes and the code style rules |
+| `tools/` | `smtool` (packaging, release and install tasks), `Wayscriber.AotChecks`, the code style analyzers and the local CI lane |
 | `vendor/` | Vendored sources, kept unchanged |
 
 ## Build, test and try it
 
 ```sh
-dotnet build SharpMarker.slnx -c Release -warnaserror
-dotnet test SharpMarker.slnx -c Release
-dotnet format SharpMarker.slnx --verify-no-changes
+dotnet build Wayscriber.slnx -c Release -warnaserror
+dotnet test Wayscriber.slnx -c Release
+dotnet format Wayscriber.slnx --verify-no-changes
 tools/check-ci.sh             # the local CI lane; add --native for the Native AOT publishes and CLI checks
 ./install-local.sh            # install your build as ~/.local/bin/wayscriber, keeping the previous one for rollback
 ./build.sh --development      # build the Linux release archive, as the release workflow does
@@ -43,8 +43,8 @@ Read it when your change touches the overlay window, input or monitors. To run t
 diagnostics app as [the compositor notes](tools/Wayscriber.Proofs/Compositors/README.md) describe, then:
 
 ```sh
-dotnet tools/SharpMarker.Proofs/bin/Release/net11.0/smproof.dll demo monitors --compositor sway \
-  --output artifacts/sway-monitors --app "$PWD/src/SharpMarker.App/bin/Release/net11.0/SharpMarker.App.dll"
+dotnet tools/Wayscriber.Proofs/bin/Release/net11.0/smproof.dll demo monitors --compositor sway \
+  --output artifacts/sway-monitors --app "$PWD/src/Wayscriber.App/bin/Release/net11.0/Wayscriber.App.dll"
 ```
 
 ## How the code is written

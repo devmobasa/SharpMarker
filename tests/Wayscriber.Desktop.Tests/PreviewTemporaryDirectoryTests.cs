@@ -8,7 +8,7 @@ public sealed class PreviewTemporaryDirectoryTests
     public void ExportsAvoidFoldersThatTheFileSaverWouldExpand( )
     {
         using var sandbox = PreviewTemporaryDirectory.ForExports( );
-        var variable = $"SHARPMARKER_EXPORT_{Guid.NewGuid( ):N}";
+        var variable = $"WAYSCRIBER_EXPORT_{Guid.NewGuid( ):N}";
         var token = sandbox.File( $"%{variable}%" );
         Directory.CreateDirectory( token );
         Environment.SetEnvironmentVariable( variable, "expanded" );

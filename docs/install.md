@@ -61,7 +61,7 @@ Both executables have `LICENSE` and a `THIRD-PARTY-NOTICES.md` index beside them
 
 The local release's overlay executable is `wayscriber`. Settings › System › Diagnostics asks the overlay in its own release
 for `--doctor --json`, without searching PATH. A package library at `lib/wayscriber/` uses `wayscriber`; otherwise a release marked
-with `.wayscriber-release` uses `wayscriber`. A publish folder uses `SharpMarker.App`, or `SharpMarker.App.dll` under
+with `.wayscriber-release` uses `wayscriber`. A publish folder uses `Wayscriber.App`, or `Wayscriber.App.dll` under
 the companion's own `dotnet` host. Another name left in the folder is ignored. The selected file must resolve inside that release.
 
 Copied bindings first use `~/.local/bin/wayscriber`. A local release then uses a custom prefix's `bin/wayscriber` when it resolves
@@ -582,11 +582,11 @@ installer above is not a release packager, so do not run it to prepare an upload
 
 **One identity.** `packaging/identity.json` names everything a release ships under: package, binary, Configurator binary, app id,
 user service, desktop files, icon, display name, description, homepage, release page and maintainer, and optionally the release
-`version`. The build reads the same file (`Directory.Build.props`): its `version`, when present, overrides `SharpMarkerProductVersion`
+`version`. The build reads the same file (`Directory.Build.props`): its `version`, when present, overrides `WayscriberProductVersion`
 as the version both executables report, and its release page becomes the update check's default feed. The identity is Wayscriber's:
 `wayscriber` (`wayscriber-configurator`, `wayscriber.service`, `wayscriber.desktop`), homepage `https://wayscriber.com`, so the
 packages take over the names of Wayscriber 0.9's packages and provide and conflict with them. Before 1.0.0 it has no `version`, so the
-release version is `SharpMarkerProductVersion`, 0.1.0, and its release page is this project's own
+release version is `WayscriberProductVersion`, 0.1.0, and its release page is this project's own
 (`https://github.com/devmobasa/SharpMarker/releases`): a 0.x build that read Wayscriber 0.9's release page would announce 0.9.x
 as an update. The release commit sets `"version": "1.0.0"` and the release page `https://github.com/devmobasa/wayscriber/releases`
 together ([release order](release.md#release-order)); `smtool package identity --tag` refuses one without the other, and the tests
@@ -607,15 +607,15 @@ that installs any file not named after the identity or any folder that is neithe
 | Homebrew cask | `packaging/homebrew/wayscriber.rb`, served as `Casks/wayscriber.rb` by the owner's tap | `smtool package homebrew` |
 | Draft GitHub release | `.github/workflows/release.yml` | all of the above, on request ([release order](release.md#release-order)) |
 
-`smtool` is this repository's packaging tool: build it with `dotnet build tools/SharpMarker.Tool -c Release` and run it as
-`dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll`, as the release workflow does. Each command takes `--identity`,
+`smtool` is this repository's packaging tool: build it with `dotnet build tools/Wayscriber.Tool -c Release` and run it as
+`dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll`, as the release workflow does. Each command takes `--identity`,
 `--version` (default: the identity's release version) and `--output`, as the AUR and Nix commands do; the archive accepts only the
 release version, so leave `--version` out. `dotnet "$smtool" package identity --identity packaging/identity.json` prints the identity and
 version as `key=value` lines.
 
 ```sh
-dotnet build tools/SharpMarker.Tool -c Release
-smtool=tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+dotnet build tools/Wayscriber.Tool -c Release
+smtool=tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll
 dotnet "$smtool" package archive --identity packaging/identity.json --revision HEAD --output dist   # on Ubuntu 24.04, from the release commit
 dotnet "$smtool" package deb --identity packaging/identity.json --output dist
 dotnet "$smtool" package rpm --identity packaging/identity.json --output dist
@@ -623,7 +623,7 @@ dotnet "$smtool" package install-test --identity packaging/identity.json --input
 ```
 
 **Release archive.** `smtool package archive` publishes both executables as Native AOT with the options of `install-local.sh` (a test
-reads the script and requires the same `dotnet publish` arguments), plus `-p:SharpMarkerIdentityFile` naming the identity it packages,
+reads the script and requires the same `dotnet publish` arguments), plus `-p:WayscriberIdentityFile` naming the identity it packages,
 and checks that both report `<version>+<commit>` of the tree; `--version` must be the identity's release version. It refuses a tree
 with uncommitted or untracked files, and a commit that is not tagged `v<version>` unless `--revision REV` names it. `--development`
 accepts any tree for a local trial and marks the result: `manifest.json` says `"development": true` and the archive's notes say it is
@@ -688,7 +688,7 @@ repositories, removes it and records the file system, installs it again and chec
 dlopen library and program is present, `desktop-file-validate` on both entries, `systemd-analyze --user verify` on the unit and the
 icons, then removes it and requires the file system to be as before. `--distribution ubuntu` (24.04), `debian-13`,
 `ubuntu-26.04` or `fedora` runs one. Containers are named `sm-compositor-pkg-<distribution>` and removed; the base images are kept as
-`localhost/sharpmarker-compositor-pkg-<distribution>:<version>` (remove them with `podman rmi` when done), and an upstream tag the
+`localhost/wayscriber-compositor-pkg-<distribution>:<version>` (remove them with `podman rmi` when done), and an upstream tag the
 command pulled is removed again. Fedora 45's `openssl-libs` is OpenSSL 4, whose `libssl.so.4` .NET loads as it loads `libssl.so.3`;
 `gpu-screen-recorder` is not in Fedora's repositories, so that suggestion stays unmet there.
 

@@ -11,14 +11,14 @@ git fetch origin
 git switch windows
 git pull --ff-only origin windows
 dotnet --version
-dotnet build src/SharpMarker.App.Windows/SharpMarker.App.Windows.csproj -c Release
-dotnet build tests/SharpMarker.App.Windows.Tests/SharpMarker.App.Windows.Tests.csproj -c Release
-dotnet test tests/SharpMarker.Desktop.Tests/SharpMarker.Desktop.Tests.csproj -c Release \
+dotnet build src/Wayscriber.App.Windows/Wayscriber.App.Windows.csproj -c Release
+dotnet build tests/Wayscriber.App.Windows.Tests/Wayscriber.App.Windows.Tests.csproj -c Release
+dotnet test tests/Wayscriber.Desktop.Tests/Wayscriber.Desktop.Tests.csproj -c Release \
   --filter 'FullyQualifiedName~DisplayInputTests|FullyQualifiedName~OutputPresentationTests|FullyQualifiedName~DisplayRegionCaptureTests|FullyQualifiedName~ForegroundReturnTests'
-dotnet test tests/SharpMarker.Domain.Tests/SharpMarker.Domain.Tests.csproj -c Release
+dotnet test tests/Wayscriber.Domain.Tests/Wayscriber.Domain.Tests.csproj -c Release
 ```
 
-The Windows projects already set `EnableWindowsTargeting`. A Linux build checks compilation against the Windows SDK. Keep native WinRT, Win32, and Media Foundation calls isolated under `src/SharpMarker.App.Windows`, and test orchestration with fake frames, outputs, or lifecycle events. Run builds and tests sequentially within one checkout because the compiler source-formatting pass shares intermediate directories. Commit each feature separately. Use C# runfiles for new standalone tools. [Repository conventions](../../AGENTS.md)
+The Windows projects already set `EnableWindowsTargeting`. A Linux build checks compilation against the Windows SDK. Keep native WinRT, Win32, and Media Foundation calls isolated under `src/Wayscriber.App.Windows`, and test orchestration with fake frames, outputs, or lifecycle events. Run builds and tests sequentially within one checkout because the compiler source-formatting pass shares intermediate directories. Commit each feature separately. Use C# runfiles for new standalone tools. [Repository conventions](../../AGENTS.md)
 
 ## Multiple drawing displays
 

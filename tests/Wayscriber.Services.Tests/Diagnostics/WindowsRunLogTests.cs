@@ -216,7 +216,7 @@ public sealed class WindowsRunLogTests
 
     private sealed class TestProfile : IDisposable
     {
-        private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( "sharpmarker-windows-log-" );
+        private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( "wayscriber-windows-log-" );
 
         internal TestProfile( LoggingConfig policy )
         {

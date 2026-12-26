@@ -51,17 +51,17 @@ Chinese and Japanese glyph forms with both a Latin and a Han primary. The tiny s
 Regenerate the scalar input after a catalogue change. The first test run deliberately fails if the committed input is stale:
 
 ```sh
-dotnet test tests/SharpMarker.Architecture.Tests -c Release \
+dotnet test tests/Wayscriber.Architecture.Tests -c Release \
   --filter FullyQualifiedName~CatalogueScalarInput
 cp artifacts/interface-languages/catalogue-scalars.txt \
-  tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/catalogue-scalars.txt
+  tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/catalogue-scalars.txt
 
-dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll fonts subset \
+dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll fonts subset \
   --font FONT_COLLECTION --face-index 2 \
-  --text tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/catalogue-scalars.txt \
+  --text tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/catalogue-scalars.txt \
   --output artifacts/interface-languages/NotoSansCJKsc-Catalogue.otf
 cp artifacts/interface-languages/NotoSansCJKsc-Catalogue.otf \
-  tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Catalogue.otf
+  tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Catalogue.otf
 ```
 
 The subset command refuses to overwrite an existing output. Remove only the old generated artifact before repeating it.

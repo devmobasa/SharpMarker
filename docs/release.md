@@ -6,8 +6,8 @@ them on hosted runners only when it is started by hand, and it only ever creates
 channels themselves (the release archive's layout, the deb, rpm, AUR and Nix recipes) are described in
 [install.md](install.md#publishing-a-release-manually).
 
-`smtool` is this repository's packaging tool. Build it with `dotnet build tools/SharpMarker.Tool -c Release` and run it as
-`dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll`, as the workflow does; the commands below keep that path in `$smtool`.
+`smtool` is this repository's packaging tool. Build it with `dotnet build tools/Wayscriber.Tool -c Release` and run it as
+`dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll`, as the workflow does; the commands below keep that path in `$smtool`.
 
 [Release order](#release-order) · [What each run checks](#what-each-run-checks) · [Secrets](#secrets) · [Homebrew tap](#homebrew-tap) ·
 [Winget](#winget) · [AUR package names](#aur-package-names)
@@ -23,18 +23,18 @@ binaries are built from the release commit, and the tag goes on the commit after
    0.9 as its update, and 1.0.0 on any other page would never see the next release. `smtool package identity --tag` refuses one
    without the other, and the identity tests check the pair.
 
-   Update the bundled entries in `src/SharpMarker.Configurator/Settings/Text/WhatsNewText.cs` from the release notes.
+   Update the bundled entries in `src/Wayscriber.Configurator/Settings/Text/WhatsNewText.cs` from the release notes.
    Give each entry a working Settings field link. Review the English and Simplified Chinese text together.
 
    Check the distributions the deb supports. Debian and Ubuntu name ICU by its version, so when a new release of either has come out,
    add its `libicu` package to `PackageDependencies` and its image to `PackageInstallTest.Distributions`, both in
-   `tools/SharpMarker.Tooling/Packaging/`. Without the first, the deb does not install there.
+   `tools/Wayscriber.Tooling/Packaging/`. Without the first, the deb does not install there.
 
    Render the unpinned recipes again, without `--checksums`. Check the identity as the draft will, and run the native lane.
 
    ```sh
-   dotnet build tools/SharpMarker.Tool -c Release
-   smtool=tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+   dotnet build tools/Wayscriber.Tool -c Release
+   smtool=tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll
    dotnet "$smtool" package aur --identity packaging/identity.json --output packaging/aur/wayscriber-bin
    dotnet "$smtool" package nix --identity packaging/identity.json --output packaging/nixpkgs/package.nix
    dotnet "$smtool" package homebrew --identity packaging/identity.json --output packaging/homebrew/wayscriber.rb
@@ -77,7 +77,7 @@ binaries are built from the release commit, and the tag goes on the commit after
    the checkout, such as `../draft`, and check the AUR recipe against them and makepkg:
 
    ```sh
-   smtool=tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+   smtool=tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll
    dotnet "$smtool" package aur-check --identity packaging/identity.json --input packaging/aur/wayscriber-bin \
      --checksums ../draft/SHA256SUMS --archive ../draft/wayscriber-v1.0.0-linux-x86_64.tar.gz
    ```
@@ -114,7 +114,7 @@ A recipe-only fix of a published release raises the AUR `pkgrel` and is committe
 it from the published `SHA256SUMS`, here downloaded into `../published`:
 
 ```sh
-smtool=tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+smtool=tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll
 dotnet "$smtool" package aur --identity packaging/identity.json --checksums ../published/SHA256SUMS --release 2 \
   --output packaging/aur/wayscriber-bin
 ```

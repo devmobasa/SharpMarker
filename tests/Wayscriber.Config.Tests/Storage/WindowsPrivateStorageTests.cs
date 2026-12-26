@@ -31,7 +31,7 @@ public sealed class WindowsPrivateStorageTests
             return;
         }
 
-        var folder = Directory.CreateTempSubdirectory( "sharpmarker shared " );
+        var folder = Directory.CreateTempSubdirectory( "wayscriber shared " );
         try
         {
             var access = folder.GetAccessControl( AccessControlSections.Access );

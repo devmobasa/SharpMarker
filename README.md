@@ -645,9 +645,9 @@ Contribution principles: wayscriber is shared as a gift exchange, not a contract
 Build, test and check formatting from the repository root:
 
 ```sh
-dotnet build SharpMarker.slnx -c Release -warnaserror
-dotnet test SharpMarker.slnx -c Release
-dotnet format SharpMarker.slnx --verify-no-changes
+dotnet build Wayscriber.slnx -c Release -warnaserror
+dotnet test Wayscriber.slnx -c Release
+dotnet format Wayscriber.slnx --verify-no-changes
 tools/check-ci.sh    # the local CI lane, before every commit
 ```
 

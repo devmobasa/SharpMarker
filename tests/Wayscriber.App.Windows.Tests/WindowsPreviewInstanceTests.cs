@@ -167,7 +167,7 @@ public sealed class WindowsPreviewInstanceTests
     [Fact]
     public async Task ALaunchForwardsItsRequestWithoutWaitingOutTheOwnersLease( )
     {
-        var root = Directory.CreateTempSubdirectory( "sharpmarker-preview-owner-" );
+        var root = Directory.CreateTempSubdirectory( "wayscriber-preview-owner-" );
         try
         {
             var scope = PreviewInstanceScope.Create( root.FullName, "S-1-5-21-1-2-3-1001", 1 );
@@ -203,7 +203,7 @@ public sealed class WindowsPreviewInstanceTests
 
     private sealed class TestProfile : IDisposable
     {
-        private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sharpmarker-preview-owner-" );
+        private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "wayscriber-preview-owner-" );
 
         internal PreviewInstanceScope Scope => PreviewInstanceScope.ForProfile( _root.FullName );
 

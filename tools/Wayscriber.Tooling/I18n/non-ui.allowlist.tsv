@@ -260,6 +260,8 @@ src/Wayscriber.Desktop/Sessions/PreviewSessionSaver.Adoption.cs	PreviewSessionSa
 src/Wayscriber.WindowsLauncher/Program.cs	Program	literal	"--background"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--root"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/Wayscriber.WindowsLauncher/WindowsPreviewLayout.cs	WindowsPreviewLayout	literal	"SharpMarker.App.Windows"	Former Windows app assembly name accepted only for already-installed bundles from before the rename; not interface text.
+src/Wayscriber.WindowsLauncher/WindowsPreviewLayout.cs	WindowsPreviewLayout	literal	"SharpMarker.Configurator"	Former Windows companion assembly name accepted only for already-installed bundles from before the rename; not interface text.
 src/Wayscriber.WindowsLauncher/WindowsPreviewLayout.cs	WindowsPreviewLayout	literal	"SharpMarker.WindowsProof"	Former Windows app assembly name accepted only for already-installed bundles from before the rename; not interface text.
 src/Wayscriber.WindowsLauncher/WindowsPreviewPublisher.cs	WindowsPreviewPublisher	literal	"--output"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.WindowsLauncher/WindowsPreviewPublisher.cs	WindowsPreviewPublisher	literal	"--self-contained"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.

@@ -28,7 +28,7 @@ internal sealed class PrivateBus : IDisposable
             Assert.Skip( "Needs /usr/bin/dbus-daemon on Linux." );
         }
 
-        var directory = Directory.CreateTempSubdirectory( "sharp-marker-bus-" ).FullName;
+        var directory = Directory.CreateTempSubdirectory( "wayscriber-bus-" ).FullName;
 
         var config = Path.Combine( directory, "bus.conf" );
         File.WriteAllText( config, $"""

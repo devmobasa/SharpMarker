@@ -205,7 +205,7 @@ public sealed class WindowsProfileStorageTests
 
     private sealed class WindowsTestProfile : IDisposable
     {
-        private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( "sharpmarker profile " );
+        private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( "wayscriber profile " );
 
         internal AppPaths Paths => AppPaths.ForProfile( _directory.FullName );
 

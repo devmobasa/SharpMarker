@@ -1,6 +1,7 @@
 using System.Reflection.PortableExecutable;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Wayscriber.Config;
 using Wayscriber.Config.Storage;
 using Wayscriber.WindowsLauncher;
 
@@ -187,17 +188,23 @@ public sealed class WindowsPreviewInstallationTests
         Assert.Throws<InvalidDataException>( ( ) => fixture.Installation.ActiveBundle( ) );
     }
 
-    [Fact]
-    public void UpgradingFromALegacyInstalledBundleSupportsActiveBundleAndRollback( )
+    [Theory]
+    [InlineData( WindowsPreviewLayout.LegacyPreviewApp, WindowsPreviewLayout.LegacyCompanionApp )]
+    [InlineData( WindowsPreviewLayout.FormerPreviewApp, WindowsPreviewLayout.LegacyCompanionApp )]
+    public void UpgradingFromALegacyInstalledBundleSupportsActiveBundleAndRollback( string legacyPreviewApp, string legacyCompanionApp )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "The Windows installation uses ordinary local NTFS storage." );
         using var fixture = new InstallationFixture( );
-        var legacySource = fixture.Bundle( "legacy-source", appName: WindowsPreviewLayout.LegacyPreviewApp );
+        var legacySource = fixture.Bundle( "legacy-source", appName: legacyPreviewApp, companionName: legacyCompanionApp );
         Assert.Throws<IOException>( ( ) => fixture.Installation.Install( legacySource ) );
         Assert.False( Directory.Exists( fixture.Installation.Root ) );
 
+        var legacyCompanionSource = fixture.Bundle( "legacy-companion-source", companionName: legacyCompanionApp );
+        Assert.Throws<IOException>( ( ) => fixture.Installation.Install( legacyCompanionSource ) );
+        Assert.False( Directory.Exists( fixture.Installation.Root ) );
+
         var legacy = fixture.Installation.Install( fixture.Bundle( "first" ) );
-        ConvertToLegacyInstalledBundle( legacy );
+        ConvertToLegacyInstalledBundle( legacy, legacyPreviewApp, legacyCompanionApp );
         Assert.Equal( legacy, fixture.Installation.ActiveBundle( ) );
         CheckPayload( legacy, "first" );
 
@@ -211,21 +218,38 @@ public sealed class WindowsPreviewInstallationTests
         CheckPayload( legacy, "first" );
     }
 
-    private static void ConvertToLegacyInstalledBundle( string bundle )
+    private static void ConvertToLegacyInstalledBundle( string bundle, string legacyPreviewApp, string legacyCompanionApp )
     {
         string[] suffixes = [".dll", ".deps.json", ".runtimeconfig.json"];
         foreach ( var suffix in suffixes )
         {
             var current = Path.Combine( bundle, WindowsPreviewLayout.PreviewApp + suffix );
-            var legacy = Path.Combine( bundle, WindowsPreviewLayout.LegacyPreviewApp + suffix );
+            var legacy = Path.Combine( bundle, legacyPreviewApp + suffix );
             File.Move( current, legacy );
+
+            var currentCompanion = Path.Combine( bundle, "companion", ConfiguratorProfileNames.Executable + suffix );
+            var legacyCompanion = Path.Combine( bundle, "companion", legacyCompanionApp + suffix );
+            File.Move( currentCompanion, legacyCompanion );
         }
 
         var manifest = Path.Combine( bundle, WindowsPreviewBundle.ManifestFile );
-        var updated = File.ReadAllText( manifest )
-            .Replace( WindowsPreviewLayout.PreviewApp, WindowsPreviewLayout.LegacyPreviewApp, StringComparison.Ordinal );
-        File.WriteAllText( manifest, updated );
+        RewriteLegacyManifest( manifest, legacyPreviewApp, legacyCompanionApp );
     }
+
+    private static void RewriteLegacyManifest( string manifest, string legacyPreviewApp, string legacyCompanionApp )
+    {
+        var lines = File.ReadAllLines( manifest );
+        var entries = RenameManifestEntries( lines, legacyPreviewApp, legacyCompanionApp );
+
+        File.WriteAllText( manifest, string.Join( '\n', new[] { lines[0] }.Concat( entries ) ) + "\n" );
+    }
+
+    private static IOrderedEnumerable<string> RenameManifestEntries( string[] lines, string legacyPreviewApp, string legacyCompanionApp ) => lines
+        .Skip( 1 )
+        .Select( line => line
+            .Replace( WindowsPreviewLayout.PreviewApp, legacyPreviewApp, StringComparison.Ordinal )
+            .Replace( ConfiguratorProfileNames.Executable, legacyCompanionApp, StringComparison.Ordinal ) )
+        .OrderBy( line => line.Split( '\t' )[1], StringComparer.Ordinal );
 
     private static void CheckPayload( string bundle, string version )
     {
@@ -259,15 +283,18 @@ public sealed class WindowsPreviewInstallationTests
 
         internal WindowsPreviewInstallation Installation => new( Path.Combine( _root.FullName, "stable" ) );
 
-        internal string Bundle( string version, bool includeBundledLauncher = true, string? appName = null )
+        internal string Bundle( string version, bool includeBundledLauncher = true, string? appName = null, string? companionName = null )
         {
             var app = appName ?? WindowsPreviewLayout.PreviewApp;
+            var companion = companionName ?? ConfiguratorProfileNames.Executable;
             var directory = Directory.CreateDirectory( Path.Combine( _root.FullName, version ) ).FullName;
             var launcher = Directory.CreateDirectory( Path.Combine( directory, "launcher" ) ).FullName;
             Directory.CreateDirectory( Path.Combine( directory, "companion" ) );
             foreach ( var file in Payload )
             {
-                var name = file.Replace( WindowsPreviewLayout.PreviewApp, app, StringComparison.Ordinal );
+                var name = file
+                    .Replace( WindowsPreviewLayout.PreviewApp, app, StringComparison.Ordinal )
+                    .Replace( ConfiguratorProfileNames.Executable, companion, StringComparison.Ordinal );
                 File.WriteAllText( Path.Combine( directory, name ), version );
             }
 

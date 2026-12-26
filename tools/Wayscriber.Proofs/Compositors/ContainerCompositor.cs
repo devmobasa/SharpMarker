@@ -44,7 +44,7 @@ internal sealed partial class ContainerCompositor : IOwnedCompositor
         _runStorage = options.PodmanRunroot ?? Path.Combine( runtime, "containers" );
         var identity = Guid.NewGuid( ).ToString( "N", CultureInfo.InvariantCulture );
         _container = "sm-compositor-" + _kind + "-" + identity;
-        _image = "localhost/sharpmarker-compositor-" + _kind;
+        _image = "localhost/wayscriber-compositor-" + _kind;
         _profile = new( inherited );
         _processes = new( Root, options.Output, inherited );
         _commands = new( Path.Combine( Root, "podman-commands.jsonl" ), identity );

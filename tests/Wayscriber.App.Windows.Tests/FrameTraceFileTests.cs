@@ -4,7 +4,7 @@ namespace Wayscriber.App.Windows.Tests;
 
 public sealed class FrameTraceFileTests : IDisposable
 {
-    private readonly string _directory = Directory.CreateTempSubdirectory( "sharpmarker-frame-trace-" ).FullName;
+    private readonly string _directory = Directory.CreateTempSubdirectory( "wayscriber-frame-trace-" ).FullName;
 
     public void Dispose( ) => Directory.Delete( _directory, recursive: true );
 

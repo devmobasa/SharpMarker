@@ -7,7 +7,7 @@ public sealed record TestDistribution( string Name, string Upstream, string Imag
 /// <c>smtool package install-test</c>: installs a release's deb on Ubuntu and Debian and its rpm on Fedora, each in a throwaway
 /// container with no .NET, and runs <c>packaging/checks/install-check.sh</c> there. The release workflow runs it before it creates the
 /// draft; it is not part of the test lane, because it needs a container runtime and the distributions' package mirrors. Containers are
-/// named <c>sm-compositor-pkg-*</c> and removed; base images are kept as <c>localhost/sharpmarker-compositor-pkg-*</c>, and an upstream
+/// named <c>sm-compositor-pkg-*</c> and removed; base images are kept as <c>localhost/wayscriber-compositor-pkg-*</c>, and an upstream
 /// tag this command pulled is removed again.
 /// </summary>
 public static class PackageInstallTest
@@ -16,7 +16,7 @@ public static class PackageInstallTest
 
     public const string ContainerPrefix = "sm-compositor-pkg-";
 
-    public const string ImagePrefix = "localhost/sharpmarker-compositor-pkg-";
+    public const string ImagePrefix = "localhost/wayscriber-compositor-pkg-";
 
     private const string AllDistributions = "all";
 

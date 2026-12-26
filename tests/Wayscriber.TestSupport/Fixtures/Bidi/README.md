@@ -34,8 +34,8 @@ Source URLs:
 Regenerate with system HarfBuzz through the repository's C# tool, using a fresh output path, then review the new hashes:
 
 ```sh
-dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll fonts subset \
-  --font SOURCE.ttf --face-index 0 --text tests/SharpMarker.TestSupport/Fixtures/Bidi/Arabic-scalars.txt \
+dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll fonts subset \
+  --font SOURCE.ttf --face-index 0 --text tests/Wayscriber.TestSupport/Fixtures/Bidi/Arabic-scalars.txt \
   --output artifacts/NotoSansArabic-Subset.ttf
 ```
 

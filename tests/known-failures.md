@@ -20,16 +20,16 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | --- | --- | --- | --- |
 | Config | BoundedReadTests | FailedDescriptorReadsReportTheNativeErrorAndOpenedPath | Assert.Contains() Failure: Sub-string not found |
 | Config | LateWatcherErrorTests | RepeatedLateErrorsReportOnceUntilASubscriptionRemainsQuiet | Assert.Equal() Failure: Values differ |
-| Configurator | ChineseCatalogueFontTests | SettingsControlsResolvePinnedCatalogueGlyphTypefacesInEverySection | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.ChineseCatalogueFontTests.SettingsControlsResolvePinnedCatalo |
-| Configurator | ChoiceCaptionTests | NoChoiceOnAnyPageShowsARawLowercaseValue | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.ChoiceCaptionTests.NoChoiceOnAnyPageShowsARawLowercaseValue)] |
-| Configurator | ChoiceClickTests | ClickingEveryChoiceOpensItsList | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.ChoiceClickTests.ClickingEveryChoiceOpensItsList(pseudo: null |
+| Configurator | ChineseCatalogueFontTests | SettingsControlsResolvePinnedCatalogueGlyphTypefacesInEverySection | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChineseCatalogueFontTests.SettingsControlsResolvePinnedCatalo |
+| Configurator | ChoiceCaptionTests | NoChoiceOnAnyPageShowsARawLowercaseValue | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChoiceCaptionTests.NoChoiceOnAnyPageShowsARawLowercaseValue)] |
+| Configurator | ChoiceClickTests | ClickingEveryChoiceOpensItsList | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChoiceClickTests.ClickingEveryChoiceOpensItsList(pseudo: null |
 | Configurator.Layout | FocusPassTests | EveryEnabledControlOnAPageIsReachableByTab | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator.Layout | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator | SavedSessionsCardTests | ActionsWriteFilesAsTheSavedSessionSettingsAsk | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
 | Configurator | SavedSessionsCardTests | DuplicateMoveAndATwoStepClearChangeFilesAndRefuseASessionInUse | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
-| Configurator.Layout | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
+| Configurator.Layout | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
 | Configurator | SavedSessionsCardTests | AnUnflushedPublicationNamesTheDestinationAndShowsItInTheList | Assert.Equal() Failure: Strings differ |
-| Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
+| Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
 | Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
 | Rendering | AntialiasingTests | (whole class) | Assert.Equal() Failure: Collections differ |
@@ -73,10 +73,10 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | SessionStoreTests | InterruptedSaveAlwaysLeavesACompleteRecoverableRevision | rows publish and directory only, skipped at run time on macOS; Assert.False() Failure |
 | Services | SessionStoreVerifiedAssetsTests | LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache | Assert.Equal() Failure: Strings differ |
 | App.Windows | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
-| App.Windows | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.App.Windows.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
-| App.Windows | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.App.Windows.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
+| App.Windows | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
+| App.Windows | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
 | App.Windows | WindowsShapeClipboardTests | SeparateClipboardWorkersRoundTripEditableGeometryStyleAndImageBytes | System.TypeInitializationException : The type initializer for 'SkiaSharp.SKImageInfo' threw an exception. |
-| App.Windows | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (SharpMarker.App.Windows.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
+| App.Windows | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read's retry was cancelled after 2 seconds |
 | Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Intermittent: passed in three runs, then the draft text differed (Strings differ) |
 | Config | ConfigurationWatcherSubscriptionsTests | SelfWriteProducesReload | Intermittent: failed in 1 of the 15 macOS lane runs on 2026-12-02 (OperationCanceledException waiting for the reload) |

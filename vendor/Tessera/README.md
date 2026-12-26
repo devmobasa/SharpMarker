@@ -8,8 +8,8 @@ this copy, so CI needs no package feed.
 Do not edit these files. Change Tessera in its own checkout, run its tests, then copy it here:
 
 ```sh
-dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll vendor tessera --from <tessera-checkout>
-dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll vendor tessera --from <tessera-checkout> --check
+dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll vendor tessera --from <tessera-checkout>
+dotnet tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll vendor tessera --from <tessera-checkout> --check
 ```
 
 `MANIFEST.sha256` lists every copied file's SHA-256 and the checkout's commit. `VendorSyncTests` fails when a file here no longer

@@ -3,7 +3,7 @@
 The Linux, Windows and macOS releases contain the components below; an entry that only some of them ship says so.
 On Linux, Native AOT links managed code and the .NET runtime into each executable. On Windows and macOS the managed assemblies and the
 .NET runtime are separate files beside the executables.
-Both `SharpMarker.App` and `SharpMarker.Configurator` ship this index beside the executable and the full texts in `licenses/`.
+Both `Wayscriber.App` and `Wayscriber.Configurator` ship this index beside the executable and the full texts in `licenses/`.
 The Windows bundle has them beside `wayscriber.exe` and again in `companion\`; the macOS app has them in `Contents/Resources/`, with
 those of Settings in `Contents/Resources/companion/`.
 The release archive and its deb and rpm packages install the index and the texts once, in `share/licenses/<package>/`.
@@ -114,7 +114,7 @@ This product includes DNG technology under license by Adobe Systems Incorporated
 
 ## Vendored code and data
 
-- `tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Spike.otf`: subset of Noto Sans CJK SC Regular 2.004;
+- `tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Spike.otf`: subset of Noto Sans CJK SC Regular 2.004;
   © 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.
   [SIL Open Font License 1.1](licenses/NotoSansCJK-OFL.txt), with no Reserved Font Name;
   [upstream licence at Sans2.004](https://github.com/notofonts/noto-cjk/blob/Sans2.004/Sans/LICENSE).
@@ -122,9 +122,9 @@ This product includes DNG technology under license by Adobe Systems Incorporated
   `b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a`.
   Seven input scalars plus shaping closure; source name IDs 0–14 are retained. Output: 6,416 bytes; SHA-256
   `fe5715470d47c12c1cb2b6feefb76c0ca2fca83df1e4c86bb5ba2cf4660ab289`.
-  Reproduce with `smtool fonts subset --font FONT_COLLECTION --face-index 2 --text tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/fixture-scalars.txt --output NEW_FILE.otf`.
+  Reproduce with `smtool fonts subset --font FONT_COLLECTION --face-index 2 --text tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/fixture-scalars.txt --output NEW_FILE.otf`.
   This is a test fixture, not in binary releases; the OFL text ships with the other harness-only notices.
-- `tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Catalogue.otf`: full Chinese catalogue subset of the same
+- `tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Catalogue.otf`: full Chinese catalogue subset of the same
   Noto Sans CJK SC Regular 2.004 source and face 2; © 2014-2021 Adobe. Noto is a trademark of Google Inc.
   [SIL Open Font License 1.1](licenses/NotoSansCJK-OFL.txt), no Reserved Font Name. Source name IDs 0–14 retained.
   Source SHA-256 `b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a`; HarfBuzz 14.6.0.
@@ -132,7 +132,7 @@ This product includes DNG technology under license by Adobe Systems Incorporated
   `c3ccd3a2109bdfa261b66b13a88c3afd2dd0e417395c8325d78b91cc93c54996`.
   [Provenance and regeneration](tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/README.md).
   Test-only, not in binary releases.
-- **Tessera**, compiled into `SharpMarker.Configurator`: our own design system, kept in its own repository and copied unchanged into
+- **Tessera**, compiled into `Wayscriber.Configurator`: our own design system, kept in its own repository and copied unchanged into
   `vendor/Tessera/` (`MANIFEST.sha256` records the files and source commit). MIT, Copyright (c) 2026 devmobasa.
   [License](licenses/Tessera-MIT.txt) and [NOTICE](licenses/Tessera-NOTICE.txt), copied from `vendor/Tessera/LICENSE` and `vendor/Tessera/NOTICE`.
   The NOTICE retains the MIT text of Rune (Copyright (c) 2026 Anomaly), whose token structure and neutral values Tessera follows;
@@ -201,11 +201,11 @@ wayland-rs commit `a3d7927d87799b2955bf491b51c7c2a3a82da661`). `input-method-uns
 | `wayland-protocols/xdg-activation-v1.xml` | MIT | Copyright © 2020 Aleix Pol Gonzalez <aleixpol@kde.org>; Copyright © 2020 Carlos Garnacho <carlosg@gnome.org> |
 | `wayland-protocols/xdg-output-unstable-v1.xml` | MIT | Copyright © 2017 Red Hat Inc. |
 | `wayland-protocols/xdg-shell.xml` | MIT | Copyright © 2008-2013 Kristian Høgsberg; Copyright © 2013      Rafael Antognolli; Copyright © 2013      Jasper St. Pierre; Copyright © 2010-2013 Intel Corporation; Copyright © 2015-2017 Samsung Electronics Co., Ltd; Copyright © 2015-2017 Red Hat Inc. |
-| `tools/SharpMarker.Proofs/Spikes/Protocols/ext-session-lock-v1.xml` | MIT | Copyright 2021 Isaac Freund |
+| `tools/Wayscriber.Proofs/Spikes/Protocols/ext-session-lock-v1.xml` | MIT | Copyright 2021 Isaac Freund |
 | `tools/protocols/virtual-keyboard-unstable-v1.xml` | MIT | Copyright © 2008-2011 Kristian Høgsberg; Copyright © 2010-2013 Intel Corporation; Copyright © 2012-2013 Collabora, Ltd.; Copyright © 2018 Purism SPC |
 | `tools/protocols/wlr-virtual-pointer-unstable-v1.xml` | MIT | Copyright © 2019 Josef Gajdusek |
 | `tools/protocols/input-method-unstable-v2.xml` | MIT | Copyright © 2008-2011 Kristian Høgsberg; Copyright © 2010-2011 Intel Corporation; Copyright © 2012-2013 Collabora, Ltd.; Copyright © 2012, 2013 Intel Corporation; Copyright © 2015, 2016 Jan Arne Petersen; Copyright © 2017, 2018 Red Hat, Inc.; Copyright © 2018       Purism SPC |
-| `tools/SharpMarker.Proofs/Compositors/fake-input.xml` | LGPL-2.1-or-later, [licence text](tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt) | Copyright 2015 Martin Gräßlin |
+| `tools/Wayscriber.Proofs/Compositors/fake-input.xml` | LGPL-2.1-or-later, [licence text](tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt) | Copyright 2015 Martin Gräßlin |
 
 - **Tessera.Tokens**, compiled into the overlay and Configurator through their renderers and kit: the framework-free part of Tessera,
   copied unchanged into `vendor/Tessera.Tokens/`. Its manifest records the source commit and file hashes. MIT, Copyright (c) 2026 devmobasa.
@@ -213,7 +213,7 @@ wayland-rs commit `a3d7927d87799b2955bf491b51c7c2a3a82da661`). `input-method-uns
   The NOTICE retains Rune's MIT text for the token structure and neutral values.
 
 - **FiraCode Nerd Font Mono Regular**, test-only list-symbol subset in
-  `tests/SharpMarker.TestSupport/Fixtures/ListGlyphs/FiraCodeNerdFontMono-Regular.ttf`:
+  `tests/Wayscriber.TestSupport/Fixtures/ListGlyphs/FiraCodeNerdFontMono-Regular.ttf`:
   Copyright (c) 2014, The Fira Code Project Authors. SIL Open Font License 1.1.
   [License](tests/Wayscriber.TestSupport/Fixtures/ListGlyphs/FiraCodeNerdFont-LICENSE.txt).
   The fixture's README records the source and subset hashes and the C# subsetting command. It does not ship in binary releases.

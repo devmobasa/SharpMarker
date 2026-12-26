@@ -17,7 +17,7 @@ public sealed class RepositoryLanguageTests
     [Fact]
     public void TheGuardsFindScriptsWhoseExtensionsAreInAnyCase( )
     {
-        var repository = Directory.CreateTempSubdirectory( "sharpmarker-languages-" );
+        var repository = Directory.CreateTempSubdirectory( "wayscriber-languages-" );
         try
         {
             Git( repository.FullName, "init", "-q" );

@@ -411,7 +411,7 @@ wayland-protocols/xdg-shell.xml
     DEALINGS IN THE SOFTWARE.
   
 
-tools/SharpMarker.Proofs/Spikes/Protocols/ext-session-lock-v1.xml
+tools/Wayscriber.Proofs/Spikes/Protocols/ext-session-lock-v1.xml
 
     Copyright 2021 Isaac Freund
 
@@ -516,10 +516,10 @@ tools/protocols/virtual-keyboard-unstable-v1.xml
 
 Proof-only KDE fake input protocol
 ---------------------------------
-Source: tools/SharpMarker.Proofs/Compositors/fake-input.xml
+Source: tools/Wayscriber.Proofs/Compositors/fake-input.xml
 KDE plasma-wayland-protocols commit d50aab9be549633bf0c3a4747e09e0147b0ff758 (unchanged).
 
     SPDX-FileCopyrightText: 2015 Martin Gräßlin
     SPDX-License-Identifier: LGPL-2.1-or-later
 
-The GNU Lesser General Public License 2.1 text is in tools/SharpMarker.Proofs/Compositors/fake-input-LGPL-2.1.txt.
+The GNU Lesser General Public License 2.1 text is in tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt.

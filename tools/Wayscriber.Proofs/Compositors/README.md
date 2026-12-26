@@ -3,8 +3,8 @@
 `--compositor hyprland|sway|kwin` selects the owned compositor. Hyprland remains the default. Build the two container images explicitly:
 
 ```sh
-podman build -t localhost/sharpmarker-compositor-sway -f tools/SharpMarker.Proofs/Compositors/sway.Containerfile .
-podman build -t localhost/sharpmarker-compositor-kwin -f tools/SharpMarker.Proofs/Compositors/kwin.Containerfile .
+podman build -t localhost/wayscriber-compositor-sway -f tools/Wayscriber.Proofs/Compositors/sway.Containerfile .
+podman build -t localhost/wayscriber-compositor-kwin -f tools/Wayscriber.Proofs/Compositors/kwin.Containerfile .
 ```
 
 Record `podman ps -a` and `podman images` before building. Sway's image pins its Arch base by digest and its
@@ -33,10 +33,10 @@ curl --fail --location https://archive.archlinux.org/iso/2026.11.01/archlinux-bo
 printf '655bc99849b80859173fa39338a6c910185e952173f6a1a61526cfa34ab8339c  artifacts/compositor-base/bootstrap.tar.zst\n' | sha256sum --check
 bsdtar -c --format=pax -s '|^root.x86_64/||' -s '|^root.x86_64$|.|' \
   -f artifacts/compositor-base/rootfs.tar @artifacts/compositor-base/bootstrap.tar.zst
-podman build -t localhost/sharpmarker-compositor-base -f tools/SharpMarker.Proofs/Compositors/bootstrap.Containerfile artifacts/compositor-base
+podman build -t localhost/wayscriber-compositor-base -f tools/Wayscriber.Proofs/Compositors/bootstrap.Containerfile artifacts/compositor-base
 for sm_kind in sway kwin aquamarine; do
-  podman build --build-arg ARCH_BASE=localhost/sharpmarker-compositor-base \
-    -t "localhost/sharpmarker-compositor-$sm_kind" -f "tools/SharpMarker.Proofs/Compositors/$sm_kind.Containerfile" .
+  podman build --build-arg ARCH_BASE=localhost/wayscriber-compositor-base \
+    -t "localhost/wayscriber-compositor-$sm_kind" -f "tools/Wayscriber.Proofs/Compositors/$sm_kind.Containerfile" .
 done
 ```
 
@@ -62,30 +62,30 @@ does not move or rewrite Podman configuration. Omitted options use the standard 
 Example after building the diagnostics app:
 
 ```sh
-dotnet build src/SharpMarker.App -c Release -p:SharpMarkerDiagnostics=true -warnaserror \
+dotnet build src/Wayscriber.App -c Release -p:WayscriberDiagnostics=true -warnaserror \
   -m:1 --disable-build-servers -p:UseSharedCompilation=false
-dotnet build tools/SharpMarker.Proofs -c Release -warnaserror \
+dotnet build tools/Wayscriber.Proofs -c Release -warnaserror \
   -m:1 --disable-build-servers -p:UseSharedCompilation=false
 
 # Set all four XDG homes to subdirectories of your own temporary 0700 directory.
 # Remove the six desktop endpoint variables before starting the launcher.
-dotnet tools/SharpMarker.Proofs/bin/Release/net11.0/smproof.dll spike monitors \
+dotnet tools/Wayscriber.Proofs/bin/Release/net11.0/smproof.dll spike monitors \
   --compositor sway --output artifacts/sway-phase1 --dotnet /absolute/path/to/dotnet \
   --podman-storage /absolute/path/to/rootless/storage --podman-runroot /absolute/path/to/rootless/runroot
-dotnet tools/SharpMarker.Proofs/bin/Release/net11.0/smproof.dll spike monitors \
+dotnet tools/Wayscriber.Proofs/bin/Release/net11.0/smproof.dll spike monitors \
   --compositor kwin --output artifacts/kwin-phase1 --dotnet /absolute/path/to/dotnet \
   --podman-storage /absolute/path/to/rootless/storage --podman-runroot /absolute/path/to/rootless/runroot
 ```
 
 Product proofs use `demo monitors`, `demo monitor-zoom`, `demo monitor-pages`, `demo monitor-layouts`, `demo monitor-freeze`,
-`demo monitor-picture` and `demo monitor-presentation`, with `--app /absolute/path/to/SharpMarker.App.dll`. `demo monitor-runtime` records
+`demo monitor-picture` and `demo monitor-presentation`, with `--app /absolute/path/to/Wayscriber.App.dll`. `demo monitor-runtime` records
 crossing/undo, confirmed focus, pinning, passthrough and KWin's visible freeze refusal without requiring compositor screenshots. It
 also checks separate pages/whiteboard, fractional and rotated output geometry, reconnect, presentation frames and capture refusals.
 KScreen changes are read back: a zero exit status can accompany a refused negative position or all-disabled configuration. Those
 refusals remain explicit limits. Application frames do not prove composed desktop pixels.
 
 Each showing removes its own exact container, including on failure. Images are deliberately left in place: remove only
-the exact `localhost/sharpmarker-compositor-*` tags created for the batch, and remove the base only if it was absent initially. Never
+the exact `localhost/wayscriber-compositor-*` tags created for the batch, and remove the base only if it was absent initially. Never
 prune. Record the final full inventories and remove the launcher's temporary profile. A SIGKILL of the proof launcher cannot run its
 cleanup; use the exact name retained in `podman-run.trace` or the initial container inventory, not a broad removal command.
 
@@ -106,8 +106,8 @@ The library's SONAME stays `libaquamarine.so.14`.
 After recording inventories, with the same isolated Podman environment used above:
 
 ```sh
-podman build -t localhost/sharpmarker-compositor-aquamarine -f tools/SharpMarker.Proofs/Compositors/aquamarine.Containerfile .
-podman create --name sm-compositor-aquamarine-export localhost/sharpmarker-compositor-aquamarine
+podman build -t localhost/wayscriber-compositor-aquamarine -f tools/Wayscriber.Proofs/Compositors/aquamarine.Containerfile .
+podman create --name sm-compositor-aquamarine-export localhost/wayscriber-compositor-aquamarine
 mkdir -p artifacts/aquamarine
 podman cp sm-compositor-aquamarine-export:/library artifacts/aquamarine/library
 podman rm sm-compositor-aquamarine-export
