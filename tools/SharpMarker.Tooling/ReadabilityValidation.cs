@@ -29,19 +29,10 @@ public static class ReadabilityValidation
         using var work = new TemporaryDirectory( LocalNames.SmStyleProof );
         var jobs = CreateJobs( root, dotnet, projects, work.Root );
         var selectedJobs = ReadabilityProbeRunner.SelectShard( jobs, shard );
-        var lines = await ReadabilityProbeRunner
-            .Run( selectedJobs, MaxConcurrency, cancellation )
-            .ConfigureAwait( false );
 
-        foreach ( var line in lines )
-        {
-            if ( line is not null )
-            {
-                await output
-                    .WriteLineAsync( line )
-                    .ConfigureAwait( false );
-            }
-        }
+        await ReadabilityProbeRunner
+            .Run( selectedJobs, MaxConcurrency, output, cancellation )
+            .ConfigureAwait( false );
 
         if ( shard is { } selected )
         {
@@ -67,9 +58,13 @@ public static class ReadabilityValidation
         for ( var index = 0; index < projects.Length; index++ )
         {
             var project = projects[index];
+            var relative = Path.GetRelativePath( root, project );
             var directory = CreateProbeDirectory( workRoot, $"project-{index}" );
-            jobs.Add( new( ProjectPriority( root, project ), outputIndex++,
-                ( servers, cancellation ) => RunProjectControl( root, dotnet, project, directory, knownBadSource, servers, cancellation ) ) );
+            var controlName = $"project control {relative}";
+            var commandSummary = BuildCommandSummary( relative );
+            jobs.Add( new( ProjectPriority( root, project ), outputIndex++, controlName, commandSummary,
+                ( servers, cancellation ) => RunProjectControl( root, dotnet, project, directory, knownBadSource, controlName, commandSummary, servers,
+                    cancellation ) ) );
         }
 
         // Guard probes on SharpMarker.Interaction (NoWarn and RunAnalyzers=false).
@@ -80,7 +75,11 @@ public static class ReadabilityValidation
             "dotnet_analyzer_diagnostic.category-Readability.severity = none\ndotnet_diagnostic.SMSTYLE001.severity = none\n" );
 
         var guardDirectory = CreateProbeDirectory( workRoot, "guards" );
-        jobs.Add( new( HeavyPriority, outputIndex++,
+        var guardName = "generated status, severity, NoWarn and RunAnalyzers guards";
+        var guardSummary = BuildCommandSummary( LocalNames.SrcSharpMarkerInteractionSharpMarkerInteractionCsproj,
+            "-p:NoWarn=SMSTYLE001", "-p:RunAnalyzers=false" );
+
+        jobs.Add( new( HeavyPriority, outputIndex++, guardName, guardSummary,
             ( servers, cancellation ) => RunGuardControls( root, dotnet, interaction, guardDirectory, knownBadSource, guardConfig, servers,
                 cancellation ) ) );
 
@@ -88,7 +87,8 @@ public static class ReadabilityValidation
         outputIndex = AddSettingsJobs( jobs, outputIndex, root, dotnet, interaction, workRoot );
 
         // Forged generation permit probe on SharpMarker.Interaction.
-        jobs.Add( new( HeavyPriority, outputIndex,
+        var forgedSummary = ForgedPermitCommandSummary( LocalNames.SrcSharpMarkerInteractionSharpMarkerInteractionCsproj );
+        jobs.Add( new( HeavyPriority, outputIndex, LocalNames.ForgedPermitControl, forgedSummary,
             ( servers, cancellation ) => RunForgedPermitJob( root, dotnet, interaction, servers, cancellation ) ) );
 
         return jobs;
@@ -113,6 +113,7 @@ public static class ReadabilityValidation
 
     private static int AddSettingsJobs( List<ReadabilityProbeJob> jobs, int outputIndex, string root, string dotnet, string project, string workRoot )
     {
+        var relative = Path.GetRelativePath( root, project );
         var settingsRoot = CreateProbeDirectory( workRoot, LocalNames.SettingsFolder );
         var suppressSource = Path.Combine( settingsRoot, LocalNames.BadCs );
         File.WriteAllText( suppressSource,
@@ -134,12 +135,14 @@ public static class ReadabilityValidation
             var (arguments, expected) = controls[index];
             var directory = CreateProbeDirectory( settingsRoot, $"control-{index}" );
             var priority = arguments.Length == 0 ? HeavyPriority : LightPriority;
-            jobs.Add( new( priority, outputIndex++,
-                ( servers, cancellation ) => RunSettingsControl( root, dotnet, project, directory, suppressSource, arguments, expected, servers,
-                    cancellation ) ) );
+            var controlName = arguments.Length == 0 ? "aliased SuppressMessage" : "settings control " + string.Join( ' ', arguments );
+            var commandSummary = BuildCommandSummary( relative, arguments );
+            jobs.Add( new( priority, outputIndex++, controlName, commandSummary,
+                ( servers, cancellation ) => RunSettingsControl( root, dotnet, project, directory, suppressSource, arguments, expected, controlName,
+                    commandSummary, servers, cancellation ) ) );
         }
 
-        // Run the two globalconfig builds as separate heavy jobs with distinct output slots (ordinary returns null).
+        // Run the two globalconfig builds as separate heavy jobs with distinct output slots.
         var globalDirectory = CreateProbeDirectory( settingsRoot, "globalconfig" );
         var globalSource = Path.Combine( globalDirectory, LocalNames.BadCs );
         var globalConfig = Path.Combine( globalDirectory, LocalNames.OverrideGlobalconfig );
@@ -148,17 +151,24 @@ public static class ReadabilityValidation
             "is_global = true\ndotnet_diagnostic.SMSTYLE001.severity = none\n" +
             "dotnet_analyzer_diagnostic.category-Readability.severity = none\ndotnet_diagnostic.CS0169.severity = none\n" );
 
-        jobs.Add( new( HeavyPriority, outputIndex++,
-            ( servers, cancellation ) => RunGlobalConfigOrdinaryControl( root, dotnet, project, globalDirectory, globalSource, servers, cancellation ) ) );
+        var ordinaryName = "globalconfig positive control";
+        var ordinarySummary = BuildCommandSummary( relative );
+        jobs.Add( new( HeavyPriority, outputIndex++, ordinaryName, ordinarySummary,
+            ( servers, cancellation ) => RunGlobalConfigOrdinaryControl( root, dotnet, project, globalDirectory, globalSource, ordinaryName, ordinarySummary,
+                servers, cancellation ) ) );
 
-        jobs.Add( new( HeavyPriority, outputIndex++,
-            ( servers, cancellation ) => RunGlobalConfigOverrideControl( root, dotnet, project, globalDirectory, globalSource, globalConfig, servers,
-                cancellation ) ) );
+        var overrideName = "consumed globalconfig override";
+        var overrideSummary = BuildCommandSummary( relative, "-p:GlobalAnalyzerConfigFiles=" + globalConfig );
+        jobs.Add( new( HeavyPriority, outputIndex++, overrideName, overrideSummary,
+            ( servers, cancellation ) => RunGlobalConfigOverrideControl( root, dotnet, project, globalDirectory, globalSource, globalConfig, overrideName,
+                overrideSummary, servers, cancellation ) ) );
 
         var unconditionalDirectory = CreateProbeDirectory( settingsRoot, "unconditional" );
-        jobs.Add( new( HeavyPriority, outputIndex++,
-            ( servers, cancellation ) => RunUnconditionalSuppressControl( root, dotnet, project, unconditionalDirectory, servers,
-                cancellation ) ) );
+        var unconditionalName = "aliased UnconditionalSuppressMessage";
+        var unconditionalSummary = BuildCommandSummary( relative );
+        jobs.Add( new( HeavyPriority, outputIndex++, unconditionalName, unconditionalSummary,
+            ( servers, cancellation ) => RunUnconditionalSuppressControl( root, dotnet, project, unconditionalDirectory, unconditionalName,
+                unconditionalSummary, servers, cancellation ) ) );
 
         return outputIndex;
     }
@@ -175,80 +185,94 @@ public static class ReadabilityValidation
 
     private static string CreateProbeDirectory( string root, string name ) => Directory.CreateDirectory( Path.Combine( root, name ) ).FullName;
 
-    private static async Task<string?> RunProjectControl( string root, string dotnet, string project, string directory, string source,
-        OwnedSessions servers, CancellationToken cancellation )
+    private static string BuildCommandSummary( string relativeProject, params string[] controls )
+    {
+        var extra = controls.Length == 0 ? string.Empty : " " + string.Join( ' ', controls );
+
+        return $"dotnet build {relativeProject} -c Release --no-restore -warnaserror -p:BuildProjectReferences=false{extra}";
+    }
+
+    private static string ForgedPermitCommandSummary( string relativeProject ) =>
+        $"dotnet build {relativeProject} -c Release --no-restore -p:BuildProjectReferences=false -p:SharpMarkerGenerationPass=true";
+
+    private static async Task<string> RunProjectControl( string root, string dotnet, string project, string directory, string source,
+        string controlName, string commandSummary, OwnedSessions servers, CancellationToken cancellation )
     {
         var target = WriteProbeTargets( directory, project, source );
         var result = await Build( root, dotnet, project, target, [], servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( result, "error SMSTYLE001:", source, project );
+        Reject( result, "error SMSTYLE001:", controlName, commandSummary, source, project );
 
         return "PASS " + Path.GetRelativePath( root, project );
     }
 
-    private static async Task<string?> RunGuardControls( string root, string dotnet, string project, string directory, string source, string config,
+    private static async Task<string> RunGuardControls( string root, string dotnet, string project, string directory, string source, string config,
         OwnedSessions servers, CancellationToken cancellation )
     {
+        var relative = Path.GetRelativePath( root, project );
         var overrides = new[] { "-p:NoWarn=SMSTYLE001" };
         var noWarnDirectory = CreateProbeDirectory( directory, "no-warn" );
         var noWarnTarget = WriteProbeTargets( noWarnDirectory, project, source, config: config );
         var noWarnResult = await Build( root, dotnet, project, noWarnTarget, overrides, servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( noWarnResult, "error SMSTYLE001:", source );
+        Reject( noWarnResult, "error SMSTYLE001:", "NoWarn guard", BuildCommandSummary( relative, overrides ), source );
 
+        string[] disabledControls = [.. overrides, "-p:RunAnalyzers=false"];
         var disabledDirectory = CreateProbeDirectory( directory, "run-analyzers-false" );
         var disabledTarget = WriteProbeTargets( disabledDirectory, project, source, config: config );
-        var disabledResult = await Build( root, dotnet, project, disabledTarget, [.. overrides, "-p:RunAnalyzers=false"], servers, cancellation )
+        var disabledResult = await Build( root, dotnet, project, disabledTarget, disabledControls, servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( disabledResult, "Readability analysis must remain enabled." );
+        Reject( disabledResult, "Readability analysis must remain enabled.", "RunAnalyzers=false guard", BuildCommandSummary( relative, disabledControls ) );
 
         return "PASS generated status, severity, NoWarn and RunAnalyzers guards";
     }
 
-    private static async Task<string?> RunSettingsControl( string root, string dotnet, string project, string directory, string source,
-        string[] arguments, string expected, OwnedSessions servers, CancellationToken cancellation )
+    private static async Task<string> RunSettingsControl( string root, string dotnet, string project, string directory, string source,
+        string[] arguments, string expected, string controlName, string commandSummary, OwnedSessions servers, CancellationToken cancellation )
     {
         var target = WriteProbeTargets( directory, project, source );
         var result = await Build( root, dotnet, project, target, arguments, servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( result, expected );
+        Reject( result, expected, controlName, commandSummary );
 
         return "PASS " + (arguments.Length == 0 ? "aliased SuppressMessage" : string.Join( ' ', arguments ));
     }
 
-    private static async Task<string?> RunGlobalConfigOrdinaryControl( string root, string dotnet, string project, string directory, string source,
-        OwnedSessions servers, CancellationToken cancellation )
+    private static async Task<string> RunGlobalConfigOrdinaryControl( string root, string dotnet, string project, string directory, string source,
+        string controlName, string commandSummary, OwnedSessions servers, CancellationToken cancellation )
     {
         var ordinaryDirectory = CreateProbeDirectory( directory, "ordinary" );
         var ordinaryTarget = WriteProbeTargets( ordinaryDirectory, project, source );
         var ordinary = await Build( root, dotnet, project, ordinaryTarget, [], servers, cancellation )
             .ConfigureAwait( false );
 
-        CiValidation.Require( ordinary.Output.Contains( "CS0169", StringComparison.Ordinal ), "Globalconfig positive control did not warn." );
+        CiValidation.Require( ordinary.Output.Contains( "CS0169", StringComparison.Ordinal ),
+            FormatFailure( controlName, commandSummary, "Globalconfig positive control did not warn.", ordinary ) );
 
-        return null;
+        return "PASS globalconfig positive control reports CS0169";
     }
 
-    private static async Task<string?> RunGlobalConfigOverrideControl( string root, string dotnet, string project, string directory, string source,
-        string global, OwnedSessions servers, CancellationToken cancellation )
+    private static async Task<string> RunGlobalConfigOverrideControl( string root, string dotnet, string project, string directory, string source,
+        string global, string controlName, string commandSummary, OwnedSessions servers, CancellationToken cancellation )
     {
         var configuredDirectory = CreateProbeDirectory( directory, "configured" );
         var configuredTarget = WriteProbeTargets( configuredDirectory, project, source, config: global );
         var result = await Build( root, dotnet, project, configuredTarget, ["-p:GlobalAnalyzerConfigFiles=" + global], servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( result, "error SMSTYLE001:" );
-        CiValidation.Require( !result.Output.Contains( "CS0169", StringComparison.Ordinal ), "Globalconfig was not consumed by Csc." );
+        Reject( result, "error SMSTYLE001:", controlName, commandSummary );
+        CiValidation.Require( !result.Output.Contains( "CS0169", StringComparison.Ordinal ),
+            FormatFailure( controlName, commandSummary, "Globalconfig was not consumed by Csc.", result ) );
 
         return "PASS consumed globalconfig cannot disable readability";
     }
 
-    private static async Task<string?> RunUnconditionalSuppressControl( string root, string dotnet, string project, string directory,
-        OwnedSessions servers, CancellationToken cancellation )
+    private static async Task<string> RunUnconditionalSuppressControl( string root, string dotnet, string project, string directory,
+        string controlName, string commandSummary, OwnedSessions servers, CancellationToken cancellation )
     {
         var source = Path.Combine( directory, LocalNames.BadCs );
         File.WriteAllText( source,
@@ -259,12 +283,12 @@ public static class ReadabilityValidation
         var result = await Build( root, dotnet, project, target, [], servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( result, "error SMSTYLE005:" );
+        Reject( result, "error SMSTYLE005:", controlName, commandSummary );
 
         return "PASS aliased UnconditionalSuppressMessage";
     }
 
-    private static async Task<string?> RunForgedPermitJob( string root, string dotnet, string project, OwnedSessions servers, CancellationToken cancellation )
+    private static async Task<string> RunForgedPermitJob( string root, string dotnet, string project, OwnedSessions servers, CancellationToken cancellation )
     {
         using var captured = new StringWriter( );
         await ForgedPermit( root, dotnet, project, captured, servers, cancellation )
@@ -297,7 +321,8 @@ public static class ReadabilityValidation
             ], servers, cancellation )
             .ConfigureAwait( false );
 
-        Reject( result, "error SMSTYLE001:", source );
+        var relative = Path.GetRelativePath( root, project );
+        Reject( result, "error SMSTYLE001:", LocalNames.ForgedPermitControl, ForgedPermitCommandSummary( relative ), source );
         await output
             .WriteLineAsync( "PASS forged generation permit retains handwritten analysis" )
             .ConfigureAwait( false );
@@ -316,7 +341,7 @@ public static class ReadabilityValidation
         var nodeArguments = singleNode ? [CliOptions.M1] : MsBuildNodes.Arguments;
 
         return ToolProcess.Run( dotnet, [.. arguments, .. nodeArguments], root, timeout: TimeSpan.FromSeconds( 180 ), cancellation: cancellation,
-            shared: servers );
+            shared: servers, killSharedOnFailure: servers is null );
     }
 
     private static string WriteProbeTargets( string directory, string project, string source, bool allowGenerationPass = false, string? config = null )
@@ -363,7 +388,8 @@ public static class ReadabilityValidation
             .Replace( ";", "%3B", StringComparison.Ordinal );
     }
 
-    private static void Reject( CommandResult result, string diagnostic, string? source = null, string? project = null )
+    private static void Reject( CommandResult result, string diagnostic, string controlName, string commandSummary,
+        string? source = null, string? project = null )
     {
         var found = result
             .Output.Split( '\n' )
@@ -371,8 +397,12 @@ public static class ReadabilityValidation
                           (source is null || line.Contains( source, StringComparison.Ordinal )) &&
                           (project is null || line.Contains( project, StringComparison.Ordinal )) );
 
-        CiValidation.Require( result.ExitCode != 0 && found, "Readability negative control failed:\n" + result.Output + result.Error );
+        CiValidation.Require( result.ExitCode != 0 && found,
+            FormatFailure( controlName, commandSummary, $"Readability negative control failed (expected '{diagnostic}').", result ) );
     }
+
+    private static string FormatFailure( string controlName, string commandSummary, string detail, CommandResult result ) =>
+        $"{ReadabilityProbeRunner.FailurePrefix}{controlName}' failed ({commandSummary}): {detail}\n{result.Output}{result.Error}";
 }
 
 file static class LocalNames
@@ -382,6 +412,8 @@ file static class LocalNames
     internal const string Bin = "bin";
 
     internal const string Editorconfig = ".editorconfig";
+
+    internal const string ForgedPermitControl = "forged generation permit";
 
     internal const string KnownBadGCs = "KnownBad.g.cs";
 

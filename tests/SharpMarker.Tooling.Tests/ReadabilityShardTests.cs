@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
@@ -66,6 +68,17 @@ public sealed class ReadabilityShardTests
     }
 
     [Fact]
+    public void SelectShardRejectsAShardThatMatchesZeroJobs( )
+    {
+        var jobs = CreateSampleJobs( );
+
+        var error = Assert.Throws<ArgumentException>( ( ) =>
+            ReadabilityProbeRunner.SelectShard( jobs, new ReadabilityShard( jobs.Length + 1, jobs.Length + 1 ) ) );
+
+        Assert.Contains( "selected 0 of 56", error.Message, StringComparison.Ordinal );
+    }
+
+    [Fact]
     public void NullShardReturnsAllJobsOrderedByPriorityThenOutputIndex( )
     {
         var jobs = CreateSampleJobs( );
@@ -104,6 +117,174 @@ public sealed class ReadabilityShardTests
         Assert.Equal( expected, ReadabilityProbeRunner.DefaultWorkerCount( processorCount, maxConcurrency ) );
     }
 
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task RunStreamsCompletedPassLinesAndAddsControlContextToFailures( )
+    {
+        using var output = new StringWriter( );
+        ReadabilityProbeJob[] jobs =
+        [
+            new( 0, 0, "first-control", "dotnet build First.csproj", ( _, _ ) => Task.FromResult( "PASS First.csproj" ) ),
+            new( 1, 1, "failing-control", "dotnet build Failing.csproj -p:RunAnalyzers=false",
+                ( _, _ ) => Task.FromException<string>( new InvalidDataException( "missing diagnostic" ) ) )
+        ];
+
+        var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
+            ReadabilityProbeRunner.Run( jobs, maxConcurrency: 1, output, TestContext.Current.CancellationToken ) );
+
+        Assert.Contains( "PASS First.csproj", output.ToString( ), StringComparison.Ordinal );
+        Assert.Contains( "failing-control", error.Message, StringComparison.Ordinal );
+        Assert.Contains( "dotnet build Failing.csproj -p:RunAnalyzers=false", error.Message, StringComparison.Ordinal );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task RunDoesNotDoubleWrapPreformattedReadabilityFailure( )
+    {
+        using var output = new StringWriter( );
+        var originalMessage = "Readability negative control 'NoWarn guard' failed (dotnet build Interaction -p:NoWarn=SMSTYLE001): missing SMSTYLE001";
+        ReadabilityProbeJob[] jobs =
+        [
+            new( 0, 0, "generated status, severity, NoWarn and RunAnalyzers guards",
+                "dotnet build Interaction -p:NoWarn=SMSTYLE001 -p:RunAnalyzers=false",
+                ( _, _ ) => Task.FromException<string>( new InvalidDataException( originalMessage ) ) )
+        ];
+
+        var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
+            ReadabilityProbeRunner.Run( jobs, maxConcurrency: 1, output, TestContext.Current.CancellationToken ) );
+
+        Assert.Equal( originalMessage, error.Message );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task RunIncludesControlContextOnTimeoutAndPreservesCompletedPassLines( )
+    {
+        using var output = new StringWriter( );
+        ReadabilityProbeJob[] jobs =
+        [
+            new( 0, 0, "completed-control", "dotnet build Done.csproj", ( _, _ ) => Task.FromResult( "PASS Done.csproj" ) ),
+            new( 1, 1, "timed-out-control", "dotnet build Slow.csproj -p:NoWarn=SMSTYLE001",
+                ( _, _ ) => Task.FromException<string>( new TimeoutException( "Command exceeded its deadline: dotnet" ) ) )
+        ];
+
+        var error = await Assert.ThrowsAsync<TimeoutException>( ( ) =>
+            ReadabilityProbeRunner.Run( jobs, maxConcurrency: 1, output, TestContext.Current.CancellationToken ) );
+
+        Assert.Contains( "PASS Done.csproj", output.ToString( ), StringComparison.Ordinal );
+        Assert.Contains( "timed-out-control", error.Message, StringComparison.Ordinal );
+        Assert.Contains( "dotnet build Slow.csproj -p:NoWarn=SMSTYLE001", error.Message, StringComparison.Ordinal );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task ConcurrentTimeoutDoesNotKillSiblingWorkerBeforeCancellationAndCleansUpAfterwards( )
+    {
+        using var work = new Workspace( );
+        using var output = new StringWriter( );
+        var siblingPidFile = Path.Combine( work.Root, "sibling.pid" );
+
+        ReadabilityProbeJob[] jobs =
+        [
+            new( 0, 0, "healthy-sibling", "sleep 5", async ( session, token ) =>
+            {
+                var result = await ToolProcess.Run(
+                    "/bin/sh",
+                    ["-c", "printf '%s\n' \"$$\" > \"$1\"; exec sleep 5", "sibling", siblingPidFile],
+                    work.Root,
+                    timeout: TimeSpan.FromSeconds( 10 ),
+                    cancellation: token,
+                    shared: session,
+                    killSharedOnFailure: false )
+                    .ConfigureAwait( false );
+
+                if ( result.ExitCode != 0 )
+                {
+                    throw new InvalidDataException( $"Sibling exited unexpectedly with code {result.ExitCode}." );
+                }
+
+                return "PASS healthy-sibling";
+            } ),
+            new( 0, 1, "timed-out-worker", "dotnet build TimedOut.csproj", async ( session, token ) =>
+            {
+                await WaitForPidFileAsync( siblingPidFile, token )
+                    .ConfigureAwait( false );
+
+                await ToolProcess.Run(
+                    "/bin/sh",
+                    ["-c", "exec sleep 5"],
+                    work.Root,
+                    timeout: TimeSpan.FromMilliseconds( 150 ),
+                    cancellation: token,
+                    shared: session,
+                    killSharedOnFailure: false )
+                    .ConfigureAwait( false );
+
+                return "PASS timed-out-worker";
+            } )
+        ];
+
+        var error = await Assert.ThrowsAsync<TimeoutException>( ( ) =>
+            ReadabilityProbeRunner.RunWithWorkerCount( jobs, workerCount: 2, output, TestContext.Current.CancellationToken ) );
+
+        Assert.Contains( "timed-out-worker", error.Message, StringComparison.Ordinal );
+        Assert.Contains( "dotnet build TimedOut.csproj", error.Message, StringComparison.Ordinal );
+
+        var siblingPid = int.Parse( File.ReadAllText( siblingPidFile ).Trim( ), CultureInfo.InvariantCulture );
+        Assert.True( await WaitForProcessExitAsync( siblingPid ), $"Sibling process {siblingPid} survived runner cleanup." );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public void CreateSessionsSharesOneOwnershipTokenWithPerWorkerRegistries( )
+    {
+        using var work = new Workspace( );
+
+        var sessions = ReadabilityProbeRunner.CreateSessions( work.Root, count: 3 );
+
+        Assert.Equal( 3, sessions.Length );
+        Assert.Single( sessions.Select( session => session.Token ).Distinct( StringComparer.Ordinal ) );
+        Assert.Equal( 3, sessions.Select( session => session.Registry ).Distinct( StringComparer.Ordinal ).Count( ) );
+    }
+
+    private static async Task WaitForPidFileAsync( string pidFile, CancellationToken cancellation )
+    {
+        var deadline = Stopwatch.StartNew( );
+        while ( deadline.Elapsed < TimeSpan.FromSeconds( 3 ) )
+        {
+            if ( File.Exists( pidFile ) && File.ReadAllText( pidFile ).Trim( ).Length > 0 )
+            {
+                return;
+            }
+
+            await Task
+                .Delay( 10, cancellation )
+                .ConfigureAwait( false );
+        }
+
+        throw new TimeoutException( "Sibling worker did not record its PID in time." );
+    }
+
+    private static async Task<bool> WaitForProcessExitAsync( int pid )
+    {
+        var proc = new ProcReader( );
+        var deadline = Stopwatch.StartNew( );
+        while ( deadline.Elapsed < TimeSpan.FromSeconds( 2 ) )
+        {
+            var identity = proc.Identity( pid );
+            if ( identity is null or { State: 'Z' or 'X' } )
+            {
+                return true;
+            }
+
+            await Task
+                .Delay( 20 )
+                .ConfigureAwait( false );
+        }
+
+        return false;
+    }
+
     private static int[] OrderedOutputIndices( IEnumerable<ReadabilityProbeJob> jobs )
     {
         return jobs
@@ -137,6 +318,7 @@ public sealed class ReadabilityShardTests
 
     private static ReadabilityProbeJob CreateJob( int priority, int outputIndex )
     {
-        return new ReadabilityProbeJob( priority, outputIndex, ( _, _ ) => Task.FromResult<string?>( $"job-{outputIndex}" ) );
+        return new ReadabilityProbeJob( priority, outputIndex, $"job-{outputIndex}", $"dotnet build Job{outputIndex}.csproj",
+            ( _, _ ) => Task.FromResult( $"job-{outputIndex}" ) );
     }
 }

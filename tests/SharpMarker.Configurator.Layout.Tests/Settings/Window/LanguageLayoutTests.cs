@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -14,6 +15,8 @@ public sealed partial class LanguageLayoutTests
     private const double NormalHeight = 872;
 
     private const double LayoutTolerance = 1;
+
+    private static readonly ConcurrentDictionary<string, byte> ExportedAuditImages = new( StringComparer.Ordinal );
 
     [AvaloniaTheory]
     [InlineData( false, false )]
@@ -43,7 +46,7 @@ public sealed partial class LanguageLayoutTests
             }
 
             host.Type( EditorNames.SettingsSearch, "language" );
-            await Capture( host.Window, AuditNames.Search, pseudo, minimum );
+            await Capture( host.Window, "search", pseudo, minimum );
         }, PresetsTestHost.Seeded( ), text: text );
     }
 
@@ -63,7 +66,7 @@ public sealed partial class LanguageLayoutTests
             new PickerApp( new PickerOwner( ), false, text ).CreateWindow( ),
             new PickerApp( new PickerOwner( ), true, text ).CreateWindow( )
         ];
-        string[] names = CompanionSections;
+        string[] names = ["about", "png-picker", "session-picker"];
         for ( var index = 0; index < windows.Length; index++ )
         {
             var window = windows[index];
@@ -94,9 +97,9 @@ public sealed partial class LanguageLayoutTests
             host.Window.Width = host.Window.MinWidth;
             host.Window.Height = host.Window.MinHeight;
             host.Find<ComboBox>( "ui_language" ).SelectedIndex = 1;
-            await Capture( host.Window, AuditNames.DirtyFooter, true, true );
+            await Capture( host.Window, "dirty-footer", true, true );
             host.Window.Close( );
-            await Capture( host.Window, AuditNames.ClosePrompt, true, true );
+            await Capture( host.Window, "close-prompt", true, true );
         }, PresetsTestHost.Seeded( ), section: "ui", text: ConfiguratorTestText.Lengthened( ) );
     }
 
@@ -110,8 +113,29 @@ public sealed partial class LanguageLayoutTests
         AssertFooterBounds( window );
         AssertChoiceCaptions( window );
         var name = ExportName( section, pseudo, minimum );
+        foreach ( var scale in ScreenshotScales.For( name ) )
+        {
+            var fileName = AboutScreenshotTests.FileName( name, scale );
+            Assert.True( ExportedAuditImages.TryAdd( fileName, 0 ), "Duplicate audit export: " + fileName );
+        }
+
         await ScreenshotScales.CaptureAll( window, name );
     }
+
+    private static string ExportName( string section, bool? pseudo, bool minimum )
+    {
+        var locale = pseudo switch
+        {
+            null => "-chinese",
+            true => "-long",
+            false => "-english"
+        };
+        var size = minimum ? "-minimum" : "-normal";
+
+        return "language-" + section + locale + size;
+    }
+
+    private static string ScrollSectionName( string section, int offset ) => section + "-scroll-" + offset;
 
     private async Task CapturePageScroll( EditorWindow window, string section, bool minimum )
     {

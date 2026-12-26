@@ -3,10 +3,17 @@ using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Tooling;
 
-internal sealed record ReadabilityProbeJob( int Priority, int OutputIndex, Func<OwnedSessions, CancellationToken, Task<string?>> Execute );
+internal sealed record ReadabilityProbeJob(
+    int Priority,
+    int OutputIndex,
+    string Name,
+    string CommandSummary,
+    Func<OwnedSessions, CancellationToken, Task<string>> Execute );
 
 internal static class ReadabilityProbeRunner
 {
+    internal const string FailurePrefix = "Readability negative control '";
+
     internal static int DefaultWorkerCount( int processorCount, int maxConcurrency ) => Math.Clamp( processorCount - 1, 1, maxConcurrency );
 
     internal static IReadOnlyList<ReadabilityProbeJob> SelectShard( IReadOnlyList<ReadabilityProbeJob> jobs, ReadabilityShard? shard )
@@ -31,32 +38,55 @@ internal static class ReadabilityProbeRunner
             }
         }
 
+        if ( subset.Count == 0 )
+        {
+            throw new ArgumentException(
+                $"Shard {selected} selected 0 of {ordered.Length} readability negative controls.",
+                nameof( shard ) );
+        }
+
         return subset;
     }
 
-    internal static async Task<string?[]> Run( IReadOnlyList<ReadabilityProbeJob> jobs, int maxConcurrency, CancellationToken cancellation )
+    internal static Task Run( IReadOnlyList<ReadabilityProbeJob> jobs, int maxConcurrency, TextWriter output, CancellationToken cancellation )
     {
         if ( jobs.Count == 0 )
         {
-            return [];
+            return Task.CompletedTask;
         }
 
         var workerCount = Math.Min( jobs.Count, DefaultWorkerCount( Environment.ProcessorCount, maxConcurrency ) );
 
-        // Each worker uses its own OwnedSessions to keep its registry file and MSBuild node group isolated, so concurrent builds
-        // never write one registry or kill another worker's running build on timeout. Roslyn's VBCSCompiler server is user-scoped
-        // and shared across workers to keep metadata caches warm, so every session stays alive until KillSessions runs in finally
-        // after all workers complete.
+        return RunWithWorkerCount( jobs, workerCount, output, cancellation );
+    }
+
+    internal static async Task RunWithWorkerCount( IReadOnlyList<ReadabilityProbeJob> jobs, int workerCount, TextWriter output,
+        CancellationToken cancellation )
+    {
+        if ( jobs.Count == 0 )
+        {
+            return;
+        }
+
+        // All workers share one ownership token so one cleanup sweep stops any MSBuild or VBCSCompiler process group started by any worker,
+        // while per-worker registry files prevent concurrent writes from colliding.
         using var registry = new TemporaryDirectory( LocalNames.SmStyleServers );
         var sessions = CreateSessions( registry.Root, workerCount );
+        Exception? primaryFailure = null;
         try
         {
-            return await RunJobs( jobs, sessions, cancellation )
+            await RunJobs( jobs, sessions, output, cancellation )
                 .ConfigureAwait( false );
+        }
+        catch ( Exception error )
+        {
+            primaryFailure = error;
+
+            throw;
         }
         finally
         {
-            KillSessions( sessions );
+            KillSessions( sessions, suppressErrors: primaryFailure is not null );
         }
     }
 
@@ -73,61 +103,56 @@ internal static class ReadabilityProbeRunner
         internal void ThrowIfRecorded( ) => _first?.Throw( );
     }
 
-    private static OwnedSessions[] CreateSessions( string registryRoot, int count )
+    internal static OwnedSessions[] CreateSessions( string registryRoot, int count )
     {
+        var token = Guid
+            .NewGuid( )
+            .ToString( ConfigTokens.GuidFormats.Compact );
+
         var sessions = new OwnedSessions[count];
         for ( var index = 0; index < count; index++ )
         {
             var registryPath = Path.Combine( registryRoot, $"processes-{index}.jsonl" );
-            var token = Guid
-                .NewGuid( )
-                .ToString( ConfigTokens.GuidFormats.Compact );
-
             sessions[index] = new OwnedSessions( registryPath, token );
         }
 
         return sessions;
     }
 
-    private static void KillSessions( OwnedSessions[] sessions )
+    private static void KillSessions( OwnedSessions[] sessions, bool suppressErrors )
     {
-        List<Exception>? errors = null;
-        foreach ( var session in sessions )
+        if ( sessions.Length == 0 )
         {
-            try
-            {
-                session.Kill( );
-            }
-            catch ( Exception error )
-            {
-                errors ??= [];
-                errors.Add( error );
-            }
+            return;
         }
 
-        if ( errors is { Count: > 0 } )
+        try
         {
-            throw new AggregateException( "Failed to stop one or more readability validation sessions.", errors );
+            // Every worker session shares one run token, so a single sweep stops all MSBuild and VBCSCompiler process groups from this run.
+            sessions[0].Kill( );
+        }
+        catch when ( suppressErrors )
+        {
+            // Keep the primary readability failure rather than replacing it with a cleanup error.
         }
     }
 
-    private static async Task<string?[]> RunJobs( IReadOnlyList<ReadabilityProbeJob> jobs, OwnedSessions[] sessions, CancellationToken cancellation )
+    private static async Task RunJobs( IReadOnlyList<ReadabilityProbeJob> jobs, OwnedSessions[] sessions, TextWriter output, CancellationToken cancellation )
     {
-        var outputCount = jobs.Max( job => job.OutputIndex ) + 1;
-        var lines = new string?[outputCount];
         var scheduled = jobs
             .OrderBy( job => job.Priority )
             .ThenBy( job => job.OutputIndex )
             .ToArray( );
 
         var nextIndex = -1;
+        var outputLock = new Lock( );
         using var run = CancellationTokenSource.CreateLinkedTokenSource( cancellation );
         var failures = new FailureState( run );
         var workers = new Task[sessions.Length];
         for ( var slot = 0; slot < sessions.Length; slot++ )
         {
             var session = sessions[slot];
-            workers[slot] = RunWorker( scheduled, lines, session, ( ) => Interlocked.Increment( ref nextIndex ), run, failures, cancellation );
+            workers[slot] = RunWorker( scheduled, session, output, outputLock, ( ) => Interlocked.Increment( ref nextIndex ), run, failures, cancellation );
         }
 
         await Task
@@ -136,11 +161,9 @@ internal static class ReadabilityProbeRunner
 
         failures.ThrowIfRecorded( );
         cancellation.ThrowIfCancellationRequested( );
-
-        return lines;
     }
 
-    private static async Task RunWorker( ReadabilityProbeJob[] jobs, string?[] lines, OwnedSessions session, Func<int> takeNext,
+    private static async Task RunWorker( ReadabilityProbeJob[] jobs, OwnedSessions session, TextWriter output, Lock outputLock, Func<int> takeNext,
         CancellationTokenSource run, FailureState failures, CancellationToken callerCancellation )
     {
         while ( !run.IsCancellationRequested )
@@ -151,25 +174,75 @@ internal static class ReadabilityProbeRunner
                 return;
             }
 
+            var job = jobs[index];
             try
             {
-                var job = jobs[index];
-                lines[job.OutputIndex] = await job
+                var line = await job
                     .Execute( session, run.Token )
                     .ConfigureAwait( false );
+
+                WriteOutputLine( output, outputLock, line );
             }
             catch ( OperationCanceledException ) when ( !callerCancellation.IsCancellationRequested && run.IsCancellationRequested )
             {
                 return;
             }
+            catch ( OperationCanceledException ) when ( callerCancellation.IsCancellationRequested )
+            {
+                return;
+            }
             catch ( Exception error )
             {
-                failures.Record( error );
+                failures.Record( WithJobContext( job, error ) );
 
                 return;
             }
         }
     }
+
+    private static void WriteOutputLine( TextWriter output, Lock outputLock, string line )
+    {
+        if ( string.IsNullOrEmpty( line ) )
+        {
+            return;
+        }
+
+        lock ( outputLock )
+        {
+            output.WriteLine( line );
+            output.Flush( );
+        }
+    }
+
+    private static Exception WithJobContext( ReadabilityProbeJob job, Exception error )
+    {
+        if ( error is InvalidDataException && error.Message.StartsWith( FailurePrefix, StringComparison.Ordinal ) )
+        {
+            return error;
+        }
+
+        if ( HasJobContext( error.Message, job ) )
+        {
+            return error;
+        }
+
+        var message = $"{FailurePrefix}{job.Name}' failed ({job.CommandSummary}): {error.Message}";
+        if ( error is TimeoutException )
+        {
+            return new TimeoutException( message, error );
+        }
+
+        if ( error is InvalidDataException )
+        {
+            return new InvalidDataException( message, error );
+        }
+
+        return new InvalidOperationException( message, error );
+    }
+
+    private static bool HasJobContext( string message, ReadabilityProbeJob job ) =>
+        message.Contains( job.Name, StringComparison.Ordinal ) &&
+        message.Contains( job.CommandSummary, StringComparison.Ordinal );
 }
 
 file static class LocalNames

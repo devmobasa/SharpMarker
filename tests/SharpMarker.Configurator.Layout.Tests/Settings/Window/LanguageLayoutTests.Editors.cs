@@ -37,7 +37,7 @@ public sealed partial class LanguageLayoutTests
             host.Click( EditorNames.Save );
             await host.UntilIdleAsync( ( ) => host.Styles.SaveConflict );
             Assert.False( host.Document.Dirty );
-            await Capture( host.Window, AuditNames.PartialSaveFooter, null, minimum );
+            await Capture( host.Window, "partial-save-footer", null, minimum );
         }, PresetsTestHost.Seeded( ), text: ConfiguratorTestText.ForScenario( null ) );
     }
 
@@ -59,16 +59,16 @@ public sealed partial class LanguageLayoutTests
     private async Task CapturePresets( PresetsTestHost host, bool minimum )
     {
         host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "Custom" );
-        await Confirm( host, PresetsNames.RestorePalettes, AuditNames.PaletteRestore, minimum );
+        await Confirm( host, PresetsNames.RestorePalettes, "palette-restore", minimum );
         host.Click( PresetsNames.AddPalette );
-        await Confirm( host, PresetsNames.PaletteName( 1, PaletteCard.DeleteSuffix ), AuditNames.PaletteDelete, minimum );
-        await Confirm( host, PresetsNames.PresetName( 0, PresetRow.DeleteSuffix ), AuditNames.PresetDelete, minimum );
-        await Confirm( host, PresetsNames.SlotName( 1, SlotCard.ClearSuffix ), AuditNames.SlotClear, minimum );
+        await Confirm( host, PresetsNames.PaletteName( 1, PaletteCard.DeleteSuffix ), "palette-delete", minimum );
+        await Confirm( host, PresetsNames.PresetName( 0, PresetRow.DeleteSuffix ), "preset-delete", minimum );
+        await Confirm( host, PresetsNames.SlotName( 1, SlotCard.ClearSuffix ), "slot-clear", minimum );
         host.Type( PresetsNames.PresetName( 0, PresetRow.NameSuffix ), "" );
-        await CaptureEditor( host, PresetsNames.PresetName( 0, PresetRow.NameSuffix ), AuditNames.PresetValidation, minimum );
+        await CaptureEditor( host, PresetsNames.PresetName( 0, PresetRow.NameSuffix ), "preset-validation", minimum );
         host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "" );
-        await CaptureEditor( host, PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), AuditNames.PaletteValidation, minimum );
-        await CaptureEditor( host, PresetsNames.PaletteName( 1, PaletteCard.NameSuffix ), AuditNames.PaletteNew, minimum );
+        await CaptureEditor( host, PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "palette-validation", minimum );
+        await CaptureEditor( host, PresetsNames.PaletteName( 1, PaletteCard.NameSuffix ), "palette-new", minimum );
     }
 
     private async Task Confirm( PresetsTestHost host, string action, string name, bool minimum )
@@ -89,18 +89,18 @@ public sealed partial class LanguageLayoutTests
         EditorTests.SelectSection( host.Window, "renderProfiles" );
         host.Click( "profile_add" );
         host.Click( "profile_0_addMapping" );
-        await CaptureEditor( host, "profile_0_0_from", AuditNames.ProfileMapping, minimum );
+        await CaptureEditor( host, "profile_0_0_from", "profile-mapping", minimum );
         host.TypeColor( "profile_0_0_from", "invalid" );
-        await CaptureEditor( host, "profile_0_0_from", AuditNames.ProfileValidation, minimum );
+        await CaptureEditor( host, "profile_0_0_from", "profile-validation", minimum );
         host.Type( "profile_0_id", "" );
-        await CaptureEditor( host, "profile_0_id", AuditNames.ProfileIdentity, minimum );
+        await CaptureEditor( host, "profile_0_id", "profile-identity", minimum );
         EditorTests.SelectSection( host.Window, ConfiguratorSections.Boards );
         host.Click( "add_board_template" );
-        await CaptureEditor( host, "template_0_name", AuditNames.BoardEditor, minimum );
+        await CaptureEditor( host, "template_0_name", "board-editor", minimum );
         host.Type( "template_0_name", "" );
-        await CaptureEditor( host, "template_0_name", AuditNames.BoardValidation, minimum );
+        await CaptureEditor( host, "template_0_name", "board-validation", minimum );
         BoardGalleryTestActions.Delete( host.Window, "board-1" );
-        await Capture( host.Window, AuditNames.BoardRemoval, null, minimum );
+        await Capture( host.Window, "board-removal", null, minimum );
     }
 
     private async Task CaptureBindings( PresetsTestHost host, bool minimum )
@@ -110,25 +110,25 @@ public sealed partial class LanguageLayoutTests
         host.Find<Control>( edit ).BringIntoView( );
         host.Click( edit );
         var editor = KeybindingNames.Of( KeybindingNames.TextEditor, CommandIds.ToolPen );
-        await CaptureEditor( host, editor, AuditNames.ShortcutEditor, minimum );
+        await CaptureEditor( host, editor, "shortcut-editor", minimum );
         host.Type( editor, "NotAKey" );
-        await CaptureEditor( host, editor, AuditNames.ShortcutInvalid, minimum );
+        await CaptureEditor( host, editor, "shortcut-invalid", minimum );
         host.Type( editor, "Ctrl+K" );
         host.Click( KeybindingNames.Of( KeybindingNames.TextApply, CommandIds.ToolPen ) );
-        await CaptureEditor( host, KeybindingNames.Of( KeybindingNames.ConflictPanel, CommandIds.ToolPen ), AuditNames.ShortcutConflict, minimum );
+        await CaptureEditor( host, KeybindingNames.Of( KeybindingNames.ConflictPanel, CommandIds.ToolPen ), "shortcut-conflict", minimum );
         host.Click( KeybindingNames.Of( KeybindingNames.ConflictCancel, CommandIds.ToolPen ) );
         host.Click( KeybindingNames.Find );
-        await Capture( host.Window, AuditNames.ShortcutFind, null, minimum );
+        await Capture( host.Window, "shortcut-find", null, minimum );
         await CaptureBindingReset( host, minimum );
     }
 
     private async Task CaptureBindingReset( PresetsTestHost host, bool minimum )
     {
         host.Click( KeybindingNames.Of( KeybindingNames.Add, CommandIds.ToolPen ) );
-        await Capture( host.Window, AuditNames.ShortcutRecorder, null, minimum );
+        await Capture( host.Window, "shortcut-recorder", null, minimum );
         host.Click( KeybindingNames.ResetShown );
         Assert.True( host.Find<Button>( KeybindingNames.ResetConfirm ).IsEffectivelyVisible );
-        await CaptureEditor( host, KeybindingNames.ResetConfirm, AuditNames.ShortcutReset, minimum );
+        await CaptureEditor( host, KeybindingNames.ResetConfirm, "shortcut-reset", minimum );
         host.Click( KeybindingNames.ResetCancel );
     }
 
@@ -138,12 +138,12 @@ public sealed partial class LanguageLayoutTests
         var font = FontPopoverTests.Field( host.Window, "drawing_fontFamily" );
         font.Button.BringIntoView( );
         FontPopoverTests.Open( font );
-        await Capture( host.Window, AuditNames.FontPicker, null, minimum );
+        await Capture( host.Window, "font-picker", null, minimum );
         font.Popup.Hide( );
         host.Document.Update( config => config with { Drawing = config.Drawing with { FontCycle = ["Sans", "Missing Face", "Serif"] } } );
         host.Window.Rebuild( );
         EditorTests.SelectSection( host.Window, SettingsCatalogNames.Drawing );
-        await CapturePageScroll( host.Window, AuditNames.FontCycle, minimum );
+        await CapturePageScroll( host.Window, "font-cycle", minimum );
         var color = host.Window.GetVisualDescendants( ).OfType<ColorField>( )
             .First( box => box.Name?.EndsWith( ".dragColor", StringComparison.Ordinal ) == true );
         color.BringIntoView( );
@@ -151,39 +151,39 @@ public sealed partial class LanguageLayoutTests
         color.Popup.ShowAt( color );
         Assert.True( color.HexBox.Focus( ) );
         SettingsWindowTests.Type( color.HexBox, "invalid" );
-        await Capture( host.Window, AuditNames.DragValidation, null, minimum );
+        await Capture( host.Window, "drag-validation", null, minimum );
         color.Close( );
         EditorTests.SelectSection( host.Window, ConfiguratorSections.Overlay );
         var field = host.Window.GetVisualDescendants( ).OfType<ColorField>( ).First( );
         field.BringIntoView( );
         field.Popup.ShowAt( field );
-        await Capture( host.Window, AuditNames.ColorFlyout, null, minimum );
+        await Capture( host.Window, "color-flyout", null, minimum );
         Assert.True( field.HexBox.Focus( ) );
         SettingsWindowTests.Type( field.HexBox, "#12" );
         Assert.Equal( "#12", field.HexBox.Text );
         var panel = Assert.IsAssignableFrom<Control>( field.Popup.Content );
         var message = AboutWindowTests.Find<TextBlock>( panel, field.Name + ColorField.MessageSuffix );
         Assert.Equal( "使用 #rrggbb 或 #rrggbbaa。", message.Text );
-        await Capture( host.Window, AuditNames.ColorFlyoutInvalid, null, minimum );
+        await Capture( host.Window, "color-flyout-invalid", null, minimum );
         field.Close( );
         EditorTests.SelectSection( host.Window, "pdf" );
         var choice = host.Find<ComboBox>( "pdf_fit" );
         choice.BringIntoView( );
         choice.IsDropDownOpen = true;
-        await Capture( host.Window, AuditNames.ChoiceOpen, null, minimum );
+        await Capture( host.Window, "choice-open", null, minimum );
         choice.IsDropDownOpen = false;
         EditorTests.SelectSection( host.Window, "capture" );
-        await Capture( host.Window, AuditNames.PathEditors, null, minimum );
+        await Capture( host.Window, "path-editors", null, minimum );
         host.Document.Update( config => config with { Capture = config.Capture with { Enabled = false } } );
         host.Window.Rebuild( );
         host.Click( EditorNames.ResetPage( "capture" ) );
         var cancel = EditorNames.ResetPage( "capture" ) + ResetPrompt.CancelSuffix;
         Assert.True( host.Find<Button>( cancel ).IsEffectivelyVisible );
-        await CaptureEditor( host, cancel, AuditNames.ResetPage, minimum );
+        await CaptureEditor( host, cancel, "reset-page", minimum );
         host.Click( cancel );
         host.Click( EditorNames.ResetAll );
         Assert.True( host.Find<Button>( EditorNames.ResetAll + ResetPrompt.CancelSuffix ).IsEffectivelyVisible );
-        await Capture( host.Window, AuditNames.ResetAll, null, minimum );
+        await Capture( host.Window, "reset-all", null, minimum );
     }
 
     private async Task CaptureFooterStates( PresetsTestHost host, bool minimum )
@@ -191,20 +191,20 @@ public sealed partial class LanguageLayoutTests
         host.Document.Update( config => config with { Drawing = config.Drawing with { DefaultThickness = 20 } } );
         host.Window.Rebuild( );
         Assert.True( host.Showing( EditorNames.Save ) );
-        await Capture( host.Window, AuditNames.DirtyFooter, null, minimum );
+        await Capture( host.Window, "dirty-footer", null, minimum );
         host.Window.Close( );
-        await Capture( host.Window, AuditNames.ClosePrompt, null, minimum );
+        await Capture( host.Window, "close-prompt", null, minimum );
         host.Click( EditorNames.ContinueEditing );
         Assert.True( await host.Document.SaveAsync( ) );
         host.Window.Rebuild( );
-        await Capture( host.Window, AuditNames.SavedFooter, null, minimum );
+        await Capture( host.Window, "saved-footer", null, minimum );
         host.Document.Update( config => config with { Drawing = config.Drawing with { DefaultThickness = 24 } } );
         Assert.True( new ConfigurationStore( host.Paths ).Save( new AppConfig { Drawing = new( ) { DefaultThickness = 12 } } ).Success );
         Assert.False( await host.Document.SaveAsync( ) );
         host.Window.Rebuild( );
-        await Capture( host.Window, AuditNames.ConflictFooter, null, minimum );
+        await Capture( host.Window, "conflict-footer", null, minimum );
         host.Window.Close( );
-        await Capture( host.Window, AuditNames.ConflictClose, null, minimum );
+        await Capture( host.Window, "conflict-close", null, minimum );
         host.Click( EditorNames.ContinueEditing );
         await host.Document.ReloadAsync( discard: true );
         var blocked = host.Document.WritePath;
@@ -215,7 +215,7 @@ public sealed partial class LanguageLayoutTests
             host.Document.Update( config => config with { Drawing = config.Drawing with { DefaultThickness = 30 } } );
             Assert.False( await host.Document.SaveAsync( ) );
             host.Window.Rebuild( );
-            await Capture( host.Window, AuditNames.FailureFooter, null, minimum );
+            await Capture( host.Window, "failure-footer", null, minimum );
         }
         finally
         {
@@ -226,12 +226,12 @@ public sealed partial class LanguageLayoutTests
         await host.Document.ReloadAsync( discard: true );
         Assert.True( host.Document.BrokenFile );
         host.Window.Rebuild( );
-        await Capture( host.Window, AuditNames.BrokenConfigFooter, null, minimum );
+        await Capture( host.Window, "broken-config-footer", null, minimum );
         File.WriteAllText( host.Paths.Styles, "{" );
         await host.Styles.ReloadAsync( discard: true );
         Assert.True( host.Styles.BrokenFile );
         host.Window.Rebuild( );
-        await Capture( host.Window, AuditNames.BrokenFilesFooter, null, minimum );
+        await Capture( host.Window, "broken-files-footer", null, minimum );
     }
 
     private async Task CaptureEditor( PresetsTestHost host, string control, string name, bool minimum )
