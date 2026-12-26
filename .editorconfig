@@ -254,6 +254,9 @@ resharper_web_config_wrong_module_highlighting                  = warning
 ############################################################################
 #  NAMING CONVENTIONS  (deduplicated but unchanged in content)
 ############################################################################
+# Promote IDE1006 so the naming rules below emit warnings (errors under -warnaserror) during build.
+dotnet_diagnostic.IDE1006.severity = warning
+
 # -- Interface types → PascalCase with "I" prefix
 dotnet_naming_symbols.interface_type_symbol.applicable_kinds    = interface
 dotnet_naming_style.interface_type_style.capitalization         = pascal_case

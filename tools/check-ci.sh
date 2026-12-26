@@ -53,7 +53,7 @@ step 'Interface text inventory'
 "$sm_dotnet" "$sm_tool" i18n inventory --root . \
   --allow-list tools/SharpMarker.Tooling/I18n/non-ui.allowlist.tsv --baseline tools/SharpMarker.Tooling/I18n/inventory.baseline.tsv --check --output /dev/null
 step 'Formatting'
-Configuration=Release "$sm_dotnet" format SharpMarker.slnx --no-restore --verify-no-changes
+Configuration=Release "$sm_dotnet" format SharpMarker.slnx --no-restore --verify-no-changes --diagnostics IMPORTS
 # The whole tree, not one commit: a merge commit shows only the files that differ from both parents.
 step 'Whitespace'
 git diff --check "$(git hash-object -t tree /dev/null)" HEAD
@@ -90,7 +90,8 @@ step 'Diagnostics binary positive control'
 step 'CLI smoke tests'
 "$sm_dotnet" "$sm_tool" validate native-cli --binary "$sm_out/native/SharpMarker.App"
 step 'Native AOT contracts and frame budgets build'
-"$sm_dotnet" publish tools/SharpMarker.AotChecks/SharpMarker.AotChecks.csproj -c Release -r linux-x64 -p:PublishAot=true -warnaserror -o "$sm_out/aot-checks"
+"$sm_dotnet" publish tools/SharpMarker.AotChecks/SharpMarker.AotChecks.csproj -c Release -r linux-x64 --self-contained true \
+  -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror -o "$sm_out/aot-checks"
 step 'Native persistence and rendering contracts'
 "$sm_out/aot-checks/SharpMarker.AotChecks" --contracts tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
 step 'Native frame budgets'

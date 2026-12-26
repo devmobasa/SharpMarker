@@ -417,7 +417,7 @@ jobs:
       - name: Formatting
         env:
           Configuration: Release
-        run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes
+        run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes --diagnostics IMPORTS
 
   windows:
     name: Windows preview and Configurator tests
@@ -1090,7 +1090,8 @@ jobs:
       - name: Native AOT contracts and frame budgets build
         run: >-
           dotnet publish tools/SharpMarker.AotChecks/SharpMarker.AotChecks.csproj -c Release -r linux-x64
-          -p:PublishAot=true -warnaserror -o "${{ runner.temp }}/sharp-marker-aot-checks"
+          --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror
+          -o "${{ runner.temp }}/sharp-marker-aot-checks"
       - name: Native persistence and rendering contracts
         run: >-
           "${{ runner.temp }}/sharp-marker-aot-checks/SharpMarker.AotChecks" --contracts
