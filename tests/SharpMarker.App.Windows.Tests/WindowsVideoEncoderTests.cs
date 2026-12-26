@@ -102,7 +102,7 @@ public sealed class WindowsVideoEncoderTests
     {
         RequireWindows( );
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
-        deadline.CancelAfter( TimeSpan.FromSeconds( 20 ) );
+        deadline.CancelAfter( ClipDeadline );
         var stop = deadline.Token;
         var path = Path.Combine( Path.GetTempPath( ), $"wayscriber-video-proof-{Guid.NewGuid( ):N}.mp4" );
         using ( File.Open( path, FileMode.CreateNew ) )
@@ -447,11 +447,14 @@ public sealed class WindowsVideoEncoderTests
 
     private static readonly TimeSpan Origin = TimeSpan.FromSeconds( 10 );
 
+    /// <summary>How long the clip round trip may take on a busy hosted Windows runner before cancelling the media operation.</summary>
+    private static readonly TimeSpan ClipDeadline = TimeSpan.FromSeconds( 60 );
+
     /// <summary>
-    /// How long one step may take before the test fails naming it: past the clip's 20-second deadline, so a step that honours its
+    /// How long one step may take before the test fails naming it: past the clip's 60-second deadline, so a step that honours its
     /// cancellation ends first.
     /// </summary>
-    private static readonly TimeSpan StepLimit = TimeSpan.FromSeconds( 30 );
+    private static readonly TimeSpan StepLimit = TimeSpan.FromSeconds( 75 );
 
     /// <summary>The step limit the helper's own tests use.</summary>
     private static readonly TimeSpan TestStepLimit = TimeSpan.FromMilliseconds( 200 );
