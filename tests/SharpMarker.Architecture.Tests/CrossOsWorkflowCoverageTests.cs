@@ -2,7 +2,7 @@ namespace SharpMarker.Architecture.Tests;
 
 /// <summary>
 /// Keeps the sharded <c>macos</c> and <c>windows-lane</c> matrices in <c>.github/workflows/validate.yml</c> aligned with the solution's
-/// test assemblies, Configurator class filters, runner concurrency caps and once-per-OS known-failure and bundle checks.
+/// test assemblies, Configurator and Layout class filters, runner concurrency caps and once-per-OS known-failure and bundle checks.
 /// </summary>
 public sealed class CrossOsWorkflowCoverageTests
 {
@@ -37,6 +37,7 @@ public sealed class CrossOsWorkflowCoverageTests
 
         AssertCrossOsUnionAndUniqueness( jobName, legs, expectedCrossOs );
         AssertConfiguratorClassCoverage( root, jobName, legs );
+        AssertLayoutClassCoverage( root, jobName, legs );
         AssertKnownFailureRunsOnceOnFullSolutionLeg( jobName, legs );
         AssertArtifactNamesIncludeShard( jobName, jobLines );
     }
@@ -152,48 +153,79 @@ public sealed class CrossOsWorkflowCoverageTests
             .ToArray( );
 
         var duplicates = counts
-            .Where( entry => entry.Key != LocalNames.ConfiguratorAssembly && entry.Value > 1 )
+            .Where( entry => entry.Key != LocalNames.ConfiguratorAssembly && entry.Key != LocalNames.LayoutAssembly && entry.Value > 1 )
             .Select( entry => $"{entry.Key} ({entry.Value} legs)" )
             .ToArray( );
 
         Assert.True( forbidden.Length == 0, $"{jobName}: excluded assemblies scheduled: {string.Join( ", ", forbidden )}" );
         Assert.True( uncovered.Length == 0, $"{jobName}: cross-OS assemblies uncovered: {string.Join( ", ", uncovered )}" );
-        Assert.True( duplicates.Length == 0, $"{jobName}: non-Configurator assemblies run on multiple legs: {string.Join( ", ", duplicates )}" );
+        Assert.True( duplicates.Length == 0, $"{jobName}: unsharded assemblies run on multiple legs: {string.Join( ", ", duplicates )}" );
     }
 
     private static void AssertConfiguratorClassCoverage( string root, string jobName, CrossOsLeg[] legs )
     {
-        var configuratorLegs = legs
-            .Where( leg => leg.Projects.Contains( LocalNames.ConfiguratorProject, StringComparer.Ordinal ) )
+        AssertShardedAssemblyClassCoverage( root, jobName, legs, LocalNames.ConfiguratorProject, LocalNames.ConfiguratorFilterKey,
+            leg => leg.ConfiguratorFilter, requireMultipleLegs: true );
+    }
+
+    private static void AssertLayoutClassCoverage( string root, string jobName, CrossOsLeg[] legs )
+    {
+        AssertShardedAssemblyClassCoverage( root, jobName, legs, LocalNames.LayoutProject, LocalNames.LayoutFilterKey,
+            leg => leg.LayoutFilter, requireMultipleLegs: false );
+    }
+
+    private static void AssertShardedAssemblyClassCoverage( string root, string jobName, CrossOsLeg[] legs, string projectPath, string filterKey,
+        Func<CrossOsLeg, string> getFilter, bool requireMultipleLegs )
+    {
+        var assemblyLegs = legs
+            .Where( leg => leg.Projects.Contains( projectPath, StringComparer.Ordinal ) )
             .ToArray( );
 
-        Assert.True( configuratorLegs.Length >= 2, $"{jobName}: expected Configurator tests to be sharded across at least 2 legs." );
+        var assemblyName = Path.GetFileName( projectPath );
+        var filterLabel = filterKey.TrimEnd( ':' );
 
-        foreach ( var leg in configuratorLegs )
+        if ( requireMultipleLegs )
         {
-            Assert.False( string.IsNullOrWhiteSpace( leg.ConfiguratorFilter ),
-                $"{jobName}/{leg.Shard}: missing configurator_filter for sharded Configurator tests." );
+            Assert.True( assemblyLegs.Length >= 2, $"{jobName}: expected {assemblyName} to be sharded across at least 2 legs." );
+        }
+        else
+        {
+            Assert.NotEmpty( assemblyLegs );
+
+            if ( assemblyLegs.Length == 1 )
+            {
+                Assert.True( string.IsNullOrWhiteSpace( getFilter( assemblyLegs[0] ) ),
+                    $"{jobName}/{assemblyLegs[0].Shard}: single-leg {assemblyName} must leave {filterLabel} empty so the whole assembly runs." );
+
+                return;
+            }
         }
 
-        var classes = ValidateWorkflowCoverageTests.DiscoverTestClasses( Path.Combine( root, LocalNames.ConfiguratorProject ) );
+        foreach ( var leg in assemblyLegs )
+        {
+            Assert.False( string.IsNullOrWhiteSpace( getFilter( leg ) ),
+                $"{jobName}/{leg.Shard}: missing {filterLabel} for sharded {assemblyName}." );
+        }
+
+        var classes = ValidateWorkflowCoverageTests.DiscoverTestClasses( Path.Combine( root, projectPath ) );
         Assert.NotEmpty( classes );
 
-        var hits = configuratorLegs.ToDictionary( leg => leg.Shard, _ => 0, StringComparer.Ordinal );
+        var hits = assemblyLegs.ToDictionary( leg => leg.Shard, _ => 0, StringComparer.Ordinal );
         var problems = new List<string>( );
         foreach ( var testClass in classes )
         {
-            var matching = configuratorLegs
-                .Where( leg => ValidateWorkflowFilter.Matches( leg.ConfiguratorFilter, testClass + "." ) )
+            var matching = assemblyLegs
+                .Where( leg => ValidateWorkflowFilter.Matches( getFilter( leg ), testClass + "." ) )
                 .Select( leg => leg.Shard )
                 .ToArray( );
 
             if ( matching.Length == 0 )
             {
-                problems.Add( $"{jobName}: {testClass} matches no Configurator leg" );
+                problems.Add( $"{jobName}: {testClass} matches no {assemblyName} leg" );
             }
             else if ( matching.Length > 1 )
             {
-                problems.Add( $"{jobName}: {testClass} matches multiple Configurator legs ({string.Join( ", ", matching )})" );
+                problems.Add( $"{jobName}: {testClass} matches multiple {assemblyName} legs ({string.Join( ", ", matching )})" );
             }
             else
             {
@@ -205,7 +237,7 @@ public sealed class CrossOsWorkflowCoverageTests
         {
             if ( count == 0 )
             {
-                problems.Add( $"{jobName}/{shard}: configurator_filter matched no test classes" );
+                problems.Add( $"{jobName}/{shard}: {filterLabel} matched no test classes" );
             }
         }
 
@@ -271,6 +303,10 @@ public sealed class CrossOsWorkflowCoverageTests
         {
             leg.ConfiguratorFilter = filter;
         }
+        else if ( TryReadField( trimmed, LocalNames.LayoutFilterKey, out var layoutFilter ) )
+        {
+            leg.LayoutFilter = layoutFilter;
+        }
         else if ( TryReadField( trimmed, LocalNames.ExpectedKey, out var expected ) )
         {
             leg.Expected = SplitCommas( expected );
@@ -328,6 +364,7 @@ public sealed class CrossOsWorkflowCoverageTests
         string[] BuildTargets,
         string[] Projects,
         string ConfiguratorFilter,
+        string LayoutFilter,
         string[] Expected,
         string[] Excluded,
         bool RunKnown,
@@ -341,6 +378,8 @@ public sealed class CrossOsWorkflowCoverageTests
 
         public string ConfiguratorFilter { get; set; } = string.Empty;
 
+        public string LayoutFilter { get; set; } = string.Empty;
+
         public string[] Expected { get; set; } = [];
 
         public string[] Excluded { get; set; } = [];
@@ -349,7 +388,7 @@ public sealed class CrossOsWorkflowCoverageTests
 
         public bool RunBundle { get; set; }
 
-        public CrossOsLeg Build( ) => new( shard, BuildTargets, Projects, ConfiguratorFilter, Expected, Excluded, RunKnown, RunBundle );
+        public CrossOsLeg Build( ) => new( shard, BuildTargets, Projects, ConfiguratorFilter, LayoutFilter, Expected, Excluded, RunKnown, RunBundle );
     }
 
     private static class LocalNames
@@ -365,6 +404,12 @@ public sealed class CrossOsWorkflowCoverageTests
         public const string ExcludedKey = "excluded:";
 
         public const string ExpectedKey = "expected:";
+
+        public const string LayoutAssembly = "SharpMarker.Configurator.Layout.Tests";
+
+        public const string LayoutFilterKey = "layout_filter:";
+
+        public const string LayoutProject = "tests/SharpMarker.Configurator.Layout.Tests";
 
         public const string MacJob = "macos";
 
