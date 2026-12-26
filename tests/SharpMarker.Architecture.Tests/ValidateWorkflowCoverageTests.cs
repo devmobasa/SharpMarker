@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -7,8 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace SharpMarker.Architecture.Tests;
 
 /// <summary>
-/// Keeps the sharded Ubuntu release jobs in <c>.github/workflows/validate.yml</c> in step with the solution and the Configurator test
-/// suites so no test project or test class can silently fall through a filter.
+/// Keeps the sharded Ubuntu release jobs in <c>.github/workflows/validate.yml</c> in step with the solution and the Configurator and App
+/// test suites so no test project or test class can silently fall through a filter.
 /// </summary>
 public sealed class ValidateWorkflowCoverageTests
 {
@@ -25,13 +24,16 @@ public sealed class ValidateWorkflowCoverageTests
         var solutionProjects = SolutionTestProjects( root );
         var workflowLines = WorkflowLines( root );
 
-        var configuratorProjects = ParseConfiguratorShards( JobLines( workflowLines, LocalNames.ConfiguratorJob ) )
+        var configuratorProjects = ParseShards( JobLines( workflowLines, LocalNames.ConfiguratorJob ) )
             .Select( shard => shard.Project )
             .Distinct( StringComparer.Ordinal )
             .ToArray( );
 
         var headlessProjects = ParseHeadlessProjects( JobLines( workflowLines, LocalNames.HeadlessJob ) );
-        var appProjects = ParseAppProjects( JobLines( workflowLines, LocalNames.AppJob ) );
+        var appProjects = ParseShards( JobLines( workflowLines, LocalNames.AppJob ) )
+            .Select( shard => shard.Project )
+            .Distinct( StringComparer.Ordinal )
+            .ToArray( );
 
         var assigned = new Dictionary<string, List<string>>( StringComparer.Ordinal );
         RecordAssignments( assigned, LocalNames.ConfiguratorJob, configuratorProjects );
@@ -58,10 +60,15 @@ public sealed class ValidateWorkflowCoverageTests
     }
 
     [Fact]
-    public void EveryConfiguratorTestClassMatchesExactlyOneShardFilter( )
+    public void EveryConfiguratorTestClassMatchesExactlyOneShardFilter( ) => AssertShardedJobCoverage( LocalNames.ConfiguratorJob );
+
+    [Fact]
+    public void EveryAppTestClassMatchesExactlyOneShardFilter( ) => AssertShardedJobCoverage( LocalNames.AppJob );
+
+    private static void AssertShardedJobCoverage( string jobName )
     {
         var root = ProjectModel.RepositoryRoot( );
-        var shards = ParseConfiguratorShards( JobLines( WorkflowLines( root ), LocalNames.ConfiguratorJob ) );
+        var shards = ParseShards( JobLines( WorkflowLines( root ), jobName ) );
 
         Assert.NotEmpty( shards );
 
@@ -156,7 +163,7 @@ public sealed class ValidateWorkflowCoverageTests
             .ToArray( );
     }
 
-    private static ShardEntry[] ParseConfiguratorShards( string[] jobLines )
+    private static ShardEntry[] ParseShards( string[] jobLines )
     {
         var shards = new List<ShardEntry>( );
         string? name = null;
@@ -225,12 +232,6 @@ public sealed class ValidateWorkflowCoverageTests
 
         return projects.ToArray( );
     }
-
-    private static string[] ParseAppProjects( string[] jobLines ) => Regex
-        .Matches( string.Join( '\n', jobLines ), LocalNames.DotnetTestProjectPattern, RegexOptions.CultureInvariant )
-        .Select( match => match.Groups["project"].Value )
-        .Distinct( StringComparer.Ordinal )
-        .ToArray( );
 
     private static void RecordAssignments( Dictionary<string, List<string>> assigned, string jobName, IEnumerable<string> projects )
     {
@@ -403,8 +404,6 @@ public sealed class ValidateWorkflowCoverageTests
         public const string AppJob = "app-tests";
 
         public const string ConfiguratorJob = "configurator-tests";
-
-        public const string DotnetTestProjectPattern = @"dotnet test\s+(?<project>tests/[A-Za-z0-9._-]+)";
 
         public const string FilterKey = "filter:";
 

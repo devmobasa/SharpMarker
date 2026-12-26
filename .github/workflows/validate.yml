@@ -221,10 +221,20 @@ jobs:
           exit "$status"
 
   app-tests:
-    name: App tests
+    name: App tests (${{ matrix.shard }})
     needs: release-build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: app-a-k
+            project: tests/SharpMarker.App.Tests
+            filter: FullyQualifiedName~SharpMarker.App.Tests.A|FullyQualifiedName~SharpMarker.App.Tests.B|FullyQualifiedName~SharpMarker.App.Tests.C|FullyQualifiedName~SharpMarker.App.Tests.D|FullyQualifiedName~SharpMarker.App.Tests.E|FullyQualifiedName~SharpMarker.App.Tests.F|FullyQualifiedName~SharpMarker.App.Tests.G|FullyQualifiedName~SharpMarker.App.Tests.H|FullyQualifiedName~SharpMarker.App.Tests.I|FullyQualifiedName~SharpMarker.App.Tests.J|FullyQualifiedName~SharpMarker.App.Tests.K
+          - shard: app-l-z
+            project: tests/SharpMarker.App.Tests
+            filter: FullyQualifiedName~SharpMarker.App.Tests.L|FullyQualifiedName~SharpMarker.App.Tests.M|FullyQualifiedName~SharpMarker.App.Tests.N|FullyQualifiedName~SharpMarker.App.Tests.O|FullyQualifiedName~SharpMarker.App.Tests.P|FullyQualifiedName~SharpMarker.App.Tests.Q|FullyQualifiedName~SharpMarker.App.Tests.R|FullyQualifiedName~SharpMarker.App.Tests.S|FullyQualifiedName~SharpMarker.App.Tests.T|FullyQualifiedName~SharpMarker.App.Tests.U|FullyQualifiedName~SharpMarker.App.Tests.V|FullyQualifiedName~SharpMarker.App.Tests.W|FullyQualifiedName~SharpMarker.App.Tests.X|FullyQualifiedName~SharpMarker.App.Tests.Y|FullyQualifiedName~SharpMarker.App.Tests.Z
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -257,9 +267,12 @@ jobs:
       - name: App tests
         # The App tests start real overlay and daemon processes and give each state a few seconds; beside every other test project on the
         # runner's four cores they missed those waits now and then, so they run on their own.
+        env:
+          SHARD_PROJECT: ${{ matrix.project }}
+          SHARD_FILTER: ${{ matrix.filter }}
         run: >-
-          dotnet test tests/SharpMarker.App.Tests -c Release --no-build --no-restore
-          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
+          dotnet test "$SHARD_PROJECT" -c Release --no-build --no-restore
+          --filter "(Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement)&($SHARD_FILTER)"
           -- RunConfiguration.TreatNoTestsAsError=true
 
   performance-budgets:
@@ -317,10 +330,14 @@ jobs:
           exit "$result"
 
   gates-readability:
-    name: Readability, i18n and whitespace
+    name: Readability, i18n and whitespace (${{ matrix.shard }})
     needs: release-build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -351,13 +368,17 @@ jobs:
           zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
           rm -f "$RUNNER_TEMP/release-build.tar.zst"
       - name: Readability build negative controls
-        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability
+        env:
+          READABILITY_SHARD: ${{ matrix.shard }}
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability --shard "$READABILITY_SHARD"
       - name: Interface text inventory
+        if: matrix.shard == '1/2'
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll i18n inventory --root .
           --allow-list tools/SharpMarker.Tooling/I18n/non-ui.allowlist.tsv
           --baseline tools/SharpMarker.Tooling/I18n/inventory.baseline.tsv --check --output /dev/null
       - name: Whitespace
+        if: matrix.shard == '1/2'
         # The whole tree: a merge commit shows only the files that differ from both parents.
         run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
 
@@ -399,7 +420,7 @@ jobs:
         run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes
 
   windows:
-    name: Windows preview and Configurator
+    name: Windows preview and Configurator tests
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
@@ -416,10 +437,6 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ${{ runner.temp }}/inno-cache
-          key: windows-inno-6.7.3-9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732
       - name: Restore and build test projects
         id: build-tests
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
@@ -461,6 +478,37 @@ jobs:
         if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
         run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
+      - name: Keep the results and hang dumps of failed tests
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  windows-installer:
+    name: Windows preview bundle and installer
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: Windows checkout
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        id: dotnet
+        with:
+          global-json-file: Windows checkout/global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/inno-cache
+          key: windows-inno-6.7.3-9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732
       - name: Publish, seal, install and archive the Windows preview as a release does
         id: package
         # The release's Windows path without its signing secrets. The bundle is checked to be on a local NTFS drive: the runner's D:
@@ -571,14 +619,6 @@ jobs:
           $innoRoot = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Inno Check'
           $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
           Remove-Item -LiteralPath $installed, $innoRoot, $innoDir, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
-      - name: Keep the results and hang dumps of failed tests
-        if: ${{ failure() || cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: windows-test-results
-          path: ${{ runner.temp }}/test-results
-          if-no-files-found: ignore
-          retention-days: 7
 
   macos:
     name: macOS build and tests (${{ matrix.shard }})
@@ -605,19 +645,19 @@ jobs:
             run_bundle: false
             run_known: false
           - shard: layout-services-interaction-desktop
-            build_targets: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests
-            projects: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests
+            build_targets: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests
+            projects: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests
             configurator_filter: ""
-            expected: SharpMarker.Configurator.Layout.Tests,SharpMarker.Services.Tests,SharpMarker.Interaction.Tests,SharpMarker.Desktop.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Configurator.Layout.Tests,SharpMarker.Services.Tests,SharpMarker.Interaction.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.Hosting.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Tooling.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests
             run_bundle: false
             run_known: false
           - shard: solution-fast-known
             build_targets: SharpMarker.slnx
-            projects: tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Foundation.Tests
+            projects: tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests
             configurator_filter: ""
-            expected: SharpMarker.App.Mac.Tests,SharpMarker.Hosting.Tests,SharpMarker.Config.Tests,SharpMarker.Domain.Tests,SharpMarker.Proofs.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Tooling.Tests,SharpMarker.Foundation.Tests
-            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            expected: SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_bundle: false
             run_known: true
     steps:
@@ -798,25 +838,25 @@ jobs:
             excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_known: false
           - shard: rendering-services
-            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests
-            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests
+            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
+            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
             configurator_filter: ""
-            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Hosting.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
             run_known: false
           - shard: desktop-interaction
-            build_targets: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests
-            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests
+            build_targets: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
+            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
             configurator_filter: ""
-            expected: SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
             run_known: false
           - shard: solution-fast-known
             build_targets: SharpMarker.slnx
-            projects: tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Foundation.Tests
+            projects: tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests
             configurator_filter: ""
-            expected: SharpMarker.Hosting.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.Domain.Tests,SharpMarker.Tooling.Tests,SharpMarker.Foundation.Tests
-            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            expected: SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_known: true
     env:
       # The runner's D: drive, which holds the checkout, is ReFS; profile storage admits only NTFS, so test files go to C:.

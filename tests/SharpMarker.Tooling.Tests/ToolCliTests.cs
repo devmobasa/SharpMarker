@@ -68,7 +68,7 @@ public sealed class ToolCliTests
     [InlineData( "release --help", "smtool release integration --root PATH --launcher PATH" )]
     [InlineData( "release record -h", "smtool release record --root PATH" )]
     [InlineData( "daemon --help", "smtool daemon in-use --release-root PATH" )]
-    [InlineData( "validate readability --help", "smtool validate readability [--root PATH] [--dotnet PATH]" )]
+    [InlineData( "validate readability --help", "smtool validate readability [--root PATH] [--dotnet PATH] [--shard INDEX/TOTAL]" )]
     [InlineData( "owner-checks --help", "smtool owner-checks run --run-on-desktop --monitor NAME [--output NEW_FOLDER]" )]
     [InlineData( "measure physical --help", "smtool measure physical --run-on-desktop --monitor NAME --resume FOLDER" )]
     public async Task PerCommandHelpPrintsTheUsageOfEachOperationAndSucceeds( string arguments, string usage )
@@ -94,6 +94,19 @@ public sealed class ToolCliTests
 
         Assert.Equal( 2, result.ExitCode );
         Assert.Contains( option, result.Error );
+        Assert.Empty( result.Output );
+    }
+
+    [Theory]
+    [InlineData( "validate readability --shard 0/2" )]
+    [InlineData( "validate readability --shard 3/2" )]
+    [InlineData( "validate readability --shard nope" )]
+    public async Task InvalidReadabilityShardSpecExitsWithUsageCode( string arguments )
+    {
+        var result = await Run( arguments.Split( ' ' ) );
+
+        Assert.Equal( 2, result.ExitCode );
+        Assert.Contains( "Invalid shard", result.Error );
         Assert.Empty( result.Output );
     }
 

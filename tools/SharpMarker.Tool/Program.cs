@@ -183,8 +183,15 @@ internal static class Program
         switch ( mode )
         {
             case ToolOperation.Readability:
+                var shardOption = options.Optional( ToolingTokens.CliOptions.Shard );
+                ReadabilityShard? shard = null;
+                if ( shardOption is not null )
+                {
+                    shard = ReadabilityShard.Parse( shardOption );
+                }
+
                 await ReadabilityValidation
-                    .Run( root, dotnet )
+                    .Run( root, dotnet, shard: shard )
                     .ConfigureAwait( false );
 
                 return 0;

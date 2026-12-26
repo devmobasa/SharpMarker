@@ -12,7 +12,8 @@ public static class ReadabilityValidation
 
     private const int LightPriority = 2;
 
-    public static async Task Run( string root, string dotnet, TextWriter? output = null, CancellationToken cancellation = default )
+    public static async Task Run( string root, string dotnet, TextWriter? output = null, ReadabilityShard? shard = null,
+        CancellationToken cancellation = default )
     {
         root = Path.GetFullPath( root );
         output ??= Console.Out;
@@ -27,8 +28,9 @@ public static class ReadabilityValidation
 
         using var work = new TemporaryDirectory( LocalNames.SmStyleProof );
         var jobs = CreateJobs( root, dotnet, projects, work.Root );
+        var selectedJobs = ReadabilityProbeRunner.SelectShard( jobs, shard );
         var lines = await ReadabilityProbeRunner
-            .Run( jobs, MaxConcurrency, cancellation )
+            .Run( selectedJobs, MaxConcurrency, cancellation )
             .ConfigureAwait( false );
 
         foreach ( var line in lines )
@@ -41,9 +43,18 @@ public static class ReadabilityValidation
             }
         }
 
-        await output
-            .WriteLineAsync( $"{projects.Length} project build-output negative controls passed" )
-            .ConfigureAwait( false );
+        if ( shard is { } selected )
+        {
+            await output
+                .WriteLineAsync( $"shard {selected}: {selectedJobs.Count} of {jobs.Count} readability negative controls passed" )
+                .ConfigureAwait( false );
+        }
+        else
+        {
+            await output
+                .WriteLineAsync( $"{projects.Length} project build-output negative controls passed" )
+                .ConfigureAwait( false );
+        }
     }
 
     private static List<ReadabilityProbeJob> CreateJobs( string root, string dotnet, string[] projects, string workRoot )

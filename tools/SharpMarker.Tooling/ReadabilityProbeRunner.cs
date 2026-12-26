@@ -7,6 +7,33 @@ internal sealed record ReadabilityProbeJob( int Priority, int OutputIndex, Func<
 
 internal static class ReadabilityProbeRunner
 {
+    internal static int DefaultWorkerCount( int processorCount, int maxConcurrency ) => Math.Clamp( processorCount - 1, 1, maxConcurrency );
+
+    internal static IReadOnlyList<ReadabilityProbeJob> SelectShard( IReadOnlyList<ReadabilityProbeJob> jobs, ReadabilityShard? shard )
+    {
+        var ordered = jobs
+            .OrderBy( job => job.Priority )
+            .ThenBy( job => job.OutputIndex )
+            .ToArray( );
+
+        if ( shard is not { } selected )
+        {
+            return ordered;
+        }
+
+        var targetRemainder = selected.Index - 1;
+        var subset = new List<ReadabilityProbeJob>( );
+        for ( var position = 0; position < ordered.Length; position++ )
+        {
+            if ( position % selected.Total == targetRemainder )
+            {
+                subset.Add( ordered[position] );
+            }
+        }
+
+        return subset;
+    }
+
     internal static async Task<string?[]> Run( IReadOnlyList<ReadabilityProbeJob> jobs, int maxConcurrency, CancellationToken cancellation )
     {
         if ( jobs.Count == 0 )
@@ -14,7 +41,7 @@ internal static class ReadabilityProbeRunner
             return [];
         }
 
-        var workerCount = Math.Min( jobs.Count, Math.Clamp( Environment.ProcessorCount, 1, maxConcurrency ) );
+        var workerCount = Math.Min( jobs.Count, DefaultWorkerCount( Environment.ProcessorCount, maxConcurrency ) );
 
         // Each worker uses its own OwnedSessions to keep its registry file and MSBuild node group isolated, so concurrent builds
         // never write one registry or kill another worker's running build on timeout. Roslyn's VBCSCompiler server is user-scoped
