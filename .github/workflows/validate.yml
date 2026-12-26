@@ -24,16 +24,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  release:
-    name: Release build, tests and formatting
+  release-build:
+    name: Release build
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Runner disk space
         run: df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
@@ -43,27 +41,262 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
-      - name: Test prerequisites
-        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
+      - name: Ensure zstd
+        run: |
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
       - name: Restore
         run: dotnet restore SharpMarker.slnx
       - name: Release build
-        id: build
         run: dotnet build SharpMarker.slnx -c Release --no-restore -warnaserror
-      - name: Headless tests
-        # Every test project but App, side by side as dotnet test runs a solution.
+      - name: Pack build outputs
+        run: |
+          set -euo pipefail
+          find src tests tools vendor -mindepth 2 -maxdepth 2 -type d \( -name bin -o -name obj \) -print0 \
+            | LC_ALL=C sort -z \
+            | tar --null -T - -cf - \
+            | zstd -T0 -3 --long=27 -q -o "$RUNNER_TEMP/release-build.tar.zst"
+          ls -lh "$RUNNER_TEMP/release-build.tar.zst"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  configurator-tests:
+    name: Configurator tests (${{ matrix.shard }})
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: configurator-a-k
+            project: tests/SharpMarker.Configurator.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
+          - shard: configurator-l-z
+            project: tests/SharpMarker.Configurator.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+          - shard: layout-1
+            project: tests/SharpMarker.Configurator.Layout.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.LanguageLayoutTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsChineseLocaleTests|FullyQualifiedName~SharpMarker.Configurator.Tests.KeybindingsScreenshotTests
+          - shard: layout-2
+            project: tests/SharpMarker.Configurator.Layout.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.FocusPassTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsScreenshotTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsPseudoLocaleTests|FullyQualifiedName~SharpMarker.Configurator.Tests.ColourCardScreenshotTests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap
+      - name: Run shard
+        env:
+          SHARD_PROJECT: ${{ matrix.project }}
+          SHARD_FILTER: ${{ matrix.filter }}
         run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
-          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&FullyQualifiedName!~SharpMarker.App.Tests'
+          dotnet test "$SHARD_PROJECT" -c Release --no-build --no-restore
+          --filter "(Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement)&($SHARD_FILTER)"
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+  headless-tests:
+    name: Headless tests (${{ matrix.leg }})
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: core
+            projects: tests/SharpMarker.Architecture.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Rendering.Tests
+          - leg: suite
+            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Platform.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests tests/SharpMarker.Proofs.Tests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
+      - name: Run headless test projects
+        env:
+          LEG_PROJECTS: ${{ matrix.projects }}
+        run: |
+          set -euo pipefail
+          filter='Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
+          read -r -a projects <<< "$LEG_PROJECTS"
+          log_dir="$RUNNER_TEMP/headless-logs"
+          mkdir -p "$log_dir"
+
+          max_jobs=3
+          active=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            while [ "$active" -ge "$max_jobs" ]; do
+              wait -n || true
+              active=$((active - 1))
+            done
+            (
+              rc=0
+              dotnet test "$project" -c Release --no-build --no-restore \
+                --filter "$filter" -- RunConfiguration.TreatNoTestsAsError=true \
+                > "$log_dir/$name.log" 2>&1 || rc=$?
+              printf '%s\n' "$rc" > "$log_dir/$name.rc"
+              exit "$rc"
+            ) &
+            active=$((active + 1))
+          done
+
+          wait || true
+
+          status=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            rc=1
+            if [ -f "$log_dir/$name.rc" ]; then
+              rc=$(cat "$log_dir/$name.rc")
+            fi
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::$name (passed)"
+              cat "$log_dir/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::$name failed (exit $rc)"
+              if [ -f "$log_dir/$name.log" ]; then
+                cat "$log_dir/$name.log"
+              fi
+              status=1
+            fi
+          done
+
+          exit "$status"
+
+  app-tests:
+    name: App tests
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
       - name: App tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # The App tests start real overlay and daemon processes and give each state a few seconds; beside every other test project on the
         # runner's four cores they missed those waits now and then, so they run on their own.
         run: >-
           dotnet test tests/SharpMarker.App.Tests -c Release --no-build --no-restore
-          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
+          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+  performance-budgets:
+    name: Performance budgets
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core fonts-noto-core
       - name: Verify performance test discovery
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           for project in Config Interaction Rendering
           do
@@ -72,7 +305,6 @@ jobs:
             grep -Fq "    SharpMarker.$project.Tests." <<< "$tests" || { echo "No performance cases in $project"; exit 1; }
           done
       - name: Isolated performance budgets
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # Shared runners vary in speed. Enforce all budgets locally and report every project here.
         continue-on-error: true
         run: |
@@ -83,24 +315,88 @@ jobs:
               --filter 'Category=Performance' -- RunConfiguration.TreatNoTestsAsError=true || result=1
           done
           exit "$result"
+
+  gates-readability:
+    name: Readability, i18n and whitespace
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
       - name: Readability build negative controls
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability
       - name: Interface text inventory
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll i18n inventory --root .
           --allow-list tools/SharpMarker.Tooling/I18n/non-ui.allowlist.tsv
           --baseline tools/SharpMarker.Tooling/I18n/inventory.baseline.tsv --check --output /dev/null
+      - name: Whitespace
+        # The whole tree: a merge commit shows only the files that differ from both parents.
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+
+  gates-format:
+    name: Formatting
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
       - name: Formatting
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           Configuration: Release
         run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes
-      - name: Whitespace
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        # The whole tree: a merge commit shows only the files that differ from both parents.
-        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
 
   windows:
     name: Windows preview and Configurator
@@ -472,8 +768,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  native:
-    name: Native AOT publish and CLI
+  native-app:
+    name: Native AOT app and CLI
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -494,11 +790,46 @@ jobs:
       - name: Native AOT publish
         env:
           SharpMarkerDiagnostics: true # Environment must not enable stdin, cadence or seed diagnostics.
-        # Both publishes pass what install-local.sh and NativePublish pass, so the native compiler sees the release inputs.
+        # Pass what install-local.sh and NativePublish pass, so the native compiler sees the release inputs.
         run: >-
           dotnet publish src/SharpMarker.App/SharpMarker.App.csproj
           -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror
           -o "${{ runner.temp }}/sharp-marker-native"
+      - name: Release instruction set
+        # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
+        run: |
+          rsp=src/SharpMarker.App/obj/Release/net11.0/linux-x64/native/SharpMarker.App.ilc.rsp
+          if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
+            echo "$rsp is missing or raises the release instruction set" >&2
+            exit 1
+          fi
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Ordinary diagnostics channel exclusion
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
+      - name: CLI smoke tests
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
+      # Real installer transactions run only in temporary prefixes in the headless test lane.
+
+  native-configurator:
+    name: Native AOT configurator and contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Runner disk space
+        run: df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Native build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
       - name: Configurator Native AOT publish
         run: |
           dotnet publish src/SharpMarker.Configurator/SharpMarker.Configurator.csproj -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror -o "${{ runner.temp }}/sharp-marker-configurator"
@@ -506,23 +837,11 @@ jobs:
       - name: Release instruction set
         # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
         run: |
-          for rsp in src/SharpMarker.App/obj/Release/net11.0/linux-x64/native/SharpMarker.App.ilc.rsp src/SharpMarker.Configurator/obj/Release/net11.0/linux-x64/native/SharpMarker.Configurator.ilc.rsp; do
-            if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
-              echo "$rsp is missing or raises the release instruction set" >&2
-              exit 1
-            fi
-          done
-      - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
-      - name: Ordinary diagnostics channel exclusion
-        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
-      - name: Diagnostics binary positive control
-        run: |
-          dotnet publish src/SharpMarker.App/SharpMarker.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:SharpMarkerDiagnostics=true -warnaserror -o "${{ runner.temp }}/sharp-marker-diagnostics"
-          dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App" --diagnostics "${{ runner.temp }}/sharp-marker-diagnostics/SharpMarker.App"
-      - name: CLI smoke tests
-        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
-      # Real installer transactions run only in temporary prefixes in the headless test lane.
+          rsp=src/SharpMarker.Configurator/obj/Release/net11.0/linux-x64/native/SharpMarker.Configurator.ilc.rsp
+          if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
+            echo "$rsp is missing or raises the release instruction set" >&2
+            exit 1
+          fi
       - name: Native AOT contracts and frame budgets build
         run: >-
           dotnet publish tools/SharpMarker.AotChecks/SharpMarker.AotChecks.csproj -c Release -r linux-x64
@@ -537,3 +856,29 @@ jobs:
         run: >-
           "${{ runner.temp }}/sharp-marker-aot-checks/SharpMarker.AotChecks" --frame-budgets
           tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
+
+  native-diagnostics:
+    name: Native AOT diagnostics positive control
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Runner disk space
+        run: df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Native build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Diagnostics binary positive control
+        run: |
+          dotnet publish src/SharpMarker.App/SharpMarker.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:SharpMarkerDiagnostics=true -warnaserror -o "${{ runner.temp }}/sharp-marker-diagnostics"
+          dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --diagnostics "${{ runner.temp }}/sharp-marker-diagnostics/SharpMarker.App"
