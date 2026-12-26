@@ -60,7 +60,7 @@ public sealed partial class SimplifiedChineseChromeTests
         using var target = new SKBitmap( ( int ) MathF.Round( size.Width * scale ), ( int ) MathF.Round( size.Height * scale ),
             SKColorType.Rgba8888, SKAlphaType.Premul );
         var owner = AuditOwner( name );
-        var audit = new ChromeAudit( text, composer, target, scale, errors, _exportNames, LocalImages.CatalogueScenario );
+        var audit = new ChromeAudit( text, composer, target, scale, errors, LocalImages.CatalogueScenario );
         Assert.Contains( chinese, node => node.Key.Owner.StartsWith( owner, StringComparison.Ordinal ) );
         SaveAudit( audit, english, new( size ), name + "-en", owner );
         SaveAudit( audit, chinese, new( size ), name + "-zh-CN", owner );

@@ -47,6 +47,12 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
 
     private static readonly TimeSpan LeftoverDeadline = TimeSpan.FromSeconds( 5 );
 
+    private readonly TimeSpan _leftoverDeadline = LeftoverDeadline;
+
+    internal ScreenRecording( string root, IProcessRunner runner, string recorder, string muxer, TimeSpan leftoverDeadline )
+        : this( root, runner, recorder, muxer ) =>
+        _leftoverDeadline = leftoverDeadline;
+
     /// <summary>How long a closing app gives the recorder to finish.</summary>
     private static readonly TimeSpan ShutdownDeadline = TimeSpan.FromSeconds( 5 );
 

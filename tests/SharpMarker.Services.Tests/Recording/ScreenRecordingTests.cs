@@ -355,7 +355,8 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
         using var listener = new Socket( AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified );
         listener.Bind( new UnixDomainSocketEndPoint( socket ) );
         listener.Listen( );
-        var next = Recorder( recorder );
+        var next = new ScreenRecording( Root, new ProcessRunner( ), recorder, NoMuxer, TimeSpan.FromMilliseconds( 150 ) );
+        _recordings.Add( next );
 
         Assert.Empty( await next.FindUnfinishedAsync( stop ) );
 

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Globalization;
 using SharpMarker.Domain;
@@ -7,48 +8,17 @@ namespace SharpMarker.Rendering.Tests;
 
 public sealed partial class SimplifiedChineseChromeTests
 {
-    private List<string>? _exportNames;
-
-    [Fact]
-    [Trait( "Category", "Linux" )]
-    public void EveryAuditScenarioExportsUniqueImageNames( )
-    {
-        _exportNames = [];
-
-        foreach ( var scale in new[] { 1f, 2f, 5f / 3f } )
-        {
-            AssignedChineseChromeRendersAndFitsTheRealFixedWidthSurfaces( scale );
-            EveryToolbarLayoutDisplayAndPopupFitsTheSelectedLanguage( scale );
-            StatusActionsAndEveryRadialGroupKeepReadableCaptionsAndHitTargets( scale );
-            foreach ( var name in AuditSurfaces )
-            {
-                CompleteCatalogueSurfacesFitAndRenderAtEveryScale( name, scale );
-            }
-        }
-
-        Assert.NotEmpty( _exportNames );
-        var unique = new HashSet<string>( StringComparer.Ordinal );
-        foreach ( var name in _exportNames )
-        {
-            Assert.True( unique.Add( name ), "Duplicate audit export: " + name );
-        }
-    }
+    private static readonly ConcurrentDictionary<string, byte> ExportedAuditImages = new( StringComparer.Ordinal );
 
     private sealed record ChromeAudit(
-        SkiaTextLayoutEngine Text, FrameComposer Composer, SKBitmap Target, float Scale, HashSet<string> Errors,
-        List<string>? ExportNames, string Scenario );
+        SkiaTextLayoutEngine Text, FrameComposer Composer, SKBitmap Target, float Scale, HashSet<string> Errors, string Scenario );
 
     private static void SaveAudit( ChromeAudit audit, ImmutableArray<DisplayNode> nodes, Viewport viewport, string name, string owner )
     {
         var suffix = audit.Scale.ToString( "0.###", CultureInfo.InvariantCulture );
         var size = FormattableString.Invariant( $"{viewport.Size.Width}x{viewport.Size.Height}" );
         var fileName = audit.Scenario + "-" + name + "-" + size + "-" + suffix + ".png";
-        if ( audit.ExportNames is not null )
-        {
-            audit.ExportNames.Add( fileName );
-
-            return;
-        }
+        Assert.True( ExportedAuditImages.TryAdd( fileName, 0 ), "Duplicate audit export: " + fileName );
 
         if ( Environment.GetEnvironmentVariable( "WAYSCRIBER_SCREENSHOT_OUTPUT" ) is not { } folder )
         {

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
@@ -130,20 +131,25 @@ public sealed class ProductionArchitectureTests
 
     private static List<string> FilesStartingASystemTimer( string root )
     {
-        var files = new List<string>( );
-        foreach ( var name in ArchitectureRules.AllowedReferences.Keys )
+        var files = new ConcurrentBag<string>( );
+        Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, name =>
         {
             var directory = ProjectModel.ProjectDirectory( root, name );
             var compilation = ProjectModel.Load( root, name );
             var starting = compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) &&
                                                                   ClockAccessRules.UsesASystemTimer( compilation, tree ) );
 
-            files.AddRange( starting.Select( tree => Path
-                .GetRelativePath( root, tree.FilePath )
-                .Replace( '\\', '/' ) ) );
-        }
+            foreach ( var tree in starting )
+            {
+                files.Add( Path
+                    .GetRelativePath( root, tree.FilePath )
+                    .Replace( '\\', '/' ) );
+            }
+        } );
 
-        return files;
+        return files
+            .Order( StringComparer.Ordinal )
+            .ToList( );
     }
 
     // The overlay formats nothing in the user's culture, so it runs without ICU, which saves memory.
@@ -165,15 +171,25 @@ public sealed class ProductionArchitectureTests
     public void ProductionCodeDoesNotUseForbiddenFrameworksOrConcreteShapeClassifications( )
     {
         var root = ProjectModel.RepositoryRoot( );
-        foreach ( var name in ArchitectureRules.AllowedReferences.Keys )
+        var violations = new ConcurrentBag<string>( );
+        Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, name =>
         {
             var directory = ProjectModel.ProjectDirectory( root, name );
             var compilation = ProjectModel.Load( root, name );
             foreach ( var tree in compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) ) )
             {
-                Assert.Empty( ArchitectureRules.SourceViolations( name, compilation, tree ) );
+                foreach ( var violation in ArchitectureRules.SourceViolations( name, compilation, tree ) )
+                {
+                    violations.Add( violation );
+                }
             }
-        }
+        } );
+
+        var ordered = violations
+            .Order( StringComparer.Ordinal )
+            .ToArray( );
+
+        Assert.True( ordered.Length == 0, string.Join( Environment.NewLine, ordered ) );
     }
 
     private static List<string> DependenciesNotFromTheSdk( JsonElement restore )

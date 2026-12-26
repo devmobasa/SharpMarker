@@ -207,7 +207,7 @@ public sealed class DaemonInstance : IDisposable
 
     /// <summary>Observes a refused startup connection at its retry wait; tests use a nonblocking callback.</summary>
     internal static bool RequestControl( string stateDirectory, DaemonControl control, long clientTime, string? commandName, Action? waiting,
-        TimeSpan? stopReplyBudget = null )
+        TimeSpan? stopReplyBudget = null, TimeSpan? startupBudget = null )
     {
         try
         {
@@ -216,7 +216,7 @@ public sealed class DaemonInstance : IDisposable
                 throw new ArgumentOutOfRangeException( nameof( control ) );
             }
 
-            return ActivationListener.Request( stateDirectory, new( control, clientTime, commandName ), waiting, stopReplyBudget );
+            return ActivationListener.Request( stateDirectory, new( control, clientTime, commandName ), waiting, stopReplyBudget, startupBudget );
         }
         catch ( OperationCanceledException error )
         {

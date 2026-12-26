@@ -28,7 +28,7 @@ public sealed partial class ScreenRecording
         var stopped = ImmutableArray.CreateBuilder<RecordingTake>( );
         foreach ( var take in LeftBehind( ) )
         {
-            var reply = File.Exists( take.Socket ) ? await AskToStopAsync( take, LeftoverDeadline, stop ).ConfigureAwait( false ) : StopReply.Gone;
+            var reply = File.Exists( take.Socket ) ? await AskToStopAsync( take, _leftoverDeadline, stop ).ConfigureAwait( false ) : StopReply.Gone;
             if ( reply != StopReply.Silent )
             {
                 stopped.Add( take );

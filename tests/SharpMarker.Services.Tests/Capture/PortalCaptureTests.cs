@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SharpMarker.Services.Capture;
 using SharpMarker.TestSupport;
@@ -16,9 +17,15 @@ public sealed class PortalCaptureTests
             File.WriteAllBytes( file, [1, 2, 3] );
             using var bus = PrivateBus.Start( );
             await using var portal = await FakePortal.StartAsync( bus.Address, new( FakeMode.RespondWhenReleased, Uri: new Uri( file ).AbsoluteUri ) );
-            var work = new PortalCaptureService( NullLogger.Instance, bus.Address ).CaptureAsync( "full", TestContext.Current.CancellationToken );
+            var clock = ManualTimeProvider.Still( );
+            var logger = new OpenedLogger( );
+            var work = new PortalCaptureService( logger, bus.Address, clock ).CaptureAsync( "full", TestContext.Current.CancellationToken );
+
             await portal.Call.WaitAsync( TimeSpan.FromSeconds( 3 ), TestContext.Current.CancellationToken );
-            await Task.Delay( TimeSpan.FromSeconds( 11 ), TestContext.Current.CancellationToken );
+            await logger.Opened.WaitAsync( TimeSpan.FromSeconds( 3 ), TestContext.Current.CancellationToken );
+            Assert.Equal( [TimeSpan.FromSeconds( 10 )], clock.ArmedTimers( ) );
+            clock.Advance( TimeSpan.FromSeconds( 11 ) );
+            Assert.Empty( clock.ArmedTimers( ) );
             portal.ReleaseReply( );
 
             var result = await work;
@@ -68,5 +75,24 @@ public sealed class PortalCaptureTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>( ( ) => work );
         Assert.True( call.Interactive );
         Assert.Equal( call.Handle, await portal.Closed.WaitAsync( TimeSpan.FromSeconds( 3 ), TestContext.Current.CancellationToken ) );
+    }
+
+    private sealed class OpenedLogger : ILogger
+    {
+        private readonly TaskCompletionSource _opened = new( TaskCreationOptions.RunContinuationsAsynchronously );
+
+        public Task Opened => _opened.Task;
+
+        public IDisposable? BeginScope<TState>( TState state ) where TState : notnull => null;
+
+        public bool IsEnabled( LogLevel logLevel ) => logLevel == LogLevel.Debug;
+
+        public void Log<TState>( LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter )
+        {
+            if ( logLevel == LogLevel.Debug )
+            {
+                _opened.TrySetResult( );
+            }
+        }
     }
 }

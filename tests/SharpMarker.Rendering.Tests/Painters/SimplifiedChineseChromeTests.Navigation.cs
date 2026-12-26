@@ -17,7 +17,7 @@ public sealed partial class SimplifiedChineseChromeTests
         using var composer = new FrameComposer( text );
         using var target = new SKBitmap( ( int ) (LocalNames.Width * scale), ( int ) (LocalNames.Height * scale) );
         var errors = new HashSet<string>( StringComparer.Ordinal );
-        var audit = new ChromeAudit( text, composer, target, scale, errors, _exportNames, LocalImages.NavigationScenario );
+        var audit = new ChromeAudit( text, composer, target, scale, errors, LocalImages.NavigationScenario );
         (StatusAction Action, string Owner)[] actions =
         [
             (StatusAction.Background, "toolbar-popup"), (StatusAction.Color, "picker"), (StatusAction.Tools, "radial-menu"),

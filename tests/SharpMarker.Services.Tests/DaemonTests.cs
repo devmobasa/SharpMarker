@@ -122,7 +122,8 @@ public sealed class DaemonTests
         {
             using var holder = DaemonInstance.Acquire( root.FullName );
 
-            var error = Assert.Throws<InvalidOperationException>( ( ) => DaemonInstance.RequestControl( root.FullName, DaemonControl.Stop ) );
+            var error = Assert.Throws<InvalidOperationException>( ( ) =>
+                DaemonInstance.RequestControl( root.FullName, DaemonControl.Stop, 0, null, waiting: null, startupBudget: TimeSpan.FromMilliseconds( 200 ) ) );
 
             Assert.Contains( "did not answer", error.Message );
         }

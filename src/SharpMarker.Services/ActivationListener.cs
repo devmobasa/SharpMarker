@@ -313,9 +313,9 @@ internal sealed partial class ActivationListener
         return true;
     }
 
-    internal static bool Request( string directory, ControlRequest request, Action? waiting, TimeSpan? stopReplyBudget )
+    internal static bool Request( string directory, ControlRequest request, Action? waiting, TimeSpan? stopReplyBudget, TimeSpan? startupBudget = null )
     {
-        using var budget = new CancellationTokenSource( StartupBudget );
+        using var budget = new CancellationTokenSource( startupBudget ?? StartupBudget );
 
         return RequestAsync( directory, request, budget, waiting, stopReplyBudget ?? StopReplyBudget )
             .GetAwaiter( )

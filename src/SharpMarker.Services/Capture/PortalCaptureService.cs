@@ -8,6 +8,11 @@ namespace SharpMarker.Services.Capture;
 
 public sealed class PortalCaptureService( ILogger logger, string? busAddress = null )
 {
+    private readonly TimeProvider _clock = TimeProvider.System;
+
+    internal PortalCaptureService( ILogger logger, string? busAddress, TimeProvider clock ) : this( logger, busAddress ) =>
+        _clock = clock;
+
     public async Task<CaptureResult> CaptureAsync( string area, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
@@ -18,7 +23,7 @@ public sealed class PortalCaptureService( ILogger logger, string? busAddress = n
         }
 
         using var connection = new DBusConnection( address );
-        using var pending = new PortalRequest( connection, logger, TimeProvider.System );
+        using var pending = new PortalRequest( connection, logger, _clock );
         try
         {
             var response = await pending

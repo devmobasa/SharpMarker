@@ -19,7 +19,7 @@ public sealed partial class SimplifiedChineseChromeTests
         using var composer = new FrameComposer( text );
         using var target = new SKBitmap( ( int ) (LocalNames.Width * scale), ( int ) (LocalNames.Height * scale) );
         var errors = new HashSet<string>( StringComparer.Ordinal );
-        var audit = new ChromeAudit( text, composer, target, scale, errors, _exportNames, LocalImages.AssignedScenario );
+        var audit = new ChromeAudit( text, composer, target, scale, errors, LocalImages.AssignedScenario );
         foreach ( var tool in Enum.GetValues<Tool>( ) )
         {
             var session = Session.Create( );

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
@@ -145,90 +146,125 @@ public sealed class UnsafeCodeGuardTests
     public void HandwrittenProductionSemanticsOutsideAllowlistedFilesReferenceNoUnsafeApis( )
     {
         var root = ProjectModel.RepositoryRoot( );
+        var cancellation = TestContext.Current.CancellationToken;
+        var results = new ConcurrentBag<(HashSet<string> Violations, Dictionary<string, int> Counts)>( );
+        Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, project =>
+        {
+            var localViolations = new HashSet<string>( StringComparer.Ordinal );
+            var localCounts = new Dictionary<string, int>( StringComparer.Ordinal );
+            CollectProjectSemanticViolations( root, project, cancellation, localViolations, localCounts );
+            results.Add( (localViolations, localCounts) );
+        } );
+
         var violations = new HashSet<string>( StringComparer.Ordinal );
         var rawMarshalCounts = new Dictionary<string, int>( StringComparer.Ordinal );
-        foreach ( var project in ArchitectureRules.AllowedReferences.Keys )
-        {
-            var directory = ProjectModel.ProjectDirectory( root, project );
-            var allowImports = AllowedImportProjects.Contains( project );
-            var compilation = ProjectModel.Load( root, project );
-            foreach ( var tree in compilation.SyntaxTrees )
-            {
-                if ( !ProjectModel.IsHandwritten( directory, tree.FilePath ) )
-                {
-                    continue;
-                }
-
-                var relative = Path
-                    .GetRelativePath( root, tree.FilePath )
-                    .Replace( '\\', '/' );
-
-                var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
-                var model = compilation.GetSemanticModel( tree );
-                var syntaxRoot = tree.GetRoot( TestContext.Current.CancellationToken );
-                CollectSemanticViolations( relative, syntaxRoot, model, allowImports, allowUnsafe, violations, rawMarshalCounts );
-            }
-        }
-
+        MergeResults( results, violations, rawMarshalCounts );
         CheckBudgets( "AllowedRawMemoryMarshalFileBudgets", AllowedRawMemoryMarshalFileBudgets, rawMarshalCounts, violations );
-        Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations ) );
+        Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations.Order( StringComparer.Ordinal ) ) );
+    }
+
+    private static void CollectProjectSemanticViolations( string root, string project, CancellationToken cancellation,
+        HashSet<string> violations, Dictionary<string, int> rawMarshalCounts )
+    {
+        var directory = ProjectModel.ProjectDirectory( root, project );
+        var allowImports = AllowedImportProjects.Contains( project );
+        var compilation = ProjectModel.Load( root, project );
+        foreach ( var tree in compilation.SyntaxTrees )
+        {
+            if ( !ProjectModel.IsHandwritten( directory, tree.FilePath ) )
+            {
+                continue;
+            }
+
+            var relative = Path
+                .GetRelativePath( root, tree.FilePath )
+                .Replace( '\\', '/' );
+
+            var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
+            var model = compilation.GetSemanticModel( tree );
+            var syntaxRoot = tree.GetRoot( cancellation );
+            CollectSemanticViolations( relative, syntaxRoot, model, allowImports, allowUnsafe, cancellation, violations, rawMarshalCounts );
+        }
     }
 
     [Fact]
     public void HandwrittenProductionFilesOutsideAllowlistedFilesContainNoUnsafeSyntaxOrImports( )
     {
         var root = ProjectModel.RepositoryRoot( );
+        var cancellation = TestContext.Current.CancellationToken;
+        var results = new ConcurrentBag<(HashSet<string> Violations, Dictionary<string, int> Counts)>( );
+        Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, project =>
+        {
+            var localViolations = new HashSet<string>( StringComparer.Ordinal );
+            var localCounts = new Dictionary<string, int>( StringComparer.Ordinal );
+            CollectProjectSyntaxViolations( root, project, cancellation, localViolations, localCounts );
+            results.Add( (localViolations, localCounts) );
+        } );
+
         var violations = new HashSet<string>( StringComparer.Ordinal );
         var unsafeCounts = new Dictionary<string, int>( StringComparer.Ordinal );
-        foreach ( var project in ArchitectureRules.AllowedReferences.Keys )
+        MergeResults( results, violations, unsafeCounts );
+        CheckBudgets( "AllowedHandwrittenUnsafeFileBudgets", AllowedHandwrittenUnsafeFileBudgets, unsafeCounts, violations );
+        Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations.Order( StringComparer.Ordinal ) ) );
+    }
+
+    private static void CollectProjectSyntaxViolations( string root, string project, CancellationToken cancellation,
+        HashSet<string> violations, Dictionary<string, int> unsafeCounts )
+    {
+        var directory = ProjectModel.ProjectDirectory( root, project );
+        var allowImports = AllowedImportProjects.Contains( project );
+        foreach ( var file in Directory.EnumerateFiles( directory, "*.cs", SearchOption.AllDirectories ) )
         {
-            var directory = ProjectModel.ProjectDirectory( root, project );
-            var allowImports = AllowedImportProjects.Contains( project );
-            foreach ( var file in Directory.EnumerateFiles( directory, "*.cs", SearchOption.AllDirectories ) )
+            if ( !ProjectModel.IsHandwritten( directory, file ) )
             {
-                if ( !ProjectModel.IsHandwritten( directory, file ) )
+                continue;
+            }
+
+            var relative = Path
+                .GetRelativePath( root, file )
+                .Replace( '\\', '/' );
+
+            var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
+            var source = File.ReadAllText( file );
+            var maxCount = 0;
+            foreach ( var options in ParseModes )
+            {
+                var tree = CSharpSyntaxTree.ParseText( source, options, path: relative, cancellationToken: cancellation );
+                var syntaxRoot = tree.GetRoot( cancellation );
+                var hits = FindUnsafeSyntax( syntaxRoot ).ToArray( );
+                maxCount = Math.Max( maxCount, hits.Length );
+                if ( !allowUnsafe )
                 {
-                    continue;
-                }
-
-                var relative = Path
-                    .GetRelativePath( root, file )
-                    .Replace( '\\', '/' );
-
-                var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
-                var source = File.ReadAllText( file );
-                var maxCount = 0;
-                foreach ( var options in ParseModes )
-                {
-                    var tree = CSharpSyntaxTree.ParseText( source, options, path: relative,
-                        cancellationToken: TestContext.Current.CancellationToken );
-
-                    var syntaxRoot = tree.GetRoot( TestContext.Current.CancellationToken );
-                    var hits = FindUnsafeSyntax( syntaxRoot ).ToArray( );
-                    maxCount = Math.Max( maxCount, hits.Length );
-                    if ( !allowUnsafe )
+                    foreach ( var (line, description) in hits )
                     {
-                        foreach ( var (line, description) in hits )
-                        {
-                            violations.Add( $"{relative}:{line}: {description} is forbidden" );
-                        }
-                    }
-
-                    if ( !allowImports )
-                    {
-                        CollectImportViolations( relative, syntaxRoot, violations );
+                        violations.Add( $"{relative}:{line}: {description} is forbidden" );
                     }
                 }
 
-                if ( maxCount > 0 )
+                if ( !allowImports )
                 {
-                    unsafeCounts[relative] = maxCount;
+                    CollectImportViolations( relative, syntaxRoot, violations );
                 }
             }
-        }
 
-        CheckBudgets( "AllowedHandwrittenUnsafeFileBudgets", AllowedHandwrittenUnsafeFileBudgets, unsafeCounts, violations );
-        Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations ) );
+            if ( maxCount > 0 )
+            {
+                unsafeCounts[relative] = maxCount;
+            }
+        }
+    }
+
+    private static void MergeResults( IEnumerable<(HashSet<string> Violations, Dictionary<string, int> Counts)> results,
+        HashSet<string> violations, Dictionary<string, int> counts )
+    {
+        foreach ( var (localViolations, localCounts) in results )
+        {
+            violations.UnionWith( localViolations );
+            foreach ( var (path, count) in localCounts )
+            {
+                counts[path] = counts.GetValueOrDefault( path ) + count;
+            }
+        }
     }
 
     private static void CheckBudgets( string budgetName, Dictionary<string, int> allowed, Dictionary<string, int> observed,
@@ -275,13 +311,13 @@ public sealed class UnsafeCodeGuardTests
     }
 
     private static void CollectSemanticViolations( string path, SyntaxNode root, SemanticModel model, bool allowImports,
-        bool allowUnsafe, HashSet<string> violations, Dictionary<string, int> rawMarshalCounts )
+        bool allowUnsafe, CancellationToken cancellation, HashSet<string> violations, Dictionary<string, int> rawMarshalCounts )
     {
         foreach ( var name in root
                      .DescendantNodes( )
                      .OfType<SimpleNameSyntax>( ) )
         {
-            var symbol = model.GetSymbolInfo( name, TestContext.Current.CancellationToken ).Symbol;
+            var symbol = model.GetSymbolInfo( name, cancellation ).Symbol;
             if ( symbol is null )
             {
                 continue;
