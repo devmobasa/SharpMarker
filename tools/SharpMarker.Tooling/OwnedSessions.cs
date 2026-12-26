@@ -15,6 +15,8 @@ public sealed partial class OwnedSessions
 
     public const string AncestorsVariable = "WAYSCRIBER_PROCESS_ANCESTORS";
 
+    private readonly Lock _registryLock = new( );
+
     public OwnedSessions( string registry, string token )
     {
         if ( !OperatingSystem.IsLinux( ) )
@@ -113,7 +115,10 @@ public sealed partial class OwnedSessions
                 [LocalNames.Started] = identity?.Started ?? ""
             };
 
-            File.AppendAllText( Registry, record.ToJsonString( ) + "\n" );
+            lock ( _registryLock )
+            {
+                File.AppendAllText( Registry, record.ToJsonString( ) + "\n" );
+            }
 
             return child;
         }
