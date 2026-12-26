@@ -75,12 +75,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - shard: configurator-a-k
+          - shard: configurator-a-i
             project: tests/SharpMarker.Configurator.Tests
-            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
-          - shard: configurator-l-z
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I
+          - shard: configurator-j-p
             project: tests/SharpMarker.Configurator.Tests
-            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K|FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P
+          - shard: configurator-q-z
+            project: tests/SharpMarker.Configurator.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
           - shard: layout-1
             project: tests/SharpMarker.Configurator.Layout.Tests
             filter: FullyQualifiedName~SharpMarker.Configurator.Tests.LanguageLayoutTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsChineseLocaleTests|FullyQualifiedName~SharpMarker.Configurator.Tests.KeybindingsScreenshotTests
@@ -134,8 +137,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - leg: core
-            projects: tests/SharpMarker.Architecture.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Rendering.Tests
+          - leg: architecture
+            projects: tests/SharpMarker.Architecture.Tests
+          - leg: services
+            projects: tests/SharpMarker.Services.Tests
+          - leg: rendering
+            projects: tests/SharpMarker.Rendering.Tests
           - leg: suite
             projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Platform.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests tests/SharpMarker.Proofs.Tests
     steps:
@@ -229,12 +236,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - shard: app-a-k
+          - shard: app-a-d
             project: tests/SharpMarker.App.Tests
-            filter: FullyQualifiedName~SharpMarker.App.Tests.A|FullyQualifiedName~SharpMarker.App.Tests.B|FullyQualifiedName~SharpMarker.App.Tests.C|FullyQualifiedName~SharpMarker.App.Tests.D|FullyQualifiedName~SharpMarker.App.Tests.E|FullyQualifiedName~SharpMarker.App.Tests.F|FullyQualifiedName~SharpMarker.App.Tests.G|FullyQualifiedName~SharpMarker.App.Tests.H|FullyQualifiedName~SharpMarker.App.Tests.I|FullyQualifiedName~SharpMarker.App.Tests.J|FullyQualifiedName~SharpMarker.App.Tests.K
-          - shard: app-l-z
+            filter: FullyQualifiedName~SharpMarker.App.Tests.A|FullyQualifiedName~SharpMarker.App.Tests.B|FullyQualifiedName~SharpMarker.App.Tests.C|FullyQualifiedName~SharpMarker.App.Tests.D
+          - shard: app-e-z
             project: tests/SharpMarker.App.Tests
-            filter: FullyQualifiedName~SharpMarker.App.Tests.L|FullyQualifiedName~SharpMarker.App.Tests.M|FullyQualifiedName~SharpMarker.App.Tests.N|FullyQualifiedName~SharpMarker.App.Tests.O|FullyQualifiedName~SharpMarker.App.Tests.P|FullyQualifiedName~SharpMarker.App.Tests.Q|FullyQualifiedName~SharpMarker.App.Tests.R|FullyQualifiedName~SharpMarker.App.Tests.S|FullyQualifiedName~SharpMarker.App.Tests.T|FullyQualifiedName~SharpMarker.App.Tests.U|FullyQualifiedName~SharpMarker.App.Tests.V|FullyQualifiedName~SharpMarker.App.Tests.W|FullyQualifiedName~SharpMarker.App.Tests.X|FullyQualifiedName~SharpMarker.App.Tests.Y|FullyQualifiedName~SharpMarker.App.Tests.Z
+            filter: FullyQualifiedName~SharpMarker.App.Tests.E|FullyQualifiedName~SharpMarker.App.Tests.F|FullyQualifiedName~SharpMarker.App.Tests.G|FullyQualifiedName~SharpMarker.App.Tests.H|FullyQualifiedName~SharpMarker.App.Tests.I|FullyQualifiedName~SharpMarker.App.Tests.J|FullyQualifiedName~SharpMarker.App.Tests.K|FullyQualifiedName~SharpMarker.App.Tests.L|FullyQualifiedName~SharpMarker.App.Tests.M|FullyQualifiedName~SharpMarker.App.Tests.N|FullyQualifiedName~SharpMarker.App.Tests.O|FullyQualifiedName~SharpMarker.App.Tests.P|FullyQualifiedName~SharpMarker.App.Tests.Q|FullyQualifiedName~SharpMarker.App.Tests.R|FullyQualifiedName~SharpMarker.App.Tests.S|FullyQualifiedName~SharpMarker.App.Tests.T|FullyQualifiedName~SharpMarker.App.Tests.U|FullyQualifiedName~SharpMarker.App.Tests.V|FullyQualifiedName~SharpMarker.App.Tests.W|FullyQualifiedName~SharpMarker.App.Tests.X|FullyQualifiedName~SharpMarker.App.Tests.Y|FullyQualifiedName~SharpMarker.App.Tests.Z
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -337,7 +344,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/2', '2/2']
+        shard: ['1/3', '2/3', '3/3']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
