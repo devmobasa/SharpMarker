@@ -11,7 +11,6 @@ public sealed class ValidateWorkflowGuardsTests
     private static readonly HashSet<string> FullSolutionNuGetSavers = new( StringComparer.Ordinal )
     {
         "release-build",
-        "macos",
         "windows-lane"
     };
 

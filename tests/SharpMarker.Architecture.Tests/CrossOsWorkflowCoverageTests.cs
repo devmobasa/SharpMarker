@@ -368,7 +368,7 @@ public sealed class CrossOsWorkflowCoverageTests
 
         public const string MacJob = "macos";
 
-        public const int MaxMacOsLegs = 4;
+        public const int MaxMacOsLegs = 5;
 
         public const string ProjectsKey = "projects:";
 

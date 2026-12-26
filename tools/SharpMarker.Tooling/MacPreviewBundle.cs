@@ -37,12 +37,12 @@ public static partial class MacPreviewBundle
         var version = PackageIdentity.ReleaseVersionOf( root );
         Directory.CreateDirectory( output );
         var publish = Path.Combine( output, "publish" );
-        await Run( root, dotnet, "publish", project, "-c", "Release", "-m:1", "-r", "osx-arm64", "--self-contained", "true", "-o", publish,
+        await Run( root, dotnet, "publish", project, "-c", "Release", "-r", "osx-arm64", "--self-contained", "true", "-o", publish,
                 "-p:PublishSingleFile=true", "-p:DebugType=None", "-p:PublishAot=false" )
             .ConfigureAwait( false );
 
         var companionProject = Path.Combine( root, "src", ConfiguratorProfileNames.Executable, ConfiguratorProfileNames.Executable + ".csproj" );
-        await Run( root, dotnet, "publish", companionProject, "-c", "Release", "-m:1", "-r", "osx-arm64", "--self-contained", "true",
+        await Run( root, dotnet, "publish", companionProject, "-c", "Release", "-r", "osx-arm64", "--self-contained", "true",
                 "-o", Path.Combine( publish, ConfiguratorProfileNames.CompanionDirectory ),
                 "-p:PublishSingleFile=true", "-p:DebugType=None", "-p:PublishAot=false" )
             .ConfigureAwait( false );
