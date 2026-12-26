@@ -29,18 +29,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - name: Free runner disk space
-        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
-        run: |
-          df -h /
-          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
-          df -h /
+      - name: Runner disk space
+        run: df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Test prerequisites
         run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
       - name: Restore
@@ -112,29 +114,57 @@ jobs:
         id: dotnet
         with:
           global-json-file: Windows checkout/global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/inno-cache
+          key: windows-inno-6.7.3-9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732
+      - name: Restore and build test projects
+        id: build-tests
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore SharpMarker.slnx
+          $projects = @(
+            'tests/SharpMarker.Config.Tests',
+            'tests/SharpMarker.App.Windows.Tests',
+            'tests/SharpMarker.Desktop.Tests',
+            'tests/SharpMarker.Services.Tests',
+            'tests/SharpMarker.Configurator.Tests'
+          )
+          foreach ($project in $projects) {
+            dotnet build $project -c Release --no-restore
+          }
       - name: Windows profile and export storage
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Config.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/config'
+        run: dotnet test tests/SharpMarker.Config.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/config'
       - name: Windows proof tests
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.App.Windows.Tests -c Release --filter 'Category!=WindowsKnownFailure' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
+        run: dotnet test tests/SharpMarker.App.Windows.Tests -c Release --no-build --no-restore --filter 'Category!=WindowsKnownFailure' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
       - name: Profile reload, companion launch, legacy checkpoint import and vector export files
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~LegacyCheckpointImporterTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
+        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~LegacyCheckpointImporterTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
       - name: Session start, recovery codec, shutdown and held session report
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~RecoveryCodecTests|FullyQualifiedName~RecoveryShutdownTests|FullyQualifiedName~SessionPersistenceNoticeTests|FullyQualifiedName~SessionSaverRegressionTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
+        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~RecoveryCodecTests|FullyQualifiedName~RecoveryShutdownTests|FullyQualifiedName~SessionPersistenceNoticeTests|FullyQualifiedName~SessionSaverRegressionTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
       - name: Services run log
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests|FullyQualifiedName~ACompressedRecoveryCopyIsStillDiscoveredFromItsHeader' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
+        run: dotnet test tests/SharpMarker.Services.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsRunLogTests|FullyQualifiedName~ACompressedRecoveryCopyIsStillDiscoveredFromItsHeader' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
       - name: Configurator headless tests
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
+        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
       - name: Publish, seal, install and archive the Windows preview as a release does
         id: package
         # The release's Windows path without its signing secrets. The bundle is checked to be on a local NTFS drive: the runner's D:
@@ -174,9 +204,13 @@ jobs:
           }
           $innoUrl = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
           $innoSha256 = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
-          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $innoCacheDir = Join-Path $env:RUNNER_TEMP 'inno-cache'
+          New-Item -ItemType Directory -Force -Path $innoCacheDir | Out-Null
+          $innoExe = Join-Path $innoCacheDir 'innosetup-6.7.3.exe'
           $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
-          Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          if ( -not (Test-Path -LiteralPath $innoExe -PathType Leaf) ) {
+            Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          }
           $actualHash = (Get-FileHash -LiteralPath $innoExe -Algorithm SHA256).Hash.ToLowerInvariant()
           if ( $actualHash -ne $innoSha256 ) { throw "Inno Setup SHA-256 mismatch: expected $innoSha256, got $actualHash." }
           $innoInstall = Start-Process -FilePath $innoExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER `"/DIR=$innoDir`"" -Wait -PassThru
@@ -239,9 +273,8 @@ jobs:
         run: |
           $installed = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Validate Check'
           $innoRoot = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Inno Check'
-          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
           $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
-          Remove-Item -LiteralPath $installed, $innoRoot, $innoExe, $innoDir, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath $installed, $innoRoot, $innoDir, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
       - name: Keep the results and hang dumps of failed tests
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -260,6 +293,12 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Restore
         run: dotnet restore SharpMarker.slnx
       - name: Release build
@@ -338,6 +377,12 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: Windows checkout/global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Restore
         working-directory: Windows checkout
         run: dotnet restore SharpMarker.slnx
@@ -386,6 +431,12 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Proof prerequisites
         # Ubuntu lets no unprivileged program create a user namespace unless its AppArmor profile allows it; bubblewrap needs one.
         run: |
@@ -426,16 +477,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Free runner disk space
-        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
-        run: |
-          df -h /
-          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
-          df -h /
+      - name: Runner disk space
+        run: df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Native build prerequisites
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
       - name: Native AOT publish
