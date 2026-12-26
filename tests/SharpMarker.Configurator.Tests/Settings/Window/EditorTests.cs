@@ -37,7 +37,7 @@ public sealed class TestApplication( AvaloniaHeadlessPlatformOptions headless ) 
 
     public override void Initialize( )
     {
-        ChineseFontFixture.AssertCatalogueCoverage( );
+        ChineseFontFixture.AssertCatalogueCoverageOnce( );
         Styles.Add( new FluentTheme( ) );
         RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
     }

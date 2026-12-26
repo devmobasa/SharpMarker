@@ -3,6 +3,7 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

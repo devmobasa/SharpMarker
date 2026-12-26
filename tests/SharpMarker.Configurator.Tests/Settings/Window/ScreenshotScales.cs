@@ -37,7 +37,7 @@ internal static class ScreenshotScales
     /// Renders at each scale, checks both the frame and preview bitmap sizes, and checks that wrapped text fits.
     /// Saves each frame when <c>WAYSCRIBER_SCREENSHOT_OUTPUT</c> is set.
     /// </summary>
-    internal static async Task CaptureAll( Window window, string name, List<string>? exportNames = null )
+    internal static async Task CaptureAll( Window window, string name )
     {
         foreach ( var scale in For( name ) )
         {
@@ -55,14 +55,7 @@ internal static class ScreenshotScales
                     .OfType<TextBlock>( ),
                 text => IsClipped( text ) );
 
-            if ( exportNames is not null )
-            {
-                exportNames.Add( AboutScreenshotTests.FileName( name, scale ) );
-            }
-            else
-            {
-                AboutScreenshotTests.Save( frame, name, scale );
-            }
+            AboutScreenshotTests.Save( frame, name, scale );
         }
     }
 

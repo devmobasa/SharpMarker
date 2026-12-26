@@ -66,6 +66,8 @@ public static partial class CliOptions
 
     public const string Scale = "--scale";
 
+    public const string Shard = "--shard";
+
     public const string Shapes = "--shapes";
 
     public const string Version = "--version";

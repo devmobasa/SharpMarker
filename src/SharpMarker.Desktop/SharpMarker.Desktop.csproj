@@ -4,6 +4,7 @@
     <Version>$(SharpMarkerProductVersion)</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <ItemGroup>
     <!-- The shared preview: no platform's native code. The Mac app and the Windows app compose their own adapters. -->

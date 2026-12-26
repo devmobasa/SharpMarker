@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -14,6 +15,8 @@ public sealed partial class LanguageLayoutTests
     private const double NormalHeight = 872;
 
     private const double LayoutTolerance = 1;
+
+    private static readonly ConcurrentDictionary<string, byte> ExportedAuditImages = new( StringComparer.Ordinal );
 
     [AvaloniaTheory]
     [InlineData( false, false )]
@@ -109,15 +112,30 @@ public sealed partial class LanguageLayoutTests
         AssertSidebarCaptions( window );
         AssertFooterBounds( window );
         AssertChoiceCaptions( window );
+        var name = ExportName( section, pseudo, minimum );
+        foreach ( var scale in ScreenshotScales.For( name ) )
+        {
+            var fileName = AboutScreenshotTests.FileName( name, scale );
+            Assert.True( ExportedAuditImages.TryAdd( fileName, 0 ), "Duplicate audit export: " + fileName );
+        }
+
+        await ScreenshotScales.CaptureAll( window, name );
+    }
+
+    private static string ExportName( string section, bool? pseudo, bool minimum )
+    {
         var locale = pseudo switch
         {
             null => "-chinese",
             true => "-long",
             false => "-english"
         };
-        var name = "language-" + section + locale + (minimum ? "-minimum" : "-normal");
-        await ScreenshotScales.CaptureAll( window, name, _exportNames );
+        var size = minimum ? "-minimum" : "-normal";
+
+        return "language-" + section + locale + size;
     }
+
+    private static string ScrollSectionName( string section, int offset ) => section + "-scroll-" + offset;
 
     private async Task CapturePageScroll( EditorWindow window, string section, bool minimum )
     {
@@ -127,7 +145,7 @@ public sealed partial class LanguageLayoutTests
         for ( var offset = step; offset < maximum + step; offset += step )
         {
             page.Offset = new( 0, Math.Min( offset, maximum ) );
-            await Capture( window, section + "-scroll-" + ( int ) offset, null, minimum );
+            await Capture( window, ScrollSectionName( section, ( int ) offset ), null, minimum );
         }
     }
 

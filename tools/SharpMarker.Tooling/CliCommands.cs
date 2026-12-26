@@ -127,7 +127,7 @@ public static class CliCommands
         new( ToolCommand.Daemon, ToolOperation.Restart, ["--release-root PATH", "--launcher PATH"], [] ),
         new( ToolCommand.Daemon, ToolOperation.Stop, ["--release-root PATH", "--launcher PATH"], [] ),
         new( ToolCommand.Daemon, ToolOperation.InUse, ["--release-root PATH"], [] ),
-        new( ToolCommand.Validate, ToolOperation.Readability, [], ["--root PATH", "--dotnet PATH"] ),
+        new( ToolCommand.Validate, ToolOperation.Readability, [], ["--root PATH", "--dotnet PATH", "--shard INDEX/TOTAL"] ),
         new( ToolCommand.Validate, ToolOperation.Diagnostics, [], ["--root PATH", "--dotnet PATH", "--ordinary BINARY", "--diagnostics BINARY"] ),
         new( ToolCommand.Validate, ToolOperation.NativeCli, ["--binary PATH"], [] ),
         new( ToolCommand.Validate, ToolOperation.Phase5, Gate, ["--output JSON"] ),

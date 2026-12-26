@@ -9,6 +9,7 @@
     <!-- The pinned 12.2.0 bootstrap selects a managed clock through its resolver before native compositor construction. -->
     <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <ItemGroup>
     <!-- The Mac preview app: the shared preview composed with ScreenCaptureKit, Apple Vision, AppKit and Carbon adapters. -->

@@ -15,9 +15,13 @@ public static class ToolProcess
     /// so build servers stay warm across commands; a timed-out, cancelled or refused command is still killed with the session.
     /// Without it, the command gets a private session that is killed when it ends.
     /// </param>
+    /// <param name="killSharedOnFailure">
+    /// When <c>false</c> and <paramref name="shared"/> is set, a failing or timed-out command kills only its own process group and
+    /// leaves the wider shared-token sweep to the caller's outer cleanup, so concurrent sibling commands sharing that token are not killed early.
+    /// </param>
     public static async Task<CommandResult> Run( string executable, IEnumerable<string> arguments, string? directory = null,
         IReadOnlyDictionary<string, string>? environment = null, TimeSpan? timeout = null, CancellationToken cancellation = default,
-        int maxCharacters = 16 * 1024 * 1024, OwnedSessions? shared = null )
+        int maxCharacters = 16 * 1024 * 1024, OwnedSessions? shared = null, bool killSharedOnFailure = true )
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero( maxCharacters );
         using var root = new TemporaryDirectory( LocalNames.SmtoolCommand );
@@ -28,6 +32,7 @@ public static class ToolProcess
                            .ToString( ConfigTokens.GuidFormats.Compact ) );
 
         var completed = false;
+        var killAllOwned = shared is null || killSharedOnFailure;
         environment ??= Environment
             .GetEnvironmentVariables( )
             .Cast<DictionaryEntry>( )
@@ -61,7 +66,7 @@ public static class ToolProcess
             }
 
             await exited.ConfigureAwait( false );
-            await FinishDrain( output, error, drain, sessions, cancellation )
+            await FinishDrain( output, error, drain, sessions, child.Id, killAllOwned, cancellation )
                 .ConfigureAwait( false );
 
             completed = true;
@@ -76,13 +81,16 @@ public static class ToolProcess
         {
             if ( shared is null || !completed )
             {
-                if ( !child.HasExited )
+                if ( !child.HasExited || !killAllOwned )
                 {
                     // Stop the command before the wider sweep for detached helpers; both signals require the session's exact token.
                     sessions.KillOwnedGroup( child.Id );
                 }
 
-                sessions.Kill( );
+                if ( killAllOwned )
+                {
+                    sessions.Kill( );
+                }
             }
 
             drain.Cancel( );
@@ -128,7 +136,8 @@ public static class ToolProcess
         }
     }
 
-    private static async Task FinishDrain( Task output, Task error, CancellationTokenSource drain, OwnedSessions sessions, CancellationToken cancellation )
+    private static async Task FinishDrain( Task output, Task error, CancellationTokenSource drain, OwnedSessions sessions, int childGroup,
+        bool killAllOwned, CancellationToken cancellation )
     {
         try
         {
@@ -140,7 +149,15 @@ public static class ToolProcess
         catch ( TimeoutException )
         {
             // The command already exited cleanly. A pipe-holding descendant cannot turn it into a command timeout.
-            sessions.Kill( );
+            if ( killAllOwned )
+            {
+                sessions.Kill( );
+            }
+            else
+            {
+                sessions.KillOwnedGroup( childGroup );
+            }
+
             drain.Cancel( );
             await ObserveDrain( output, error )
                 .ConfigureAwait( false );

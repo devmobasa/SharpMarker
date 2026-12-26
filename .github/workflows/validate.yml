@@ -24,44 +24,292 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  release:
-    name: Release build, tests and formatting
+  release-build:
+    name: Release build
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
-      - name: Free runner disk space
-        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
-        run: |
-          df -h /
-          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
-          df -h /
+      - name: Runner disk space
+        run: df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
-      - name: Test prerequisites
-        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Ensure zstd
+        run: |
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
       - name: Restore
         run: dotnet restore SharpMarker.slnx
       - name: Release build
-        id: build
         run: dotnet build SharpMarker.slnx -c Release --no-restore -warnaserror
-      - name: Headless tests
-        # Every test project but App, side by side as dotnet test runs a solution.
+      - name: Pack build outputs
+        run: |
+          set -euo pipefail
+          find src tests tools vendor -mindepth 2 -maxdepth 2 -type d \( -name bin -o -name obj \) -print0 \
+            | LC_ALL=C sort -z \
+            | tar --null -T - -cf - \
+            | zstd -T0 -3 --long=27 -q -o "$RUNNER_TEMP/release-build.tar.zst"
+          ls -lh "$RUNNER_TEMP/release-build.tar.zst"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  configurator-tests:
+    name: Configurator tests (${{ matrix.shard }})
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: configurator-a-k
+            project: tests/SharpMarker.Configurator.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
+          - shard: configurator-l-z
+            project: tests/SharpMarker.Configurator.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+          - shard: layout-1
+            project: tests/SharpMarker.Configurator.Layout.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.LanguageLayoutTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsChineseLocaleTests|FullyQualifiedName~SharpMarker.Configurator.Tests.KeybindingsScreenshotTests
+          - shard: layout-2
+            project: tests/SharpMarker.Configurator.Layout.Tests
+            filter: FullyQualifiedName~SharpMarker.Configurator.Tests.FocusPassTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsScreenshotTests|FullyQualifiedName~SharpMarker.Configurator.Tests.SettingsPseudoLocaleTests|FullyQualifiedName~SharpMarker.Configurator.Tests.ColourCardScreenshotTests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap
+      - name: Run shard
+        env:
+          SHARD_PROJECT: ${{ matrix.project }}
+          SHARD_FILTER: ${{ matrix.filter }}
         run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
-          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&FullyQualifiedName!~SharpMarker.App.Tests'
+          dotnet test "$SHARD_PROJECT" -c Release --no-build --no-restore
+          --filter "(Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement)&($SHARD_FILTER)"
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+  headless-tests:
+    name: Headless tests (${{ matrix.leg }})
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: core
+            projects: tests/SharpMarker.Architecture.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Rendering.Tests
+          - leg: suite
+            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Platform.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Tooling.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests tests/SharpMarker.Proofs.Tests
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
+      - name: Run headless test projects
+        env:
+          LEG_PROJECTS: ${{ matrix.projects }}
+        run: |
+          set -euo pipefail
+          filter='Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
+          read -r -a projects <<< "$LEG_PROJECTS"
+          log_dir="$RUNNER_TEMP/headless-logs"
+          mkdir -p "$log_dir"
+
+          max_jobs=3
+          active=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            while [ "$active" -ge "$max_jobs" ]; do
+              wait -n || true
+              active=$((active - 1))
+            done
+            (
+              rc=0
+              dotnet test "$project" -c Release --no-build --no-restore \
+                --filter "$filter" -- RunConfiguration.TreatNoTestsAsError=true \
+                > "$log_dir/$name.log" 2>&1 || rc=$?
+              printf '%s\n' "$rc" > "$log_dir/$name.rc"
+              exit "$rc"
+            ) &
+            active=$((active + 1))
+          done
+
+          wait || true
+
+          status=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            rc=1
+            if [ -f "$log_dir/$name.rc" ]; then
+              rc=$(cat "$log_dir/$name.rc")
+            fi
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::$name (passed)"
+              cat "$log_dir/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::$name failed (exit $rc)"
+              if [ -f "$log_dir/$name.log" ]; then
+                cat "$log_dir/$name.log"
+              fi
+              status=1
+            fi
+          done
+
+          exit "$status"
+
+  app-tests:
+    name: App tests (${{ matrix.shard }})
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: app-a-k
+            project: tests/SharpMarker.App.Tests
+            filter: FullyQualifiedName~SharpMarker.App.Tests.A|FullyQualifiedName~SharpMarker.App.Tests.B|FullyQualifiedName~SharpMarker.App.Tests.C|FullyQualifiedName~SharpMarker.App.Tests.D|FullyQualifiedName~SharpMarker.App.Tests.E|FullyQualifiedName~SharpMarker.App.Tests.F|FullyQualifiedName~SharpMarker.App.Tests.G|FullyQualifiedName~SharpMarker.App.Tests.H|FullyQualifiedName~SharpMarker.App.Tests.I|FullyQualifiedName~SharpMarker.App.Tests.J|FullyQualifiedName~SharpMarker.App.Tests.K
+          - shard: app-l-z
+            project: tests/SharpMarker.App.Tests
+            filter: FullyQualifiedName~SharpMarker.App.Tests.L|FullyQualifiedName~SharpMarker.App.Tests.M|FullyQualifiedName~SharpMarker.App.Tests.N|FullyQualifiedName~SharpMarker.App.Tests.O|FullyQualifiedName~SharpMarker.App.Tests.P|FullyQualifiedName~SharpMarker.App.Tests.Q|FullyQualifiedName~SharpMarker.App.Tests.R|FullyQualifiedName~SharpMarker.App.Tests.S|FullyQualifiedName~SharpMarker.App.Tests.T|FullyQualifiedName~SharpMarker.App.Tests.U|FullyQualifiedName~SharpMarker.App.Tests.V|FullyQualifiedName~SharpMarker.App.Tests.W|FullyQualifiedName~SharpMarker.App.Tests.X|FullyQualifiedName~SharpMarker.App.Tests.Y|FullyQualifiedName~SharpMarker.App.Tests.Z
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
       - name: App tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # The App tests start real overlay and daemon processes and give each state a few seconds; beside every other test project on the
         # runner's four cores they missed those waits now and then, so they run on their own.
+        env:
+          SHARD_PROJECT: ${{ matrix.project }}
+          SHARD_FILTER: ${{ matrix.filter }}
         run: >-
-          dotnet test tests/SharpMarker.App.Tests -c Release --no-build --no-restore
-          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
+          dotnet test "$SHARD_PROJECT" -c Release --no-build --no-restore
+          --filter "(Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement)&($SHARD_FILTER)"
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+  performance-budgets:
+    name: Performance budgets
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core fonts-noto-core
       - name: Verify performance test discovery
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           for project in Config Interaction Rendering
           do
@@ -70,7 +318,6 @@ jobs:
             grep -Fq "    SharpMarker.$project.Tests." <<< "$tests" || { echo "No performance cases in $project"; exit 1; }
           done
       - name: Isolated performance budgets
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # Shared runners vary in speed. Enforce all budgets locally and report every project here.
         continue-on-error: true
         run: |
@@ -81,27 +328,99 @@ jobs:
               --filter 'Category=Performance' -- RunConfiguration.TreatNoTestsAsError=true || result=1
           done
           exit "$result"
+
+  gates-readability:
+    name: Readability, i18n and whitespace (${{ matrix.shard }})
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
       - name: Readability build negative controls
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability
+        env:
+          READABILITY_SHARD: ${{ matrix.shard }}
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability --shard "$READABILITY_SHARD"
       - name: Interface text inventory
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: strategy.job-index == 0
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll i18n inventory --root .
           --allow-list tools/SharpMarker.Tooling/I18n/non-ui.allowlist.tsv
           --baseline tools/SharpMarker.Tooling/I18n/inventory.baseline.tsv --check --output /dev/null
-      - name: Formatting
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        env:
-          Configuration: Release
-        run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes
       - name: Whitespace
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: strategy.job-index == 0
         # The whole tree: a merge commit shows only the files that differ from both parents.
         run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
 
+  gates-format:
+    name: Formatting
+    needs: release-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: nuget-cache
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore packages on cache miss
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        run: dotnet restore SharpMarker.slnx
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-build
+          path: ${{ runner.temp }}
+      - name: Unpack build outputs
+        run: |
+          set -euo pipefail
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y zstd
+          fi
+          zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
+          rm -f "$RUNNER_TEMP/release-build.tar.zst"
+      - name: Formatting
+        env:
+          Configuration: Release
+        run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes
+
   windows:
-    name: Windows preview and Configurator
+    name: Windows preview and Configurator tests
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
@@ -112,29 +431,84 @@ jobs:
         id: dotnet
         with:
           global-json-file: Windows checkout/global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore and build test projects
+        id: build-tests
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore SharpMarker.slnx
+          $projects = @(
+            'tests/SharpMarker.Config.Tests',
+            'tests/SharpMarker.App.Windows.Tests',
+            'tests/SharpMarker.Desktop.Tests',
+            'tests/SharpMarker.Services.Tests',
+            'tests/SharpMarker.Configurator.Tests'
+          )
+          foreach ($project in $projects) {
+            dotnet build $project -c Release --no-restore
+          }
       - name: Windows profile and export storage
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Config.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/config'
+        run: dotnet test tests/SharpMarker.Config.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/config'
       - name: Windows proof tests
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.App.Windows.Tests -c Release --filter 'Category!=WindowsKnownFailure' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
+        run: dotnet test tests/SharpMarker.App.Windows.Tests -c Release --no-build --no-restore --filter 'Category!=WindowsKnownFailure' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
       - name: Profile reload, companion launch, legacy checkpoint import and vector export files
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~LegacyCheckpointImporterTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
+        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~LegacyCheckpointImporterTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
       - name: Session start, recovery codec, shutdown and held session report
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~RecoveryCodecTests|FullyQualifiedName~RecoveryShutdownTests|FullyQualifiedName~SessionPersistenceNoticeTests|FullyQualifiedName~SessionSaverRegressionTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
+        run: dotnet test tests/SharpMarker.Desktop.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~RecoveryCodecTests|FullyQualifiedName~RecoveryShutdownTests|FullyQualifiedName~SessionPersistenceNoticeTests|FullyQualifiedName~SessionSaverRegressionTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
       - name: Services run log
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests|FullyQualifiedName~ACompressedRecoveryCopyIsStillDiscoveredFromItsHeader' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
+        run: dotnet test tests/SharpMarker.Services.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~WindowsRunLogTests|FullyQualifiedName~ACompressedRecoveryCopyIsStillDiscoveredFromItsHeader' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
       - name: Configurator headless tests
-        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build-tests.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
+        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --no-build --no-restore --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
+      - name: Keep the results and hang dumps of failed tests
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  windows-installer:
+    name: Windows preview bundle and installer
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: Windows checkout
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        id: dotnet
+        with:
+          global-json-file: Windows checkout/global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/inno-cache
+          key: windows-inno-6.7.3-9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732
       - name: Publish, seal, install and archive the Windows preview as a release does
         id: package
         # The release's Windows path without its signing secrets. The bundle is checked to be on a local NTFS drive: the runner's D:
@@ -174,9 +548,13 @@ jobs:
           }
           $innoUrl = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
           $innoSha256 = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
-          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $innoCacheDir = Join-Path $env:RUNNER_TEMP 'inno-cache'
+          New-Item -ItemType Directory -Force -Path $innoCacheDir | Out-Null
+          $innoExe = Join-Path $innoCacheDir 'innosetup-6.7.3.exe'
           $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
-          Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          if ( -not (Test-Path -LiteralPath $innoExe -PathType Leaf) ) {
+            Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          }
           $actualHash = (Get-FileHash -LiteralPath $innoExe -Algorithm SHA256).Hash.ToLowerInvariant()
           if ( $actualHash -ne $innoSha256 ) { throw "Inno Setup SHA-256 mismatch: expected $innoSha256, got $actualHash." }
           $innoInstall = Start-Process -FilePath $innoExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER `"/DIR=$innoDir`"" -Wait -PassThru
@@ -239,63 +617,176 @@ jobs:
         run: |
           $installed = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Validate Check'
           $innoRoot = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Inno Check'
-          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
           $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
-          Remove-Item -LiteralPath $installed, $innoRoot, $innoExe, $innoDir, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
-      - name: Keep the results and hang dumps of failed tests
-        if: ${{ failure() || cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: windows-test-results
-          path: ${{ runner.temp }}/test-results
-          if-no-files-found: ignore
-          retention-days: 7
+          Remove-Item -LiteralPath $installed, $innoRoot, $innoDir, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
 
   macos:
-    name: macOS build and tests
+    name: macOS build and tests (${{ matrix.shard }})
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: configurator-a-bundle
+            build_targets: tests/SharpMarker.Configurator.Tests tools/SharpMarker.Tool
+            projects: tests/SharpMarker.Configurator.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_bundle: true
+            run_known: false
+          - shard: configurator-b-rendering
+            build_targets: tests/SharpMarker.Configurator.Tests tests/SharpMarker.Rendering.Tests
+            projects: tests/SharpMarker.Configurator.Tests tests/SharpMarker.Rendering.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+            expected: SharpMarker.Configurator.Tests,SharpMarker.Rendering.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_bundle: false
+            run_known: false
+          - shard: layout-services-interaction-desktop
+            build_targets: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests
+            projects: tests/SharpMarker.Configurator.Layout.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Desktop.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.App.Windows.Tests tests/SharpMarker.Tooling.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Configurator.Layout.Tests,SharpMarker.Services.Tests,SharpMarker.Interaction.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.Hosting.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Tooling.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests
+            run_bundle: false
+            run_known: false
+          - shard: solution-fast-known
+            build_targets: SharpMarker.slnx
+            projects: tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_bundle: false
+            run_known: true
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Restore
         run: dotnet restore SharpMarker.slnx
       - name: Release build
         id: build
-        run: dotnet build SharpMarker.slnx -c Release --no-restore
+        env:
+          BUILD_TARGETS: ${{ matrix.build_targets }}
+        run: |
+          set -euo pipefail
+          read -r -a targets <<< "$BUILD_TARGETS"
+          for target in "${targets[@]}"; do
+            dotnet build "$target" -c Release --no-restore
+          done
       - name: Tests
-        run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
-          --filter 'Category!=Linux&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=MacKnownFailure'
-          --logger trx --results-directory '${{ runner.temp }}/test-results/macos'
-          --blame-hang-timeout 5m --blame-hang-dump-type none
+        env:
+          LEG_PROJECTS: ${{ matrix.projects }}
+          CONFIGURATOR_FILTER: ${{ matrix.configurator_filter }}
+        run: |
+          set -euo pipefail
+          base_filter='Category!=Linux&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=MacKnownFailure'
+          read -r -a projects <<< "$LEG_PROJECTS"
+          results_dir="$RUNNER_TEMP/test-results/macos"
+          log_dir="$RUNNER_TEMP/macos-test-logs"
+          mkdir -p "$results_dir" "$log_dir"
+
+          max_jobs=3
+          active=''
+          active_count=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            filter="$base_filter"
+            if [ "$project" = 'tests/SharpMarker.Configurator.Tests' ] && [ -n "${CONFIGURATOR_FILTER:-}" ]; then
+              filter="($base_filter)&($CONFIGURATOR_FILTER)"
+            fi
+            while [ "$active_count" -ge "$max_jobs" ]; do
+              sleep 1
+              read -r -a entries <<< "$active"
+              next_active=''
+              active_count=0
+              for entry in "${entries[@]}"; do
+                entry_pid="${entry%%:*}"
+                entry_name="${entry#*:}"
+                if [ -f "$log_dir/$entry_name.rc" ] || ! kill -0 "$entry_pid" 2>/dev/null; then
+                  wait "$entry_pid" || true
+                else
+                  next_active="$next_active $entry"
+                  active_count=$((active_count + 1))
+                fi
+              done
+              active="$next_active"
+            done
+            (
+              rc=0
+              dotnet test "$project" -c Release --no-build --no-restore \
+                --filter "$filter" \
+                --logger "trx;LogFileName=$name.trx" --results-directory "$results_dir/$name" \
+                --blame-hang-timeout 5m --blame-hang-dump-type none \
+                > "$log_dir/$name.log" 2>&1 || rc=$?
+              printf '%s\n' "$rc" > "$log_dir/$name.rc.tmp"
+              mv "$log_dir/$name.rc.tmp" "$log_dir/$name.rc"
+              exit "$rc"
+            ) &
+            active="$active $!:$name"
+            active_count=$((active_count + 1))
+          done
+
+          wait || true
+
+          status=0
+          for project in "${projects[@]}"; do
+            name=$(basename "$project")
+            rc=1
+            if [ -f "$log_dir/$name.rc" ]; then
+              rc=$(cat "$log_dir/$name.rc")
+            fi
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::$name (passed)"
+              cat "$log_dir/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::$name failed (exit $rc)"
+              if [ -f "$log_dir/$name.log" ]; then
+                cat "$log_dir/$name.log"
+              fi
+              status=1
+            fi
+          done
+
+          exit "$status"
       - name: Every expected test project ran
         if: always()
+        env:
+          EXPECTED_ASSEMBLIES: ${{ matrix.expected }}
+          EXCLUDED_ASSEMBLIES: ${{ matrix.excluded }}
         run: >-
-          dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/macos'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          dotnet run --file tools/CheckLaneResults.cs -- "${RUNNER_TEMP}/test-results/macos"
+          "$EXPECTED_ASSEMBLIES" "$EXCLUDED_ASSEMBLIES"
       - name: Build the Mac app bundle
         id: bundle
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.run_bundle == true }}
         run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll mac-preview build --root . --output "$RUNNER_TEMP/mac"
       - name: Start the extracted app and render a frame
         # A hosted display may not render, so the evidence is kept without deciding the job; the launch check runs either way.
-        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' && matrix.run_bundle == true }}
         continue-on-error: true
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll mac-preview startup
           --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-checks/startup" --runs 1
       - name: Start the extracted app as a person would and reach panel readiness
         # The app composes its real panel and adapters in an isolated home, renders the panel and quits. Evidence, as above.
-        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' && matrix.run_bundle == true }}
         continue-on-error: true
         run: >-
           dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll mac-preview launch
           --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-checks/launch"
       - name: Keep the Mac app checks
-        if: always()
+        if: ${{ always() && matrix.run_bundle == true }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos-app-checks
@@ -303,7 +794,7 @@ jobs:
           if-no-files-found: ignore
       - name: Known macOS failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
-        if: always()
+        if: ${{ always() && matrix.run_known == true }}
         continue-on-error: true
         run: >-
           dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=MacKnownFailure&Category!=Performance&Category!=Measurement'
@@ -313,14 +804,60 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: macos-test-results
+          name: macos-test-results-${{ matrix.shard }}
           path: ${{ runner.temp }}/test-results
 
   windows-lane:
-    name: Windows build and tests
+    name: Windows build and tests (${{ matrix.shard }})
     # The whole solution under the Windows trait filter, beside the name-filtered job that also publishes and installs the preview.
     runs-on: windows-2025
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: configurator-a
+            build_targets: tests/SharpMarker.Configurator.Tests
+            projects: tests/SharpMarker.Configurator.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.A|FullyQualifiedName~SharpMarker.Configurator.Tests.B|FullyQualifiedName~SharpMarker.Configurator.Tests.C|FullyQualifiedName~SharpMarker.Configurator.Tests.D|FullyQualifiedName~SharpMarker.Configurator.Tests.E|FullyQualifiedName~SharpMarker.Configurator.Tests.F|FullyQualifiedName~SharpMarker.Configurator.Tests.G|FullyQualifiedName~SharpMarker.Configurator.Tests.H|FullyQualifiedName~SharpMarker.Configurator.Tests.I|FullyQualifiedName~SharpMarker.Configurator.Tests.J|FullyQualifiedName~SharpMarker.Configurator.Tests.K
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: configurator-b
+            build_targets: tests/SharpMarker.Configurator.Tests
+            projects: tests/SharpMarker.Configurator.Tests
+            configurator_filter: FullyQualifiedName~SharpMarker.Configurator.Tests.L|FullyQualifiedName~SharpMarker.Configurator.Tests.M|FullyQualifiedName~SharpMarker.Configurator.Tests.N|FullyQualifiedName~SharpMarker.Configurator.Tests.O|FullyQualifiedName~SharpMarker.Configurator.Tests.P|FullyQualifiedName~SharpMarker.Configurator.Tests.Q|FullyQualifiedName~SharpMarker.Configurator.Tests.R|FullyQualifiedName~SharpMarker.Configurator.Tests.S|FullyQualifiedName~SharpMarker.Configurator.Tests.T|FullyQualifiedName~SharpMarker.Configurator.Tests.U|FullyQualifiedName~SharpMarker.Configurator.Tests.V|FullyQualifiedName~SharpMarker.Configurator.Tests.W|FullyQualifiedName~SharpMarker.Configurator.Tests.X|FullyQualifiedName~SharpMarker.Configurator.Tests.Y|FullyQualifiedName~SharpMarker.Configurator.Tests.Z
+            expected: SharpMarker.Configurator.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: layout
+            build_targets: tests/SharpMarker.Configurator.Layout.Tests
+            projects: tests/SharpMarker.Configurator.Layout.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Configurator.Layout.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: rendering-services
+            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
+            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Hosting.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: desktop-interaction
+            build_targets: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
+            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            run_known: false
+          - shard: solution-fast-known
+            build_targets: SharpMarker.slnx
+            projects: tests/SharpMarker.Domain.Tests tests/SharpMarker.Foundation.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
+            run_known: true
     env:
       # The runner's D: drive, which holds the checkout, is ReFS; profile storage admits only NTFS, so test files go to C:.
       TEMP: C:\wayscriber-test-temp
@@ -338,29 +875,78 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: Windows checkout/global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Restore
         working-directory: Windows checkout
-        run: dotnet restore SharpMarker.slnx
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore SharpMarker.slnx
       - name: Release build
         working-directory: Windows checkout
-        run: dotnet build SharpMarker.slnx -c Release --no-restore
+        env:
+          BUILD_TARGETS: ${{ matrix.build_targets }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $targets = $env:BUILD_TARGETS -split '\s+' | Where-Object { $_ }
+          foreach ($target in $targets) {
+            dotnet build $target -c Release --no-restore
+          }
       - name: Tests
         # Run one test project at a time so headless dispatcher and I/O tests can meet their deadlines.
         working-directory: Windows checkout
-        run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore -m:1
-          --filter 'Category!=Linux&Category!=Unix&Category!=Mac&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=WindowsKnownFailure'
-          --logger trx --results-directory '${{ runner.temp }}/test-results/windows-lane'
-          --blame-hang-timeout 5m --blame-hang-dump-type none
+        env:
+          LEG_PROJECTS: ${{ matrix.projects }}
+          CONFIGURATOR_FILTER: ${{ matrix.configurator_filter }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $baseFilter = 'Category!=Linux&Category!=Unix&Category!=Mac&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=WindowsKnownFailure'
+          $projects = $env:LEG_PROJECTS -split '\s+' | Where-Object { $_ }
+          $resultsDir = Join-Path $env:RUNNER_TEMP 'test-results\windows-lane'
+          New-Item -ItemType Directory -Force -Path $resultsDir | Out-Null
+
+          $failed = $false
+          foreach ($project in $projects) {
+            $name = Split-Path -Leaf $project
+            $filter = $baseFilter
+            if ($project -eq 'tests/SharpMarker.Configurator.Tests' -and -not [string]::IsNullOrWhiteSpace($env:CONFIGURATOR_FILTER)) {
+              $filter = "($baseFilter)&($($env:CONFIGURATOR_FILTER))"
+            }
+
+            $projectResultsDir = Join-Path $resultsDir $name
+            $testArgs = @(
+              'test', $project, '-c', 'Release', '--no-build', '--no-restore', '-m:1',
+              '--filter', $filter,
+              '--logger', "trx;LogFileName=$name.trx",
+              '--results-directory', $projectResultsDir,
+              '--blame-hang-timeout', '5m',
+              '--blame-hang-dump-type', 'none'
+            )
+            & dotnet @testArgs
+            if ($LASTEXITCODE -ne 0) {
+              $failed = $true
+            }
+          }
+
+          if ($failed) {
+            exit 1
+          }
       - name: Every expected test project ran
         if: always()
         working-directory: Windows checkout
+        env:
+          EXPECTED_ASSEMBLIES: ${{ matrix.expected }}
+          EXCLUDED_ASSEMBLIES: ${{ matrix.excluded }}
         run: >-
           dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/windows-lane'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          "$env:EXPECTED_ASSEMBLIES" "$env:EXCLUDED_ASSEMBLIES"
       - name: Known Windows failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
-        if: always()
+        if: ${{ always() && matrix.run_known == true }}
         continue-on-error: true
         working-directory: Windows checkout
         run: >-
@@ -371,7 +957,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-lane-test-results
+          name: windows-lane-test-results-${{ matrix.shard }}
           path: ${{ runner.temp }}/test-results
 
   compositor-proofs:
@@ -386,6 +972,12 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Proof prerequisites
         # Ubuntu lets no unprivileged program create a user namespace unless its AppArmor profile allows it; bubblewrap needs one.
         run: |
@@ -421,31 +1013,68 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  native:
-    name: Native AOT publish and CLI
+  native-app:
+    name: Native AOT app and CLI
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Free runner disk space
-        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
-        run: |
-          df -h /
-          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
-          df -h /
+      - name: Runner disk space
+        run: df -h /
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
       - name: Native build prerequisites
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
       - name: Native AOT publish
         env:
           SharpMarkerDiagnostics: true # Environment must not enable stdin, cadence or seed diagnostics.
-        # Both publishes pass what install-local.sh and NativePublish pass, so the native compiler sees the release inputs.
+        # Pass what install-local.sh and NativePublish pass, so the native compiler sees the release inputs.
         run: >-
           dotnet publish src/SharpMarker.App/SharpMarker.App.csproj
           -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror
           -o "${{ runner.temp }}/sharp-marker-native"
+      - name: Release instruction set
+        # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
+        run: |
+          rsp=src/SharpMarker.App/obj/Release/net11.0/linux-x64/native/SharpMarker.App.ilc.rsp
+          if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
+            echo "$rsp is missing or raises the release instruction set" >&2
+            exit 1
+          fi
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Ordinary diagnostics channel exclusion
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
+      - name: CLI smoke tests
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
+      # Real installer transactions run only in temporary prefixes in the headless test lane.
+
+  native-configurator:
+    name: Native AOT configurator and contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Runner disk space
+        run: df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Native build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
       - name: Configurator Native AOT publish
         run: |
           dotnet publish src/SharpMarker.Configurator/SharpMarker.Configurator.csproj -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror -o "${{ runner.temp }}/sharp-marker-configurator"
@@ -453,23 +1082,11 @@ jobs:
       - name: Release instruction set
         # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
         run: |
-          for rsp in src/SharpMarker.App/obj/Release/net11.0/linux-x64/native/SharpMarker.App.ilc.rsp src/SharpMarker.Configurator/obj/Release/net11.0/linux-x64/native/SharpMarker.Configurator.ilc.rsp; do
-            if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
-              echo "$rsp is missing or raises the release instruction set" >&2
-              exit 1
-            fi
-          done
-      - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
-      - name: Ordinary diagnostics channel exclusion
-        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
-      - name: Diagnostics binary positive control
-        run: |
-          dotnet publish src/SharpMarker.App/SharpMarker.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:SharpMarkerDiagnostics=true -warnaserror -o "${{ runner.temp }}/sharp-marker-diagnostics"
-          dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App" --diagnostics "${{ runner.temp }}/sharp-marker-diagnostics/SharpMarker.App"
-      - name: CLI smoke tests
-        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
-      # Real installer transactions run only in temporary prefixes in the headless test lane.
+          rsp=src/SharpMarker.Configurator/obj/Release/net11.0/linux-x64/native/SharpMarker.Configurator.ilc.rsp
+          if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
+            echo "$rsp is missing or raises the release instruction set" >&2
+            exit 1
+          fi
       - name: Native AOT contracts and frame budgets build
         run: >-
           dotnet publish tools/SharpMarker.AotChecks/SharpMarker.AotChecks.csproj -c Release -r linux-x64
@@ -484,3 +1101,29 @@ jobs:
         run: >-
           "${{ runner.temp }}/sharp-marker-aot-checks/SharpMarker.AotChecks" --frame-budgets
           tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
+
+  native-diagnostics:
+    name: Native AOT diagnostics positive control
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Runner disk space
+        run: df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Native build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Diagnostics binary positive control
+        run: |
+          dotnet publish src/SharpMarker.App/SharpMarker.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:SharpMarkerDiagnostics=true -warnaserror -o "${{ runner.temp }}/sharp-marker-diagnostics"
+          dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --diagnostics "${{ runner.temp }}/sharp-marker-diagnostics/SharpMarker.App"

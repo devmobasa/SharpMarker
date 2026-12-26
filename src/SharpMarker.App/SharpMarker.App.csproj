@@ -6,6 +6,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Project defaults override environment properties; an explicit global -p switch still wins. -->
     <SharpMarkerDiagnostics>false</SharpMarkerDiagnostics>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <PropertyGroup Condition="'$(SharpMarkerDiagnostics)' == 'true'">
     <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>

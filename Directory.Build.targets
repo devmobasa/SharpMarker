@@ -20,6 +20,7 @@
     <SharpMarkerIntermediateDirectory>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))</SharpMarkerIntermediateDirectory>
     <SharpMarkerGeneratedDirectory>$(SharpMarkerIntermediateDirectory)/readable-generated</SharpMarkerGeneratedDirectory>
     <SharpMarkerGeneratedSourcesStamp>$(SharpMarkerGeneratedDirectory)/sources.stamp</SharpMarkerGeneratedSourcesStamp>
+    <SharpMarkerSdkSourcesStamp>$(SharpMarkerIntermediateDirectory)/sdk-sources.stamp</SharpMarkerSdkSourcesStamp>
     <SharpMarkerGenerationInputsCache>$(SharpMarkerIntermediateDirectory)/readable-generated.inputs</SharpMarkerGenerationInputsCache>
     <SharpMarkerGenerationIntermediatePath>$(SharpMarkerIntermediateDirectory)/generator-pass/</SharpMarkerGenerationIntermediatePath>
     <!-- The analyzer reads the same assembly names from the compiler's generated editorconfig. -->
@@ -135,7 +136,7 @@
   </Target>
   <!-- Attach cached sources on every build. File-based virtual projects still analyze their authored code directly. -->
   <Target Name="UseFormattedCompilerGeneratedSources" BeforeTargets="CoreCompile" DependsOnTargets="FormatCompilerGeneratedSources"
-          Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')">
+          Condition="'$(SharpMarkerGeneratesFormattedSources)' == 'true' And '$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')">
     <ItemGroup>
       <SharpMarkerFormattedSources Include="$(SharpMarkerGeneratedDirectory)/**/*.cs" />
       <Compile Include="@(SharpMarkerFormattedSources)" />
@@ -146,7 +147,26 @@
       <FileWrites Include="$(SharpMarkerGeneratedSourcesStamp);@(SharpMarkerFormattedSources)" />
     </ItemGroup>
   </Target>
-  <Target Name="RegisterReadabilitySourceInputs" BeforeTargets="CoreCompile" AfterTargets="UseFormattedCompilerGeneratedSources">
+  <!-- Single-pass projects emit no source-generator files; keep generators active so any new emission is analyzed directly,
+       and still format SDK-generated files incrementally before CoreCompile. -->
+  <Target Name="FormatSdkGeneratedSources" DependsOnTargets="CollectSdkGeneratedSources"
+          Condition="'$(SharpMarkerGeneratesFormattedSources)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')"
+          Inputs="@(SharpMarkerSdkGeneratedSources);$(SharpMarkerLayoutDll)"
+          Outputs="$(SharpMarkerSdkSourcesStamp)">
+    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; @(SharpMarkerSdkGeneratedSources->'&quot;%(Identity)&quot;', ' ')"
+          Condition="'@(SharpMarkerSdkGeneratedSources)' != '' And Exists('$(SharpMarkerLayoutDll)')" />
+    <WriteLinesToFile File="$(SharpMarkerSdkSourcesStamp)" Lines="@(SharpMarkerSdkGeneratedSources)" Overwrite="true"
+                      Condition="Exists('$(SharpMarkerLayoutDll)')" />
+  </Target>
+  <Target Name="UseFormattedSdkGeneratedSources" BeforeTargets="CoreCompile" DependsOnTargets="FormatSdkGeneratedSources"
+          Condition="'$(SharpMarkerGeneratesFormattedSources)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')">
+    <ItemGroup>
+      <CustomAdditionalCompileInputs Include="$(SharpMarkerSdkSourcesStamp)" />
+      <FileWrites Include="$(SharpMarkerSdkSourcesStamp)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RegisterReadabilitySourceInputs" BeforeTargets="CoreCompile" AfterTargets="UseFormattedCompilerGeneratedSources"
+          Condition="'$(SharpMarkerGenerationPass)' == 'true'">
     <ItemGroup><AdditionalFiles Include="@(Compile)" /></ItemGroup>
   </Target>
   <!-- Architecture tests rebuild each semantic model from the exact compiler arguments of the project's last real compilation. -->

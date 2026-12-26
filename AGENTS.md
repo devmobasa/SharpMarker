@@ -77,7 +77,7 @@ The build enforces braces (IDE0011/SMSTYLE001), blank lines between members (SMS
 - In tests, arrange, act and assert are separate steps.
 - On the render and input paths that the frame-time and allocation budgets cover, an extracted helper must not allocate: no new closures, iterators or LINQ per frame.
 
-Apply these rules to handwritten production code, tests and tooling. The only vendor exclusions are the exact repository paths `vendor/Avalonia.Unicode/` and `tools/Wayland.SourceGenerator/`. Keep vendored sources unchanged. The build formats emitted compiler sources in obj before the final analyzed compilation; never edit those outputs manually. Handwritten files must not claim generated status via markers, attributes or generated filenames, or suppress SMSTYLE/IDE0011 through pragmas, attributes, NoWarn or editor settings. Architecture tests enforce those guards.
+Apply these rules to handwritten production code, tests and tooling. The only vendor exclusions are the exact repository paths `vendor/Avalonia.Unicode/` and `tools/Wayland.SourceGenerator/`. Keep vendored sources unchanged. The build formats emitted compiler sources in obj before the final analyzed compilation; never edit those outputs manually. Projects that run source generators opt into two-pass formatting via `<SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>`, while zero-generator projects compile in a single pass and fail on unformatted emissions. Handwritten files must not claim generated status via markers, attributes or generated filenames, or suppress SMSTYLE/IDE0011 through pragmas, attributes, NoWarn or editor settings. Architecture tests enforce those guards.
 
 ### Refactoring
 

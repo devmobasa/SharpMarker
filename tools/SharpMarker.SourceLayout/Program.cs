@@ -3,166 +3,256 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
-foreach ( var file in args.SelectMany( EnumerateSourceFiles ) )
+SourceLayoutFormatter.FormatAll( args );
+
+file static class SourceLayoutFormatter
 {
-    var original = File.ReadAllText( file );
-
-    var root = CSharpSyntaxTree
-        .ParseText( original )
-        .GetRoot( );
-
-    root = new Braces( ).Visit( new StringChunks( ).Visit( root )! )!.NormalizeWhitespace( );
-    var source = root.ToFullString( );
-    for ( var pass = 0; pass < 100; pass++ )
+    internal static void FormatAll( string[] paths )
     {
-        var tree = CSharpSyntaxTree.ParseText( source );
-        var syntax = tree.GetRoot( );
-        var text = tree.GetText( );
-        var changes = new List<TextChange>( );
-        foreach ( var line in text.Lines.Where( line => line.Span.Length > 160 ) )
+        var files = paths
+            .SelectMany( EnumerateSourceFiles )
+            .Select( Path.GetFullPath )
+            .Distinct( StringComparer.Ordinal )
+            .ToArray( );
+
+        if ( files.Length <= 1 )
         {
-            var indentation = line.ToString( )
-                                  .Length -
-                              line
-                                  .ToString( )
-                                  .TrimStart( ).Length;
-
-            if ( line
-                .ToString( )
-                .TrimStart( )
-                .StartsWith( "//", StringComparison.Ordinal ) )
+            foreach ( var file in files )
             {
-                var cut = line
-                    .ToString( )
-                    .LastIndexOf( ' ', 140 );
+                FormatFile( file );
+            }
+        }
+        else
+        {
+            Parallel.ForEach( files, FormatFile );
+        }
+    }
 
-                if ( cut > indentation + 5 )
-                {
-                    var prefix = line
-                        .ToString( )
-                        .TrimStart( )
-                        .StartsWith( "///", StringComparison.Ordinal )
-                        ? "/// "
-                        : "// ";
+    private static void FormatFile( string file )
+    {
+        var original = File.ReadAllText( file );
 
-                    changes.Add( new( new TextSpan( line.Start + cut, 1 ), "\n" + new string( ' ', indentation ) + prefix ) );
-                }
+        var root = CSharpSyntaxTree
+            .ParseText( original )
+            .GetRoot( );
+
+        root = new Braces( ).Visit( new StringChunks( ).Visit( root )! )!.NormalizeWhitespace( );
+        var source = root.ToFullString( );
+        var tree = CSharpSyntaxTree.ParseText( source );
+        var text = tree.GetText( );
+        for ( var pass = 0; pass < LayoutLimits.MaxWrapPasses; pass++ )
+        {
+            if ( !HasLongLine( text ) )
+            {
+                break;
+            }
+
+            var changes = CollectLineWrapChanges( tree.GetRoot( ), text );
+            if ( changes.Count == 0 )
+            {
+                break;
+            }
+
+            source = text
+                .WithChanges( changes )
+                .ToString( );
+
+            tree = CSharpSyntaxTree.ParseText( source );
+            text = tree.GetText( );
+        }
+
+        var spacing = CollectSpacingPositions( tree.GetRoot( ), text );
+
+        var output = text
+            .WithChanges( spacing.Select( position => new TextChange( new TextSpan( position, 0 ), "\n" ) ) )
+            .ToString( );
+
+        // Preserve conforming SDK files that the SDK would otherwise rewrite on the next build.
+        if ( NormalizeLineEndingsAndTrailingWhitespace( original ) != NormalizeLineEndingsAndTrailingWhitespace( output ) )
+        {
+            File.WriteAllText( file, output );
+        }
+    }
+
+    private static bool HasLongLine( SourceText text )
+    {
+        foreach ( var line in text.Lines )
+        {
+            if ( line.Span.Length > LayoutLimits.MaxLineLength )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static List<TextChange> CollectLineWrapChanges( SyntaxNode syntax, SourceText text )
+    {
+        var changes = new List<TextChange>( );
+        foreach ( var line in text.Lines )
+        {
+            if ( line.Span.Length <= LayoutLimits.MaxLineLength )
+            {
+                continue;
+            }
+
+            var content = line.ToString( );
+            var trimmed = content.TrimStart( );
+            var indentation = content.Length - trimmed.Length;
+            if ( trimmed.StartsWith( "//", StringComparison.Ordinal ) )
+            {
+                AddCommentWrapChange( changes, line.Start, content, trimmed, indentation );
 
                 continue;
             }
 
-            var token = syntax
-                .DescendantTokens( )
-                .LastOrDefault( token => token.SpanStart >= line.Start &&
-                                         token.Span.End < line.Start + 145 &&
-                                         token.Span.End > line.Start + indentation + 8 &&
-                                         token.Kind( ) is SyntaxKind.CommaToken
-                                             or SyntaxKind.EqualsGreaterThanToken
-                                             or SyntaxKind.PlusToken
-                                             or SyntaxKind.CloseParenToken
-                                             or SyntaxKind.EqualsToken
-                                             or SyntaxKind.DotToken
-                                             or SyntaxKind.OpenParenToken );
-
+            var token = FindWrapToken( syntax, line.Start, indentation );
             if ( token.RawKind != 0 )
             {
-                changes.Add( new( new TextSpan( token.Span.End, 0 ), "\n" + new string( ' ', Math.Min( 32, indentation + 4 ) ) ) );
+                var nextIndent = Math.Min( LayoutLimits.MaxWrapIndent, indentation + LayoutLimits.WrapIndentStep );
+                changes.Add( new( new TextSpan( token.Span.End, 0 ), "\n" + new string( ' ', nextIndent ) ) );
             }
         }
 
-        if ( changes.Count == 0 )
-        {
-            break;
-        }
-
-        source = text
-            .WithChanges( changes )
-            .ToString( );
+        return changes;
     }
 
-    var layout = CSharpSyntaxTree.ParseText( source );
-    var lines = layout.GetText( );
-    var spacing = new HashSet<int>( );
-    foreach ( var node in layout
-                 .GetRoot( )
-                 .DescendantNodesAndSelf( ) )
+    private static void AddCommentWrapChange( List<TextChange> changes, int lineStart, string content, string trimmed, int indentation )
     {
-        if ( node is not EnumDeclarationSyntax )
-        {
-            var members = node
-                .ChildNodes( )
-                .OfType<MemberDeclarationSyntax>( )
-                .ToArray( );
-
-            for ( var i = 1; i < members.Length; i++ )
-            {
-                SpaceAfter( members[i - 1], members[i] );
-            }
-        }
-
-        var statements = node
-            .ChildNodes( )
-            .OfType<StatementSyntax>( )
-            .ToArray( );
-
-        for ( var i = 1; i < statements.Length; i++ )
-        {
-            if ( statements[i - 1] is IfStatementSyntax )
-            {
-                SpaceAfter( statements[i - 1], statements[i] );
-            }
-        }
-    }
-
-    var output = lines
-        .WithChanges( spacing.Select( position => new TextChange( new TextSpan( position, 0 ), "\n" ) ) )
-        .ToString( );
-
-    // Preserve conforming SDK files that the SDK would otherwise rewrite on the next build.
-    if ( NormalizeLineEndingsAndTrailingWhitespace( original ) != NormalizeLineEndingsAndTrailingWhitespace( output ) )
-    {
-        File.WriteAllText( file, output );
-    }
-
-    void SpaceAfter( SyntaxNode before, SyntaxNode after )
-    {
-        var end = lines.Lines.GetLineFromPosition( before.Span.End ).LineNumber;
-
-        var next = lines.Lines.GetLineFromPosition( after.SpanStart ).LineNumber;
-
-        if ( Enumerable
-            .Range( end + 1, Math.Max( 0, next - end - 1 ) )
-            .Any( line => string.IsNullOrWhiteSpace( lines
-                .Lines[line]
-                .ToString( ) ) ) )
+        var cut = content.LastIndexOf( ' ', LayoutLimits.CommentWrapColumn );
+        if ( cut <= indentation + LayoutLimits.CommentMinCutOffset )
         {
             return;
+        }
+
+        var prefix = trimmed.StartsWith( "///", StringComparison.Ordinal ) ? "/// " : "// ";
+
+        changes.Add( new( new TextSpan( lineStart + cut, 1 ), "\n" + new string( ' ', indentation ) + prefix ) );
+    }
+
+    private static SyntaxToken FindWrapToken( SyntaxNode syntax, int lineStart, int indentation )
+    {
+        var searchSpan = new TextSpan( lineStart, LayoutLimits.TokenWrapEndOffset );
+        var minEnd = lineStart + indentation + LayoutLimits.TokenWrapMinOffset;
+        var maxEnd = lineStart + LayoutLimits.TokenWrapEndOffset;
+        SyntaxToken match = default;
+        foreach ( var token in syntax.DescendantTokens( searchSpan ) )
+        {
+            if ( token.SpanStart >= lineStart &&
+                 token.Span.End < maxEnd &&
+                 token.Span.End > minEnd &&
+                 IsWrapTokenKind( token.Kind( ) ) )
+            {
+                match = token;
+            }
+        }
+
+        return match;
+    }
+
+    private static bool IsWrapTokenKind( SyntaxKind kind ) => kind is SyntaxKind.CommaToken
+        or SyntaxKind.EqualsGreaterThanToken
+        or SyntaxKind.PlusToken
+        or SyntaxKind.CloseParenToken
+        or SyntaxKind.EqualsToken
+        or SyntaxKind.DotToken
+        or SyntaxKind.OpenParenToken;
+
+    private static HashSet<int> CollectSpacingPositions( SyntaxNode root, SourceText lines )
+    {
+        var spacing = new HashSet<int>( );
+        foreach ( var node in root.DescendantNodesAndSelf( ) )
+        {
+            var checkMembers = node is not EnumDeclarationSyntax;
+            MemberDeclarationSyntax? previousMember = null;
+            StatementSyntax? previousStatement = null;
+            foreach ( var child in node.ChildNodes( ) )
+            {
+                if ( checkMembers && child is MemberDeclarationSyntax member )
+                {
+                    if ( previousMember is not null )
+                    {
+                        AddSpacingAfter( lines, spacing, previousMember, member );
+                    }
+
+                    previousMember = member;
+                }
+
+                if ( child is StatementSyntax statement )
+                {
+                    if ( previousStatement is IfStatementSyntax )
+                    {
+                        AddSpacingAfter( lines, spacing, previousStatement, statement );
+                    }
+
+                    previousStatement = statement;
+                }
+            }
+        }
+
+        return spacing;
+    }
+
+    private static void AddSpacingAfter( SourceText lines, HashSet<int> spacing, SyntaxNode before, SyntaxNode after )
+    {
+        var end = lines.Lines.GetLineFromPosition( before.Span.End ).LineNumber;
+        var next = lines.Lines.GetLineFromPosition( after.SpanStart ).LineNumber;
+        for ( var line = end + 1; line < next; line++ )
+        {
+            if ( string.IsNullOrWhiteSpace( lines.Lines[line].ToString( ) ) )
+            {
+                return;
+            }
         }
 
         var first = after
             .GetLeadingTrivia( )
             .FirstOrDefault( trivia => !string.IsNullOrWhiteSpace( trivia.ToString( ) ) );
 
-        spacing.Add( lines.Lines.GetLineFromPosition( first.RawKind == 0 ? after.SpanStart : first.SpanStart )
-            .Start );
+        var anchor = first.RawKind == 0 ? after.SpanStart : first.SpanStart;
+        spacing.Add( lines.Lines.GetLineFromPosition( anchor ).Start );
     }
-}
 
-static IEnumerable<string> EnumerateSourceFiles( string path )
-{
-    if ( Directory.Exists( path ) )
+    private static IEnumerable<string> EnumerateSourceFiles( string path )
     {
-        return Directory.EnumerateFiles( path, "*.cs", SearchOption.AllDirectories );
+        if ( Directory.Exists( path ) )
+        {
+            return Directory.EnumerateFiles( path, "*.cs", SearchOption.AllDirectories );
+        }
+
+        return [path];
     }
 
-    return [path];
+    private static string NormalizeLineEndingsAndTrailingWhitespace( string source )
+    {
+        return source
+            .ReplaceLineEndings( )
+            .TrimEnd( );
+    }
 }
 
-static string NormalizeLineEndingsAndTrailingWhitespace( string source )
+file static class LayoutLimits
 {
-    return source
-        .ReplaceLineEndings( )
-        .TrimEnd( );
+    internal const int CommentMinCutOffset = 5;
+
+    internal const int CommentWrapColumn = 140;
+
+    internal const int MaxLineLength = 160;
+
+    internal const int MaxWrapIndent = 32;
+
+    internal const int MaxWrapPasses = 100;
+
+    internal const int MinStringLiteralLength = 100;
+
+    internal const int StringChunkLength = 40;
+
+    internal const int TokenWrapEndOffset = 145;
+
+    internal const int TokenWrapMinOffset = 8;
+
+    internal const int WrapIndentStep = 4;
 }
 
 internal sealed class Braces : CSharpSyntaxRewriter
@@ -199,17 +289,18 @@ internal sealed class StringChunks : CSharpSyntaxRewriter
 {
     public override SyntaxNode? VisitLiteralExpression( LiteralExpressionSyntax node )
     {
-        if ( !node.IsKind( SyntaxKind.StringLiteralExpression ) || node.Token.Text.Length < 100 )
+        if ( !node.IsKind( SyntaxKind.StringLiteralExpression ) || node.Token.Text.Length < LayoutLimits.MinStringLiteralLength )
         {
             return base.VisitLiteralExpression( node );
         }
 
         var value = node.Token.ValueText;
         ExpressionSyntax? expression = null;
-        for ( var start = 0; start < value.Length; start += 40 )
+        for ( var start = 0; start < value.Length; start += LayoutLimits.StringChunkLength )
         {
+            var chunkLength = Math.Min( LayoutLimits.StringChunkLength, value.Length - start );
             var part = SyntaxFactory.LiteralExpression( SyntaxKind.StringLiteralExpression,
-                SyntaxFactory.Literal( value.Substring( start, Math.Min( 40, value.Length - start ) ) ) );
+                SyntaxFactory.Literal( value.Substring( start, chunkLength ) ) );
 
             expression = expression is null ? part : SyntaxFactory.BinaryExpression( SyntaxKind.AddExpression, expression, part );
         }

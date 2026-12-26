@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
     <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
