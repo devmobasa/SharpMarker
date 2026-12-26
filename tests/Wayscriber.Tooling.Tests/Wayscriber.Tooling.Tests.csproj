@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../tools/Wayscriber.Tooling/Wayscriber.Tooling.csproj" />
+    <ProjectReference Include="../Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
+    <ProjectReference Include="../../tools/Wayscriber.Tool/Wayscriber.Tool.csproj" ReferenceOutputAssembly="false" />
+    <Content Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

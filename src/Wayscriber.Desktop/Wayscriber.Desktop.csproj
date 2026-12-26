@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Wayscriber.Desktop</AssemblyName>
+    <Version>$(WayscriberProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The shared preview: no platform's native code. The Mac app and the Windows app compose their own adapters. -->
+    <InternalsVisibleTo Include="Wayscriber.App.Mac" />
+    <InternalsVisibleTo Include="Wayscriber.Desktop.Tests" />
+    <InternalsVisibleTo Include="Wayscriber.App.Mac.Tests" />
+    <!-- The Windows app hosts the real panel and canvas. -->
+    <InternalsVisibleTo Include="Wayscriber.App.Windows" />
+    <InternalsVisibleTo Include="Wayscriber.App.Windows.Tests" />
+    <ProjectReference Include="../Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../Wayscriber.Config/Wayscriber.Config.csproj" />
+    <ProjectReference Include="../Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <ProjectReference Include="../Wayscriber.Services/Wayscriber.Services.csproj" />
+    <ProjectReference Include="../Wayscriber.Hosting/Wayscriber.Hosting.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+</Project>

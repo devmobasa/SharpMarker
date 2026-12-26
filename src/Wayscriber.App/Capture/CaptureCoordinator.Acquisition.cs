@@ -1,0 +1,282 @@
+using Microsoft.Extensions.Logging;
+using Wayscriber.Domain;
+using Wayscriber.Interaction.Input;
+using Wayscriber.Interaction.Operations;
+using Wayscriber.Interaction.Runtime.Core;
+using Wayscriber.Interaction.Runtime.Host;
+using Wayscriber.Platform.Wayland;
+using Wayscriber.Services;
+using Wayscriber.Services.Capture;
+
+namespace Wayscriber.App;
+
+internal sealed partial class CaptureCoordinator
+{
+    /// <summary>How long the eyedropper's direct read may take before the fallback picks.</summary>
+    private static readonly TimeSpan SampleBudget = TimeSpan.FromSeconds( 1 );
+
+    /// <summary>The pick whose direct read is running, so cancelling it ends the read rather than leaving it to fall back later.</summary>
+    private OperationId? _sampling;
+
+    /// <summary>
+    /// Picks the colour shown at the click, in the next frame. A direct capture reads the screen as composed, the overlay included, so
+    /// nothing of the overlay hides or blinks; only the pointer hides for the read, because a software cursor would be read in its place.
+    /// Without direct capture, the fallback below picks.
+    /// </summary>
+    private void Sample( SampleScreen request )
+    {
+        var overlay = Overlay!;
+        if ( overlay.ShowsVisualTransition )
+        {
+            _controller.SettleVisualTransitions( );
+            overlay.AfterNextShownFrame( ( ) => SampleAfterCleanFrame( request, overlay ) );
+
+            return;
+        }
+
+        var geometry = overlay.CaptureGeometry;
+        _sampling = request.Operation;
+        var started = overlay.CaptureDesktopWithoutPointer( SampleBudget, captured =>
+        {
+            if ( _sampling == request.Operation )
+            {
+                _sampling = null;
+            }
+
+            if ( captured.Frame is not { } frame )
+            {
+                // A cancelled pick or a closing overlay ends its capture, and a pick retired meanwhile or an overlay replaced has nobody to
+                // pick for: each completes as a cancelled worker does. Only a live pick on the same overlay falls back.
+                if ( !captured.Ended && ReferenceEquals( Overlay, overlay ) && _controller.State.Operations.TrySlot( request.Operation, out _ ) )
+                {
+                    SampleWithoutDirectCapture( request );
+                }
+                else
+                {
+                    _post( new ServiceCompleted( request.Operation, OperationCompletion<Rgba>.Failed( WorkerNoticeId.OperationCanceled ) ) );
+                }
+
+                return;
+            }
+
+            using ( frame )
+            {
+                var x = Math.Clamp( ( int ) Math.Floor( request.Point.X * frame.Width / Math.Max( 1, geometry.LogicalWidth ) ), 0, frame.Width - 1 );
+                var y = Math.Clamp( ( int ) Math.Floor( request.Point.Y * frame.Height / Math.Max( 1, geometry.LogicalHeight ) ), 0, frame.Height - 1 );
+                _post( new ServiceCompleted( request.Operation, OperationCompletion.Of( frame.Sample( x, y ) ) ) );
+            }
+        } );
+
+        if ( started )
+        {
+            _desktopCaptures++;
+
+            return;
+        }
+
+        _sampling = null;
+        SampleWithoutDirectCapture( request );
+    }
+
+    private void SampleAfterCleanFrame( SampleScreen request, WaylandOverlayRuntime overlay )
+    {
+        if ( ReferenceEquals( Overlay, overlay ) && _controller.State.Operations.TrySlot( request.Operation, out _ ) )
+        {
+            Sample( request );
+        }
+    }
+
+    /// <summary>Ends the direct read of a pick that was cancelled, such as by Escape, so it neither falls back nor holds up the next capture.</summary>
+    private void CancelSample( OperationId operation )
+    {
+        if ( _sampling == operation )
+        {
+            _sampling = null;
+            Overlay?.CancelDesktopCapture( );
+        }
+    }
+
+    /// <summary>
+    /// The pick without direct capture. What the overlay draws at the click answers alone when it hides the desktop: a drawing, a board or a
+    /// frozen desktop. Otherwise the portal's own picker chooses, where it is allowed.
+    /// </summary>
+    private void SampleWithoutDirectCapture( SampleScreen request )
+    {
+        var config = _host.Config.Capture;
+        var shown = Overlay!.ShownPixel( request.Point );
+        if ( shown is { A: 255 } opaque )
+        {
+            _post( new ServiceCompleted( request.Operation, OperationCompletion.Of( opaque ) ) );
+
+            return;
+        }
+
+        BeginAcquisition( request,
+            stop => new ScreenColorService( _logger, _time ).PickAsync( config.AllowPortalFallback, stop, Acquisition( request.Operation ) ) );
+    }
+
+    private OperationId? _acquisitionDialog;
+
+    /// <summary>Acquires after the overlay's transparent frame; the operation table decides whether the request unmaps the overlay.</summary>
+    internal void BeginAcquisition<T>( OperationRequest<T> request, Func<CancellationToken, Task<OperationCompletion<T>>> work, IDisposable? owned = null )
+        where T : notnull => BeginAcquisition( request.Operation, work, owned, _controller.State.Operations.Unmaps( request.Operation, request.Choosing ) );
+
+    internal void BeginAcquisition<T>( OperationId operation, Func<CancellationToken, Task<OperationCompletion<T>>> work, IDisposable? owned, bool interactive )
+        where T : notnull
+    {
+        if ( Overlay is null )
+        {
+            _workers.Start( operation, work, owned );
+
+            return;
+        }
+
+        if ( !Overlay!.SuppressForCapture( operation, barrier =>
+            {
+                if ( barrier == CaptureBarrier.Canceled )
+                {
+                    owned?.Dispose( );
+                    _post( new ServiceCompleted( operation, OperationCompletion<T>.Failed( WorkerNoticeId.AcquisitionCanceled ) ) );
+
+                    return;
+                }
+
+                if ( interactive )
+                {
+                    _acquisitionDialog = operation;
+                    Overlay.UnmapForDialog( );
+                }
+
+                // Presentation feedback shows the transparent frame on screen; a frame callback alone does not, so a read waits the settle first.
+                _workers.Start( operation, barrier == CaptureBarrier.Presented || interactive ? work : Settled( work ), owned );
+            } ) )
+        {
+            owned?.Dispose( );
+            _post( new ServiceCompleted( operation, OperationCompletion<T>.Failed( WorkerNoticeId.AcquisitionStopping ) ) );
+        }
+    }
+
+    /// <summary>
+    /// How long an acquisition waits before reading when only a frame callback, not presentation feedback, confirmed the transparent frame:
+    /// the compositor may not show it yet.
+    /// </summary>
+    internal static readonly TimeSpan FallbackSettle = TimeSpan.FromMilliseconds( 60 );
+
+    private Func<CancellationToken, Task<OperationCompletion<T>>> Settled<T>( Func<CancellationToken, Task<OperationCompletion<T>>> work )
+        where T : notnull => async stop =>
+    {
+        await Task
+            .Delay( FallbackSettle, _time, stop )
+            .ConfigureAwait( false );
+
+        return await work( stop )
+            .ConfigureAwait( false );
+    };
+
+    /// <summary>The boundaries an acquisition's worker reports to the owner: when it has the pixels, and when its dialog took over.</summary>
+    internal AcquisitionLifecycle Acquisition( OperationId operation ) => new(
+        stop => AcquisitionBoundary.SendAsync( _post, operation, AcquisitionBoundaryKind.PixelsAcquired, stop ),
+        stop => AcquisitionBoundary.OpenPortalAsync( _post, operation, _time, stop ) );
+
+    private void HandleAcquisitionBoundary( AcquisitionBoundary boundary )
+    {
+        Overlay?.TraceAcquisition( LocalNames.PixelsAcquired, boundary.Operation );
+        if ( !_controller.State.Operations.TrySlot( boundary.Operation, out var slot ) )
+        {
+            boundary.Acknowledged.TrySetCanceled( );
+
+            return;
+        }
+
+        if ( boundary.Kind == AcquisitionBoundaryKind.PortalPurpose )
+        {
+            _controller.State.Operations.WaitForChoice( boundary.Operation );
+            boundary.ShowPortalPurpose( _controller, slot, Overlay is { } overlay ? overlay.CompleteCapture : null );
+
+            return;
+        }
+
+        if ( boundary.Kind == AcquisitionBoundaryKind.OpenPortal )
+        {
+            HideForPortal( boundary, Overlay, _controller, slot, ( ) => _acquisitionDialog = boundary.Operation );
+
+            return;
+        }
+
+        foreach ( var effect in _controller.Handle( new AcquisitionFinished( _time.GetTimestamp( ), boundary.Operation ) ).Effects )
+        {
+            _host.Effects( effect );
+        }
+
+        if ( slot is OperationSlot.ZoomFreeze or OperationSlot.RedactionFreeze )
+        {
+            // ServiceCompleted installs the frozen pixels and restores the overlay in one owner turn.
+            boundary.Acknowledged.TrySetResult( true );
+
+            return;
+        }
+
+        boundary.AfterRestore( CompleteAcquisition );
+    }
+
+    internal static void HideForPortal( AcquisitionBoundary boundary, WaylandOverlayRuntime? overlay, InteractionController controller, OperationSlot slot,
+        Action unmapping )
+    {
+        if ( slot == OperationSlot.RecordingStart )
+        {
+            controller.ClearRecordingPortalPurpose( );
+        }
+
+        if ( overlay is null )
+        {
+            boundary.Acknowledged.TrySetResult( false );
+
+            return;
+        }
+
+        var acknowledged = boundary.TransferAcknowledgement( );
+        if ( !overlay.SuppressForCapture( boundary.Operation, barrier =>
+            {
+                if ( barrier == CaptureBarrier.Canceled )
+                {
+                    acknowledged.TrySetCanceled( );
+
+                    return;
+                }
+
+                unmapping( );
+                overlay.UnmapForDialog( );
+                acknowledged.TrySetResult( true );
+            } ) )
+        {
+            acknowledged.TrySetCanceled( );
+        }
+    }
+
+    /// <summary>An acquisition's worker completed: its dialog gives the overlay back, which restores; with none showing, its worker goes on.</summary>
+    internal void CompleteAcquisition( OperationId operation, Action<bool>? restored = null )
+    {
+        if ( _acquisitionDialog == operation )
+        {
+            _acquisitionDialog = null;
+            Overlay?.RemapAfterDialog( );
+        }
+
+        if ( Overlay is { } overlay )
+        {
+            overlay.TraceAcquisition( LocalNames.ServiceCompleted, operation );
+            overlay.CompleteCapture( operation, restored );
+        }
+        else
+        {
+            restored?.Invoke( false );
+        }
+    }
+}
+
+file static class LocalNames
+{
+    internal const string PixelsAcquired = "pixels_acquired";
+
+    internal const string ServiceCompleted = "service_completed";
+}

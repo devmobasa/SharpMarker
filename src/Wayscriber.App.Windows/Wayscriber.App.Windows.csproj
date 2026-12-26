@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../licenses/Notices.props" />
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Wayscriber.App.Windows</AssemblyName>
+    <!-- The file description Task Manager shows for the running app; it matches BuildInfo.ProductName. -->
+    <AssemblyTitle>Wayscriber</AssemblyTitle>
+    <Version>$(WayscriberProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wayscriber.App.Windows.Tests" />
+    <ProjectReference Include="../Wayscriber.Desktop/Wayscriber.Desktop.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+</Project>

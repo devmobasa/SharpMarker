@@ -16,8 +16,8 @@ When upgrading from a profile that still has legacy v1 `recovery.json` / `recove
 before opening the session. Any unsaved non-discarded checkpoint is imported into Recent sessions with its ink, images, and undo history, and
 the original checkpoint files are renamed to `*.imported` only after the import is durably written and catalogued.
 
-[Windows startup tests](../../tests/SharpMarker.Desktop.Tests/WindowsSessionStartupTests.cs) ·
-[Session location tests](../../tests/SharpMarker.Desktop.Tests/WindowsCustomSessionPathTests.cs) ·
-[Legacy checkpoint importer tests](../../tests/SharpMarker.Desktop.Tests/LegacyCheckpointImporterTests.cs) ·
-[Recovery codec tests](../../tests/SharpMarker.Desktop.Tests/RecoveryCodecTests.cs) ·
-[Recovery shutdown tests](../../tests/SharpMarker.Desktop.Tests/RecoveryShutdownTests.cs)
+[Windows startup tests](../../tests/Wayscriber.Desktop.Tests/WindowsSessionStartupTests.cs) ·
+[Session location tests](../../tests/Wayscriber.Desktop.Tests/WindowsCustomSessionPathTests.cs) ·
+[Legacy checkpoint importer tests](../../tests/Wayscriber.Desktop.Tests/LegacyCheckpointImporterTests.cs) ·
+[Recovery codec tests](../../tests/Wayscriber.Desktop.Tests/RecoveryCodecTests.cs) ·
+[Recovery shutdown tests](../../tests/Wayscriber.Desktop.Tests/RecoveryShutdownTests.cs)

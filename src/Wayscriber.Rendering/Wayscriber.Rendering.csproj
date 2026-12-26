@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <WayscriberDiagnostics>false</WayscriberDiagnostics>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(WayscriberDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wayscriber.Rendering.Tests" />
+    <InternalsVisibleTo Include="smproof" />
+    <ProjectReference Include="../Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../Wayscriber.Foundation/Wayscriber.Foundation.csproj" />
+    <ProjectReference Include="../Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../../vendor/Avalonia.Unicode/Avalonia.Unicode.csproj" />
+    <ProjectReference Include="../../vendor/Tessera.Tokens/Tessera.Tokens.csproj" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+</Project>

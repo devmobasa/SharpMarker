@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Wayscriber.Config/Wayscriber.Config.csproj" />
+    <ProjectReference Include="../Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../Wayscriber.Foundation/Wayscriber.Foundation.csproj" />
+    <ProjectReference Include="../Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <ProjectReference Include="../Wayscriber.Services/Wayscriber.Services.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <!-- The moving-spotlight frames the Rendering tests time, so this AOT build times the same ones. -->
+  <ItemGroup>
+    <Compile Include="../../tests/Wayscriber.TestSupport/MovingSpotlight.cs" Link="Shared/MovingSpotlight.cs" />
+    <Compile Include="../../tests/Wayscriber.TestSupport/ScenePngBuilder.cs" Link="Shared/ScenePngBuilder.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wayscriber.Services/Wayscriber.Services.csproj" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+</Project>

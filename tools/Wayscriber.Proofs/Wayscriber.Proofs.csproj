@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>smproof</AssemblyName>
+    <IsAotCompatible>false</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <!-- SkiaSharp compares screenshots here, so the installer's smtool build stays free of its native libraries. -->
+  <ItemGroup>
+    <Using Include="Wayscriber.Tooling.ProofFailure" Alias="ProofFailure" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <ProjectReference Include="../Wayscriber.Tooling/Wayscriber.Tooling.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Services/Wayscriber.Services.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Config/Wayscriber.Config.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <ProjectReference Include="../Wayland.SourceGenerator/Wayland.SourceGenerator.csproj" OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" PrivateAssets="all" />
+    <AdditionalFiles Include="../../wayland-protocols/wayland.xml" />
+    <AdditionalFiles Include="Spikes/Protocols/ext-session-lock-v1.xml" />
+    <AdditionalFiles Include="../protocols/virtual-keyboard-unstable-v1.xml" />
+    <AdditionalFiles Include="../../wayland-protocols/wlr-layer-shell-unstable-v1.xml" />
+    <AdditionalFiles Include="../../wayland-protocols/xdg-shell.xml" />
+    <AdditionalFiles Include="../../wayland-protocols/text-input-unstable-v3.xml" />
+    <AdditionalFiles Include="Compositors/fake-input.xml" />
+    <InternalsVisibleTo Include="Wayscriber.Proofs.Tests" />
+  </ItemGroup>
+</Project>

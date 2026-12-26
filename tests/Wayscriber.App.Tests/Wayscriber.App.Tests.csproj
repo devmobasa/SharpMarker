@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../tools/Wayscriber.Proofs/Tray/TrayHost.cs" Link="Fixtures/TrayHost.cs" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <Using Include="Wayscriber.Hosting" />
+    <ProjectReference Include="../Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.App/Wayscriber.App.csproj" />
+  </ItemGroup>
+</Project>

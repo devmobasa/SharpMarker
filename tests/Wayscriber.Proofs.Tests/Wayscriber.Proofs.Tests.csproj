@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Wayscriber.Tooling.ProofFailure" Alias="ProofFailure" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../tools/Wayscriber.Proofs/Wayscriber.Proofs.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Services/Wayscriber.Services.csproj" />
+    <ProjectReference Include="../Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

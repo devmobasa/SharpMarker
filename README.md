@@ -221,7 +221,7 @@ On Linux, the overlay needs a Wayland session with `wlr-layer-shell` or GNOME, w
 
 ### Wayscriber for Windows
 
-Wayscriber for Windows runs the drawing overlay on Windows 11 x64 from the [Windows app sources](src/SharpMarker.App.Windows/). It is a preview:
+Wayscriber for Windows runs the drawing overlay on Windows 11 x64 from the [Windows app sources](src/Wayscriber.App.Windows/). It is a preview:
 the test suite runs on Windows for every change, while rendering, click-through and global shortcuts are still being checked on real
 machines. It draws on one display at a time. Screen recording, window picking and capture across displays are still missing.
 
@@ -284,7 +284,7 @@ See the [Windows roadmap](docs/windows/README.md) for the remaining features and
 
 ### Wayscriber for macOS
 
-Wayscriber for macOS runs the drawing overlay on Apple silicon with macOS 26 or later from the [macOS app sources](src/SharpMarker.App.Mac/).
+Wayscriber for macOS runs the drawing overlay on Apple silicon with macOS 26 or later from the [macOS app sources](src/Wayscriber.App.Mac/).
 It is a preview: the test suite runs on macOS for every change, while the app itself is still being checked on real Macs. It draws on one
 display at a time. Install it with [Homebrew](https://brew.sh) from the project's tap:
 

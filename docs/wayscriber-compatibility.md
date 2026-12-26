@@ -104,4 +104,4 @@ Path traversal is not pinned through a chain of directory descriptors: a same-us
 directory can still race a later pathname operation. Import assumes the user's private profile and storage directories; copy shared
 mutable storage to a private directory first. This limitation is documented rather than adding a second directory-handle storage layer.
 
-The [fixture provenance and wire-token table](../tests/SharpMarker.Services.Tests/Import/Fixtures/README.md) records the exact sources.
+The [fixture provenance and wire-token table](../tests/Wayscriber.Services.Tests/Import/Fixtures/README.md) records the exact sources.

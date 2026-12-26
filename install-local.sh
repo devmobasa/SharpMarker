@@ -3,9 +3,9 @@
 set -eu
 
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-project_path="$script_dir/src/SharpMarker.App/SharpMarker.App.csproj"
+project_path="$script_dir/src/Wayscriber.App/Wayscriber.App.csproj"
 . "$script_dir/tools/local-release.sh"
-sm_tool_dll="$script_dir/tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll"
+sm_tool_dll="$script_dir/tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll"
 install_prefix=${PREFIX:-"${HOME:?HOME must be set}/.local"}
 # A relative PREFIX names a folder under the caller's directory; resolve it before changing to the checkout.
 case "$install_prefix" in
@@ -31,7 +31,7 @@ if ! command -v dotnet >/dev/null 2>&1; then
     echo "dotnet was not found in PATH. Install the SDK pinned by global.json first." >&2
     exit 1
 fi
-dotnet build "$script_dir/tools/SharpMarker.Tool/SharpMarker.Tool.csproj" \
+dotnet build "$script_dir/tools/Wayscriber.Tool/Wayscriber.Tool.csproj" \
     -c Release --disable-build-servers -m:1 -warnaserror
 
 if [ "$#" -eq 1 ] && { [ "$1" = "--prune" ] || [ "$1" = "--uninstall" ]; }; then
@@ -119,16 +119,16 @@ dotnet publish "$project_path" \
     --output "$publish_dir"
 
 echo "Publishing the separate Configurator companion as Native AOT..."
-dotnet publish "$script_dir/src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" \
+dotnet publish "$script_dir/src/Wayscriber.Configurator/Wayscriber.Configurator.csproj" \
     --configuration Release --disable-build-servers -m:1 --runtime "$runtime_id" \
     --self-contained true -p:PublishAot=true -warnaserror -p:DebugSymbols=false -p:DebugType=None \
     --output "$companion_dir"
-if [ ! -x "$companion_dir/SharpMarker.Configurator" ]; then
+if [ ! -x "$companion_dir/Wayscriber.Configurator" ]; then
     echo "Configurator publication did not produce its executable." >&2
     exit 1
 fi
 
-published_app="$publish_dir/SharpMarker.App"
+published_app="$publish_dir/Wayscriber.App"
 if [ ! -x "$published_app" ]; then
     echo "Native AOT publish did not produce $published_app." >&2
     exit 1
@@ -173,7 +173,7 @@ if [ "$native_library_count" -eq 0 ]; then
 fi
 
 cp -a -- "$companion_dir" "$release_dir/configurator"
-mv -- "$release_dir/configurator/SharpMarker.Configurator" "$release_dir/configurator/wayscriber-configurator"
+mv -- "$release_dir/configurator/Wayscriber.Configurator" "$release_dir/configurator/wayscriber-configurator"
 cp -a -- "$publish_dir/licenses" "$release_dir/licenses"
 install -m 0644 "$publish_dir/THIRD-PARTY-NOTICES.md" "$release_dir/THIRD-PARTY-NOTICES.md"
 install -m 0644 "$publish_dir/LICENSE" "$release_dir/LICENSE"

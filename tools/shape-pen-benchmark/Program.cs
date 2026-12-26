@@ -2,8 +2,8 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Columns;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Running;
-using SharpMarker.Domain;
-using SharpMarker.Interaction.Tools.ShapeRecognition;
+using Wayscriber.Domain;
+using Wayscriber.Interaction.Tools.ShapeRecognition;
 
 BenchmarkSwitcher.FromAssembly( typeof( Program ).Assembly ).Run( args,
     DefaultConfig.Instance.AddColumn( StatisticColumn.P95 ) );

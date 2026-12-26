@@ -254,7 +254,7 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 ### Windows 版 Wayscriber
 
-[Windows 版 Wayscriber](src/SharpMarker.App.Windows/)可在 Windows 11 x64 上运行绘图叠层。它是预览版：每次更改都会在 Windows 上运行测试套件，而渲染、鼠标穿透和全局快捷键仍在真实设备上验证。它每次只能在一个显示器上绘图，尚不支持录屏、选取窗口和跨显示器捕获。
+[Windows 版 Wayscriber](src/Wayscriber.App.Windows/)可在 Windows 11 x64 上运行绘图叠层。它是预览版：每次更改都会在 Windows 上运行测试套件，而渲染、鼠标穿透和全局快捷键仍在真实设备上验证。它每次只能在一个显示器上绘图，尚不支持录屏、选取窗口和跨显示器捕获。
 
 **安装程序。** 从每个[发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `wayscriber-v1.0.0-windows-x64-setup.exe`（`1.0.0` 代表发布版本号）并双击运行。无需 `.NET SDK` 或 git 检出。运行前请在 PowerShell 中用 `Get-FileHash .\wayscriber-v1.0.0-windows-x64-setup.exe` 与发布版 `SHA256SUMS` 中对应的行核对。该用户级安装程序将 Wayscriber 安装到 `%LOCALAPPDATA%\Programs\Wayscriber`，添加“开始”菜单快捷方式，并提供可选的 `PATH` 条目和登录时启动选项。卸载时会干净地移除这些条目，同时保留 `%LOCALAPPDATA%\Wayscriber` 中的绘图和设置。
 
@@ -268,7 +268,7 @@ Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscri
 
 ### macOS 版 Wayscriber
 
-[macOS 版 Wayscriber](src/SharpMarker.App.Mac/)可在搭载 Apple 芯片且运行 macOS 26 或更新版本的 Mac 上运行。它是预览版：每次更改都会在 macOS 上运行测试套件，而应用本身仍在真实的 Mac 上验证。它每次只能在一个显示器上绘图。可以通过 [Homebrew](https://brew.sh) 从项目的 tap 安装：
+[macOS 版 Wayscriber](src/Wayscriber.App.Mac/)可在搭载 Apple 芯片且运行 macOS 26 或更新版本的 Mac 上运行。它是预览版：每次更改都会在 macOS 上运行测试套件，而应用本身仍在真实的 Mac 上验证。它每次只能在一个显示器上绘图。可以通过 [Homebrew](https://brew.sh) 从项目的 tap 安装：
 
 ```bash
 brew install --cask devmobasa/tap/wayscriber

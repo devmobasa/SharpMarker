@@ -40,7 +40,7 @@ decide the job. Tests that need Linux by design carry the `Linux` category.
 
 One job is advisory. **Compositor proofs on Sway** runs the real overlay in a headless compositor and keeps its evidence as an artifact.
 Read it when your change touches the overlay window, input or monitors. To run the same proofs yourself, build the Sway image and the
-diagnostics app as [the compositor notes](tools/SharpMarker.Proofs/Compositors/README.md) describe, then:
+diagnostics app as [the compositor notes](tools/Wayscriber.Proofs/Compositors/README.md) describe, then:
 
 ```sh
 dotnet tools/SharpMarker.Proofs/bin/Release/net11.0/smproof.dll demo monitors --compositor sway \

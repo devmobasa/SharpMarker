@@ -6,8 +6,8 @@ Wayscriber runs as a regular interactive process with a tray icon. The publish r
 and companion. Settings hides the Linux background and daemon sections. The app writes startup errors and
 platform information to the console and can emit a separate CSV trace. Session locks protect the default session file.
 [Windows publish runfile](../../tools/PublishWindowsPreview.cs) ·
-[Windows startup and console output](../../src/SharpMarker.App.Windows/Program.cs) ·
-[Startup session open](../../src/SharpMarker.Desktop/Sessions/PreviewRecovery.Startup.cs)
+[Windows startup and console output](../../src/Wayscriber.App.Windows/Program.cs) ·
+[Startup session open](../../src/Wayscriber.Desktop/Sessions/PreviewRecovery.Startup.cs)
 
 ## A. Background startup and activation
 
@@ -20,8 +20,8 @@ background launch confirms the existing owner without showing a window.
 The profile lease is scoped to the Windows user and interactive session. It stays held while the owner accepts requests over a
 same-user named pipe. A launcher can take over if the owner exits before accepting its request. Use a distinct private `--profile`
 for independent owners, and configure distinct global shortcuts for profiles used together in one session.
-[Profile routing](../../src/SharpMarker.App.Windows/WindowsPreviewInstance.cs) ·
-[Owner initialization](../../src/SharpMarker.App.Windows/ProofApplication.cs)
+[Profile routing](../../src/Wayscriber.App.Windows/WindowsPreviewInstance.cs) ·
+[Owner initialization](../../src/Wayscriber.App.Windows/ProofApplication.cs)
 
 The installer copies the app and its companion into a new private version directory and checks the published list of files
 and their sizes before switching the active pointer. Upgrades reuse the installed GUI launcher. The launcher checks the
@@ -31,8 +31,8 @@ The bundle runs the app as `wayscriber.exe` and Settings as `companion\wayscribe
 as Wayscriber and Wayscriber Settings.
 
 Wayscriber installs to `%LOCALAPPDATA%\Programs\Wayscriber` by default and keeps its profile in `%LOCALAPPDATA%\Wayscriber`.
-[Installation folder](../../src/SharpMarker.WindowsLauncher/WindowsPreviewLayout.cs) ·
-[Profile folder](../../src/SharpMarker.Config/Names/WindowsProfileNames.cs)
+[Installation folder](../../src/Wayscriber.WindowsLauncher/WindowsPreviewLayout.cs) ·
+[Profile folder](../../src/Wayscriber.Config/Names/WindowsProfileNames.cs)
 
 ### Rolling back
 
@@ -50,7 +50,7 @@ Status also checks the registered launcher and active bundle. An owned shortcut 
 
 A registered shortcut can still be turned off in **Startup apps**; the installer does not read that switch, so check
 **Task Manager > Startup apps** or **Settings > Apps > Startup**.
-[Startup registration](../../src/SharpMarker.WindowsLauncher/WindowsPreviewStartup.cs) ·
+[Startup registration](../../src/Wayscriber.WindowsLauncher/WindowsPreviewStartup.cs) ·
 [Windows Startup app controls](https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows)
 [Windows Startup and Run behavior](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys) ·
 [Windows console creation](https://learn.microsoft.com/en-us/windows/console/creation-of-a-console)
@@ -82,8 +82,8 @@ gets one entry with the name of the operation and the type of the error. It neve
    that directory to retention. Prune only after acquiring the run's lease exclusively and keep it until deletion finishes.
    The lease protects the whole live run, including closed segments. Start logging after profile admission and keep console
    diagnostics for interactive launch failures. Write off the UI thread with bounded queue size and shutdown time.
-   [Existing file logger](../../src/SharpMarker.App/Logging/FileLoggerProvider.cs) ·
-   [Profile log location](../../src/SharpMarker.Config/State/AppPaths.cs)
+   [Existing file logger](../../src/Wayscriber.App/Logging/FileLoggerProvider.cs) ·
+   [Profile log location](../../src/Wayscriber.Config/State/AppPaths.cs)
 2. **Start with a useful event set.** Record app version, actual backend when known, capability changes, shortcut registration,
    storage and capture failures, and lifecycle transitions. Redact or omit sensitive paths in copied diagnostics. Omit capture pixels,
    recognized text, clipboard payloads, and stroke coordinates. Keep high-volume rendering traces opt-in and separate.

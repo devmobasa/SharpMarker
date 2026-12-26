@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>false</IsAotCompatible>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wayscriber.Platform.Wayland/Wayscriber.Platform.Wayland.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Services/Wayscriber.Services.csproj" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+</Project>

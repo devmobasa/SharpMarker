@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
-  </ItemGroup>
-</Project>

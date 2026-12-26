@@ -1,0 +1,34 @@
+using Wayscriber.Config;
+using Wayscriber.Domain;
+using Wayscriber.Interaction.Localization;
+using Wayscriber.Interaction.Runtime.Core;
+
+namespace Wayscriber.Interaction.Runtime.Host;
+
+internal static class UiLabels
+{
+    internal static string ToolName( Tool tool, LabelText text, EraserMode eraser = EraserMode.Object ) =>
+        tool == Tool.Eraser ? text.Erasers[eraser] : text.Tools[tool];
+
+    internal static string PresentationName( PresentationMode mode, LabelText text ) => text.Presentations[mode];
+
+    internal static string PolygonCommand( PolygonGeneratorKind kind ) => kind switch
+    {
+        PolygonGeneratorKind.Triangle => CommandNames.EnterTriangleMode,
+        PolygonGeneratorKind.Parallelogram => CommandNames.EnterParallelogramMode,
+        PolygonGeneratorKind.Rhombus => CommandNames.EnterRhombusMode,
+        PolygonGeneratorKind.Freeform => CommandNames.EnterFreeformPolygonMode,
+        _ => CommandNames.EnterPolygonMode
+    };
+
+    /// <summary>A paper's name, as the board editor's tiles and their tooltips give it.</summary>
+    internal static string PaperName( PaperKind kind, LabelText text ) => text.Papers[kind];
+
+    /// <summary>Where a page stands among its board's pages, as "2 of 5".</summary>
+    internal static string PagePosition( Document document, Scene page, LabelText text )
+    {
+        var (index, count) = document.PagePlace( page );
+
+        return text.PagePosition( index + 1, count );
+    }
+}

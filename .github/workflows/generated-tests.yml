@@ -60,16 +60,16 @@ jobs:
       - name: Test prerequisites
         run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
       - name: Restore
-        run: dotnet restore SharpMarker.slnx
+        run: dotnet restore Wayscriber.slnx
       - name: Release build
-        run: dotnet build SharpMarker.slnx -c Release --no-restore -warnaserror
+        run: dotnet build Wayscriber.slnx -c Release --no-restore -warnaserror
       - name: Generated tests
         # Every test project that uses CsCheck, as a whole and one after the other. A failure does not stop the projects after it.
         run: |
           result=0
           for project in Domain Interaction Platform Rendering Services
           do
-            dotnet test "tests/SharpMarker.$project.Tests" -c Release --no-build --no-restore \
+            dotnet test "tests/Wayscriber.$project.Tests" -c Release --no-build --no-restore \
               --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' \
               --logger trx --results-directory "$RUNNER_TEMP/test-results/$project" -- RunConfiguration.TreatNoTestsAsError=true || result=1
           done

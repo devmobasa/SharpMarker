@@ -1,5 +1,5 @@
-#:project ../src/SharpMarker.Config/SharpMarker.Config.csproj
+#:project ../src/Wayscriber.Config/Wayscriber.Config.csproj
 
-using SharpMarker.Config;
+using Wayscriber.Config;
 
 Console.Write( ConfigurationSchema.Format( ) );

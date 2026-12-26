@@ -1,0 +1,55 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wayscriber.Platform.Mac/Wayscriber.Platform.Mac.csproj" />
+    <Project Path="src/Wayscriber.App/Wayscriber.App.csproj" />
+    <Project Path="src/Wayscriber.App.Mac/Wayscriber.App.Mac.csproj" />
+    <Project Path="src/Wayscriber.App.Windows/Wayscriber.App.Windows.csproj" />
+    <Project Path="src/Wayscriber.Config/Wayscriber.Config.csproj" />
+    <Project Path="src/Wayscriber.Configurator/Wayscriber.Configurator.csproj" />
+    <Project Path="src/Wayscriber.Desktop/Wayscriber.Desktop.csproj" />
+    <Project Path="src/Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <Project Path="src/Wayscriber.Foundation/Wayscriber.Foundation.csproj" />
+    <Project Path="src/Wayscriber.Hosting/Wayscriber.Hosting.csproj" />
+    <Project Path="src/Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <Project Path="src/Wayscriber.Platform.Wayland/Wayscriber.Platform.Wayland.csproj" />
+    <Project Path="src/Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <Project Path="src/Wayscriber.Services/Wayscriber.Services.csproj" />
+    <Project Path="src/Wayscriber.WindowsLauncher/Wayscriber.WindowsLauncher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wayscriber.App.Mac.Tests/Wayscriber.App.Mac.Tests.csproj" />
+    <Project Path="tests/Wayscriber.App.Tests/Wayscriber.App.Tests.csproj" />
+    <Project Path="tests/Wayscriber.App.Windows.Tests/Wayscriber.App.Windows.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Architecture.Tests/Wayscriber.Architecture.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Config.Tests/Wayscriber.Config.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Configurator.Layout.Tests/Wayscriber.Configurator.Layout.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Configurator.Tests/Wayscriber.Configurator.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Desktop.Tests/Wayscriber.Desktop.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Domain.Tests/Wayscriber.Domain.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Foundation.Tests/Wayscriber.Foundation.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Hosting.Tests/Wayscriber.Hosting.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Interaction.Tests/Wayscriber.Interaction.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Platform.Tests/Wayscriber.Platform.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Proofs.Tests/Wayscriber.Proofs.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Rendering.Tests/Wayscriber.Rendering.Tests.csproj" />
+    <Project Path="tests/Wayscriber.Services.Tests/Wayscriber.Services.Tests.csproj" />
+    <Project Path="tests/Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
+    <Project Path="tests/Wayscriber.Tooling.Tests/Wayscriber.Tooling.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Wayscriber.AotChecks/Wayscriber.AotChecks.csproj" />
+    <Project Path="tools/Wayscriber.CodeStyle/Wayscriber.CodeStyle.csproj" />
+    <Project Path="tools/Wayscriber.OverlayProbe/Wayscriber.OverlayProbe.csproj" />
+    <Project Path="tools/Wayscriber.Proofs/Wayscriber.Proofs.csproj" />
+    <Project Path="tools/Wayscriber.SourceLayout/Wayscriber.SourceLayout.csproj" />
+    <Project Path="tools/Wayscriber.Tool/Wayscriber.Tool.csproj" />
+    <Project Path="tools/Wayscriber.Tooling/Wayscriber.Tooling.csproj" />
+    <Project Path="tools/Wayscriber.WatcherProbe/Wayscriber.WatcherProbe.csproj" />
+    <Project Path="tools/Wayland.SourceGenerator/Wayland.SourceGenerator.csproj" />
+  </Folder>
+  <Folder Name="/vendor/">
+    <Project Path="vendor/Avalonia.Unicode/Avalonia.Unicode.csproj" />
+    <Project Path="vendor/Tessera/Tessera.csproj" />
+    <Project Path="vendor/Tessera.Tokens/Tessera.Tokens.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../Wayscriber.Foundation/Wayscriber.Foundation.csproj" />
+    <ProjectReference Include="../Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../Wayscriber.Config/Wayscriber.Config.csproj" />
+    <ProjectReference Include="../Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The update check's default release page, from the release identity (Directory.Build.props); ReleaseFeedClient reads it. -->
+    <AssemblyMetadata Include="Wayscriber.ReleasesPage" Value="$(WayscriberReleasesPage)" />
+  </ItemGroup>
+</Project>

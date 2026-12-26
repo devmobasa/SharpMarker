@@ -1,0 +1,70 @@
+using Wayscriber.Config;
+using Wayscriber.Services;
+
+namespace Wayscriber.App;
+
+internal sealed partial record LaunchOptions
+{
+
+    internal bool ListCommands { get; init; }
+
+    /// <summary><c>--list-languages</c>: print the interface languages Settings offers; no daemon, profile or configuration.</summary>
+    internal bool ListLanguages { get; init; }
+
+
+    /// <summary>A listing prints and exits, so it stands alone: with another action or option it is refused.</summary>
+    private void ValidateListings( bool overlayOptions )
+    {
+        var others = overlayOptions ||
+                     Control is not null ||
+                     Config is not null ||
+                     PrintConfig ||
+                     About ||
+                     CheckUpdate ||
+                     PrintBinds is not null ||
+                     Setup is not null;
+
+        if ( ListCommands && (others || ListLanguages) )
+        {
+            throw new ArgumentException( "--list-commands cannot be combined with other actions or options." );
+        }
+
+        if ( ListLanguages && others )
+        {
+            throw new ArgumentException( "--list-languages cannot be combined with other actions or options." );
+        }
+    }
+}
+
+/// <summary>The interface languages, one per line: the code <c>ui.language</c> takes, a tab, and the name Settings shows for it.</summary>
+internal static class LanguageListing
+{
+    internal static int Print( TextWriter output, bool json = false )
+    {
+        if ( json )
+        {
+            var entries = UiLanguages.Interface
+                .Select( language => new LanguageListEntry( language.Code, language.Endonym ) )
+                .ToArray( );
+
+            CliOutput.Write( output, new LanguageList( entries ), context => context.LanguageList );
+
+            return CliExit.Done;
+        }
+
+        foreach ( var language in UiLanguages.Interface )
+        {
+            output.WriteLine( language.Code + "\t" + language.Endonym );
+        }
+
+        return 0;
+    }
+}
+
+
+internal sealed record LanguageList( LanguageListEntry[] Languages )
+{
+    public int Version => CliOutput.Version;
+}
+
+internal sealed record LanguageListEntry( string Code, string Name );

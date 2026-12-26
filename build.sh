@@ -10,7 +10,7 @@
 #   --version X.Y.Z   check that the binaries report X.Y.Z; it does not choose the version
 #
 # Without --development or --revision, the checkout must be clean and HEAD tagged vX.Y.Z, where X.Y.Z is the version the binaries
-# report: the one packaging/identity.json names, or else SharpMarkerProductVersion in Directory.Build.props.
+# report: the one packaging/identity.json names, or else WayscriberProductVersion in Directory.Build.props.
 # Native AOT needs Clang and the zlib development files; docs/install.md lists them under "Building from source".
 
 set -eu
@@ -101,6 +101,6 @@ fi
 dotnet_root=$(dirname -- "$(readlink -f -- "$dotnet")")
 export PATH="$dotnet_root:$PATH" DOTNET_ROOT="$dotnet_root" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 echo "Using the .NET SDK $sdk_version in $dotnet_root."
-"$dotnet" build tools/SharpMarker.Tool/SharpMarker.Tool.csproj -c Release --disable-build-servers -m:1 -warnaserror
-"$dotnet" tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll package archive --identity packaging/identity.json --dotnet "$dotnet" \
+"$dotnet" build tools/Wayscriber.Tool/Wayscriber.Tool.csproj -c Release --disable-build-servers -m:1 -warnaserror
+"$dotnet" tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll package archive --identity packaging/identity.json --dotnet "$dotnet" \
     --output "$output" "$@"

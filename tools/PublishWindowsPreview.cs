@@ -1,7 +1,7 @@
-#:project ../src/SharpMarker.WindowsLauncher/SharpMarker.WindowsLauncher.csproj
+#:project ../src/Wayscriber.WindowsLauncher/Wayscriber.WindowsLauncher.csproj
 using System.ComponentModel;
-using SharpMarker.Config;
-using SharpMarker.WindowsLauncher;
+using Wayscriber.Config;
+using Wayscriber.WindowsLauncher;
 
 if ( args is ["--help"] or [] )
 {

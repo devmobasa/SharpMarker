@@ -38,7 +38,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SMTOOL: tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+  SMTOOL: tools/Wayscriber.Tool/bin/Release/net11.0/smtool.dll
   IDENTITY: packaging/identity.json
 
 jobs:
@@ -64,7 +64,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+        run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       - name: Read the release identity
         # The tag must be v and the release version, and this repository must publish the identity's release page, which every recipe
         # downloads from and the update check reads.
@@ -114,7 +114,7 @@ jobs:
         # binutils for readelf, which reads the binaries' ELF needs. dpkg-deb comes with dpkg. Checked in an Ubuntu 24.04 container.
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev rpm binutils
       - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+        run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       # Outputs go to the runner's temporary folder, outside the checkout, so the source tree stays clean while it is packaged. The tag
       # does not exist yet, so the archive names the commit it packages.
       - name: Release archive
@@ -365,7 +365,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+        run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       - name: Import the Developer ID certificate into a temporary keychain
         if: env.NOTARIZE == 'true'
         env:
@@ -457,7 +457,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+        run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: '*-files'
@@ -538,7 +538,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build tooling
-        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+        run: dotnet build tools/Wayscriber.Tool -c Release --disable-build-servers -warnaserror
       - name: Read the release identity
         id: identity
         env:

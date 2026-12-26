@@ -7,7 +7,7 @@ and a two-second request budget. It publishes `CF_UNICODETEXT` and the registere
 data after copy. Windows canvas PNG export uses the existing Avalonia bitmap clipboard adapter. Paste reads the registered Windows
 `PNG` format for image objects and page backgrounds. Configurator has its own path for
 copying diagnostic text.
-[Windows clipboard adapter](../../src/SharpMarker.App.Windows/WindowsClipboard.cs) · [Windows PNG adapter](../../src/SharpMarker.App.Windows/WindowsImageClipboard.cs)
+[Windows clipboard adapter](../../src/Wayscriber.App.Windows/WindowsClipboard.cs) · [Windows PNG adapter](../../src/Wayscriber.App.Windows/WindowsImageClipboard.cs)
 
 ## Implementation
 
@@ -20,7 +20,7 @@ copying diagnostic text.
    and the existing versioned shape payload. It checks the native size and payload length before copying, keeps the shared 32 MiB
    payload cap, and leaves shape and image validation to the shared codec off the drawing thread.
    [Avalonia Win32 clipboard conversion](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/5d9e6d1b0e87337f74f233bead580db186412357/src/Windows/Avalonia.Win32/OleDataObjectHelper.cs) ·
-   [Shape codec](../../src/SharpMarker.Services/Clipboard/ShapeClipboardCodec.cs) ·
+   [Shape codec](../../src/Wayscriber.Services/Clipboard/ShapeClipboardCodec.cs) ·
    [Windows clipboard formats](https://learn.microsoft.com/en-us/windows/win32/dataxchg/using-the-clipboard)
 3. **Image and file interoperability.** Paste prefers editable ink and falls back to the registered Windows PNG format. The reader
    bounds the native block and removes allocation padding before the shared PNG importer validates the image. Verify bitmap-only formats

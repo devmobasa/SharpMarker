@@ -21,7 +21,7 @@ the adapted files keep Six Labors' copyright notices. The original Unicode vendo
 
 Test-only Noto Sans Arabic and Noto Sans Hebrew subsets use SIL OFL 1.1
 ([Arabic](licenses/NotoSansArabic-OFL.txt), [Hebrew](licenses/NotoSansHebrew-OFL.txt)).
-The [fixture README](tests/SharpMarker.TestSupport/Fixtures/Bidi/README.md) records source URLs, hashes and regeneration.
+The [fixture README](tests/Wayscriber.TestSupport/Fixtures/Bidi/README.md) records source URLs, hashes and regeneration.
 Unicode 17.0 reference rows use the [Unicode licence](licenses/UNICODE-LICENSE.txt).
 
 ## .NET runtime
@@ -130,7 +130,7 @@ This product includes DNG technology under license by Adobe Systems Incorporated
   Source SHA-256 `b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a`; HarfBuzz 14.6.0.
   Input: 952 scalars plus shaping closure. Output: 365,848 bytes; SHA-256
   `c3ccd3a2109bdfa261b66b13a88c3afd2dd0e417395c8325d78b91cc93c54996`.
-  [Provenance and regeneration](tests/SharpMarker.TestSupport/Fixtures/InterfaceLanguages/README.md).
+  [Provenance and regeneration](tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/README.md).
   Test-only, not in binary releases.
 - **Tessera**, compiled into `SharpMarker.Configurator`: our own design system, kept in its own repository and copied unchanged into
   `vendor/Tessera/` (`MANIFEST.sha256` records the files and source commit). MIT, Copyright (c) 2026 devmobasa.
@@ -205,7 +205,7 @@ wayland-rs commit `a3d7927d87799b2955bf491b51c7c2a3a82da661`). `input-method-uns
 | `tools/protocols/virtual-keyboard-unstable-v1.xml` | MIT | Copyright © 2008-2011 Kristian Høgsberg; Copyright © 2010-2013 Intel Corporation; Copyright © 2012-2013 Collabora, Ltd.; Copyright © 2018 Purism SPC |
 | `tools/protocols/wlr-virtual-pointer-unstable-v1.xml` | MIT | Copyright © 2019 Josef Gajdusek |
 | `tools/protocols/input-method-unstable-v2.xml` | MIT | Copyright © 2008-2011 Kristian Høgsberg; Copyright © 2010-2011 Intel Corporation; Copyright © 2012-2013 Collabora, Ltd.; Copyright © 2012, 2013 Intel Corporation; Copyright © 2015, 2016 Jan Arne Petersen; Copyright © 2017, 2018 Red Hat, Inc.; Copyright © 2018       Purism SPC |
-| `tools/SharpMarker.Proofs/Compositors/fake-input.xml` | LGPL-2.1-or-later, [licence text](tools/SharpMarker.Proofs/Compositors/fake-input-LGPL-2.1.txt) | Copyright 2015 Martin Gräßlin |
+| `tools/SharpMarker.Proofs/Compositors/fake-input.xml` | LGPL-2.1-or-later, [licence text](tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt) | Copyright 2015 Martin Gräßlin |
 
 - **Tessera.Tokens**, compiled into the overlay and Configurator through their renderers and kit: the framework-free part of Tessera,
   copied unchanged into `vendor/Tessera.Tokens/`. Its manifest records the source commit and file hashes. MIT, Copyright (c) 2026 devmobasa.
@@ -215,5 +215,5 @@ wayland-rs commit `a3d7927d87799b2955bf491b51c7c2a3a82da661`). `input-method-uns
 - **FiraCode Nerd Font Mono Regular**, test-only list-symbol subset in
   `tests/SharpMarker.TestSupport/Fixtures/ListGlyphs/FiraCodeNerdFontMono-Regular.ttf`:
   Copyright (c) 2014, The Fira Code Project Authors. SIL Open Font License 1.1.
-  [License](tests/SharpMarker.TestSupport/Fixtures/ListGlyphs/FiraCodeNerdFont-LICENSE.txt).
+  [License](tests/Wayscriber.TestSupport/Fixtures/ListGlyphs/FiraCodeNerdFont-LICENSE.txt).
   The fixture's README records the source and subset hashes and the C# subsetting command. It does not ship in binary releases.

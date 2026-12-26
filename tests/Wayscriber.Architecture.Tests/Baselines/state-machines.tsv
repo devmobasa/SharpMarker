@@ -1,0 +1,97 @@
+# State machines that StateMachineTests finds or that are listed here by hand, with the file that declares each and the files
+# that may assign a field or property of its type (separated by ;), or "not a machine" for a type that only carries data.
+# Writer lists may only shrink; a new machine is added with its row.
+# The unit is the file because the test sees files; the recipe's "one writer" is one method, which may sit in one of several partial
+# files of the same class.
+# DecisionCardSurface presents DecisionState; DecisionBoard remains its sole lifecycle holder and writer.
+# Phase-two observations use the same writer; undoable Clear bypasses confirmation without adding a state.
+# One preview key holder covers canvas and controls. Focus cancellation clears active holds.
+# A changed chord cancels its hold. Its physical key stays suppressed until key-up or application deactivation.
+# The macOS Capture permission watcher shares PreviewSession's existing permission epoch.
+# The permission card's presence is derived from the host's grant; the grant is never saved by the tour.
+# Portal consent restores the overlay to show its purpose, then suppresses it again before the desktop dialog.
+Wayscriber.App.AcquisitionBoundaryKind	src/Wayscriber.App/Work/AcquisitionBoundary.cs	not a machine
+Wayscriber.Desktop.PreviewKeyState	src/Wayscriber.Desktop/Input/PreviewKeyState.cs	src/Wayscriber.Desktop/Input/PreviewKeys.Holds.cs
+Wayscriber.Interaction.Notices.DecisionState	src/Wayscriber.Interaction/Notices/DecisionState.cs	src/Wayscriber.Interaction/Runtime/Host/DecisionBoard.cs
+Wayscriber.Interaction.Notices.ToastLifetime	src/Wayscriber.Interaction/Notices/ToastLifetime.cs	src/Wayscriber.Interaction/Notices/NoticeToastSurface.cs
+Wayscriber.Hosting.BackgroundDecode	src/Wayscriber.Hosting/Images/BackgroundDecode.cs	src/Wayscriber.Hosting/Images/ImageDecodeCoordinator.cs
+Wayscriber.App.ConditionRefreshStage	src/Wayscriber.App/Work/ConditionRefreshStage.cs	src/Wayscriber.App/Work/ConditionRefresh.cs
+Wayscriber.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/Wayscriber.App/Logging/FileLoggerProvider.cs	src/Wayscriber.App/Logging/FileLoggerProvider.cs
+# A save in flight carries the optional reply for that save and the queued explicit save.
+Wayscriber.Hosting.SaveState	src/Wayscriber.Hosting/Sessions/SaveState.cs	src/Wayscriber.Hosting/Sessions/SessionPersistence.cs
+Wayscriber.App.SessionFileStage	src/Wayscriber.App/Sessions/SessionFileStage.cs	src/Wayscriber.App/Sessions/SessionCoordinator.Files.cs
+# RemoteCommandWait holds operation identities until their activity rows end or the caller leaves.
+Wayscriber.App.RemoteCommandWait	src/Wayscriber.App/Showing/RemoteCommandWait.cs	src/Wayscriber.App/Showing/ShowingLifecycle.Remote.cs
+# ActivationListener caps concurrent framed replies and joins the bounded exit reply after closing the endpoint.
+# RemoteAsked follows PendingShowing while opening. Queued socket commands recheck permission before dispatch.
+Wayscriber.App.RemoteAsked	src/Wayscriber.App/Owner/Messages/RemoteAsked.cs	src/Wayscriber.App/Owner/Messages/RemoteAsked.cs;src/Wayscriber.App/Showing/ShowingLifecycle.Commands.cs
+Wayscriber.App.ShowingState	src/Wayscriber.App/Showing/ShowingState.cs	src/Wayscriber.App/Showing/ShowingLifecycle.cs
+Wayscriber.App.DrawTogglePress	src/Wayscriber.App/Showing/DrawingRequestLifecycle.DrawToggle.cs	src/Wayscriber.App/Showing/DrawingRequestLifecycle.DrawToggle.cs
+Wayscriber.Config.DefaultEraserMode	src/Wayscriber.Config/Settings/DrawingConfig.Defaults.cs	not a machine
+# DirectoryWatch is compiler-closed; its three value readers deliberately cover every state.
+Wayscriber.Config.DirectoryWatch	src/Wayscriber.Config/Settings/DirectoryWatch.cs	src/Wayscriber.Config/Settings/SettingsFileWatcher.cs
+Wayscriber.Config.OverlayMode	src/Wayscriber.Config/Settings/AppConfig.cs	not a machine
+Wayscriber.Configurator.DiagnosticsReportState	src/Wayscriber.Configurator/Settings/Pages/Diagnostics/DiagnosticsReportState.cs	src/Wayscriber.Configurator/Settings/Pages/Diagnostics/DiagnosticsPage.cs
+# CliPathCard.RefreshAsync gates its one in-flight read or add through the Add button's IsEnabled property.
+# PreviewMenu.ScheduleRefresh arms the desktop tray timer only at a TrayStatus deadline. The tick disarms it before refreshing.
+Wayscriber.Configurator.KeybindingInteraction	src/Wayscriber.Configurator/Settings/Keybindings/KeybindingInteraction.cs	src/Wayscriber.Configurator/Settings/Keybindings/KeybindingsPage.Editing.cs
+Wayscriber.Configurator.Model.SaveSession	src/Wayscriber.Configurator/Settings/Model/SaveSession.cs	src/Wayscriber.Configurator/Settings/Model/SettingsSession.cs
+Wayscriber.Configurator.PaneView	src/Wayscriber.Configurator/Settings/Search/PaneView.cs	src/Wayscriber.Configurator/Settings/Search/SearchController.Navigation.cs
+Wayscriber.Configurator.SpotlightPhase	src/Wayscriber.Configurator/Settings/Spotlight/SpotlightTimeline.cs	src/Wayscriber.Configurator/Settings/Spotlight/Spotlight.cs
+Wayscriber.Domain.RedactionMode	src/Wayscriber.Domain/Shapes/Shapes.cs	not a machine
+Wayscriber.Interaction.Boards.PanelDrag	src/Wayscriber.Interaction/Boards/PanelDrag.cs	src/Wayscriber.Interaction/Boards/BoardsPanelSurface.Drag.cs
+Wayscriber.Interaction.Canvas.CanvasGesture	src/Wayscriber.Interaction/Canvas/CanvasGesture.cs	src/Wayscriber.Interaction/Canvas/CanvasSurface.DragTools.cs;src/Wayscriber.Interaction/Canvas/CanvasSurface.Keyboard.cs;src/Wayscriber.Interaction/Canvas/CanvasSurface.Pointer.cs
+Wayscriber.Interaction.Canvas.CanvasSurface.SpaceClaim	src/Wayscriber.Interaction/Canvas/CanvasSurface.cs	src/Wayscriber.Interaction/Canvas/CanvasSurface.Keyboard.cs
+Wayscriber.Interaction.Canvas.ResizeMode	src/Wayscriber.Interaction/Canvas/DocumentVisual.cs	not a machine
+Wayscriber.Interaction.Capture.CutPreview	src/Wayscriber.Interaction/Capture/CutPreview.cs	src/Wayscriber.Interaction/Capture/ReviewSurface.Cuts.cs
+# A waiting socket reply follows the screenshot picker until it closes or hands off its capture operation.
+Wayscriber.Interaction.Capture.PickerSession	src/Wayscriber.Interaction/Capture/PickerSession.cs	src/Wayscriber.Interaction/Capture/RegionPicking.cs
+Wayscriber.Interaction.Commands.ChromeMode	src/Wayscriber.Interaction/Commands/ChromeCommands.Modes.cs	src/Wayscriber.Interaction/Commands/ChromeCommands.Modes.cs;src/Wayscriber.Interaction/Runtime/Host/AppState.Chrome.cs
+Wayscriber.Interaction.Runtime.Host.TrayStatus.Inputs	src/Wayscriber.Interaction/Runtime/Host/TrayStatus.cs	src/Wayscriber.Interaction/Runtime/Host/TrayStatus.cs
+Wayscriber.Interaction.Commands.DrawingArm	src/Wayscriber.Interaction/Commands/DrawingArm.cs	src/Wayscriber.Interaction/Commands/PassthroughController.OneStroke.cs
+Wayscriber.Interaction.Commands.EraserHold	src/Wayscriber.Interaction/Commands/EraserHold.cs	src/Wayscriber.Interaction/Commands/TemporaryEraser.cs
+Wayscriber.Interaction.Commands.Ownership	src/Wayscriber.Interaction/Commands/PresenterSession.cs	src/Wayscriber.Interaction/Commands/PresenterSession.cs
+Wayscriber.Interaction.Input.TouchPhase	src/Wayscriber.Interaction/Input/TouchEvent.cs	not a machine
+Wayscriber.Interaction.Input.TouchRecognitionState	src/Wayscriber.Interaction/Input/TouchRecognizer.cs	src/Wayscriber.Interaction/Input/TouchRecognizer.cs;src/Wayscriber.Interaction/Input/TouchRecognizer.LongPress.cs;src/Wayscriber.Interaction/Input/TouchRecognizer.Sequence.cs;src/Wayscriber.Interaction/Input/TouchRecognizer.Taps.cs
+Wayscriber.Interaction.Notices.OnboardingLoad	src/Wayscriber.Interaction/Notices/OnboardingLoad.cs	src/Wayscriber.Interaction/Notices/Onboarding.cs
+# The tour persists whether the optional Wayscriber 0.9 import has been answered.
+Wayscriber.Interaction.Notices.TourRun	src/Wayscriber.Interaction/Notices/TourRun.cs	src/Wayscriber.Interaction/Notices/Onboarding.Tour.cs
+Wayscriber.Interaction.Operations.ActivityState	src/Wayscriber.Interaction/Operations/ActivityHistory.cs	src/Wayscriber.Interaction/Operations/ActivityHistory.cs
+Wayscriber.Interaction.Operations.OperationEntryState	src/Wayscriber.Interaction/Operations/OperationEntryState.cs	src/Wayscriber.Interaction/Operations/OperationTable.cs
+Wayscriber.Interaction.Pickers.CaptureMode	src/Wayscriber.Interaction/Pickers/ShortcutCaptureSurface.cs	src/Wayscriber.Interaction/Pickers/ShortcutCaptureSurface.cs
+Wayscriber.Interaction.Presentation.TimerPhase	src/Wayscriber.Interaction/Presentation/PresenterTimer.cs	not a machine
+Wayscriber.Interaction.Recording.RecordingPhase	src/Wayscriber.Interaction/Recording/RecordingStartSurface.cs	not a machine
+Wayscriber.Interaction.Recording.RecordingStage	src/Wayscriber.Interaction/Recording/RecordingStage.cs	src/Wayscriber.Interaction/Runtime/Host/AppState.Chrome.cs
+Wayscriber.Interaction.Replay.PlaybackState	src/Wayscriber.Interaction/Replay/PlaybackState.cs	src/Wayscriber.Interaction/Replay/PlaybackController.cs
+Wayscriber.Interaction.Runtime.Core.EraserMode	src/Wayscriber.Interaction/Runtime/Core/EraserMode.cs	not a machine
+Wayscriber.Interaction.Runtime.Core.PresentationMode	src/Wayscriber.Interaction/Runtime/Core/PresentationMode.cs	src/Wayscriber.Interaction/Commands/EraserHold.cs;src/Wayscriber.Interaction/Presentation/PresentationState.cs
+Wayscriber.Interaction.Runtime.Core.SavedFileState	src/Wayscriber.Interaction/Runtime/Core/SessionFileSummary.cs	not a machine
+Wayscriber.Interaction.Runtime.Host.TouchView	src/Wayscriber.Interaction/Runtime/Host/TouchView.cs	src/Wayscriber.Interaction/Runtime/Host/TouchViewGesture.cs
+Wayscriber.Interaction.Runtime.Host.UserFreeze	src/Wayscriber.Interaction/Runtime/Host/DesktopFreeze.cs	src/Wayscriber.Interaction/Runtime/Host/DesktopFreeze.cs
+Wayscriber.Interaction.Text.TextDrag	src/Wayscriber.Interaction/Text/TextDrag.cs	src/Wayscriber.Interaction/Text/TextSurface.Pointer.cs
+Wayscriber.Interaction.Widgets.WidgetGesture	src/Wayscriber.Interaction/Widgets/WidgetGesture.cs	src/Wayscriber.Interaction/Widgets/WidgetSurface.cs
+Wayscriber.Platform.Wayland.CapturePhase	src/Wayscriber.Platform.Wayland/Capture/CapturePhase.cs	src/Wayscriber.Platform.Wayland/Capture/CaptureSuppression.cs
+Wayscriber.Platform.Wayland.FingerDrawingMode	src/Wayscriber.Platform.Wayland/Input/FingerDrawingMode.cs	not a machine
+Wayscriber.Platform.Wayland.RemapConfigure	src/Wayscriber.Platform.Wayland/Shell/RemapConfigure.cs	src/Wayscriber.Platform.Wayland/Shell/OverlaySurface.cs
+Wayscriber.Platform.Wayland.HostFrame	src/Wayscriber.Platform.Wayland/Runtime/HostFrame.cs	src/Wayscriber.Platform.Wayland/Runtime/OverlayHost.cs
+Wayscriber.Platform.Wayland.SeatContact	src/Wayscriber.Platform.Wayland/Input/SeatContact.cs	src/Wayscriber.Platform.Wayland/Input/SeatInput.cs
+Wayscriber.Platform.Wayland.XdgFocusGate.XdgFocusState	src/Wayscriber.Platform.Wayland/Shell/XdgFocusGate.cs	src/Wayscriber.Platform.Wayland/Shell/XdgFocusGate.cs
+Wayscriber.Rendering.Painters.BackgroundImageMemo	src/Wayscriber.Rendering/Painters/BackgroundImageMemo.cs	src/Wayscriber.Rendering/Painters/ShapePainter.Document.cs
+Wayscriber.Rendering.RetainedDocumentRaster.Phase	src/Wayscriber.Rendering/Raster/RetainedDocumentRaster.cs	src/Wayscriber.Rendering/Raster/RetainedDocumentRaster.cs
+Wayscriber.Services.Diagnostics.DoctorHyprlandState	src/Wayscriber.Services/Diagnostics/DoctorReport.cs	not a machine
+Wayscriber.Services.Diagnostics.DoctorToolState	src/Wayscriber.Services/Diagnostics/DoctorReport.cs	not a machine
+Wayscriber.Services.Integration.SetupFileState	src/Wayscriber.Services/Integration/SetupResult.cs	not a machine
+Wayscriber.Services.Persistence.SavedSessionState	src/Wayscriber.Services/Persistence/SessionInspection.cs	not a machine
+Wayscriber.Services.Persistence.WhatsNewVersion	src/Wayscriber.Services/Persistence/WhatsNewStore.cs	src/Wayscriber.Services/Persistence/WhatsNewStore.cs
+Wayscriber.Services.ReceivedCommandsState	src/Wayscriber.Services/ReceivedCommandRing.cs	not a machine
+Wayscriber.Services.Recording.ScreenRecording.TakePhase	src/Wayscriber.Services/Recording/ScreenRecording.Take.cs	src/Wayscriber.Services/Recording/ScreenRecording.Take.cs
+Wayscriber.Services.Tray.TrayIconState	src/Wayscriber.Services/Tray/TraySnapshot.cs	not a machine
+
+Wayscriber.Interaction.Runtime.Host.PaletteHistory	src/Wayscriber.Interaction/Runtime/Host/InteractionRuntime.PageTrail.cs	src/Wayscriber.Interaction/Runtime/Host/InteractionRuntime.cs
+Wayscriber.Interaction.Menus.PaletteStep	src/Wayscriber.Interaction/Menus/CommandPanelSurface.Palette.cs	src/Wayscriber.Interaction/Menus/CommandPanelSurface.Steps.cs
+Wayscriber.Interaction.Notices.ClosedNotice	src/Wayscriber.Interaction/Notices/NoticeBoard.cs	src/Wayscriber.Interaction/Notices/NoticeBoard.cs
+Wayscriber.Interaction.Runtime.Host.QuestionStage	src/Wayscriber.Interaction/Runtime/Host/QuestionStage.cs	src/Wayscriber.Interaction/Runtime/Host/ScreenQuestion.cs
+Wayscriber.Interaction.Runtime.Host.ScreenQuestion.QuestionInput.BadgePress	src/Wayscriber.Interaction/Runtime/Host/ScreenQuestion.cs	src/Wayscriber.Interaction/Runtime/Host/ScreenQuestion.cs
+# A pending remote question waits for Mark; a refused marking attempt returns to Pending with its reason.
+Wayscriber.App.RemoteQuestionState	src/Wayscriber.App/Showing/RemoteQuestionState.cs	src/Wayscriber.App/Showing/QuestionRequests.cs
+Wayscriber.Interaction.Runtime.Host.TourPracticeBoard.OriginalDrawing	src/Wayscriber.Interaction/Runtime/Host/TourPracticeBoard.cs	src/Wayscriber.Interaction/Runtime/Host/TourPracticeBoard.cs

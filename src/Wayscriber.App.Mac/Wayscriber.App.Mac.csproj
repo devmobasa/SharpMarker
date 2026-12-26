@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Wayscriber.App.Mac</AssemblyName>
+    <Version>$(WayscriberProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <!-- The pinned 12.2.0 bootstrap selects a managed clock through its resolver before native compositor construction. -->
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The Mac preview app: the shared preview composed with ScreenCaptureKit, Apple Vision, AppKit and Carbon adapters. -->
+    <Compile Include="../Wayscriber.Desktop/GlobalUsings.cs" Link="GlobalUsings.cs" />
+    <Compile Include="../../tools/Wayscriber.Tooling/MacSmokeProtocol.cs" Link="MacSmokeProtocol.cs" />
+    <Compile Include="../Wayscriber.Configurator/Companion/ManagedRenderServices.cs" Link="ManagedRenderServices.cs" />
+    <InternalsVisibleTo Include="Wayscriber.App.Mac.Tests" />
+    <ProjectReference Include="../Wayscriber.Desktop/Wayscriber.Desktop.csproj" />
+    <ProjectReference Include="../Wayscriber.Platform.Mac/Wayscriber.Platform.Mac.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <!-- SourceLayout is a build-only executable injected by the repository props. Keep its host files out of this app bundle. -->
+  <Target Name="ExcludeBuildToolFromPreviewPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('Wayscriber.SourceLayout'))" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../Wayscriber.Config/Wayscriber.Config.csproj" />
+
+  </ItemGroup>
+</Project>

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+    <OutputType>Exe</OutputType>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Fixtures/recording-fragments.mp4" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/Wayscriber.App.Mac/Wayscriber.App.Mac.csproj" />
+    <ProjectReference Include="../Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
+  </ItemGroup>
+  <!-- The Mac preview's tests share the portable suite's bootstrap and fixtures, compiled into this assembly. -->
+  <ItemGroup>
+    <Compile Include="../Wayscriber.Desktop.Tests/GlobalUsings.cs" Link="Shared/GlobalUsings.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/TestApplicationBuilder.cs" Link="Shared/TestApplicationBuilder.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PreviewTemporaryDirectory.cs" Link="Shared/PreviewTemporaryDirectory.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/ReadinessTestTime.cs" Link="Shared/ReadinessTestTime.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/EditingTestHost.cs" Link="Shared/EditingTestHost.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PanelTestFactory.cs" Link="Shared/PanelTestFactory.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/DisplayTestHost.cs" Link="Shared/DisplayTestHost.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/SavedDrawings.cs" Link="Shared/SavedDrawings.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/ExportTestClipboard.cs" Link="Shared/ExportTestClipboard.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/ExportTestDirectory.cs" Link="Shared/ExportTestDirectory.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/TestImages.cs" Link="Shared/TestImages.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PdfDocumentFake.cs" Link="Shared/PdfDocumentFake.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PdfDialogs.cs" Link="Shared/PdfDialogs.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PreviewTestSteps.cs" Link="Shared/PreviewTestSteps.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PreviewTestDispatcher.cs" Link="Shared/PreviewTestDispatcher.cs" />
+    <Compile Include="../Wayscriber.Desktop.Tests/PreviewRepository.cs" Link="Shared/PreviewRepository.cs" />
+  </ItemGroup>
+</Project>

@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
-  <!-- The types are internal: Rendering breaks lines with them, and SharpMarker.AotChecks measures them directly. -->
+  <!-- The types are internal: Rendering breaks lines with them, and Wayscriber.AotChecks measures them directly. -->
   <ItemGroup>
-    <InternalsVisibleTo Include="SharpMarker.Rendering" />
-    <InternalsVisibleTo Include="SharpMarker.Rendering.Tests" />
-    <InternalsVisibleTo Include="SharpMarker.AotChecks" />
+    <InternalsVisibleTo Include="Wayscriber.Rendering" />
+    <InternalsVisibleTo Include="Wayscriber.Rendering.Tests" />
+    <InternalsVisibleTo Include="Wayscriber.AotChecks" />
   </ItemGroup>
 </Project>

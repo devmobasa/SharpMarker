@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <!-- Production models must bind with the compiler that built them; the Roslyn package lags the SDK's language version. -->
+  <ItemGroup>
+    <Reference Include="$(RoslynTargetsPath)/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="$(RoslynTargetsPath)/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Wayscriber.CodeStyle">
+      <HintPath>../../tools/Wayscriber.CodeStyle/bin/$(Configuration)/netstandard2.0/Wayscriber.CodeStyle.dll</HintPath>
+    </Reference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Foundation/Wayscriber.Foundation.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Config/Wayscriber.Config.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Services/Wayscriber.Services.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Hosting/Wayscriber.Hosting.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Platform.Wayland/Wayscriber.Platform.Wayland.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Platform.Mac/Wayscriber.Platform.Mac.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.Configurator/Wayscriber.Configurator.csproj" />
+    <ProjectReference Include="../../src/Wayscriber.App/Wayscriber.App.csproj" />
+  </ItemGroup>
+</Project>

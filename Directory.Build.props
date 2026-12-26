@@ -5,26 +5,26 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <SharpMarkerRepositoryRoot>$(MSBuildThisFileDirectory)</SharpMarkerRepositoryRoot>
+    <WayscriberRepositoryRoot>$(MSBuildThisFileDirectory)</WayscriberRepositoryRoot>
     <DisableMicrosoftNETSdkWorkloadAutoImportProps>true</DisableMicrosoftNETSdkWorkloadAutoImportProps>
     <DisableMicrosoftNETSdkWorkloadManifestTargets>true</DisableMicrosoftNETSdkWorkloadManifestTargets>
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
     <!-- The one product version that both executables report: the overlay CLI version and the Configurator About window. The release
          identity below overrides it when it carries a "version". -->
-    <SharpMarkerProductVersion>0.1.0</SharpMarkerProductVersion>
+    <WayscriberProductVersion>0.1.0</WayscriberProductVersion>
   </PropertyGroup>
   <!-- The release identity names what a release ships as; smtool package reads it whole, and the build reads two of its values: its
-       optional "version" becomes the product version, and its "releases" page is the update check's default feed (SharpMarker.Services).
+       optional "version" becomes the product version, and its "releases" page is the update check's default feed (Wayscriber.Services).
        The later switch to another identity, such as Wayscriber 1.0.0, is a change of that file alone. A build may name another identity
-       file with -p:SharpMarkerIdentityFile, as smtool package archive does for the identity it packages. -->
+       file with -p:WayscriberIdentityFile, as smtool package archive does for the identity it packages. -->
   <PropertyGroup>
-    <SharpMarkerIdentityFile Condition="'$(SharpMarkerIdentityFile)' == ''">$(MSBuildThisFileDirectory)packaging/identity.json</SharpMarkerIdentityFile>
-    <SharpMarkerIdentity>$([System.IO.File]::ReadAllText('$(SharpMarkerIdentityFile)'))</SharpMarkerIdentity>
-    <SharpMarkerIdentityVersion>$([System.Text.RegularExpressions.Regex]::Match($(SharpMarkerIdentity), '"version"\s*:\s*"([^"]*)"').Groups[1].Value)</SharpMarkerIdentityVersion>
-    <SharpMarkerReleasesPage>$([System.Text.RegularExpressions.Regex]::Match($(SharpMarkerIdentity), '"releases"\s*:\s*"([^"]*)"').Groups[1].Value)</SharpMarkerReleasesPage>
+    <WayscriberIdentityFile Condition="'$(WayscriberIdentityFile)' == ''">$(MSBuildThisFileDirectory)packaging/identity.json</WayscriberIdentityFile>
+    <WayscriberIdentity>$([System.IO.File]::ReadAllText('$(WayscriberIdentityFile)'))</WayscriberIdentity>
+    <WayscriberIdentityVersion>$([System.Text.RegularExpressions.Regex]::Match($(WayscriberIdentity), '"version"\s*:\s*"([^"]*)"').Groups[1].Value)</WayscriberIdentityVersion>
+    <WayscriberReleasesPage>$([System.Text.RegularExpressions.Regex]::Match($(WayscriberIdentity), '"releases"\s*:\s*"([^"]*)"').Groups[1].Value)</WayscriberReleasesPage>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(SharpMarkerIdentityVersion)' != ''">
-    <SharpMarkerProductVersion>$(SharpMarkerIdentityVersion)</SharpMarkerProductVersion>
+  <PropertyGroup Condition="'$(WayscriberIdentityVersion)' != ''">
+    <WayscriberProductVersion>$(WayscriberIdentityVersion)</WayscriberProductVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Avalonia.Unicode' And '$(MSBuildProjectName)' != 'Wayland.SourceGenerator'">
     <Authors>devmobasa</Authors>
@@ -33,24 +33,24 @@
   <!-- The project name is available before the project sets its framework and test properties. -->
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
-    <IsAotCompatible Condition="$(MSBuildProjectName.EndsWith('.Tests')) Or '$(MSBuildProjectName)' == 'SharpMarker.TestSupport'">false</IsAotCompatible>
+    <IsAotCompatible Condition="$(MSBuildProjectName.EndsWith('.Tests')) Or '$(MSBuildProjectName)' == 'Wayscriber.TestSupport'">false</IsAotCompatible>
   </PropertyGroup>
   <!-- Keep the nested compiler's outputs and caches separate from the analyzed compilation. -->
-  <PropertyGroup Condition="'$(SharpMarkerGenerationPass)' == 'true' And '$(SharpMarkerGenerationProject)' == '$(MSBuildProjectFullPath)'">
-    <IntermediateOutputPath>$(SharpMarkerGenerationIntermediatePath)</IntermediateOutputPath>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$([MSBuild]::NormalizePath('$(SharpMarkerGenerationIntermediatePath)', '..'))/**</DefaultItemExcludes>
+  <PropertyGroup Condition="'$(WayscriberGenerationPass)' == 'true' And '$(WayscriberGenerationProject)' == '$(MSBuildProjectFullPath)'">
+    <IntermediateOutputPath>$(WayscriberGenerationIntermediatePath)</IntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$([MSBuild]::NormalizePath('$(WayscriberGenerationIntermediatePath)', '..'))/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <CompilerVisibleProperty Include="SharpMarkerRepositoryRoot" />
-    <CompilerVisibleProperty Include="SharpMarkerGenerationPass" />
+    <CompilerVisibleProperty Include="WayscriberRepositoryRoot" />
+    <CompilerVisibleProperty Include="WayscriberGenerationPass" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'SharpMarker.CodeStyle'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/SharpMarker.CodeStyle/SharpMarker.CodeStyle.csproj"
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Wayscriber.CodeStyle'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/Wayscriber.CodeStyle/Wayscriber.CodeStyle.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false"
                       GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(MSBuildProjectName)' != 'SharpMarker.CodeStyle' And '$(MSBuildProjectName)' != 'Wayland.SourceGenerator'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/SharpMarker.SourceLayout/SharpMarker.SourceLayout.csproj"
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Wayscriber.SourceLayout' And '$(MSBuildProjectName)' != 'Wayscriber.CodeStyle' And '$(MSBuildProjectName)' != 'Wayland.SourceGenerator'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/Wayscriber.SourceLayout/Wayscriber.SourceLayout.csproj"
                       ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" />
   </ItemGroup>
 </Project>

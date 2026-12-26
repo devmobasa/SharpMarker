@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Version>$(WayscriberProductVersion)</Version>
+    <!-- The overlay formats and sorts nothing in the user's culture, so it does not load ICU, which saves memory. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Project defaults override environment properties; an explicit global -p switch still wins. -->
+    <WayscriberDiagnostics>false</WayscriberDiagnostics>
+    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(WayscriberDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Wayscriber.Domain/Wayscriber.Domain.csproj" />
+    <ProjectReference Include="../Wayscriber.Foundation/Wayscriber.Foundation.csproj" />
+    <ProjectReference Include="../Wayscriber.Config/Wayscriber.Config.csproj" />
+    <ProjectReference Include="../Wayscriber.Interaction/Wayscriber.Interaction.csproj" />
+    <ProjectReference Include="../Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
+    <ProjectReference Include="../Wayscriber.Services/Wayscriber.Services.csproj" />
+    <ProjectReference Include="../Wayscriber.Hosting/Wayscriber.Hosting.csproj" />
+    <ProjectReference Include="../Wayscriber.Platform.Wayland/Wayscriber.Platform.Wayland.csproj" />
+    <Using Include="Wayscriber.Hosting" />
+
+  </ItemGroup>
+  <Import Project="../../licenses/Notices.props" />
+</Project>
