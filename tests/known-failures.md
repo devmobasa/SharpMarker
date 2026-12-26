@@ -27,7 +27,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator.Layout | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator | SavedSessionsCardTests | ActionsWriteFilesAsTheSavedSessionSettingsAsk | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
 | Configurator | SavedSessionsCardTests | DuplicateMoveAndATwoStepClearChangeFilesAndRefuseASessionInUse | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
-| Configurator.Layout | LanguageLayoutTests | EveryLayoutAuditScenarioExportsUniqueImageNames | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EveryLayoutAuditScenarioExportsUniqueImag |
 | Configurator.Layout | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
 | Configurator | SavedSessionsCardTests | AnUnflushedPublicationNamesTheDestinationAndShowsItInTheList | Assert.Equal() Failure: Strings differ |
 | Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |

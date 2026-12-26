@@ -43,7 +43,7 @@ public sealed partial class LanguageLayoutTests
             }
 
             host.Type( EditorNames.SettingsSearch, "language" );
-            await Capture( host.Window, "search", pseudo, minimum );
+            await Capture( host.Window, AuditNames.Search, pseudo, minimum );
         }, PresetsTestHost.Seeded( ), text: text );
     }
 
@@ -63,7 +63,7 @@ public sealed partial class LanguageLayoutTests
             new PickerApp( new PickerOwner( ), false, text ).CreateWindow( ),
             new PickerApp( new PickerOwner( ), true, text ).CreateWindow( )
         ];
-        string[] names = ["about", "png-picker", "session-picker"];
+        string[] names = CompanionSections;
         for ( var index = 0; index < windows.Length; index++ )
         {
             var window = windows[index];
@@ -94,9 +94,9 @@ public sealed partial class LanguageLayoutTests
             host.Window.Width = host.Window.MinWidth;
             host.Window.Height = host.Window.MinHeight;
             host.Find<ComboBox>( "ui_language" ).SelectedIndex = 1;
-            await Capture( host.Window, "dirty-footer", true, true );
+            await Capture( host.Window, AuditNames.DirtyFooter, true, true );
             host.Window.Close( );
-            await Capture( host.Window, "close-prompt", true, true );
+            await Capture( host.Window, AuditNames.ClosePrompt, true, true );
         }, PresetsTestHost.Seeded( ), section: "ui", text: ConfiguratorTestText.Lengthened( ) );
     }
 
@@ -109,14 +109,8 @@ public sealed partial class LanguageLayoutTests
         AssertSidebarCaptions( window );
         AssertFooterBounds( window );
         AssertChoiceCaptions( window );
-        var locale = pseudo switch
-        {
-            null => "-chinese",
-            true => "-long",
-            false => "-english"
-        };
-        var name = "language-" + section + locale + (minimum ? "-minimum" : "-normal");
-        await ScreenshotScales.CaptureAll( window, name, _exportNames );
+        var name = ExportName( section, pseudo, minimum );
+        await ScreenshotScales.CaptureAll( window, name );
     }
 
     private async Task CapturePageScroll( EditorWindow window, string section, bool minimum )
@@ -127,7 +121,7 @@ public sealed partial class LanguageLayoutTests
         for ( var offset = step; offset < maximum + step; offset += step )
         {
             page.Offset = new( 0, Math.Min( offset, maximum ) );
-            await Capture( window, section + "-scroll-" + ( int ) offset, null, minimum );
+            await Capture( window, ScrollSectionName( section, ( int ) offset ), null, minimum );
         }
     }
 
