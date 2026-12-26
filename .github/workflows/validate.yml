@@ -844,19 +844,33 @@ jobs:
             expected: SharpMarker.Configurator.Layout.Tests
             excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_known: false
-          - shard: rendering-services
-            build_targets: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
-            projects: tests/SharpMarker.Rendering.Tests tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
+          - shard: rendering
+            build_targets: tests/SharpMarker.Rendering.Tests
+            projects: tests/SharpMarker.Rendering.Tests
             configurator_filter: ""
-            expected: SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Hosting.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests
-            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            expected: SharpMarker.Rendering.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_known: false
-          - shard: desktop-interaction
-            build_targets: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
-            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
+          - shard: services-hosts
+            build_targets: tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
+            projects: tests/SharpMarker.Services.Tests tests/SharpMarker.Hosting.Tests tests/SharpMarker.App.Mac.Tests tests/SharpMarker.App.Windows.Tests
             configurator_filter: ""
-            expected: SharpMarker.Desktop.Tests,SharpMarker.Interaction.Tests,SharpMarker.Config.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
-            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            expected: SharpMarker.Services.Tests,SharpMarker.Hosting.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests
+            excluded: SharpMarker.App.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Tooling.Tests
+            run_known: false
+          - shard: desktop-proofs-tooling
+            build_targets: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
+            projects: tests/SharpMarker.Desktop.Tests tests/SharpMarker.Proofs.Tests tests/SharpMarker.Tooling.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Desktop.Tests,SharpMarker.Proofs.Tests,SharpMarker.Tooling.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Config.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Platform.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests
+            run_known: false
+          - shard: interaction-config
+            build_targets: tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests
+            projects: tests/SharpMarker.Interaction.Tests tests/SharpMarker.Config.Tests
+            configurator_filter: ""
+            expected: SharpMarker.Interaction.Tests,SharpMarker.Config.Tests
+            excluded: SharpMarker.App.Mac.Tests,SharpMarker.App.Tests,SharpMarker.App.Windows.Tests,SharpMarker.Architecture.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Configurator.Tests,SharpMarker.Desktop.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Platform.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests
             run_known: false
           - shard: solution-fast-known
             build_targets: SharpMarker.slnx
@@ -883,6 +897,14 @@ jobs:
         with:
           global-json-file: Windows checkout/global.json
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ matrix.run_known == true }}
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ matrix.run_known != true }}
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
@@ -898,10 +920,55 @@ jobs:
         env:
           BUILD_TARGETS: ${{ matrix.build_targets }}
         run: |
+          $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $targets = $env:BUILD_TARGETS -split '\s+' | Where-Object { $_ }
-          foreach ($target in $targets) {
-            dotnet build $target -c Release --no-restore
+          $targets = @($env:BUILD_TARGETS -split '\s+' | Where-Object { $_ })
+          if ($targets.Count -eq 0) {
+            throw 'BUILD_TARGETS is empty.'
+          }
+
+          if ($targets.Count -eq 1) {
+            dotnet build $targets[0] -c Release --no-restore
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          } else {
+            $traversalProj = Join-Path $env:RUNNER_TEMP "windows-lane-build-$([Guid]::NewGuid().ToString('N')).proj"
+            $items = @(
+              foreach ($target in $targets) {
+                $fullPath = (Resolve-Path -LiteralPath $target).Path
+                if (Test-Path -LiteralPath $fullPath -PathType Container) {
+                  $projectFiles = @(Get-ChildItem -LiteralPath $fullPath -File | Where-Object { $_.Extension -in '.csproj', '.fsproj', '.vbproj', '.slnx', '.sln' })
+                  if ($projectFiles.Count -ne 1) {
+                    throw "Expected exactly 1 project file in $fullPath, found $($projectFiles.Count)."
+                  }
+
+                  $fullPath = $projectFiles[0].FullName
+                }
+
+                $escaped = [System.Security.SecurityElement]::Escape($fullPath)
+                "    <TargetProject Include=`"$escaped`" />"
+              }
+            )
+            $xml = @(
+              '<Project>',
+              '  <ItemGroup>'
+            ) + $items + @(
+              '  </ItemGroup>',
+              '  <Target Name="Build">',
+              '    <MSBuild Projects="@(TargetProject)" BuildInParallel="true" Targets="Build" />',
+              '  </Target>',
+              '</Project>'
+            )
+            try {
+              Set-Content -LiteralPath $traversalProj -Value $xml -Encoding utf8NoBOM
+              dotnet build $traversalProj -c Release --no-restore
+              if ($LASTEXITCODE -ne 0) {
+                exit $LASTEXITCODE
+              }
+            } finally {
+              Remove-Item -LiteralPath $traversalProj -Force -ErrorAction SilentlyContinue
+            }
           }
       - name: Tests
         # Run one test project at a time so headless dispatcher and I/O tests can meet their deadlines.
