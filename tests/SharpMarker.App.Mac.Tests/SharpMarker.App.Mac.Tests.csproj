@@ -6,6 +6,7 @@
     <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
     <OutputType>Exe</OutputType>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <ItemGroup>
     <None Update="Fixtures/recording-fragments.mp4" CopyToOutputDirectory="PreserveNewest" />

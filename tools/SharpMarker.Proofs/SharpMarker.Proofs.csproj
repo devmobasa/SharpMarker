@@ -4,6 +4,7 @@
     <AssemblyName>smproof</AssemblyName>
     <IsAotCompatible>false</IsAotCompatible>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <!-- SkiaSharp compares screenshots here, so the installer's smtool build stays free of its native libraries. -->
   <ItemGroup>

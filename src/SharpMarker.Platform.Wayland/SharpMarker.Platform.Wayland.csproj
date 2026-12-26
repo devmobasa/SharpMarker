@@ -2,6 +2,7 @@
   <PropertyGroup>
     <!-- Environment properties cannot enable instrumentation; an explicit global -p switch can. -->
     <SharpMarkerDiagnostics>false</SharpMarkerDiagnostics>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <PropertyGroup Condition="'$(SharpMarkerDiagnostics)' == 'true'">
     <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>

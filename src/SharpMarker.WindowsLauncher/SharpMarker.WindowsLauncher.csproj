@@ -7,6 +7,7 @@
     <ApplicationIcon>../../packaging/icons/application.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
+    <SharpMarkerGeneratesFormattedSources>true</SharpMarkerGeneratesFormattedSources>
   </PropertyGroup>
   <PropertyGroup Condition="'$(WindowsConsoleLauncher)' == 'true'">
     <OutputType>Exe</OutputType>
