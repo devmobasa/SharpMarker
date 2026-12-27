@@ -44,6 +44,8 @@ internal sealed class OverlaySuppression
 
     internal Task? CaptureControlsReleased => _captureControls?.Released.Task;
 
+    internal bool ControlsVisibleOrDeferred => _controls.IsVisible || _captureControls?.Restore == true;
+
     internal IDisposable SuppressCaptureControls( )
     {
         Dispatcher.UIThread.VerifyAccess( );

@@ -7,13 +7,19 @@ namespace Wayscriber.Desktop;
 
 internal sealed partial class PreviewPanel
 {
-    /// <summary>Starts the Windows owner even when its controls never become visible.</summary>
-    internal async Task InitializeWindowsOwnerAsync( )
+    /// <summary>Starts the desktop owner even when its controls window never becomes visible.</summary>
+    internal async Task InitializeOwnerAsync( bool initializeShortcuts = true )
     {
         InitializeWindows( );
         await InitializeRecoveryAsync( );
-        await Shortcuts.InitializeShortcutAsync( _profileAvailable );
+        if ( initializeShortcuts )
+        {
+            await Shortcuts.InitializeShortcutAsync( _profileAvailable );
+        }
     }
+
+    /// <summary>Starts the Windows owner even when its controls never become visible.</summary>
+    internal Task InitializeWindowsOwnerAsync( ) => InitializeOwnerAsync( );
 
     private void ConnectSession( )
     {
@@ -53,13 +59,22 @@ internal sealed partial class PreviewPanel
 
     private void ConnectWindowEvents( )
     {
-        Opened += ( _, _ ) => InitializeWindows( );
+        Opened += ( _, _ ) => OnControlsOpened( );
         Screens.Changed += DisplaysChanged;
         AddHandler( KeyDownEvent, ( _, e ) => CommandKey( e, true ), RoutingStrategies.Tunnel );
         AddHandler( KeyUpEvent, ( _, e ) => CommandKey( e, false ), RoutingStrategies.Tunnel );
         Deactivated += ( _, _ ) => DeactivateControls( );
         _lifecycle.WatchApplication( this, _overlay.Window, _session.Links );
         Closing += ( _, args ) => CloseControls( args );
+    }
+
+    private void OnControlsOpened( )
+    {
+        InitializeWindows( );
+        if ( !_windowed && !_gate.Quitting )
+        {
+            _overlay.Displays.ConfigurePanel( this );
+        }
     }
 
     private void DeactivateControls( )

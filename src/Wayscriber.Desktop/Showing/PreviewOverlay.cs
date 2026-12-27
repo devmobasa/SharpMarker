@@ -115,6 +115,8 @@ internal sealed partial class PreviewOverlay
 
     internal Task? CaptureControlsReleased => _suppression.CaptureControlsReleased;
 
+    internal bool ControlsVisibleOrDeferred => _suppression.ControlsVisibleOrDeferred;
+
     internal bool Quitting => _gate.Quitting;
 
     internal bool PlacingOverlay
@@ -287,7 +289,7 @@ internal sealed partial class PreviewOverlay
 
         var returned = _foregroundReturn.EndReturn( );
         _canvas.SetDrawingReady( drawing );
-        if ( !_platform.Windowed )
+        if ( !_platform.Windowed && _platform.Controls.IsVisible )
         {
             _platform.Displays.ConfigurePanel( _platform.Controls );
         }

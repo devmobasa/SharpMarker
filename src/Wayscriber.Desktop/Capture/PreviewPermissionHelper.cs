@@ -20,6 +20,8 @@ internal sealed class PreviewPermissionHelper : IDisposable
 
     internal const string ResumePassThroughOption = "--resume-pass-through";
 
+    internal const string BackgroundOption = "--background";
+
     private const int Width = 310;
 
     private const int Margin = 16;
@@ -71,7 +73,7 @@ internal sealed class PreviewPermissionHelper : IDisposable
             Topmost = true
         };
 
-        var screen = owner.Screens.ScreenFromWindow( owner ) ?? owner.Screens.Primary;
+        var screen = owner.Screens?.ScreenFromWindow( owner ) ?? owner.Screens?.Primary;
         if ( screen is not null )
         {
             _window.Position = HelperPosition( screen.WorkingArea, screen.Scaling );
@@ -153,11 +155,13 @@ internal sealed class PreviewPermissionHelper : IDisposable
     internal static ProcessStartInfo RelaunchStart( string bundle, PermissionRelaunchOverlay overlay )
     {
         var start = new ProcessStartInfo( "/usr/bin/open" ) { ArgumentList = { "-n", bundle }, RedirectStandardInput = true };
-        if ( overlay != PermissionRelaunchOverlay.Hidden )
+        start.ArgumentList.Add( "--args" );
+        start.ArgumentList.Add( overlay switch
         {
-            start.ArgumentList.Add( "--args" );
-            start.ArgumentList.Add( overlay == PermissionRelaunchOverlay.Drawing ? ResumeDrawingOption : ResumePassThroughOption );
-        }
+            PermissionRelaunchOverlay.Drawing => ResumeDrawingOption,
+            PermissionRelaunchOverlay.PassThrough => ResumePassThroughOption,
+            _ => BackgroundOption
+        } );
 
         return start;
     }

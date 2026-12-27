@@ -110,10 +110,7 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( header );
         AddUpdate( menu );
         menu.Items.Add( Item( "Show controls", _panel.ShowControls ) );
-        if ( OperatingSystem.IsWindows( ) )
-        {
-            menu.Items.Add( Item( "Settings…", _panel.OpenSettings ) );
-        }
+        menu.Items.Add( Item( "Settings…", _panel.OpenSettings ) );
 
         var drawing = Item( "Draw", _panel.ToggleDrawing );
         _drawingItems.Add( drawing );

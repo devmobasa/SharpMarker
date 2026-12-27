@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Wayscriber.Config;
-using Wayscriber.Domain;
 
 namespace Wayscriber.Desktop;
 
@@ -76,7 +75,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _overlay.RecoveryNotice += text => _recoveryStatus.Text = text;
         _overlay.HideControlsRequested += HideControls;
         _canvas.InputCancellationRequested += _overlay.LoseFocus;
-        _choosers = new( this, _session, _dialogs, _gate, _overlay, ShowControls, SetDialogMode );
+        _choosers = new( this, _session, _dialogs, _gate, _overlay, BeginDialogControls, EndDialogControls );
         _shortcutControls = new( Shortcuts, _session, _overlay.ForegroundReturn );
         _profile.ConfigChanged += _shortcutControls.RefreshLocalShortcut;
 
@@ -174,6 +173,31 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     internal void HideOverlay( ) => _overlay.HideOverlay( );
 
+    internal void ShowLastMode( ) => _overlay.ShowLastMode( );
+
+    internal void ShowDrawing( )
+    {
+        if ( _gate.Quitting || _gate.Busy )
+        {
+            _overlay.RefuseOverlay( );
+
+            return;
+        }
+
+        if ( IsDrawing )
+        {
+            _overlay.Window.Activate( );
+            _canvas.Focus( );
+
+            return;
+        }
+
+        if ( !_overlay.AwaitingDrawing )
+        {
+            _overlay.ShowOverlay( drawing: true );
+        }
+    }
+
     internal IDisposable SuppressCaptureControls( ) => _overlay.SuppressCaptureControls( );
 
     internal IDisposable SuppressAcquisition( ) => _overlay.SuppressAcquisition( );
@@ -229,35 +253,9 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         content.Children.Add( _shortcutControls.Build( ) );
         content.Children.Add( _overlay.DisplayChoices );
         content.Children.Add( Row( ("Draw", ( ) => _overlay.ShowOverlay( true )), ("Pass through", ( ) => _overlay.ShowOverlay( false )),
-            ("Hide", HideOverlay), ("Show", _overlay.ShowLastMode), ("Hide controls", HideControls),
-            ("Quit", ( ) => _ = RequestQuitAsync( )) ) );
-        if ( OperatingSystem.IsWindows( ) )
-        {
-            content.Children.Add( Row( ("Settings…", OpenSettings) ) );
-        }
-
-        content.Children.Add( Row( ("Open drawing…", ( ) => _ = OpenDrawingAsync( )), ("Save drawing", ( ) => _ = SaveDrawingAsync( )),
-            ("Save as…", ( ) => _ = SaveDrawingAsync( saveAs: true )), ("Export PNG…", ( ) => _ = ExportPngAsync( )) ) );
-        if ( _session.HasDisplayCapture )
-        {
-            content.Children.Add( Row( ("Capture display PNG", ( ) => Command( CommandNames.CaptureFullScreen )) ) );
-        }
-
+            ("Hide", HideOverlay), ("Settings…", OpenSettings), ("Hide controls", HideControls), ("Quit", ( ) => _ = RequestQuitAsync( )) ) );
         content.Children.Add( _drawingStatus );
         content.Children.Add( _recoveryStatus );
-        content.Children.Add( Row( ("Pen", ( ) => Command( CommandNames.EnterPenMode )),
-            ("Highlighter", ( ) => Command( CommandNames.EnterHighlighterMode )),
-            ("Rectangle", ( ) => Command( CommandNames.EnterRectangleMode )), ("Arrow", ( ) => Command( CommandNames.EnterArrowMode )) ) );
-        content.Children.Add( Row( ("Select", ( ) => Command( CommandNames.EnterSelectMode )),
-            ("Text", ( ) => Command( CommandNames.EnterTextMode )), ("Eraser", ( ) => Command( CommandNames.EnterObjectEraserMode )) ) );
-        content.Children.Add( Row( (OperatingSystem.IsWindows( ) ? "Undo (Ctrl+Z)" : "Undo ⌘Z", ( ) => Command( CommandNames.Undo )),
-            (OperatingSystem.IsWindows( ) ? "Redo (Ctrl+Shift+Z)" : "Redo ⌘⇧Z", ( ) => Command( CommandNames.Redo )),
-            ("Clear (E)", ( ) => Command( CommandNames.ClearCanvas )), ("Test scene", AddTestScene) ) );
-        content.Children.Add( Row( ("Red", ( ) => Color( PreviewInk.Red )), ("Blue", ( ) => Color( PreviewInk.Blue )),
-            ("Yellow", ( ) => Color( PreviewInk.Yellow )), ("White", ( ) => Color( PreviewInk.White )) ) );
-        content.Children.Add( Row( ("Thin", ( ) => Command( CommandNames.SetDrawingThickness, ThinWidth )),
-            ("Medium", ( ) => Command( CommandNames.SetDrawingThickness, MediumWidth )),
-            ("Thick", ( ) => Command( CommandNames.SetDrawingThickness, ThickWidth )) ) );
         content.Children.Add( _status.Control );
         content.Children.Add( _captureAccess );
         content.Children.Add( _metrics.Block );
@@ -265,19 +263,6 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         UpdateDrawingStatus( );
 
         return new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    }
-
-    private void Color( Rgba color ) => Command( CommandNames.SetDrawingColor, color );
-
-    private void AddTestScene( )
-    {
-        if ( _gate.Busy || _gate.Quitting )
-        {
-            return;
-        }
-
-        _session.AddTestScene( );
-        _canvas.RequestFrame( );
     }
 
     private void Command( string name, object? value = null )
@@ -315,7 +300,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
             MaxHeight = Math.Min( PanelMaximumHeight, screen.WorkingHeight - PanelMargin * 2 );
         }
 
-        if ( !_windowed )
+        if ( !_windowed && IsVisible )
         {
             _overlay.Displays.ConfigurePanel( this );
         }
@@ -351,10 +336,4 @@ internal sealed partial class PreviewPanel : Window, IDisposable
     private const int ControlSpacing = 8;
 
     private const int ButtonMargin = 3;
-
-    private const float ThinWidth = 2;
-
-    private const float MediumWidth = 5;
-
-    private const float ThickWidth = 12;
 }

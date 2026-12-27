@@ -149,13 +149,18 @@ public sealed class LifecycleTests
     public void RetainedControlCallbacksAfterDisposalCannotChangeTheSession( )
     {
         using var host = new LifecycleTestHost( );
-        var pen = host.Panel
+        var settings = host.Panel
             .GetVisualDescendants( )
             .OfType<Button>( )
-            .Single( button => button.Content as string == "Text" );
+            .Single( button => button.Content as string == "Settings…" );
+        var draw = host.Panel
+            .GetVisualDescendants( )
+            .OfType<Button>( )
+            .Single( button => button.Content as string == "Draw" );
         var before = host.Session.Snapshot;
         host.Panel.Dispose( );
-        pen.RaiseEvent( new RoutedEventArgs( Button.ClickEvent ) );
+        settings.RaiseEvent( new RoutedEventArgs( Button.ClickEvent ) );
+        draw.RaiseEvent( new RoutedEventArgs( Button.ClickEvent ) );
         Assert.Same( before.Document, host.Session.Snapshot.Document );
         Assert.Equal( before.Tools, host.Session.Snapshot.Tools );
         Assert.False( host.Panel.IsInkVisible );

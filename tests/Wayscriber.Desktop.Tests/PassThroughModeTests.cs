@@ -38,11 +38,7 @@ public sealed class PassThroughModeTests
             Assert.Equal( 1, changes );
             Assert.False( panel.IsInkVisible );
 
-            var show = panel
-                .GetVisualDescendants( )
-                .OfType<Button>( )
-                .Single( button => button.Content as string == "Show" );
-            show.RaiseEvent( new RoutedEventArgs( Button.ClickEvent ) );
+            panel.ShowLastMode( );
 
             EditingTestHost.Pump( );
             Assert.True( panel.IsInkVisible );

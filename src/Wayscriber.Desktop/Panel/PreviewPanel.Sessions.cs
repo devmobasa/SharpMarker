@@ -199,6 +199,8 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
     {
         _gate.BeginBusy( );
         _sessionFlight = flight;
+        var dialogOpen = false;
+        var rehideControls = false;
 
         try
         {
@@ -206,8 +208,8 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
             var target = request.Action == SessionFileAction.Clear ? SessionFiles.ActivePath : request.Target;
             if ( request.Action == SessionFileAction.Open && target is null )
             {
-                ShowControls( );
-                SetDialogMode( true );
+                rehideControls = BeginDialogControls( );
+                dialogOpen = true;
                 target = await _dialogs.OpenDrawingAsync( this );
                 if ( target is null )
                 {
@@ -218,10 +220,10 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
             stop.ThrowIfCancellationRequested( );
             if ( flight.ReplacesDrawing )
             {
-                if ( _session.HasChanges )
+                if ( _session.HasChanges && !dialogOpen )
                 {
-                    ShowControls( );
-                    SetDialogMode( true );
+                    rehideControls = BeginDialogControls( );
+                    dialogOpen = true;
                 }
 
                 var decision = await ResolveUnsavedDrawingAsync( );
@@ -237,7 +239,11 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
         }
         finally
         {
-            SetDialogMode( false );
+            if ( dialogOpen )
+            {
+                EndDialogControls( rehideControls );
+            }
+
             if ( flight.Transfer is null )
             {
                 _sessionFlight = null;

@@ -247,6 +247,7 @@ src/Wayscriber.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"prev
 src/Wayscriber.Desktop/Host/PreviewLauncher.cs	LaunchNames	literal	"/usr/bin/open"	Path of a system library or program in the macOS app; not shown.
 src/Wayscriber.Desktop/Host/PreviewLauncher.cs	PreviewLauncher	literal	"-R"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--args"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/Wayscriber.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--background"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--resume-drawing"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--resume-pass-through"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/Wayscriber.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"-n"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.

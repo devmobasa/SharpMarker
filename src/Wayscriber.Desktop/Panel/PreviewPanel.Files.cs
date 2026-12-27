@@ -48,6 +48,11 @@ internal sealed partial class PreviewPanel
         if ( !_gate.Quitting )
         {
             Show( );
+            if ( !_windowed )
+            {
+                _overlay.Displays.ConfigurePanel( this );
+            }
+
             _metrics.Refresh( );
             Activate( );
         }
@@ -106,6 +111,8 @@ internal sealed partial class PreviewPanel
 
         IDisposable? overlay = null;
         var finishBeforePrompt = recording && _session.HasChanges;
+        var dialogOpen = false;
+        var rehideControls = false;
         _gate.BeginBusy( );
 
         try
@@ -137,8 +144,8 @@ internal sealed partial class PreviewPanel
 
             if ( !quitting )
             {
-                ShowControls( );
-                SetDialogMode( active: true );
+                rehideControls = BeginDialogControls( );
+                dialogOpen = true;
             }
 
             await action( );
@@ -155,10 +162,37 @@ internal sealed partial class PreviewPanel
 
             if ( !_gate.Quitting )
             {
-                SetDialogMode( active: false );
+                if ( dialogOpen )
+                {
+                    EndDialogControls( rehideControls );
+                }
+
                 UpdateDrawingStatus( );
                 _saver.Observe( );
             }
+        }
+    }
+
+    private bool BeginDialogControls( )
+    {
+        var wasVisible = _overlay.ControlsVisibleOrDeferred;
+        ShowControls( );
+        SetDialogMode( active: true );
+
+        return !wasVisible;
+    }
+
+    private void EndDialogControls( bool rehide )
+    {
+        if ( _gate.Quitting )
+        {
+            return;
+        }
+
+        SetDialogMode( active: false );
+        if ( rehide && _menuAvailable )
+        {
+            HideControls( );
         }
     }
 

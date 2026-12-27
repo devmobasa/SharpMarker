@@ -179,6 +179,29 @@ public sealed class MenuBarTests
         frame.Save( Path.Combine( folder, "windows-tray-status-1x.png" ), PngBitmapEncoderOptions.Default );
     }
 
+    [AvaloniaFact]
+    public async Task MenuExposesSettingsAcrossDesktopPlatforms( )
+    {
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
+        using var closing = PanelTestFactory.Closing( panel );
+        var requested = false;
+        session.CompanionRequested = ( request, _ ) =>
+        {
+            requested = request is LaunchConfigurator;
+
+            return Task.FromResult<OperationCompletion>( OperationCompletion<OperationMessage>.Noted( WorkerNoticeId.SettingsClosed ) );
+        };
+
+        using var menuBar = new PreviewMenu( Application.Current!, panel, session );
+        var menu = menuBar.CreateMenu( );
+
+        Invoke( menu, "Settings…" );
+        await session.CompanionWork;
+
+        Assert.True( requested );
+    }
+
     private static void Invoke( NativeMenu menu, string label )
     {
         var item = menu.Items.OfType<NativeMenuItem>( ).Single( item => item.Header == label );
