@@ -18,9 +18,6 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    /// <summary>Starts the Windows owner even when its controls never become visible.</summary>
-    internal Task InitializeWindowsOwnerAsync( ) => InitializeOwnerAsync( );
-
     private void ConnectSession( )
     {
         _session.Profile.OverlayShowing = ( ) => _overlay.IsVisible;

@@ -269,9 +269,12 @@ directory on local NTFS to test an isolated profile.
 Run `wayscriber.exe` inside the active bundle from a terminal for console diagnostics; Settings is `companion\wayscriber-configurator.exe`
 beside it. Open **Settings** from the tray icon or the Wayscriber controls window, or press **F11** while drawing.
 
-Run `Wayscriber.exe --background` to start in the tray with controls and recovered ink hidden.
-Choose **Draw** or use the registered shortcut to show the ink. Launching the same profile again shows the existing controls.
-Use `--open-settings` to open Settings directly. Owners are scoped to a Windows user, interactive session, and profile.
+A normal launch opens straight into the drawing overlay while keeping Wayscriber in the system tray; press **Esc** to hide the
+overlay and leave it running quietly. Launching the same profile again reopens and focuses drawing on the existing instance.
+Run `Wayscriber.exe --background` to start quietly in the tray with controls and recovered ink hidden, and choose **Draw** or
+use the registered shortcut to show the ink. Use `--open-settings` to open Settings directly, or `--controls` to open the
+compact controls utility window (global shortcuts and display selection) instead of starting straight into drawing. Owners are
+scoped to a Windows user, interactive session, and profile.
 
 Windows Settings includes a physical display preference, antialiasing, a custom default drawing path, recovery and autosave,
 screenshot and export settings, update checks, and rolling logs. Open **Diagnostics** from Wayscriber's Settings to see the active renderer,
@@ -305,6 +308,11 @@ xattr -dr com.apple.quarantine /Applications/Wayscriber.app
 Screen capture needs Screen Recording permission: turn on **Wayscriber** in System Settings › Privacy & Security › Screen Recording,
 then quit and reopen it. macOS grants the permission to the app's signature and identifier, `cs.wayscriber.mac`. A notarized release
 keeps it across updates; macOS asks again after each update of an unsigned build.
+
+A normal launch opens straight into the drawing overlay while staying in the menu bar and Dock. Press **Esc** to hide the
+overlay; click the Dock icon, choose **Draw** from the menu bar, or press the global shortcut to reopen drawing. Pass
+`--background` to start quietly in the menu bar without opening either the controls window or the drawing overlay. The menu bar
+also includes **Settings…**, **Show controls**, and **Drawing shortcut…**.
 
 Wayscriber keeps its settings and drawings in `~/Library/Application Support/Wayscriber`, and its log files in the `logs` folder there.
 

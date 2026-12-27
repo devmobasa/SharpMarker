@@ -2,8 +2,9 @@
 
 ## Current behavior
 
-Wayscriber for Windows offers **Capture display PNG** when Windows Graphics Capture is available. It captures the display selected in
-the controls window and uses the existing screenshot directory, filename template, and PNG clipboard delivery. It produces a raw desktop
+Wayscriber for Windows supports display PNG capture from the overlay shortcuts and command palette when Windows Graphics Capture
+is available. It captures the display selected in the compact controls window and uses the existing screenshot directory, filename
+template, and PNG clipboard delivery. It produces a raw desktop
 PNG. Region commands use the existing picker and review card when the overlay covers the selected display and its native bounds
 match the drawing viewport. Review can include the drawings rendered once over the captured pixels. Window picking, all-monitor
 capture, full-display annotated export, and Windows recording remain later milestones.

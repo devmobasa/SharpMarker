@@ -12,7 +12,8 @@ internal enum PreviewActivation : byte
 {
     Present = 0,
     ShowControls = 1,
-    OpenSettings = 2
+    OpenSettings = 2,
+    ShowDrawing = 3
 }
 
 internal readonly record struct PreviewInstanceScope( string LeasePath, string PipeName, uint SessionId )
@@ -159,7 +160,7 @@ internal sealed class WindowsPreviewInstance( IDisposable lease, PreviewInstance
         exchange.CancelAfter( ExchangeWait );
         var request = new byte[2];
         await pipe.ReadExactlyAsync( request, exchange.Token ).ConfigureAwait( false );
-        if ( request[0] != ProtocolVersion || request[1] > ( byte ) PreviewActivation.OpenSettings )
+        if ( request[0] != ProtocolVersion || request[1] > ( byte ) PreviewActivation.ShowDrawing )
         {
             return;
         }

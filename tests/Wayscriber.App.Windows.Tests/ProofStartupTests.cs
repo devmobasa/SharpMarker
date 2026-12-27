@@ -32,7 +32,7 @@ public sealed class ProofStartupTests
             return release.Task;
         };
 
-        var startup = panel.InitializeWindowsOwnerAsync( );
+        var startup = panel.InitializeOwnerAsync( );
         var readiness = proof.ObserveStartupAsync( startup, panel, ( where, fault ) => reports.Add( (where, fault) ) );
         var quitting = Task.CompletedTask;
         try
@@ -113,6 +113,81 @@ public sealed class ProofStartupTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task ShowDrawingActivationOpensAndKeepsDrawingWithoutShowingControls( )
+    {
+        using var profile = new TemporaryProfile( );
+        using var session = new PreviewSession( );
+        var proof = new ProofApplication( new( profile.DirectoryPath ), profileAvailable: true, instance: null, log: null );
+        var options = new PreviewPanelOptions( Windowed: true ) { SettingsPath = profile.SettingsPath, WindowedSample = false };
+        var services = new PreviewPanelServices
+        {
+            Displays = new StaticDisplays( ),
+            Composition = new ImmediateComposition( ),
+            Time = new FixedTime( )
+        };
+
+        using var panel = new PreviewPanel( options, proof.Quit, session, services );
+        try
+        {
+            await panel.InitializeOwnerAsync( );
+            await proof.ActivateAsync( panel, Task.FromResult( true ), PreviewActivation.ShowDrawing );
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs( );
+
+            Assert.False( panel.IsVisible );
+            Assert.True( panel.IsDrawing );
+            Assert.True( panel.IsInkVisible );
+
+            await proof.ActivateAsync( panel, Task.FromResult( true ), PreviewActivation.ShowDrawing );
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs( );
+
+            Assert.False( panel.IsVisible );
+            Assert.True( panel.IsDrawing );
+
+            await proof.ActivateAsync( panel, Task.FromResult( true ), PreviewActivation.ShowControls );
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs( );
+
+            Assert.True( panel.IsVisible );
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+            panel.Dispose( );
+            panel.Close( );
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ShowDrawingActivationDoesNothingAfterShutdownOrFailedStartup( )
+    {
+        using var session = new PreviewSession( );
+        var proof = new ProofApplication( new( AppContext.BaseDirectory ), profileAvailable: false, instance: null, log: null );
+        var options = new PreviewPanelOptions( Windowed: true ) { ProfileAvailable = false, WindowedSample = false };
+        var services = new PreviewPanelServices
+        {
+            Displays = new StaticDisplays( ),
+            Composition = new ImmediateComposition( ),
+            Time = new FixedTime( )
+        };
+
+        using var panel = new PreviewPanel( options, proof.Quit, session, services );
+        try
+        {
+            await proof.ActivateAsync( panel, Task.FromResult( false ), PreviewActivation.ShowDrawing );
+            Assert.False( panel.IsInkVisible );
+
+            proof.Quit( );
+            await proof.ActivateAsync( panel, Task.FromResult( true ), PreviewActivation.ShowDrawing );
+            Assert.False( panel.IsInkVisible );
+            Assert.False( panel.IsVisible );
+        }
+        finally
+        {
+            panel.Dispose( );
+            panel.Close( );
+        }
+    }
+
     private static Task FailedStartup( bool cancelled, Exception error ) => cancelled ? Task.FromCanceled( new( true ) ) : Task.FromException( error );
 
     private static PreviewRecovery RecoveryOf( PreviewPanel panel )
@@ -182,5 +257,34 @@ public sealed class ProofStartupTests
         public Task<string?> OpenDrawingAsync( Window owner ) => throw new NotSupportedException( );
 
         public Task<string?> SaveFileAsync( Window owner, string title, string extension, string suggestedPath ) => throw new NotSupportedException( );
+    }
+
+    private sealed class StaticDisplays : IPreviewDisplays
+    {
+        public IReadOnlyList<PreviewDisplay> Read( ) => [new( 1, "Primary", new Avalonia.PixelRect( 0, 0, 1280, 720 ), 1, 1, IsPrimary: true )];
+
+        public void Place( Window window, PreviewDisplay display, bool windowed )
+        {
+        }
+
+        public bool IsValid( Window window, PreviewDisplay display, bool windowed ) => window.ClientSize.Width > 0 && window.ClientSize.Height > 0;
+
+        public void SetInput( Window window, bool drawing, bool windowed )
+        {
+        }
+
+        public void ConfigurePanel( Window window )
+        {
+        }
+    }
+
+    private sealed class ImmediateComposition : IPreviewComposition
+    {
+        public Task RenderedAsync( PreviewCanvas canvas ) => Task.CompletedTask;
+    }
+
+    private sealed class FixedTime : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow( ) => DateTimeOffset.UnixEpoch;
     }
 }

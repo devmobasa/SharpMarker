@@ -6,7 +6,8 @@
 drawing shortcut brings ink back to Draw. The default is `Ctrl+Shift+D`. The notice names the registered shortcut and the **Draw** item in
 the tray. The optional global **Toggle passthrough** shortcut also returns visible ink to Draw.
 
-The Wayscriber controls window shows the local passthrough binding and manages the global bindings. Windows global chords use a letter
+The compact Wayscriber controls window (opened on demand from the tray or with `--controls`) shows the local passthrough binding
+and manages the global bindings. Windows global chords use a letter
 with **Ctrl** or **Win**, optionally **Shift** and **Alt**. When a global chord is unavailable, the controls window reports the Windows
 error and keeps the
 existing registration and saved setting. The Settings Keybindings page explains the difference and edits local bindings.

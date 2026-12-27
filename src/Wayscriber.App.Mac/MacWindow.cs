@@ -50,21 +50,32 @@ internal static partial class MacWindow
 
     internal static void SetPanelDialogMode( Window window, bool active )
     {
-        var native = NativeWindow( window );
+        if ( TryNativeWindow( window ) is not { } native )
+        {
+            return;
+        }
+
         var level = active ? NormalWindowLevel : WindowLevel( StatusWindowLevelKey ) + PanelLevelOffset;
         SetInteger( native, Selector( "setLevel:" ), level );
     }
 
-    private static nint NativeWindow( Window window )
+    private static nint? TryNativeWindow( Window window )
     {
         Dispatcher.UIThread.VerifyAccess( );
         var handle = window.TryGetPlatformHandle( ) as IMacOSTopLevelPlatformHandle;
-        if ( handle is null || handle.NSWindow == 0 )
+
+        return handle is { NSWindow: not 0 } ? handle.NSWindow : null;
+    }
+
+    private static nint NativeWindow( Window window )
+    {
+        var native = TryNativeWindow( window );
+        if ( native is null )
         {
             throw new InvalidOperationException( "Avalonia did not expose an NSWindow handle." );
         }
 
-        return handle.NSWindow;
+        return native.Value;
     }
 
     internal static bool IsBuiltIn( Screen screen )

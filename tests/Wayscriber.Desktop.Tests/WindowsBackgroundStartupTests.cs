@@ -36,7 +36,7 @@ public sealed class WindowsBackgroundStartupTests
         using var panel = new PreviewPanel( panelOptions, ( ) => { }, session, panelServices );
         try
         {
-            await panel.InitializeWindowsOwnerAsync( );
+            await panel.InitializeOwnerAsync( );
 
             Assert.False( panel.IsVisible );
             Assert.False( panel.IsInkVisible );

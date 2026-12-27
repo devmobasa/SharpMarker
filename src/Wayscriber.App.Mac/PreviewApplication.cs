@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input.Platform;
 using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 using Wayscriber.Config;
 using Wayscriber.Platform.Mac;
 using Wayscriber.Services.Capture;
@@ -11,7 +13,7 @@ using Wayscriber.Services.Diagnostics;
 namespace Wayscriber.App.Mac;
 
 internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null,
-    PermissionRelaunchOverlay resumeOverlay = PermissionRelaunchOverlay.Hidden, bool launchCheck = false ) : Application
+    PermissionRelaunchOverlay resumeOverlay = PermissionRelaunchOverlay.Hidden, bool launchCheck = false, bool background = false ) : Application
 {
     public override void Initialize( ) => Styles.Add( new FluentTheme( ) );
 
@@ -40,12 +42,12 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var log = OpenLog( );
         var session = CreateSession( platformSettings );
         session.Links.Failures.SendTo( PreviewFailures.LogTo( log ) );
-        var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
+        PreviewPanel? owner = null;
+        var clipboard = new PreviewClipboard( ( ) => ResolveClipboard( owner ) );
         PermissionRelaunchOverlay? relaunchRequested = null;
         PreviewPermissionHelper? permissionHelper = null;
 
         var approvedShutdown = false;
-        PreviewPanel? owner = null;
 
         var panelOptions = new PreviewPanelOptions( windowed );
 
@@ -93,13 +95,34 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             };
         }
 
-        desktop.MainWindow = panel;
-
+        var showControls = windowed || launchCheck;
+        var openDrawing = ShouldOpenDrawingOnStartup( windowed, launchCheck, background, resumeOverlay );
         var recovery = Task.CompletedTask;
-        panel.Opened += StartRecovery;
+        var shortcuts = Task.CompletedTask;
         PreviewMenu? menu = null;
+        IActivatableLifetime? activatable = null;
+
+        if ( OperatingSystem.IsMacOS( ) )
+        {
+            menu = new PreviewMenu( this, panel, session );
+            PreviewUpdateCheck.Attach( session, AppPaths.ForProfile( ProfileDirectory ), TimeProvider.System );
+            if ( !launchCheck )
+            {
+                activatable = this.TryGetFeature<IActivatableLifetime>( );
+                if ( activatable is not null )
+                {
+                    activatable.Activated += ApplicationActivated;
+                }
+            }
+        }
+
         desktop.Exit += ( _, _ ) =>
         {
+            if ( activatable is not null )
+            {
+                activatable.Activated -= ApplicationActivated;
+            }
+
             permissionHelper?.Dispose( );
             menu?.Dispose( );
             panel.Dispose( );
@@ -109,11 +132,6 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
                 PreviewPermissionHelper.Relaunch( bundle, overlay );
             }
         };
-        void StartRecovery( object? sender, EventArgs args )
-        {
-            panel.Opened -= StartRecovery;
-            recovery = InitializePanelAsync( panel, resumeOverlay );
-        }
 
         desktop.ShutdownRequested += ( _, args ) =>
         {
@@ -133,21 +151,49 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             args.Cancel = true;
             _ = panel.RequestQuitAsync( );
         };
-        var shortcuts = Task.CompletedTask;
-        if ( OperatingSystem.IsMacOS( ) )
+
+        if ( showControls )
         {
-            menu = new PreviewMenu( this, panel, session );
-            PreviewUpdateCheck.Attach( session, AppPaths.ForProfile( ProfileDirectory ), TimeProvider.System );
-            shortcuts = panel.Shortcuts.InitializeShortcutAsync( );
+            desktop.MainWindow = panel;
+            panel.Opened += StartRecovery;
+            if ( OperatingSystem.IsMacOS( ) )
+            {
+                shortcuts = panel.Shortcuts.InitializeShortcutAsync( );
+            }
+
+            if ( launchCheck )
+            {
+                panel.Opened += async ( _, _ ) => await PreviewLaunchCheck.FinishAsync( recovery, shortcuts, panel, code =>
+                {
+                    approvedShutdown = true;
+                    desktop.Shutdown( code );
+                } );
+            }
+        }
+        else
+        {
+            Dispatcher.UIThread.Post( ( ) => recovery = InitializeMacOwnerAsync( panel, resumeOverlay, openDrawing, OperatingSystem.IsMacOS( ) ) );
         }
 
-        if ( launchCheck )
+        void StartRecovery( object? sender, EventArgs args )
         {
-            panel.Opened += async ( _, _ ) => await PreviewLaunchCheck.FinishAsync( recovery, shortcuts, panel, code =>
-            {
-                approvedShutdown = true;
-                desktop.Shutdown( code );
-            } );
+            panel.Opened -= StartRecovery;
+            recovery = InitializePanelAsync( panel, resumeOverlay );
+        }
+
+        void ApplicationActivated( object? sender, ActivatedEventArgs args ) => HandleReopen( panel, args );
+    }
+
+    internal static IClipboard? ResolveClipboard( PreviewPanel? owner ) => owner?.Clipboard ?? owner?.DrawingWindow.Clipboard;
+
+    internal static bool ShouldOpenDrawingOnStartup( bool windowed, bool launchCheck, bool background, PermissionRelaunchOverlay resume ) =>
+        !windowed && !launchCheck && !background && resume != PermissionRelaunchOverlay.PassThrough;
+
+    internal static void HandleReopen( PreviewPanel panel, ActivatedEventArgs args )
+    {
+        if ( args.Kind == ActivationKind.Reopen && !panel.IsVisible && !panel.IsDrawing )
+        {
+            panel.ShowDrawing( );
         }
     }
 
@@ -158,16 +204,28 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         _ => PermissionRelaunchOverlay.Hidden
     };
 
-    internal static async Task InitializePanelAsync( PreviewPanel panel, PermissionRelaunchOverlay resume )
+    internal static async Task InitializeMacOwnerAsync( PreviewPanel panel, PermissionRelaunchOverlay resume, bool openDrawing,
+        bool initializeShortcuts = true )
+    {
+        await panel.InitializeOwnerAsync( initializeShortcuts );
+        ApplyStartupOverlay( panel, resume, openDrawing );
+    }
+
+    internal static async Task InitializePanelAsync( PreviewPanel panel, PermissionRelaunchOverlay resume, bool openDrawing = false )
     {
         await panel.InitializeRecoveryAsync( );
-        if ( resume == PermissionRelaunchOverlay.Drawing && !panel.IsDrawing )
-        {
-            panel.ToggleDrawing( );
-        }
-        else if ( resume == PermissionRelaunchOverlay.PassThrough )
+        ApplyStartupOverlay( panel, resume, openDrawing );
+    }
+
+    internal static void ApplyStartupOverlay( PreviewPanel panel, PermissionRelaunchOverlay resume, bool openDrawing )
+    {
+        if ( resume == PermissionRelaunchOverlay.PassThrough )
         {
             panel.PassThrough( );
+        }
+        else if ( resume == PermissionRelaunchOverlay.Drawing || openDrawing )
+        {
+            panel.ShowDrawing( );
         }
     }
 

@@ -11,11 +11,14 @@ platform information to the console and can emit a separate CSV trace. Session l
 
 ## A. Background startup and activation
 
-Run the installed `Wayscriber.exe --background` to start the tray owner with controls and recovered ink hidden.
+A normal launch opens straight into the drawing overlay while keeping Wayscriber running in the tray; pressing **Esc** hides the
+overlay and leaves the tray owner running quietly. Launching the same profile again asks the existing owner to reopen and focus
+drawing. Run the installed `Wayscriber.exe --background` to start the tray owner quietly with controls and recovered ink hidden.
 The launcher uses the Windows GUI subsystem and starts the active bundle's app without a console window.
 Recovery and shortcuts initialize without opening controls. The Draw shortcut and tray command can reveal ink after initialization.
-A manual repeat launch asks the same owner to show its controls. Use `--open-settings` to request Settings directly. A repeat
-background launch confirms the existing owner without showing a window.
+Use `--open-settings` to request Settings directly, or `--controls` to open the compact controls utility window (global shortcuts
+and display selection) instead of starting straight into drawing. A repeat background launch confirms the existing owner without
+showing a window.
 
 The profile lease is scoped to the Windows user and interactive session. It stays held while the owner accepts requests over a
 same-user named pipe. A launcher can take over if the owner exits before accepting its request. Use a distinct private `--profile`
@@ -60,8 +63,10 @@ A registered shortcut can still be turned off in **Startup apps**; the installer
 On a clean Windows account, verify opt-in, sign out and back in, launch manually and at sign-in together, upgrade,
 disable, and uninstall. Check the names in **Startup apps** and the Task Manager process list, and pin the launcher to Start.
 Verify exactly one owner for a profile and interactive session, independent test profiles with distinct
-global shortcuts, and delivery of manual requests to the existing instance. Exercise the installed Startup shortcut at actual
-sign-in and observe the whole launch chain. Fail if a console or controls window appears even briefly, or if any launch
+global shortcuts, and delivery of manual requests (repeat launch to reopen drawing, `--controls`, and `--open-settings`) to the
+existing instance. Exercise the installed Startup shortcut at actual
+sign-in and observe the whole launch chain. Fail if a console or controls window appears even briefly during a normal or
+background launch, or if a background launch
 process takes focus. Check that Draw works before the controls first show.
 
 ## B. Persistent logs

@@ -25,24 +25,33 @@ internal enum ProofPassthrough
 
 internal sealed record ProofOptions( string ProfileDirectory, ProofComposition Composition = ProofComposition.Default, bool Software = false,
     ProofPassthrough Passthrough = ProofPassthrough.Window, string? TracePath = null, bool Batches = false, bool Windowed = false,
-    bool Help = false, bool TwoWayF6 = false, bool Background = false, bool OpenSettings = false )
+    bool Help = false, bool TwoWayF6 = false, bool Background = false, bool OpenSettings = false, bool Controls = false )
 {
     internal bool CanEnableTwoWayF6 => TwoWayF6 && !Windowed && Passthrough == ProofPassthrough.Window;
 
-    internal PreviewActivation Activation => Background ? PreviewActivation.Present :
-        OpenSettings ? PreviewActivation.OpenSettings : PreviewActivation.ShowControls;
+    internal PreviewActivation Activation => (Background, OpenSettings, Controls || Windowed) switch
+    {
+        (true, _, _ ) => PreviewActivation.Present,
+        (_, true, _ ) => PreviewActivation.OpenSettings,
+        (_, _, true ) => PreviewActivation.ShowControls,
+        _ => PreviewActivation.ShowDrawing
+    };
 
     internal bool StartsWithControls => Activation == PreviewActivation.ShowControls;
+
+    internal bool RequiresProfile => Background || OpenSettings;
 
     internal string SettingsPath => Path.Combine( ProfileDirectory, ProofNames.SettingsFile );
 
     internal static string Usage => $$"""
         {{BuildInfo.ProductName}} [{{Switches.Composition}} {{Values.WinUI}}|{{Values.DirectComposition}}|{{Values.SwapChain}}|{{Values.Redirection}}]
           [{{Switches.Software}}] [{{Switches.Passthrough}} {{Values.Window}}|{{Values.Transparent}}] [{{Switches.Trace}} FILE.csv [{{Switches.Batches}}]]
-          [{{Switches.Profile}} DIRECTORY] [{{Switches.Windowed}}] [{{Switches.TwoWayF6}}] [{{Switches.Background}}|{{Switches.OpenSettings}}]
+          [{{Switches.Profile}} DIRECTORY] [{{Switches.Windowed}}] [{{Switches.TwoWayF6}}]
+          [{{Switches.Background}}|{{Switches.OpenSettings}}|{{Switches.Controls}}]
         {{BuildInfo.ProductName}} {{PreviewBuild.VersionOption}} | {{PreviewBuild.ShortVersionOption}}
           {{Switches.Background}} starts in the tray with controls and recovered ink hidden.
           {{Switches.OpenSettings}} opens Settings for this profile.
+          {{Switches.Controls}} opens the controls window instead of starting straight into drawing.
 
         {{Switches.TwoWayF6}}
           Experimental. Reserves F6 while the full-screen overlay passes clicks through.
@@ -72,9 +81,10 @@ internal sealed record ProofOptions( string ProfileDirectory, ProofComposition C
             }
         }
 
-        if ( options.Background && options.OpenSettings )
+        var startupModes = (options.Background ? 1 : 0) + (options.OpenSettings ? 1 : 0) + (options.Controls ? 1 : 0);
+        if ( startupModes > 1 )
         {
-            return new( null, $"{Switches.Background} and {Switches.OpenSettings} must be used separately." );
+            return new( null, $"{Switches.Background}, {Switches.OpenSettings} and {Switches.Controls} must be used separately." );
         }
 
         if ( options.TwoWayF6 && !options.CanEnableTwoWayF6 )
@@ -101,6 +111,7 @@ internal sealed record ProofOptions( string ProfileDirectory, ProofComposition C
             Switches.Batches => new( options with { Batches = true }, null ),
             Switches.Background => new( options with { Background = true }, null ),
             Switches.OpenSettings => new( options with { OpenSettings = true }, null ),
+            Switches.Controls => new( options with { Controls = true }, null ),
             Switches.Trace => WithPath( value!, path => options with { TracePath = path } ),
             Switches.Profile => WithPath( value!, path => options with { ProfileDirectory = path } ),
             Switches.Composition => WithComposition( options, value! ),
@@ -162,6 +173,8 @@ internal sealed record ProofOptions( string ProfileDirectory, ProofComposition C
         internal const string Background = "--background";
 
         internal const string OpenSettings = "--open-settings";
+
+        internal const string Controls = "--controls";
 
         internal const string Profile = "--profile";
 

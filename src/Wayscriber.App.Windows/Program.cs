@@ -49,7 +49,7 @@ internal static class Program
         try
         {
             using var profile = OpenProfile( options.ProfileDirectory );
-            if ( profile is null && !options.StartsWithControls )
+            if ( profile is null && options.RequiresProfile )
             {
                 return FailureExitCode;
             }

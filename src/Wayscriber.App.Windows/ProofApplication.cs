@@ -145,7 +145,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
 
     private void StartOwner( PreviewPanel panel )
     {
-        var ready = ObserveStartupAsync( panel.InitializeWindowsOwnerAsync( ), panel, Fault );
+        var ready = ObserveStartupAsync( panel.InitializeOwnerAsync( ), panel, Fault );
         if ( instance is not null )
         {
             var activation = instance.StartAccepting( request =>
@@ -154,7 +154,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         }
 
         Observe( ready, StartupFaultSource );
-        if ( options.OpenSettings )
+        if ( options.Activation is PreviewActivation.OpenSettings or PreviewActivation.ShowDrawing )
         {
             Observe( ActivateAsync( panel, ready, options.Activation ), "activation" );
         }
@@ -188,7 +188,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         }
     }
 
-    private async Task ActivateAsync( PreviewPanel panel, Task<bool> ready, PreviewActivation request )
+    internal async Task ActivateAsync( PreviewPanel panel, Task<bool> ready, PreviewActivation request )
     {
         if ( !await ready || _approvedShutdown )
         {
@@ -202,6 +202,10 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         else if ( request == PreviewActivation.OpenSettings )
         {
             await panel.OpenSettingsWhenIdleAsync( );
+        }
+        else if ( request == PreviewActivation.ShowDrawing )
+        {
+            panel.ShowDrawing( );
         }
     }
 

@@ -21,6 +21,15 @@ public sealed class WindowsPreviewInstanceTests
     }
 
     [Fact]
+    public void ActivationProtocolValuesStayBackwardCompatible( )
+    {
+        Assert.Equal( ( byte ) 0, ( byte ) PreviewActivation.Present );
+        Assert.Equal( ( byte ) 1, ( byte ) PreviewActivation.ShowControls );
+        Assert.Equal( ( byte ) 2, ( byte ) PreviewActivation.OpenSettings );
+        Assert.Equal( ( byte ) 3, ( byte ) PreviewActivation.ShowDrawing );
+    }
+
+    [Fact]
     public async Task DuplicateLaunchesDeliverExplicitRequestsAndLeaveBackgroundQuiet( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "Windows profile ownership uses native file leases and named pipes." );
@@ -38,10 +47,11 @@ public sealed class WindowsPreviewInstanceTests
         var joins = await Task.WhenAll(
             WindowsPreviewInstance.JoinAsync( scope, PreviewActivation.ShowControls, stop ),
             WindowsPreviewInstance.JoinAsync( scope, PreviewActivation.OpenSettings, stop ),
+            WindowsPreviewInstance.JoinAsync( scope, PreviewActivation.ShowDrawing, stop ),
             WindowsPreviewInstance.JoinAsync( scope, PreviewActivation.Present, stop ) );
 
         Assert.All( joins, result => Assert.Null( result ) );
-        Assert.Equal( new[] { PreviewActivation.ShowControls, PreviewActivation.OpenSettings }, requests.Order( ) );
+        Assert.Equal( new[] { PreviewActivation.ShowControls, PreviewActivation.OpenSettings, PreviewActivation.ShowDrawing }, requests.Order( ) );
     }
 
     [Fact]

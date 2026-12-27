@@ -17,16 +17,19 @@ public sealed class PermissionRelaunchResumeTests
         using var saved = new PreviewSession( );
         using var session = new PreviewSession( );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        using var closing = PanelTestFactory.Closing( panel );
         var path = (( IPreviewRecoveryHost ) panel).SessionFiles.DefaultPath;
         saved.AddTestScene( );
         SavedDrawings.Save( path, saved.Snapshot );
-        PreviewTestSteps.ShowPanel( panel );
 
         var mode = Mode( drawing );
         var start = PreviewPermissionHelper.RelaunchStart( "/Applications/Wayscriber.app", mode );
-        var resume = PreviewPermissionHelper.ResumeOverlay( start.ArgumentList.Skip( 3 ) );
+        var relaunchArgs = start.ArgumentList.Skip( 3 ).ToArray( );
+        var resume = PreviewPermissionHelper.ResumeOverlay( relaunchArgs );
+        var background = relaunchArgs.Contains( Program.BackgroundOption );
+        var openDrawing = PreviewApplication.ShouldOpenDrawingOnStartup( windowed: false, launchCheck: false, background, resume );
 
-        await PreviewApplication.InitializePanelAsync( panel, resume );
+        await PreviewApplication.InitializeMacOwnerAsync( panel, resume, openDrawing, initializeShortcuts: false );
         EditingTestHost.Pump( );
 
         var expected = saved.Snapshot.Document.Active.Shapes.Select( shape => shape.Id );
@@ -34,6 +37,7 @@ public sealed class PermissionRelaunchResumeTests
 
         Assert.Equal( expected, recovered );
         Assert.Equal( mode, resume );
+        Assert.False( panel.IsVisible );
         Assert.Equal( drawing is not null, panel.IsInkVisible );
         Assert.Equal( drawing == true, panel.IsDrawing );
         await panel.CloseRecoveryAsync( );

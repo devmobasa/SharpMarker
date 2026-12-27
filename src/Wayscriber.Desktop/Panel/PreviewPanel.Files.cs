@@ -198,7 +198,7 @@ internal sealed partial class PreviewPanel
 
     private void SetDialogMode( bool active )
     {
-        if ( !_windowed )
+        if ( !_windowed && IsVisible )
         {
             _overlay.Displays.SetPanelDialogMode( this, active );
         }

@@ -87,20 +87,53 @@ public sealed class ProofOptionsTests
         Assert.True( parsed.Options?.Background );
         Assert.Equal( PreviewActivation.Present, parsed.Options?.Activation );
         Assert.False( parsed.Options?.StartsWithControls );
+        Assert.True( parsed.Options?.RequiresProfile );
         Assert.Equal( Path.GetFullPath( "isolated-profile" ), parsed.Options?.ProfileDirectory );
         Assert.Contains( "--background", ProofOptions.Usage );
     }
 
     [Fact]
-    public void SettingsActivationStartsWithoutControlsAndIsSeparateFromBackground( )
+    public void DefaultLaunchStartsIntoDrawingWithoutShowingControls( )
+    {
+        var parsed = ProofOptions.Parse( [], "/profile" );
+
+        Assert.Null( parsed.Error );
+        Assert.Equal( PreviewActivation.ShowDrawing, parsed.Options?.Activation );
+        Assert.False( parsed.Options?.StartsWithControls );
+        Assert.False( parsed.Options?.RequiresProfile );
+    }
+
+    [Fact]
+    public void ControlsAndWindowedSwitchesStartWithControls( )
+    {
+        var controls = ProofOptions.Parse( ["--controls"], "/profile" );
+        var windowed = ProofOptions.Parse( ["--windowed"], "/profile" );
+
+        Assert.Null( controls.Error );
+        Assert.True( controls.Options?.Controls );
+        Assert.Equal( PreviewActivation.ShowControls, controls.Options?.Activation );
+        Assert.True( controls.Options?.StartsWithControls );
+        Assert.False( controls.Options?.RequiresProfile );
+
+        Assert.Null( windowed.Error );
+        Assert.Equal( PreviewActivation.ShowControls, windowed.Options?.Activation );
+        Assert.True( windowed.Options?.StartsWithControls );
+        Assert.False( windowed.Options?.RequiresProfile );
+        Assert.Contains( "--controls", ProofOptions.Usage );
+    }
+
+    [Fact]
+    public void SettingsActivationStartsWithoutControlsAndStartupModesAreSeparate( )
     {
         var parsed = ProofOptions.Parse( ["--open-settings"], "/profile" );
 
         Assert.Null( parsed.Error );
         Assert.Equal( PreviewActivation.OpenSettings, parsed.Options?.Activation );
         Assert.False( parsed.Options?.StartsWithControls );
-        Assert.Equal( PreviewActivation.ShowControls, ProofOptions.Parse( [], "/profile" ).Options?.Activation );
+        Assert.True( parsed.Options?.RequiresProfile );
         Assert.NotNull( ProofOptions.Parse( ["--open-settings", "--background"], "/profile" ).Error );
+        Assert.NotNull( ProofOptions.Parse( ["--controls", "--background"], "/profile" ).Error );
+        Assert.NotNull( ProofOptions.Parse( ["--controls", "--open-settings"], "/profile" ).Error );
     }
 
     [Fact]
@@ -115,7 +148,7 @@ public sealed class ProofOptionsTests
     [Fact]
     public void TheUsageNamesEverySwitch( )
     {
-        foreach ( var name in new[] { "--composition", "--software", "--passthrough", "--trace", "--batches", "--profile", "--windowed" } )
+        foreach ( var name in new[] { "--composition", "--software", "--passthrough", "--trace", "--batches", "--profile", "--windowed", "--controls" } )
         {
             Assert.Contains( name, ProofOptions.Usage );
         }

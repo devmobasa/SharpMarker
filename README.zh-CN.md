@@ -264,7 +264,7 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 发布说明会注明文件是否带有 Authenticode 签名。未签名时，Microsoft Defender SmartScreen 可能在程序首次启动时提示“Windows 已保护你的电脑” - 请先用 `SHA256SUMS` 核对下载，再选择**更多信息**和**仍要运行**。
 
-Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscriber` 中。可使用 `--background` 在托盘中后台启动，或使用 `--open-settings` 直接打开设置；在设置 › **诊断** 中可查看当前渲染器和帧耗时，并打开日志文件夹。请参阅 [Windows 捕获与 OCR](docs/windows/capture.md)（英文）和 [Windows 路线图](docs/windows/README.md)（英文）。
+Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscriber` 中。正常启动会直接打开绘图叠层并在系统托盘中常驻，按 **Esc** 可隐藏叠层并继续在托盘中静默运行；再次启动同一配置文件会重新打开并聚焦已有实例的绘图叠层。可使用 `--background` 在托盘中静默启动（隐藏控件窗口和恢复的笔迹），使用 `--open-settings` 直接打开设置，或使用 `--controls` 打开精简的控件工具窗口（用于全局快捷键和显示器选择）。在设置 › **诊断** 中可查看当前渲染器和帧耗时，并打开日志文件夹。请参阅 [Windows 捕获与 OCR](docs/windows/capture.md)（英文）和 [Windows 路线图](docs/windows/README.md)（英文）。
 
 ### macOS 版 Wayscriber
 
@@ -281,6 +281,8 @@ xattr -dr com.apple.quarantine /Applications/Wayscriber.app
 ```
 
 捕获屏幕需要在“系统设置”中为 Wayscriber 打开“屏幕录制”权限，然后退出并重新打开应用。macOS 按应用的签名和标识符 `cs.wayscriber.mac` 授予该权限。经过公证的发布版在更新后仍保留该权限；未签名的版本每次更新后 macOS 都会再次询问。
+
+正常启动会直接打开绘图叠层，并保留在菜单栏和程序坞（Dock）中。按 **Esc** 可隐藏叠层；点击程序坞图标、从菜单栏选择**绘制**（**Draw**），或按下全局快捷键即可重新打开绘图。使用 `--background` 可在菜单栏中静默启动，不打开控件窗口或绘图叠层。菜单栏还提供**设置…**（**Settings…**）、**显示控件**（**Show controls**）和**绘图快捷键…**（**Drawing shortcut…**）。
 
 Wayscriber 将设置和绘图保存在 `~/Library/Application Support/Wayscriber` 中，日志文件位于其中的 `logs` 文件夹。
 
