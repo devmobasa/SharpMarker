@@ -40,15 +40,18 @@ public sealed class DisplayIdentityTests
     public void QuietPassthroughEntryPreservesTheIdentityOfItsEarlierNotice( )
     {
         var scenario = Scenario.Start( new AppConfig { Passthrough = new( ) { Notice = false } } );
-        scenario.App.PassthroughSupported = true;
-        scenario.Command( CommandNames.TogglePassthrough ).Command( CommandNames.TogglePassthrough );
-        Assert.Equal( "Passthrough off", scenario.App.State.Notices.Text );
-
         scenario.Command( CommandNames.TogglePassthrough );
+        const string refusal = "Passthrough needs a layer-shell compositor";
+        Assert.Equal( refusal, scenario.App.State.Notices.Text );
+
+        scenario.App.PassthroughSupported = true;
+        scenario.Command( CommandNames.TogglePassthrough );
+        Assert.Equal( refusal, scenario.App.State.Notices.Text );
+
         scenario.App.OpenColorPicker( );
 
         Assert.False( scenario.App.Passthrough );
-        Assert.Equal( "Passthrough off", scenario.App.State.Notices.Text );
+        Assert.Null( scenario.App.State.Notices.Text );
     }
 
     [Theory]

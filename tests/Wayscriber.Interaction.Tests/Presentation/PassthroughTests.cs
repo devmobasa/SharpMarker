@@ -293,6 +293,64 @@ public sealed class PassthroughTests
         Assert.DoesNotContain( s.App.Build( ), node => node.Payload is PresentationVisual { Kind: PresentationKind.Click } );
     }
 
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void ManualExitRespectsThePassthroughNoticeSetting( bool notice )
+    {
+        var s = Scenario.Start( new AppConfig { Passthrough = new( ) { Notice = notice } } );
+        s.App.PassthroughSupported = true;
+        s.Command( CommandNames.TogglePassthrough );
+
+        s.Command( CommandNames.TogglePassthrough );
+
+        Assert.False( s.App.Passthrough );
+        Assert.Equal( notice ? "Passthrough off" : null, s.App.State.Notices.Text );
+    }
+
+    [Fact]
+    public void RefusalWarningStillShowsWhenPassthroughNoticeIsOff( )
+    {
+        var s = Scenario.Start( new AppConfig { Passthrough = new( ) { Notice = false } } );
+
+        s.Command( CommandNames.TogglePassthrough );
+
+        Assert.False( s.App.Passthrough );
+        Assert.Equal( "Passthrough needs a layer-shell compositor", s.App.State.Notices.Text );
+    }
+
+    [Fact]
+    public void AutomaticExitRespectsNoticeSettingAndPreservesOtherNotices( )
+    {
+        var quiet = Scenario.Start( new AppConfig { Passthrough = new( ) { Notice = false } } );
+        quiet.App.PassthroughSupported = true;
+        quiet.Command( CommandNames.TogglePassthrough );
+
+        quiet.App.ApplyStart( "whiteboard" );
+
+        Assert.False( quiet.App.Passthrough );
+        Assert.Null( quiet.App.State.Notices.Text );
+
+        var withStale = Supported( )
+            .Command( CommandNames.TogglePassthrough );
+
+        withStale.App.ApplyConfiguration( withStale.App.State.Config with { Passthrough = new( ) { Notice = false } } );
+
+        withStale.App.ApplyStart( "whiteboard" );
+
+        Assert.False( withStale.App.Passthrough );
+        Assert.Null( withStale.App.State.Notices.Text );
+
+        var renamed = Scenario.Start( new AppConfig { Passthrough = new( ) { Notice = false } } );
+        renamed.App.PassthroughSupported = true;
+        renamed.Command( CommandNames.TogglePassthrough );
+
+        renamed.App.Execute( CommandNames.RenameScene );
+
+        Assert.False( renamed.App.Passthrough );
+        Assert.EndsWith( " · Passthrough off", renamed.App.State.Notices.Text, StringComparison.Ordinal );
+    }
+
     [Fact]
     public void HidingTheOverlayEndsPassthrough( )
     {

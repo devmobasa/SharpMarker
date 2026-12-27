@@ -476,7 +476,7 @@ internal sealed partial class CanvasSurface
         var tool = Gesture is null ? State.Session.Tools.CurrentTool : PressTool ?? State.Session.Tools.CurrentTool;
 
         return tool == Tool.Eraser && State.EraserMode == EraserMode.Pixel && Presentation.Mode == PresentationMode.None &&
-               !State.HidePresentation && !State.Modal;
+               !State.HidePresentation && !State.Modal && _pointer is not (CanvasGesture.Pan or CanvasGesture.BoardMove);
     }
 }
 

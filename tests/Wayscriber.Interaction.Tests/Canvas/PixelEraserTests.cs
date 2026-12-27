@@ -432,6 +432,48 @@ public sealed class PixelEraserTests
         Assert.Equal( shapes, s.Scene.Shapes );
     }
 
+    [Fact]
+    public void TheBrushOutlineHidesDuringMiddleDragPan( )
+    {
+        var s = PixelEraser( Mixed( out _ ) )
+            .Command( CommandNames.ZoomIn )
+            .Move( 300, 300 );
+
+        Assert.Contains( s.App.Build( ), node => node.Key.Owner == "eraser-brush" );
+
+        s
+            .Press( 300, 300, button: MouseButton.Middle )
+            .Move( 340, 320 );
+
+        Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner == "eraser-brush" );
+
+        s.Release( button: MouseButton.Middle );
+
+        Assert.Contains( s.App.Build( ), node => node.Key.Owner == "eraser-brush" );
+    }
+
+    [Fact]
+    public void TheBrushOutlineHidesDuringSpaceBoardMove( )
+    {
+        var s = PixelEraser( Mixed( out _ ) )
+            .Move( 300, 300 );
+
+        Assert.Contains( s.App.Build( ), node => node.Key.Owner == "eraser-brush" );
+
+        s
+            .Key( TestKeys.Space )
+            .Press( 300, 300 )
+            .Move( 340, 320 );
+
+        Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner == "eraser-brush" );
+
+        s
+            .Release( )
+            .Key( TestKeys.Space, pressed: false );
+
+        Assert.Contains( s.App.Build( ), node => node.Key.Owner == "eraser-brush" );
+    }
+
     private static string Status( Scenario s ) => (( StatusVisual ) s
         .App.Build( )
         .Single( node => node.Key.Owner == TestNodeNames.Status )

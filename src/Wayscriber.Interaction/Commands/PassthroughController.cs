@@ -125,7 +125,10 @@ internal sealed partial class PassthroughController
         if ( LightMode )
         {
             var stopped = _owner.Chrome.LeaveChromeMode( null );
-            State.Notices.Tell( _owner.UiText.ChromeNotices.PassthroughOff, NoticeKind.Passthrough );
+            if ( State.Config.Passthrough.Notice )
+            {
+                State.Notices.Tell( _owner.UiText.ChromeNotices.PassthroughOff, NoticeKind.Passthrough );
+            }
 
             return stopped;
         }
@@ -353,8 +356,21 @@ internal sealed partial class PassthroughController
         var kind = State.Notices.Kind;
         _left = _left.Combine( _owner.Chrome.LeaveChromeMode( null ) );
         var text = _owner.UiText.ChromeNotices;
-        var message = notice is null || kind == NoticeKind.Passthrough ? text.PassthroughOff : text.LeftPassthrough( notice );
-        State.Notices.Tell( message, NoticeKind.Passthrough );
+        if ( notice is null || kind == NoticeKind.Passthrough )
+        {
+            if ( State.Config.Passthrough.Notice )
+            {
+                State.Notices.Tell( text.PassthroughOff, NoticeKind.Passthrough );
+            }
+            else if ( kind == NoticeKind.Passthrough )
+            {
+                State.Notices.Clear( );
+            }
+
+            return;
+        }
+
+        State.Notices.Tell( text.LeftPassthrough( notice ), NoticeKind.Passthrough );
     }
 
     /// <summary>

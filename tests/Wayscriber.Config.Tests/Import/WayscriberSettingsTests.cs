@@ -60,6 +60,32 @@ public sealed class WayscriberSettingsTests
             entry => Assert.Equal( ImportDisposition.Skipped, entry.Disposition ) );
     }
 
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void ShowLightModeToastsMapsToPassthroughNotice( bool enabled )
+    {
+        var source = $"[ui]\nshow_light_mode_toasts = {(enabled ? "true" : "false")}";
+        var current = new AppConfig { Passthrough = new( ) { Notice = !enabled } };
+
+        var result = WayscriberSettings.Read( source, current );
+
+        Assert.Equal( enabled, result.Config.Passthrough.Notice );
+        var entry = Assert.Single( result.Entries );
+        Assert.Equal( ImportDisposition.Mapped, entry.Disposition );
+        Assert.Equal( "passthrough.notice", entry.Target );
+    }
+
+    [Fact]
+    public void ShareToolColorIsReportedAsSkipped( )
+    {
+        var result = WayscriberSettings.Read( "[drawing]\nshare_tool_color = true", new( ) );
+
+        var entry = Assert.Single( result.Entries );
+        Assert.Equal( ImportDisposition.Skipped, entry.Disposition );
+        Assert.Equal( "drawing.share_tool_color", entry.Source );
+    }
+
     [Fact]
     public void MapsEverydaySettingsAndReportsSkippedUnknownAndInvalidValues( )
     {

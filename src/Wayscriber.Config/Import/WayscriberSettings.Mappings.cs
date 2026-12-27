@@ -53,6 +53,7 @@ public static partial class WayscriberSettings
         ["ui.show_frozen_badge"] = "overlay.showFrozenBadge",
         ["ui.status_bar_position"] = "overlay.statusBarPosition",
         ["ui.show_onboarding_hints"] = "overlay.onboardingHints",
+        ["ui.show_light_mode_toasts"] = "passthrough.notice",
         ["ui.show_shape_size_readout"] = "drawing.showShapeSize",
         ["ui.command_palette_toast_duration_ms"] = "overlay.paletteNoticeMs",
         ["ui.multi_monitor_enabled"] = "overlay.multiMonitor",
