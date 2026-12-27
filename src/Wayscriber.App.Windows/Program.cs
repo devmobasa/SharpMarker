@@ -61,7 +61,9 @@ internal static class Program
                 return 0;
             }
 
-            return RunOwner( options, profile is not null, instance );
+            var launch = profile is null ? options.WithoutProfile( ) : options;
+
+            return RunOwner( launch, profile is not null, instance );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {

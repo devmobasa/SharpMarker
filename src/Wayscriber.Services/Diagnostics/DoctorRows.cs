@@ -115,20 +115,23 @@ public static partial class DoctorRows
         }
 
         var overlay = wayland.Protocols.Any( protocol => protocol is { Need: DoctorNeed.Alternative, Version: not null } );
+        var scrollPassthrough = HasScrollPassthrough( wayland );
 
-        return [.. wayland.Protocols.Select( protocol => ProtocolRow( protocol, overlay, text ) )];
+        return [.. wayland.Protocols.Select( protocol => ProtocolRow( protocol, overlay, scrollPassthrough, text ) )];
     }
 
-    private static DoctorRow ProtocolRow( DoctorProtocol protocol, bool overlayPresent, DoctorText text )
+    private static DoctorRow ProtocolRow( DoctorProtocol protocol, bool overlayPresent, bool scrollPassthroughPresent, DoctorText text )
     {
         var value = protocol.Version is { } version ? text.ProtocolVersion( version ) : text.Missing;
         var detail = Join( text.PartSeparator, Features( protocol.Features, text ), NeedNote( protocol.Need, text ) );
 
-        return new( protocol.Interface, value, ProtocolStatus( protocol, overlayPresent ), detail );
+        return new( protocol.Interface, value, ProtocolStatus( protocol, overlayPresent, scrollPassthroughPresent ), detail );
     }
 
-    /// <summary>A missing required global stops the overlay; a missing shell matters only when the other shell is missing too.</summary>
-    private static DoctorStatus ProtocolStatus( DoctorProtocol protocol, bool overlayPresent )
+    /// <summary>
+    /// A missing required global stops the overlay; a missing shell or scroll-passthrough backend matters only when its alternative is missing too.
+    /// </summary>
+    private static DoctorStatus ProtocolStatus( DoctorProtocol protocol, bool overlayPresent, bool scrollPassthroughPresent )
     {
         if ( protocol.Version is not null )
         {
@@ -140,9 +143,17 @@ public static partial class DoctorRows
             DoctorNeed.Required => DoctorStatus.Missing,
             DoctorNeed.Alternative when !overlayPresent => DoctorStatus.Missing,
             DoctorNeed.Alternative => DoctorStatus.Info,
+            _ when scrollPassthroughPresent && IsScrollPassthroughOnly( protocol ) => DoctorStatus.Info,
             _ => DoctorStatus.Warning
         };
     }
+
+    private static bool HasScrollPassthrough( DoctorWayland wayland )
+    {
+        return wayland.Protocols.Any( protocol => protocol.Version is not null && protocol.Features.Contains( DoctorFeature.ScrollPassthrough ) );
+    }
+
+    private static bool IsScrollPassthroughOnly( DoctorProtocol protocol ) => protocol.Features is [DoctorFeature.ScrollPassthrough];
 
     private static string? NeedNote( DoctorNeed need, DoctorText text ) => need switch
     {

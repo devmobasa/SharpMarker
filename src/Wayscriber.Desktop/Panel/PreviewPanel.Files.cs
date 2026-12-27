@@ -70,7 +70,7 @@ internal sealed partial class PreviewPanel
         {
             revealEpoch = _lifecycle.Epoch;
             opened = await OpenDrawingCoreAsync( );
-        } );
+        }, skipRestoreOverlay: ( ) => opened );
 
         if ( opened && _lifecycle.IsCurrent( revealEpoch ) )
         {
@@ -101,7 +101,7 @@ internal sealed partial class PreviewPanel
         _quit( );
     }
 
-    private async Task RunFileActionAsync( Func<Task> action, bool quitting = false )
+    private async Task RunFileActionAsync( Func<Task> action, bool quitting = false, Func<bool>? skipRestoreOverlay = null )
     {
         var recording = _session.Controller.State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing;
         if ( _gate.Busy || _gate.Quitting || !quitting && (recording || _canvas.RefuseTourFileAction( ) || _canvas.RefuseFileActionDuringPaste( )) )
@@ -111,6 +111,8 @@ internal sealed partial class PreviewPanel
 
         IDisposable? overlay = null;
         var finishBeforePrompt = recording && _session.HasChanges;
+        var restoreOverlay = !quitting && _overlay.IsVisible;
+        var revealEpoch = _lifecycle.Epoch;
         var dialogOpen = false;
         var rehideControls = false;
         _gate.BeginBusy( );
@@ -144,6 +146,7 @@ internal sealed partial class PreviewPanel
 
             if ( !quitting )
             {
+                revealEpoch = _lifecycle.Epoch;
                 rehideControls = BeginDialogControls( );
                 dialogOpen = true;
             }
@@ -169,8 +172,18 @@ internal sealed partial class PreviewPanel
 
                 UpdateDrawingStatus( );
                 _saver.Observe( );
+                if ( ShouldRestoreOverlay( restoreOverlay, rehideControls, revealEpoch, skipRestoreOverlay ) )
+                {
+                    _overlay.ShowLastMode( );
+                }
             }
         }
+    }
+
+    private bool ShouldRestoreOverlay( bool restoreOverlay, bool rehideControls, long revealEpoch, Func<bool>? skipRestoreOverlay )
+    {
+        return restoreOverlay && rehideControls && _menuAvailable && _gate.QuitRequest is null &&
+            _lifecycle.IsCurrent( revealEpoch ) && skipRestoreOverlay?.Invoke( ) != true;
     }
 
     private bool BeginDialogControls( )

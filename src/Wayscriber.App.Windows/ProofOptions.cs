@@ -41,6 +41,8 @@ internal sealed record ProofOptions( string ProfileDirectory, ProofComposition C
 
     internal bool RequiresProfile => Background || OpenSettings;
 
+    internal ProofOptions WithoutProfile( ) => Activation == PreviewActivation.ShowDrawing ? this with { Controls = true } : this;
+
     internal string SettingsPath => Path.Combine( ProfileDirectory, ProofNames.SettingsFile );
 
     internal static string Usage => $$"""

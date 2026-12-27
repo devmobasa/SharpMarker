@@ -104,6 +104,19 @@ public sealed class ProofOptionsTests
     }
 
     [Fact]
+    public void WithoutProfileSwitchesDefaultLaunchToControlsSoWarningIsVisible( )
+    {
+        var plain = ProofOptions.Parse( [], "/profile" ).Options!;
+        var fallback = plain.WithoutProfile( );
+        var windowed = ProofOptions.Parse( ["--windowed"], "/profile" ).Options!;
+
+        Assert.True( fallback.Controls );
+        Assert.Equal( PreviewActivation.ShowControls, fallback.Activation );
+        Assert.True( fallback.StartsWithControls );
+        Assert.Equal( windowed, windowed.WithoutProfile( ) );
+    }
+
+    [Fact]
     public void ControlsAndWindowedSwitchesStartWithControls( )
     {
         var controls = ProofOptions.Parse( ["--controls"], "/profile" );

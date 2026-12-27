@@ -57,6 +57,26 @@ public sealed class DoctorRowsTests
         Assert.Equal( [DoctorStatus.Missing, DoctorStatus.Missing], neither.Select( row => row.Status ) );
     }
 
+    [Fact]
+    public void AMissingScrollPassthroughBackendIsOnlyInformationWhileTheOtherBackendIsPresent( )
+    {
+        var wlroots = WaylandRows(
+            new( "zwlr_virtual_pointer_manager_v1", 2, DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough] ),
+            new( "org_kde_kwin_fake_input", null, DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough] ) );
+
+        var kwin = WaylandRows(
+            new( "zwlr_virtual_pointer_manager_v1", null, DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough] ),
+            new( "org_kde_kwin_fake_input", 4, DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough] ) );
+
+        var neither = WaylandRows(
+            new( "zwlr_virtual_pointer_manager_v1", null, DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough] ),
+            new( "org_kde_kwin_fake_input", null, DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough] ) );
+
+        Assert.Equal( [DoctorStatus.Ok, DoctorStatus.Info], wlroots.Select( row => row.Status ) );
+        Assert.Equal( [DoctorStatus.Info, DoctorStatus.Ok], kwin.Select( row => row.Status ) );
+        Assert.Equal( [DoctorStatus.Warning, DoctorStatus.Warning], neither.Select( row => row.Status ) );
+    }
+
     [Theory]
     [InlineData( DoctorReach.Unset, DoctorStatus.Missing, "No Wayland display: WAYLAND_DISPLAY is not set" )]
     [InlineData( DoctorReach.Failed, DoctorStatus.Missing, "failed: refused" )]

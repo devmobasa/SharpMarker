@@ -133,6 +133,8 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
         if ( _wheelReplay?.TryTakeEchoPointerEnter( surface == _surface ) == true )
         {
             _entered = serial;
+            Cursor.Forget( );
+            RefreshCursor( );
 
             return;
         }

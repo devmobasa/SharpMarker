@@ -107,6 +107,83 @@ public sealed class PanelControlsUtilityTests
     }
 
     [AvaloniaTheory]
+    [InlineData( "save", true )]
+    [InlineData( "save", false )]
+    [InlineData( "export", true )]
+    [InlineData( "open-cancel", true )]
+    [InlineData( "open-cancel", false )]
+    public async Task TrayFileActionRestoresOverlayModeWhenControlsStartedHidden( string action, bool drawing )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        var dialogs = new PickerDialogs
+        {
+            SavePath = action == "export" ? directory.File( "exported.png" ) : directory.File( "saved.wayscriber" )
+        };
+
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        using var closing = PanelTestFactory.Closing( panel );
+        using var menuBar = new PreviewMenu( Application.Current!, panel, session );
+        await panel.InitializeOwnerAsync( initializeShortcuts: false );
+        if ( drawing )
+        {
+            panel.ShowDrawing( );
+        }
+        else
+        {
+            panel.PassThrough( );
+        }
+
+        EditingTestHost.Pump( );
+        Assert.False( panel.IsVisible );
+        Assert.True( panel.IsInkVisible );
+        Assert.Equal( drawing, panel.IsDrawing );
+
+        if ( action == "save" )
+        {
+            await panel.SaveDrawingAsync( );
+        }
+        else if ( action == "export" )
+        {
+            await panel.ExportPngAsync( );
+        }
+        else
+        {
+            await panel.OpenDrawingAsync( );
+        }
+
+        EditingTestHost.Pump( );
+
+        Assert.False( panel.IsVisible );
+        Assert.True( panel.IsInkVisible );
+        Assert.Equal( drawing, panel.IsDrawing );
+
+        await panel.CloseRecoveryAsync( );
+    }
+
+    [AvaloniaFact]
+    public async Task TraySaveFromHiddenOverlayStaysHiddenAfterRehidingControls( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        var dialogs = new PickerDialogs { SavePath = directory.File( "saved.wayscriber" ) };
+
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        using var closing = PanelTestFactory.Closing( panel );
+        using var menuBar = new PreviewMenu( Application.Current!, panel, session );
+        await panel.InitializeOwnerAsync( initializeShortcuts: false );
+        EditingTestHost.Pump( );
+
+        await panel.SaveDrawingAsync( );
+        EditingTestHost.Pump( );
+
+        Assert.False( panel.IsVisible );
+        Assert.False( panel.IsInkVisible );
+
+        await panel.CloseRecoveryAsync( );
+    }
+
+    [AvaloniaTheory]
     [InlineData( false, false )]
     [InlineData( true, false )]
     [InlineData( false, true )]

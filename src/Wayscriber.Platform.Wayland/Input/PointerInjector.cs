@@ -246,33 +246,18 @@ internal sealed class PointerInjector : IDisposable
         if ( _wlrManager is not null )
         {
             var pointer = EnsureWlrPointer( seat );
-            if ( frame.Source is { } source )
+            var verticalMoved = SendWlrAxisMotion( pointer, time, WlPointer.AxisEnum.VerticalScroll, in frame.Vertical, frame.Source );
+            var horizontalMoved = SendWlrAxisMotion( pointer, time, WlPointer.AxisEnum.HorizontalScroll, in frame.Horizontal, frame.Source );
+            if ( verticalMoved || horizontalMoved )
             {
-                pointer.AxisSource( source );
+                pointer.Frame( );
             }
-
-            SendWlrAxisMotion( pointer, time, WlPointer.AxisEnum.VerticalScroll, in frame.Vertical );
-            SendWlrAxisMotion( pointer, time, WlPointer.AxisEnum.HorizontalScroll, in frame.Horizontal );
-            pointer.Frame( );
 
             // wlroots zeroes an axis's pending delta on axis_stop, so the stop goes out in a frame of its own.
             if ( frame.Vertical.Stop || frame.Horizontal.Stop )
             {
-                if ( frame.Source is { } stopSource )
-                {
-                    pointer.AxisSource( stopSource );
-                }
-
-                if ( frame.Vertical.Stop )
-                {
-                    pointer.AxisStop( time, WlPointer.AxisEnum.VerticalScroll );
-                }
-
-                if ( frame.Horizontal.Stop )
-                {
-                    pointer.AxisStop( time, WlPointer.AxisEnum.HorizontalScroll );
-                }
-
+                SendWlrAxisStop( pointer, time, WlPointer.AxisEnum.VerticalScroll, frame.Vertical.Stop, frame.Source );
+                SendWlrAxisStop( pointer, time, WlPointer.AxisEnum.HorizontalScroll, frame.Horizontal.Stop, frame.Source );
                 pointer.Frame( );
             }
 
@@ -309,7 +294,8 @@ internal sealed class PointerInjector : IDisposable
         return _virtualPointer;
     }
 
-    private static void SendWlrAxisMotion( ZwlrVirtualPointerV1 pointer, uint time, WlPointer.AxisEnum axis, in RawAxis raw )
+    private static bool SendWlrAxisMotion( ZwlrVirtualPointerV1 pointer, uint time, WlPointer.AxisEnum axis, in RawAxis raw,
+        WlPointer.AxisSourceEnum? source )
     {
         var notches = WholeNotches( in raw );
 
@@ -321,6 +307,33 @@ internal sealed class PointerInjector : IDisposable
         else if ( raw.Value != 0 )
         {
             pointer.Axis( time, axis, new WlFixed( raw.Value ) );
+        }
+        else
+        {
+            return false;
+        }
+
+        // Hyprland and older wlroots apply axis_source to the slot of the preceding axis request.
+        if ( source is { } axisSource )
+        {
+            pointer.AxisSource( axisSource );
+        }
+
+        return true;
+    }
+
+    private static void SendWlrAxisStop( ZwlrVirtualPointerV1 pointer, uint time, WlPointer.AxisEnum axis, bool stop,
+        WlPointer.AxisSourceEnum? source )
+    {
+        if ( !stop )
+        {
+            return;
+        }
+
+        pointer.AxisStop( time, axis );
+        if ( source is { } axisSource )
+        {
+            pointer.AxisSource( axisSource );
         }
     }
 
