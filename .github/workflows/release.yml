@@ -267,6 +267,7 @@ jobs:
           if ($LASTEXITCODE -ne 2 -or -not "$reported".Contains('--invalid-test-option')) {
             throw "The installed console command did not forward the usage error."
           }
+          $global:LASTEXITCODE = 0
       - name: Archive the sealed bundle
         run: |
           $PSNativeCommandUseErrorActionPreference = $true

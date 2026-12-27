@@ -267,7 +267,8 @@ public sealed partial class CommandLineTests : IDisposable
         var help = await Run( "--help", "--about" );
 
         Assert.Equal( 0, version.ExitCode );
-        Assert.Matches( "^Wayscriber 0\\.1\\.0\\+[0-9a-f]{40}$", version.Output.Trim( ) );
+        Assert.Equal( $"Wayscriber {AppBuild.InformationalVersion}", version.Output.Trim( ) );
+        Assert.Matches( "^Wayscriber [0-9]+\\.[0-9]+\\.[0-9]+\\+[0-9a-f]{40}$", version.Output.Trim( ) );
         Assert.Equal( 0, help.ExitCode );
         Assert.Contains( "--about           Print profile paths and open the About window", help.Output );
     }

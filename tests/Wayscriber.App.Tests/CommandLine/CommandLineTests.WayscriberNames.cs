@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Wayscriber.App;
 using Wayscriber.Services;
 
 namespace Wayscriber.App.Tests;
@@ -29,7 +30,8 @@ public sealed partial class CommandLineTests
         Assert.Equal( 0, toggle.ExitCode );
         Assert.Equal( DaemonControl.Toggle, Assert.Single( requests ).Control );
         Assert.Equal( 0, version.ExitCode );
-        Assert.Matches( "^Wayscriber 0\\.1\\.0\\+[0-9a-f]{40}$", version.Output.Trim( ) );
+        Assert.Equal( $"Wayscriber {AppBuild.InformationalVersion}", version.Output.Trim( ) );
+        Assert.Matches( "^Wayscriber [0-9]+\\.[0-9]+\\.[0-9]+\\+[0-9a-f]{40}$", version.Output.Trim( ) );
     }
 
     [Fact]

@@ -25,7 +25,7 @@ public sealed class AboutLauncherTests
         var build = AppBuild.InformationalVersion;
         Assert.NotNull( build );
         Assert.Equal( ["--owner-pipe", "--about", "--app-build", build, "--ui-language", language], File.ReadAllLines( companion.Path + ".args" ) );
-        Assert.Matches( "^0\\.1\\.0\\+[0-9a-f]{40}$", build );
+        Assert.Matches( "^[0-9]+\\.[0-9]+\\.[0-9]+\\+[0-9a-f]{40}$", build );
         Assert.NotNull( BuildInfo.Parse( build )
             .Revision );
     }
