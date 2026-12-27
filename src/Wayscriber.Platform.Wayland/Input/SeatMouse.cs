@@ -19,6 +19,8 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
 
     private readonly SeatScroll _scroll;
 
+    private readonly WheelReplay? _wheelReplay;
+
     /// <summary>The serial of the enter while the pointer is over the overlay, or null.</summary>
     private uint? _entered;
 
@@ -40,11 +42,17 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
 
     private PointerButtons _shortcutButtons;
 
-    internal SeatMouse( SeatInput owner, WaylandConnection connection, Action<InputEvent> dispatch, TimeProvider time )
+    internal SeatMouse( SeatInput owner, WaylandConnection connection, Action<InputEvent> dispatch, TimeProvider time, WheelReplay? wheelReplay = null )
     {
         _owner = owner;
         _dispatch = dispatch;
         _time = time;
+        _wheelReplay = wheelReplay;
+        if ( _wheelReplay is not null )
+        {
+            _wheelReplay.DeferredPointerLeave = LeaveFromReplay;
+        }
+
         _scroll = new( ( axis, steps, source ) => dispatch( new Scrolled( Now, _position, axis, steps, source, owner.Mods ) ) );
         Cursor = new( connection );
     }
@@ -77,6 +85,7 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
         ForgetShortcuts( );
         _entered = null;
         _motion = false;
+        _wheelReplay?.ResetPointer( );
         _swallowed = PointerButtons.None;
         if ( pointer is not null )
         {
@@ -93,6 +102,7 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
         _surface = null;
         _leaving = null;
         _motion = false;
+        _wheelReplay?.ResetPointer( );
         _shortcutButtons = PointerButtons.None;
         _swallowed = PointerButtons.None;
         Cursor.Forget( );
@@ -120,6 +130,13 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
 
     public void OnEnter( uint serial, WlSurface surface, WlFixed x, WlFixed y )
     {
+        if ( _wheelReplay?.TryTakeEchoPointerEnter( surface == _surface ) == true )
+        {
+            _entered = serial;
+
+            return;
+        }
+
         var crossing = _leaving is not null;
         _leaving = null;
         var place = _owner.PlaceOf( surface );
@@ -166,6 +183,12 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
             return;
         }
 
+        _wheelReplay?.PointerLeft( );
+        if ( _wheelReplay?.TryDeferPointerLeave( ) == true )
+        {
+            return;
+        }
+
         if ( _owner.IsAcross )
         {
             _leaving = surface;
@@ -189,6 +212,17 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
 
         _leaving = null;
         _motion = false;
+        _wheelReplay?.ResetPointer( );
+        Leave( );
+    }
+
+    private void LeaveFromReplay( )
+    {
+        if ( _surface is null )
+        {
+            return;
+        }
+
         Leave( );
     }
 
@@ -221,6 +255,11 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
 
     public void OnMotion( uint time, WlFixed x, WlFixed y )
     {
+        if ( _wheelReplay?.InBatch == true )
+        {
+            return;
+        }
+
         // Followed while a finger is down too, and sent once it lifts.
         if ( !IsEntered || !_owner.AcceptsInput || _surface is null )
         {
@@ -244,6 +283,7 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
 
     public void OnButton( uint serial, uint time, uint button, WlPointer.ButtonStateEnum state )
     {
+        _wheelReplay?.Button( button, state == WlPointer.ButtonStateEnum.Pressed );
         FlushFrame( );
         if ( !_owner.Fingers.TryAdmitMouseButton( IsEntered, button, state == WlPointer.ButtonStateEnum.Pressed, out var mapped ) )
         {
@@ -328,25 +368,63 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
         _dispatch( new MouseShortcutsLost( Now ) );
     }
 
-    private void Axis( WlPointer.AxisEnum axis, float steps, int precision )
+    private bool CanAcceptAxis => IsEntered && _owner.AcceptsInput && !_owner.HasFingerOrPen;
+
+    private bool Axis( WlPointer.AxisEnum axis, float steps, int precision )
     {
-        if ( !IsEntered || !_owner.AcceptsInput || _owner.HasFingerOrPen )
+        if ( _wheelReplay?.InBatch == true || !CanAcceptAxis )
+        {
+            return false;
+        }
+
+        _scroll.Add( axis, steps, precision );
+
+        return true;
+    }
+
+    public void OnAxis( uint time, WlPointer.AxisEnum axis, WlFixed value )
+    {
+        if ( Axis( axis, ( float ) ( double ) value / 15, SeatScroll.ContinuousPrecision ) )
+        {
+            _wheelReplay?.RecordValue( time, axis, ( double ) value );
+        }
+    }
+
+    public void OnAxisDiscrete( WlPointer.AxisEnum axis, int discrete )
+    {
+        if ( Axis( axis, discrete, SeatScroll.DiscretePrecision ) )
+        {
+            _wheelReplay?.RecordDiscrete( axis, discrete );
+        }
+    }
+
+    public void OnAxisValue120( WlPointer.AxisEnum axis, int value120 )
+    {
+        if ( Axis( axis, value120 / 120f, SeatScroll.Value120Precision ) )
+        {
+            _wheelReplay?.RecordValue120( axis, value120 );
+        }
+    }
+
+    public void OnAxisSource( WlPointer.AxisSourceEnum source )
+    {
+        if ( _wheelReplay?.TryHandleAxisSource( source, CanAcceptAxis ) == true )
         {
             return;
         }
 
-        _scroll.Add( axis, steps, precision );
+        _scroll.Source = ( ScrollSource ) (( int ) source + 1);
     }
 
-    public void OnAxis( uint time, WlPointer.AxisEnum axis, WlFixed value ) => Axis( axis, ( float ) ( double ) value / 15, SeatScroll.ContinuousPrecision );
+    public void OnAxisStop( uint time, WlPointer.AxisEnum axis )
+    {
+        if ( _wheelReplay?.TryHandleAxisStop( time, axis, CanAcceptAxis ) == true )
+        {
+            return;
+        }
 
-    public void OnAxisDiscrete( WlPointer.AxisEnum axis, int discrete ) => Axis( axis, discrete, SeatScroll.DiscretePrecision );
-
-    public void OnAxisValue120( WlPointer.AxisEnum axis, int value120 ) => Axis( axis, value120 / 120f, SeatScroll.Value120Precision );
-
-    public void OnAxisSource( WlPointer.AxisSourceEnum source ) => _scroll.Source = ( ScrollSource ) (( int ) source + 1);
-
-    public void OnAxisStop( uint time, WlPointer.AxisEnum axis ) => FlushFrame( );
+        FlushFrame( );
+    }
 
     public void OnAxisRelativeDirection( WlPointer.AxisEnum axis, WlPointer.AxisRelativeDirectionEnum direction )
     {
@@ -371,6 +449,11 @@ internal sealed class SeatMouse : WlPointer.IEvents, IDisposable
         {
             _motion = false;
             _owner.DispatchMotion( _position, _owner.Held, force: _owner.PointerHeld );
+        }
+
+        if ( _wheelReplay?.TryHandlePending( _owner, _surface, _position, CanAcceptAxis, _scroll ) == true )
+        {
+            return;
         }
 
         _scroll.Flush( );

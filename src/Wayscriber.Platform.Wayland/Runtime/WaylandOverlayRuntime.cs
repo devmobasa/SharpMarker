@@ -160,9 +160,10 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
         _capture = new( _connection, time, logger, _options.CaptureBackend, this );
         FrameComposer? composer = null;
         OverlayHost? toolbar = null;
+        PointerInjector? pointerInjector = null;
         try
         {
-            if ( !_connection.Initialize( _options.Tablet, _options.FingerDrawing ) )
+            if ( !_connection.Initialize( _options.Tablet, _options.FingerDrawing, _options.ScrollPassthrough, out pointerInjector ) )
             {
                 throw new InvalidOperationException( "The compositor lacks required overlay globals." );
             }
@@ -197,7 +198,9 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
             toolbar = new( new( _connection, target, shell, logger, time, passive: _controller.QuestionChipOnly ), composer );
             toolbar.Surface.ConfigurePacing( _options.FrameCallbacks );
             _monitors.Open( toolbar );
-            _seat = new( _connection, toolbar.Surface, Dispatch, controller.Router.ResolveKeyOwner, time, logger );
+            var injector = pointerInjector;
+            pointerInjector = null;
+            _seat = SeatInput.Create( _connection, toolbar.Surface, Dispatch, controller, time, logger, injector );
             _seat.Keyboard.Drawing.ReclaimAllowed = CanReclaimDrawingKeyboard;
             if ( _options.Fractional )
             {
@@ -222,6 +225,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
                 }
             }
 
+            pointerInjector?.Dispose( );
             _seat?.Dispose( );
             toolbar?.Surface.Dispose( );
             _connection.Dispose( );

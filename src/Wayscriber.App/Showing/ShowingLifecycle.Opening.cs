@@ -229,7 +229,6 @@ internal sealed partial class ShowingLifecycle
         }
 
         var capture = Environment.GetEnvironmentVariable( WaylandOverlayRuntime.CaptureBackendVariable );
-
         var fingerDrawing = _host.Config.Touch.FingerDrawing == FingerDrawing.Always ? FingerDrawingMode.Always : FingerDrawingMode.UnlessPenNearby;
 
         return new( performance.BufferCount, performance.UseFrameCallbacks, performance.LockShmPages, fractional, capture,
@@ -237,7 +236,8 @@ internal sealed partial class ShowingLifecycle
         {
             Arrange = _host.Config.Overlay.UseSeveralMonitors && !_controller.QuestionChipOnly ? ArrangeMonitors : null,
             PagePerMonitor = ( ) => _host.Config.Overlay.PagePerMonitor,
-            HoldDrawingKeyboardUnderPointer = DrawingKeyboardPolicy.IsSway( Environment.GetEnvironmentVariable )
+            HoldDrawingKeyboardUnderPointer = DrawingKeyboardPolicy.IsSway( Environment.GetEnvironmentVariable ),
+            ScrollPassthrough = _host.Config.Passthrough.ScrollPassthrough
         };
     }
 

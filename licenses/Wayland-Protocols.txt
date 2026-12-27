@@ -435,6 +435,7 @@ tools/Wayscriber.Proofs/Spikes/Protocols/ext-session-lock-v1.xml
   
 
 tools/protocols/wlr-virtual-pointer-unstable-v1.xml
+(also compiled into Wayscriber.Platform.Wayland for opt-in scroll passthrough)
 
     Copyright © 2019 Josef Gajdusek
 
@@ -514,12 +515,13 @@ tools/protocols/virtual-keyboard-unstable-v1.xml
     FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
     DEALINGS IN THE SOFTWARE.
 
-Proof-only KDE fake input protocol
----------------------------------
+KDE fake input protocol
+-----------------------
 Source: tools/Wayscriber.Proofs/Compositors/fake-input.xml
+(also compiled into Wayscriber.Platform.Wayland for opt-in scroll passthrough)
 KDE plasma-wayland-protocols commit d50aab9be549633bf0c3a4747e09e0147b0ff758 (unchanged).
 
     SPDX-FileCopyrightText: 2015 Martin Gräßlin
     SPDX-License-Identifier: LGPL-2.1-or-later
 
-The GNU Lesser General Public License 2.1 text is in tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt.
+The GNU Lesser General Public License 2.1 text is in licenses/fake-input-LGPL-2.1.txt (also kept at tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt).

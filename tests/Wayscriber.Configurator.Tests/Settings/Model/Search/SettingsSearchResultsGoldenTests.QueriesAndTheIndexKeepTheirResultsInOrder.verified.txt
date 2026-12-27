@@ -324,6 +324,7 @@ index | passthrough | Setting | chip
 index | passthrough | Setting | chipPosition
 index | passthrough | Setting | drawTool
 index | passthrough | Setting | notice
+index | passthrough | Setting | scrollPassthrough
 index | renderProfiles | Section | renderProfiles
 index | renderProfiles | Group | general
 index | renderProfiles | Setting | active

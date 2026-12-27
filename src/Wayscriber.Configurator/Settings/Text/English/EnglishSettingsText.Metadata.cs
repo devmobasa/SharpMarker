@@ -159,6 +159,12 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.PassthroughChipPosition] = new( "Where the chip sits.", Label: "Chip position" ),
         [LocalNames.PassthroughDrawTool] = new( "What drawing in passthrough uses; an active Laser stays the Laser.", Label: "Drawing tool" ),
         [LocalNames.PassthroughNotice] = new( "Say where input goes and how to leave when passthrough starts.", Label: "Entry notice" ),
+        [LocalNames.PassthroughScrollPassthrough] = new(
+            "Over a transparent, un-frozen, un-zoomed overlay outside click-through passthrough, send plain wheel and touchpad scroll to the window below. " +
+            "Alt+wheel still changes stroke width and Shift+wheel still sizes text. " +
+            "Needs zwlr_virtual_pointer_manager_v1 (wlroots, Hyprland, niri) or KWin's org_kde_kwin_fake_input; " +
+            "GNOME and COSMIC keep scrolling in Wayscriber. " +
+            "Applies on the next overlay showing.", Label: "Scroll window below" ),
         [LocalNames.OverlayPresenterHideStatusBar] =
             new( "Hide the status line, the zoom pill and the floating badge while presenting.", Label: "Hide status bar" ),
         [LocalNames.OverlayPresenterHideToolPreview] = new( "Hide the tool preview beside the pointer while presenting.", Label: "Hide tool preview" ),

@@ -945,6 +945,12 @@ restores your tool unless you chose another. Set `chipPosition` in `passthrough`
 `Hidden` to change how it looks. If you hide the chip, use a binding or `wayscriber --passthrough` to leave passthrough.
 Set `drawTool` to Pen, Highlighter or Laser. Turn off `notice` to hide the message when passthrough starts.
 
+**Scroll passthrough** (`passthrough.scrollPassthrough`, off by default, applies on the next overlay showing) forwards plain wheel and
+touchpad scrolling to the window under a transparent, un-frozen, un-zoomed overlay outside F6 click-through passthrough. `Alt+wheel`,
+`Shift+wheel`, `Ctrl+wheel`, Spotlight, modals, toolbars and panels keep their meaning. It requires `zwlr_virtual_pointer_manager_v1`
+(wlroots compositors, Hyprland, niri) or KWin's `org_kde_kwin_fake_input` (continuous scrolling only); GNOME and COSMIC keep scrolling
+in Wayscriber. See [Scroll passthrough](configuration.md#scroll-passthrough) for details and caveats.
+
 **Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration. Scroll Lock supports tap or hold.
 The Scroll Lock and Super+Alt+H examples let only the release run while the screen is locked, even with a modifier held.
 If you copied an earlier example, replace it with the new output and reload Hyprland. For classic syntax,

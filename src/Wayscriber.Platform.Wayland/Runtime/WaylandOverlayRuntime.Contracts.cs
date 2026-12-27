@@ -30,4 +30,7 @@ public sealed record WaylandRuntimeOptions(
 
     /// <summary>The desktop requires an exclusive drawing claim while pointer, touch or pen focus stays on the overlay.</summary>
     public bool HoldDrawingKeyboardUnderPointer { get; init; }
+
+    /// <summary>Opt-in replay of plain wheel and touchpad scroll frames to the window under a transparent overlay.</summary>
+    public bool ScrollPassthrough { get; init; }
 }

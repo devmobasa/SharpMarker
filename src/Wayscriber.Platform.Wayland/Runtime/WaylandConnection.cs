@@ -119,103 +119,101 @@ internal sealed partial class WaylandConnection : IDisposable
     public WaylandCapabilities Capabilities => new( Compositor is not null, Shm is not null, LayerShell is not null, XdgWmBase is not null,
         LayerShell is null ? 0 : ( uint ) LayerShell.Version, XdgWmBase is null ? 0 : ( uint ) XdgWmBase.Version );
 
-    private sealed class RegistryListener : WlRegistry.IEvents
+    private sealed class RegistryListener( WaylandConnection owner, PointerInjectorCandidates? candidates = null ) : WlRegistry.IEvents
     {
-        private readonly WaylandConnection _owner;
-
-        public RegistryListener( WaylandConnection owner )
-        {
-            _owner = owner;
-        }
-
         public void OnGlobal( uint name, string @interface, uint version )
         {
+            if ( candidates?.TryRecord( name, @interface, version ) == true )
+            {
+                return;
+            }
+
             try
             {
                 switch ( @interface )
                 {
                     case WaylandInterfaceNames.WlCompositor:
-                        _owner.Compositor = _owner._registry.BindGlobal( name, version, WlCompositor.BindFactory );
+                        owner.Compositor = owner._registry.BindGlobal( name, version, WlCompositor.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.WlShm:
-                        _owner.Shm = _owner._registry.BindGlobal( name, version, WlShm.BindFactory );
+                        owner.Shm = owner._registry.BindGlobal( name, version, WlShm.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.ZwlrLayerShellV1:
-                        _owner.LayerShell = _owner._registry.BindGlobal( name, version, ZwlrLayerShellV1.BindFactory );
+                        owner.LayerShell = owner._registry.BindGlobal( name, version, ZwlrLayerShellV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.XdgWmBase:
-                        _owner.XdgWmBase = _owner._registry.BindGlobal( name, version, XdgWmBase.BindFactory );
-                        _owner.XdgWmBase.Events = new XdgWmBaseEvents( _owner );
+                        owner.XdgWmBase = owner._registry.BindGlobal( name, version, XdgWmBase.BindFactory );
+                        owner.XdgWmBase.Events = new XdgWmBaseEvents( owner );
 
                         break;
                     case WaylandInterfaceNames.XdgActivationV1:
-                        _owner.XdgActivation = _owner._registry.BindGlobal( name, version, XdgActivationV1.BindFactory );
+                        owner.XdgActivation = owner._registry.BindGlobal( name, version, XdgActivationV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.WlOutput:
-                        var output = _owner._registry.BindGlobal( name, version, WlOutput.BindFactory );
-                        var info = new OutputHost( name, output, _owner._logger );
+                        var output = owner._registry.BindGlobal( name, version, WlOutput.BindFactory );
+                        var info = new OutputHost( name, output, owner._logger );
                         output.Events = new OutputEvents( info );
-                        _owner._outputs[name] = info;
-                        if ( _owner._xdgOutputManager is { } manager )
+                        owner._outputs[name] = info;
+                        if ( owner._xdgOutputManager is { } manager )
                         {
                             info.AttachXdgOutput( manager );
                         }
 
                         break;
                     case WaylandInterfaceNames.ZxdgOutputManagerV1:
-                        _owner.BindXdgOutputManager( name, version );
+                        owner.BindXdgOutputManager( name, version );
 
                         break;
                     case WaylandInterfaceNames.WpCursorShapeManagerV1:
-                        _owner.CursorShapes = _owner._registry.BindGlobal( name, version, WpCursorShapeManagerV1.BindFactory );
+                        owner.CursorShapes = owner._registry.BindGlobal( name, version, WpCursorShapeManagerV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.ZwpPointerGesturesV1:
-                        _owner.PointerGestures = _owner._registry.BindGlobal( name, version, ZwpPointerGesturesV1.BindFactory );
-                        _owner._pointerGesturesName = name;
-                        _owner.SeatChanged?.Invoke( );
+                        owner.PointerGestures = owner._registry.BindGlobal( name, version, ZwpPointerGesturesV1.BindFactory );
+                        owner._pointerGesturesName = name;
+                        owner.SeatChanged?.Invoke( );
 
                         break;
                     case WaylandInterfaceNames.ZwpTextInputManagerV3:
-                        _owner.TextInputs = _owner._registry.BindGlobal( name, version, ZwpTextInputManagerV3.BindFactory );
+                        owner.TextInputs = owner._registry.BindGlobal( name, version, ZwpTextInputManagerV3.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.WpFractionalScaleManagerV1:
-                        _owner.FractionalScales = _owner._registry.BindGlobal( name, version, WpFractionalScaleManagerV1.BindFactory );
+                        owner.FractionalScales = owner._registry.BindGlobal( name, version, WpFractionalScaleManagerV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.WpViewporter:
-                        _owner.Viewporter = _owner._registry.BindGlobal( name, version, WpViewporter.BindFactory );
+                        owner.Viewporter = owner._registry.BindGlobal( name, version, WpViewporter.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.ExtImageCopyCaptureManagerV1:
-                        _owner.CopyCapture = _owner._registry.BindGlobal( name, version, ExtImageCopyCaptureManagerV1.BindFactory );
+                        owner.CopyCapture = owner._registry.BindGlobal( name, version, ExtImageCopyCaptureManagerV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.ExtOutputImageCaptureSourceManagerV1:
-                        _owner.OutputCaptureSources = _owner._registry.BindGlobal( name, version, ExtOutputImageCaptureSourceManagerV1.BindFactory );
+                        owner.OutputCaptureSources = owner._registry.BindGlobal( name, version, ExtOutputImageCaptureSourceManagerV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.ZwlrScreencopyManagerV1:
-                        _owner.Screencopy = _owner._registry.BindGlobal( name, version, ZwlrScreencopyManagerV1.BindFactory );
+                        owner.Screencopy = owner._registry.BindGlobal( name, version, ZwlrScreencopyManagerV1.BindFactory );
 
                         break;
                     case WaylandInterfaceNames.WpPresentation:
-                        _owner.Presentation = _owner._registry.BindGlobal( name, Math.Min( version, PresentationVersion ), WpPresentation.BindFactory );
-                        _owner.Presentation.Events = new PresentationEvents( _owner );
+                        owner.Presentation = owner._registry.BindGlobal( name, Math.Min( version, PresentationVersion ), WpPresentation.BindFactory );
+                        owner.Presentation.Events = new PresentationEvents( owner );
 
                         break;
-                    case WaylandInterfaceNames.ZwpTabletManagerV2 when _owner._tabletEnabled:
-                        _owner.Tablets = _owner._registry.BindGlobal( name, version, ZwpTabletManagerV2.BindFactory );
-                        _owner.SeatChanged?.Invoke( );
+                    case WaylandInterfaceNames.ZwpTabletManagerV2 when owner._tabletEnabled:
+                        owner.Tablets = owner._registry.BindGlobal( name, version, ZwpTabletManagerV2.BindFactory );
+                        owner.SeatChanged?.Invoke( );
 
                         break;
                     case WaylandInterfaceNames.WlSeat:
-                        _owner.BindSeat( name, version );
+                        owner.BindSeat( name, version );
 
                         break;
                     default:
@@ -224,30 +222,31 @@ internal sealed partial class WaylandConnection : IDisposable
             }
             catch ( WaylandException ex )
             {
-                _owner._logger.LogWarning( ex, "Failed to bind global {Interface}", @interface );
+                owner._logger.LogWarning( ex, "Failed to bind global {Interface}", @interface );
             }
         }
 
         public void OnGlobalRemove( uint name )
         {
-            if ( _owner._outputs.TryGetValue( name, out var info ) )
+            candidates?.Remove( name );
+            if ( owner._outputs.TryGetValue( name, out var info ) )
             {
                 // Release handles the protocol errors a destroyed proxy can raise, and logs them.
                 info.NotifyRemoval( );
                 info.Release( );
-                _owner._outputs.Remove( name );
+                owner._outputs.Remove( name );
             }
-            else if ( _owner._pointerGesturesName == name )
+            else if ( owner._pointerGesturesName == name )
             {
-                _owner.ReleasePointerGestures( );
+                owner.ReleasePointerGestures( );
             }
-            else if ( _owner._seatName == name )
+            else if ( owner._seatName == name )
             {
-                _owner.ReleaseSeat( );
+                owner.ReleaseSeat( );
             }
-            else if ( _owner._xdgOutputManagerName == name )
+            else if ( owner._xdgOutputManagerName == name )
             {
-                _owner.ReleaseXdgOutputManager( );
+                owner.ReleaseXdgOutputManager( );
             }
         }
     }

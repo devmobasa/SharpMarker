@@ -94,6 +94,24 @@ public sealed class ConfigurationTests : IDisposable
         Assert.Equal( expected, written );
     }
 
+    [Theory]
+    [InlineData( "{}", false )]
+    [InlineData( "{\"passthrough\":{\"scrollPassthrough\":false}}", false )]
+    [InlineData( "{\"passthrough\":{\"scrollPassthrough\":true}}", true )]
+    public void ScrollPassthroughIsOffByDefaultAndRoundTrips( string json, bool expected )
+    {
+        var store = Store( );
+        Directory.CreateDirectory( Path.GetDirectoryName( store.WritePath )! );
+        File.WriteAllText( store.WritePath, json );
+
+        var loaded = store.Load( );
+
+        Assert.Equal( expected, loaded.Config.Passthrough.ScrollPassthrough );
+        Assert.Empty( loaded.Issues );
+        var written = JsonNode.Parse( ConfigurationStore.Format( loaded.Config ) )!["passthrough"]!["scrollPassthrough"]!.GetValue<bool>( );
+        Assert.Equal( expected, written );
+    }
+
     private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-config-" ).FullName;
 
     private ConfigurationStore Store( FileOperations? files = null, string? custom = null ) =>
@@ -135,7 +153,7 @@ public sealed class ConfigurationTests : IDisposable
                                         "defaultColor":"red","defaultThickness":6,"minThickness":1,"maxThickness":50,"fontFamily":"Sans","fontCycle":["Sans","Monospace","Serif"],"fontSize":20,"smoothingPasses":3,"recognitionSensitivity":3,"shapeRecognitionPaperSnap":true,"showShapeSize":true,"smartGuides":true,"arrowsAttach":true,"replayStepMs":600,"customUndoSteps":5,"customRedoSteps":5,"strokeHalo":"off","arrowHeadLength":32,"arrowHeadAngle":28,"arrowStyle":"Standard","arrowHeads":"End","highlighterOpacity":0.35,"polygonSides":5,"stampSize":48,"redactionStyle":"Secure","eraserMode":"Object","eraserSize":0,"eraserShape":"Round","fillShapes":false,"fontWeight":400,"fontItalic":false,"textBackground":false,"textHalo":true,"textHaloColor":"Ink","shapeRecognitionFeedback":true,"undoLimit":200,"hitTolerance":6,"replayHoldFirstSeconds":0,"replayHoldLastSeconds":2,"replaySize":"Automatic","replayLivePage":"White","replayPacing":"EvenSteps","replayPageTransition":"HardCut","replayAnimateStrokes":true,"replayLastSteps":10,"replayLastMinutes":10},
                                         "daemon":{"enabled":true,"tray":true,"activationSignal":"SIGUSR1","activationDebounceMs":250,"updateCheck":false,"updateNotify":true,"updateCheckHours":24,"updateFeedUrl":"","updateIncludePreReleases":false},
                                         "capture":{"enabled":true,"screenshotDirectory":"~/Pictures","filenameTemplate":"screenshot_%Y-%m-%d_%H%M%S","pdfFilenameTemplate":"{scene}_%Y-%m-%d_%H%M%S","format":"png","copyToClipboard":true,"regionReview":true,"includeDrawings":true,"showRegionSizeReadout":true,"showRegionLegend":true,"showRegionLoupe":false,"exitAfterCapture":false,"allowPortalFallback":true,"rememberRecordingScreen":false,"ocrLanguages":"eng"},
-                                        "passthrough":{"chip":"Full","chipPosition":"Top","drawTool":"Pen","notice":true},
+                                        "passthrough":{"chip":"Full","chipPosition":"Top","drawTool":"Pen","notice":true,"scrollPassthrough":false},
                                         "pdf":{"pageSize":"Screen","orientation":"Auto","fit":"Viewport","customWidth":800,"customHeight":600,"pageMargin":0,"contentSourcePadding":24,"labels":false,"labelPosition":"BottomCenter","labelContent":"CustomTemplate","labelTemplate":"{board_name} - {page_name} ({document_page}/{document_pages})","labelFontSize":10,"labelMargin":12,"importDpi":150},
                                         "performance":{"preferFractionalScaling":true,"bufferCount":3,"useFrameCallbacks":true,"lockShmPages":false,"enableAntialiasing":true},
                                         "session":{"save":true,"restoreOnStart":true,"autosaveSeconds":30,"path":null,"autosaveIdleMs":5000,"autosaveFailureBackoffMs":5000,"persistHistory":true,"restoreToolState":true,"backupRetention":1,"compress":"off","autoCompressThresholdKb":100,"maxFileSizeMb":128},

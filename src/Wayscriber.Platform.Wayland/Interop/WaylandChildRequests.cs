@@ -3,6 +3,7 @@ using global::Wayland;
 using global::Wayland.SourceGenerator;
 using WlrLayerShellUnstable;
 using WlrScreencopyUnstable;
+using WlrVirtualPointerUnstable;
 using XdgShell;
 
 namespace Wayscriber.Platform.Wayland;
@@ -39,6 +40,10 @@ internal static unsafe class WaylandChildRequests
     /// <summary>A wlr-screencopy frame of the whole output, without the cursor, at the manager's version: before 3 it never sends buffer_done.</summary>
     internal static ZwlrScreencopyFrameV1 CaptureBoundOutput( this ZwlrScreencopyManagerV1 parent, WlOutput output ) =>
         Create( parent, 0, ZwlrScreencopyFrameV1.BindFactory, [WlArgument.NewId, 0, output] );
+
+    /// <summary>A virtual pointer inheriting the manager's version, bypassing the generator's allow-null quirk for <c>seat</c>.</summary>
+    internal static ZwlrVirtualPointerV1 CreateBoundVirtualPointer( this ZwlrVirtualPointerManagerV1 parent, WlSeat seat ) =>
+        Create( parent, 0, ZwlrVirtualPointerV1.BindFactory, [seat, WlArgument.NewId] );
 
     private static T Create<T>( WlProxy parent, uint opcode, IBindFactory<T> factory, ReadOnlySpan<WlArgument> arguments ) where T : WlProxy
     {

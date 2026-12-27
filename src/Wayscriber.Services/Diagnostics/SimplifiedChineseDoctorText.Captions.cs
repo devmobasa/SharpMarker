@@ -79,6 +79,7 @@ public sealed partial class SimplifiedChineseDoctorText : DoctorText
         [DoctorFeature.FrameTiming] = "帧计时",
         [DoctorFeature.ScreenCapture] = "冻结、缩放、取色器和带绘图的截图",
         [DoctorFeature.TouchpadPinch] = "触控板捏合缩放",
+        [DoctorFeature.ScrollPassthrough] = "滚动叠层下方的窗口",
         [DoctorFeature.Tablet] = "数位板",
         [DoctorFeature.PortalScreenshots] = "通过门户截图",
         [DoctorFeature.ColorPicker] = "通过门户选取屏幕颜色",

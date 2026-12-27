@@ -1130,6 +1130,22 @@ The overlay also needs keyboard focus within one second of the press.
 After a longer press, releasing the key returns input to the desktop.
 The threshold is fixed. [Hold to draw](features.md#hold-to-draw) lists the other ways to bind this action.
 
+### Scroll passthrough
+
+`passthrough.scrollPassthrough` is opt-in (default `false`) and takes effect on the next overlay showing.
+When enabled over a transparent, un-frozen, un-zoomed overlay (outside F6 click-through passthrough and between strokes or gestures),
+plain mouse-wheel and touchpad scrolling is replayed to the window underneath instead of adjusting Wayscriber controls.
+
+`Shift+wheel` (font size, including on the Text tool), `Ctrl+wheel` (zoom), and `Alt+wheel` (stroke width, redaction strength and
+highlight ring radius) keep their meaning in Wayscriber. Spotlight, modals, toolbars and panels also keep receiving wheel input.
+
+- **Compositor requirements** - requires `zwlr_virtual_pointer_manager_v1` (wlroots compositors such as Sway, river, labwc and Wayfire,
+  plus Hyprland and niri) or KWin's `org_kde_kwin_fake_input` (continuous scrolling only, with no discrete wheel steps or touchpad stop
+  events). GNOME and COSMIC offer neither; Wayscriber logs one warning and keeps scrolling inside the overlay.
+- **Caveats** - each replay uses a single-write batch. On Sway with `focus_follows_mouse`, replaying scroll to the window underneath can
+  cause a brief focus flicker.
+- **Session safety** - three consecutive replays with no pointer leave disable scroll passthrough for the remainder of the session.
+
 ## Discovery guidance and background setup
 
 `overlay.onboardingHints` governs the automatic tour, discovery tips, the one-time hidden-toolbar reminder and shortcut coaching, as Wayscriber 0.9's `ui.show_onboarding_hints` does. There is no second switch by kind. Replay the tour remains available with hints off. `onboarding.json`, beside the other profile state, keeps showing counts, learned features, per-kind appearance counts and the background-mode answer. Older schema-1 files remain readable with empty discovery progress. An unreadable file stays in place and suppresses automatic guidance.
@@ -1206,6 +1222,7 @@ These keys have no section of their own. Their rows in Settings say the same.
 | `passthrough.chipPosition` | `Top` | `Top`, `Bottom`, `TopLeft`, `TopRight`, `BottomLeft` or `BottomRight` |
 | `passthrough.drawTool` | `Pen` | `Pen`, `Highlighter` or `Laser` |
 | `passthrough.notice` | `true` | Says where input goes when passthrough starts |
+| `passthrough.scrollPassthrough` | `false` | Sends plain wheel and touchpad scroll to the window under a transparent, un-frozen, un-zoomed overlay (see [Scroll passthrough](#scroll-passthrough)) |
 | `performance.preferFractionalScaling` | `true` | Renders at the output's exact scale |
 | `performance.bufferCount` | 3 | 1–4 frame buffers |
 | `performance.useFrameCallbacks` | `true` | Paces drawing to the compositor |

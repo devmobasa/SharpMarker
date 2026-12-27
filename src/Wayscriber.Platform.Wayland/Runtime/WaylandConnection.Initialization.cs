@@ -56,11 +56,16 @@ internal sealed partial class WaylandConnection
         }
     }
 
-    public bool Initialize( bool tablet = false, FingerDrawingMode fingerDrawing = FingerDrawingMode.UnlessPenNearby )
+    public bool Initialize( bool tablet = false, FingerDrawingMode fingerDrawing = FingerDrawingMode.UnlessPenNearby ) =>
+        Initialize( tablet, fingerDrawing, false, out _ );
+
+    public bool Initialize( bool tablet, FingerDrawingMode fingerDrawing, bool scrollPassthrough, out PointerInjector? pointerInjector )
     {
+        pointerInjector = null;
         _tabletEnabled = tablet;
         FingerDrawing = fingerDrawing;
-        _registry.Events = new RegistryListener( this );
+        var candidates = scrollPassthrough ? new PointerInjectorCandidates( ) : null;
+        _registry.Events = new RegistryListener( this, candidates );
 
         // Roundtrip to receive initial globals.
         RoundtripOrThrow( );
@@ -80,6 +85,15 @@ internal sealed partial class WaylandConnection
                 capabilities.HasXdgShell );
 
             return false;
+        }
+
+        if ( candidates is not null )
+        {
+            pointerInjector = PointerInjector.Bind( _registry, candidates, _logger );
+            if ( pointerInjector is not null )
+            {
+                RoundtripOrThrow( );
+            }
         }
 
         _logger.LogDebug( "Wayland capabilities: layer-shell:{HasLayerShell}(v{LayerVersion}) xdg-shell:{HasXdgShell}(v{XdgVersion}).",

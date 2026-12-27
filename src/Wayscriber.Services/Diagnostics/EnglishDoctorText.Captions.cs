@@ -79,6 +79,7 @@ public sealed partial class EnglishDoctorText : DoctorText
         [DoctorFeature.FrameTiming] = "frame timing",
         [DoctorFeature.ScreenCapture] = "freeze, zoom, eyedropper and screenshots with drawings",
         [DoctorFeature.TouchpadPinch] = "touchpad pinch zoom",
+        [DoctorFeature.ScrollPassthrough] = "scrolling the window below the overlay",
         [DoctorFeature.Tablet] = "pen tablets",
         [DoctorFeature.PortalScreenshots] = "screenshots through the portal",
         [DoctorFeature.ColorPicker] = "picking a screen colour through the portal",

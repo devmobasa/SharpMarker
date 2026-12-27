@@ -9,9 +9,39 @@ namespace Wayscriber.Platform.Wayland;
 /// <summary>The seat's keyboard: its keymap and modifiers, key repeat, the drawing keyboard's focus and the text input that follows it.</summary>
 /// <param name="surface">The overlay's surface with the keyboard, until <see cref="ReplaceSurface"/> or <see cref="Activate"/> names another.</param>
 /// <param name="isPointingAtOverlay">Whether the mouse, a finger or a pen is over the overlay, which lets a lost keyboard be claimed again.</param>
-internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface surface, Action<InputEvent> dispatch, Func<KeyEvent, KeyboardOwner> owner,
-    Func<bool> isPointingAtOverlay, TimeProvider clock, ILogger logger ) : WlKeyboard.IEvents, IDisposable
+internal sealed class SeatKeyboard : WlKeyboard.IEvents, IDisposable
 {
+    private readonly WaylandConnection _connection;
+
+    private readonly Action<InputEvent> _dispatch;
+
+    private readonly Func<KeyEvent, KeyboardOwner> _owner;
+
+    private readonly Func<bool> _isPointingAtOverlay;
+
+    private readonly TimeProvider _clock;
+
+    private readonly ILogger _logger;
+
+    private readonly WheelReplay? _wheelReplay;
+
+    internal SeatKeyboard( WaylandConnection connection, OverlaySurface surface, Action<InputEvent> dispatch, Func<KeyEvent, KeyboardOwner> owner,
+        Func<bool> isPointingAtOverlay, TimeProvider clock, ILogger logger, WheelReplay? wheelReplay = null )
+    {
+        _connection = connection;
+        _surface = surface;
+        _dispatch = dispatch;
+        _owner = owner;
+        _isPointingAtOverlay = isPointingAtOverlay;
+        _clock = clock;
+        _logger = logger;
+        _wheelReplay = wheelReplay;
+        if ( _wheelReplay is not null )
+        {
+            _wheelReplay.DeferredKeyboardLeave = LeaveSurface;
+        }
+    }
+
     private const uint RepeatedKeyState = 2;
 
     /// <summary>The modifiers that make a press a shortcut rather than typing.</summary>
@@ -28,7 +58,7 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
     /// <summary>The keys held down whose press continued a dead-key sequence. Their repeats and releases are no shortcuts either.</summary>
     private readonly HashSet<uint> _composedKeys = [];
 
-    private OverlaySurface _surface = surface;
+    private OverlaySurface _surface;
 
     private WlKeyboard? _keyboard;
 
@@ -54,25 +84,26 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
 
     internal Modifiers Mods => _layout.Current?.Modifiers ?? Modifiers.None;
 
-    private long Now => clock.GetTimestamp( );
+    private long Now => _clock.GetTimestamp( );
 
     /// <summary>Follows the connection's keyboard, which comes and goes with the seat's capabilities.</summary>
     internal void Rebind( )
     {
-        if ( _keyboard == connection.Keyboard )
+        if ( _keyboard == _connection.Keyboard )
         {
             return;
         }
 
+        _wheelReplay?.ResetKeyboard( );
         StopRepeat( );
         Drawing.Focused = false;
         ForgetHeldKeys( );
-        _keyboard = connection.Keyboard;
+        _keyboard = _connection.Keyboard;
         ForgetTextInput( );
 
         if ( _keyboard is null )
         {
-            dispatch( new FocusChanged( Now, true, false, false ) );
+            _dispatch( new FocusChanged( Now, true, false, false ) );
 
             return;
         }
@@ -84,6 +115,7 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
     /// <summary>Keeps the keymap but forgets the focus, the modifiers and the text input of the retired surface.</summary>
     internal void ReplaceSurface( OverlaySurface replacement )
     {
+        _wheelReplay?.ResetKeyboard( );
         ForgetTextInput( );
         _surface = replacement;
         Drawing.Focused = false;
@@ -98,6 +130,7 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
     /// <summary>The keyboard and text input move to another of the overlay's surfaces, whose enter follows.</summary>
     internal void Activate( OverlaySurface next )
     {
+        _wheelReplay?.ResetKeyboard( );
         _surface = next;
         Drawing.Focused = false;
         ForgetHeldKeys( );
@@ -114,9 +147,9 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
 
     private void BindTextInput( )
     {
-        if ( connection is { TextInputs: not null, Seat: not null } )
+        if ( _connection is { TextInputs: not null, Seat: not null } )
         {
-            _ime = new( connection.TextInputs.GetTextInput( connection.Seat ), _surface.Surface, DispatchFromInputMethod, clock );
+            _ime = new( _connection.TextInputs.GetTextInput( _connection.Seat ), _surface.Surface, DispatchFromInputMethod, _clock );
         }
     }
 
@@ -124,7 +157,7 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
     private void DispatchFromInputMethod( InputEvent input )
     {
         _compose.Reset( );
-        dispatch( input );
+        _dispatch( input );
     }
 
     private void ForgetTextInput( )
@@ -154,8 +187,8 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
         var result = _layout.Load( ( uint ) format, fd, size );
         if ( result.Error is not null )
         {
-            logger.LogWarning( result.Error, "{Notice}", result.Feedback?.Diagnostic );
-            dispatch( new InputNotice( Now, result.Feedback! ) );
+            _logger.LogWarning( result.Error, "{Notice}", result.Feedback?.Diagnostic );
+            _dispatch( new InputNotice( Now, result.Feedback! ) );
         }
     }
 
@@ -166,10 +199,15 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
             return;
         }
 
+        if ( _wheelReplay?.TryTakeEchoKeyboardEnter( ) == true )
+        {
+            return;
+        }
+
         Drawing.Focused = true;
-        dispatch( new HeldTabChanged( Now, _layout.HasHeldTab( keys ) ) );
+        _dispatch( new HeldTabChanged( Now, _layout.HasHeldTab( keys ) ) );
         _surface.KeyboardFocus( true );
-        dispatch( new FocusChanged( Now, true, false, true ) );
+        _dispatch( new FocusChanged( Now, true, false, true ) );
         EnableText( _textRect, _surrounding, _textCaret, _textAnchor );
     }
 
@@ -180,16 +218,26 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
             return;
         }
 
+        if ( _wheelReplay?.TryDeferKeyboardLeave( ) == true )
+        {
+            return;
+        }
+
+        LeaveSurface( );
+    }
+
+    private void LeaveSurface( )
+    {
         StopRepeat( );
-        var reclaim = Drawing.Focused && isPointingAtOverlay( ) && Drawing.ReclaimAllowed( );
+        var reclaim = Drawing.Focused && _isPointingAtOverlay( ) && Drawing.ReclaimAllowed( );
         Drawing.Focused = false;
-        dispatch( new HeldTabChanged( Now, false ) );
+        _dispatch( new HeldTabChanged( Now, false ) );
         ForgetHeldKeys( );
         _surface.KeyboardFocus( false, reclaim );
         _ime?.Configure( null );
         if ( !_surface.HiddenForDialog )
         {
-            dispatch( new FocusChanged( Now, true, false, false ) );
+            _dispatch( new FocusChanged( Now, true, false, false ) );
         }
     }
 
@@ -223,10 +271,10 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
 
         var input = new KeyEvent( Now, chord.Key, layout?.Text( key ) ?? "", pressed, repeated, chord.Modifiers ) { Symbol = layout?.Symbol( key ) };
         var composed = Compose( key, input, layout );
-        var keyOwner = owner( composed );
+        var keyOwner = _owner( composed );
         if ( !pressed || _ime?.Composing != true )
         {
-            dispatch( composed );
+            _dispatch( composed );
         }
 
         if ( pressed )
@@ -295,7 +343,7 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
     private void HoldRepeat( uint key, KeyEvent input, KeyboardOwner keyOwner )
     {
         _repeat = (key, input, keyOwner);
-        RepeatDeadline = Now + ( long ) (_delay / MillisecondsPerSecond * clock.TimestampFrequency);
+        RepeatDeadline = Now + ( long ) (_delay / MillisecondsPerSecond * _clock.TimestampFrequency);
     }
 
     internal void Tick( )
@@ -305,7 +353,7 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
             return;
         }
 
-        if ( !Drawing.Focused || !_surface.AcceptsInput || owner( held.Event ) != held.Owner )
+        if ( !Drawing.Focused || !_surface.AcceptsInput || _owner( held.Event ) != held.Owner )
         {
             StopRepeat( );
 
@@ -314,8 +362,8 @@ internal sealed class SeatKeyboard( WaylandConnection connection, OverlaySurface
 
         if ( RepeatDeadline is { } deadline && Now >= deadline )
         {
-            RepeatDeadline = Now + Math.Max( 1, clock.TimestampFrequency / _rate );
-            dispatch( held.Event with { Timestamp = Now, Repeat = true } );
+            RepeatDeadline = Now + Math.Max( 1, _clock.TimestampFrequency / _rate );
+            _dispatch( held.Event with { Timestamp = Now, Repeat = true } );
         }
     }
 

@@ -1797,6 +1797,9 @@
         },
         "notice": {
           "type": "boolean"
+        },
+        "scrollPassthrough": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false

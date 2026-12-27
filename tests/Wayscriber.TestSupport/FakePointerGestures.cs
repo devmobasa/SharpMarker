@@ -5,6 +5,8 @@ internal sealed class FakePointerGestures( FakeWaylandCompositor server )
 {
     private uint _pinch;
 
+    internal FakeWheelReplay WheelReplay { get; } = new( server );
+
     internal void Begin( uint fingers = 2, string? outputName = null ) =>
         server.Send( _pinch, 0, FakeWaylandCompositor.U32( server.NextSerial( ) ), FakeWaylandCompositor.U32( 0 ),
             FakeWaylandCompositor.U32( server.RequireOverlaySurface( outputName ) ), FakeWaylandCompositor.U32( fingers ) );

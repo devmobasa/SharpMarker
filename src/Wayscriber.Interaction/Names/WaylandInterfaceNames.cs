@@ -41,4 +41,8 @@ public static class WaylandInterfaceNames
     public const string ZwpPointerGesturesV1 = "zwp_pointer_gestures_v1";
 
     public const string ZwpTabletManagerV2 = "zwp_tablet_manager_v2";
+
+    public const string ZwlrVirtualPointerManagerV1 = "zwlr_virtual_pointer_manager_v1";
+
+    public const string OrgKdeKwinFakeInput = "org_kde_kwin_fake_input";
 }

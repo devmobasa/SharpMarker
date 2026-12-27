@@ -88,5 +88,6 @@ internal sealed partial class SeatInput
         _tablet?.Dispose( );
         Mouse.Dispose( );
         Keyboard.Dispose( );
+        _wheelReplay?.Dispose( );
     }
 }

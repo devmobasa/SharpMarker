@@ -174,8 +174,9 @@ This product includes DNG technology under license by Adobe Systems Incorporated
 
 Each entry below has its own complete copyright and permission block in
 [Wayland protocol notices](licenses/Wayland-Protocols.txt), extracted from the named local XML without paraphrasing.
-Production bindings derive from `wayland-protocols/*.xml`. The proof/harness-only entries are included for source distributions;
-they do not add production bindings. Every file is an unchanged upstream copy. `wayland.xml`, `xdg-shell.xml`, `xdg-output-unstable-v1.xml`,
+Production bindings derive from `wayland-protocols/*.xml`, plus `tools/protocols/wlr-virtual-pointer-unstable-v1.xml` and
+`tools/Wayscriber.Proofs/Compositors/fake-input.xml` (compiled into `Wayscriber.Platform.Wayland` for opt-in scroll passthrough).
+The other proof/harness-only entries are included for source distributions; they do not add production bindings. Every file is an unchanged upstream copy. `wayland.xml`, `xdg-shell.xml`, `xdg-output-unstable-v1.xml`,
 `xdg-activation-v1.xml` and `wlr-layer-shell-unstable-v1.xml` come from the legacy SharpMarker app; `ext-session-lock-v1.xml` and the
 other files in `wayland-protocols/` come from wayland-protocols 1.49, except `wlr-screencopy-unstable-v1.xml`. That file and the two
 `tools/protocols/` virtual input protocols come from the `wayland-protocols-wlr` and `wayland-protocols-misc` 0.3.12 crates (smithay
@@ -205,7 +206,7 @@ wayland-rs commit `a3d7927d87799b2955bf491b51c7c2a3a82da661`). `input-method-uns
 | `tools/protocols/virtual-keyboard-unstable-v1.xml` | MIT | Copyright © 2008-2011 Kristian Høgsberg; Copyright © 2010-2013 Intel Corporation; Copyright © 2012-2013 Collabora, Ltd.; Copyright © 2018 Purism SPC |
 | `tools/protocols/wlr-virtual-pointer-unstable-v1.xml` | MIT | Copyright © 2019 Josef Gajdusek |
 | `tools/protocols/input-method-unstable-v2.xml` | MIT | Copyright © 2008-2011 Kristian Høgsberg; Copyright © 2010-2011 Intel Corporation; Copyright © 2012-2013 Collabora, Ltd.; Copyright © 2012, 2013 Intel Corporation; Copyright © 2015, 2016 Jan Arne Petersen; Copyright © 2017, 2018 Red Hat, Inc.; Copyright © 2018       Purism SPC |
-| `tools/Wayscriber.Proofs/Compositors/fake-input.xml` | LGPL-2.1-or-later, [licence text](tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt) | Copyright 2015 Martin Gräßlin |
+| `tools/Wayscriber.Proofs/Compositors/fake-input.xml` | LGPL-2.1-or-later, [licence text](licenses/fake-input-LGPL-2.1.txt) (also kept at `tools/Wayscriber.Proofs/Compositors/fake-input-LGPL-2.1.txt`) | Copyright 2015 Martin Gräßlin |
 
 - **Tessera.Tokens**, compiled into the overlay and Configurator through their renderers and kit: the framework-free part of Tessera,
   copied unchanged into `vendor/Tessera.Tokens/`. Its manifest records the source commit and file hashes. MIT, Copyright (c) 2026 devmobasa.

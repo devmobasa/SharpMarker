@@ -17,6 +17,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.ToolbarIdleFade] = "闲置 不透明度",
         [LocalNames.InputHudEnabled] = "击键 键盘 按键显示",
         [LocalNames.ClickHighlightEnabled] = "点击效果 光标 鼠标",
+        [LocalNames.PassthroughScrollPassthrough] = "鼠标 滚轮 触摸板 滚动 穿透",
         [LocalNames.DrawingDefaultColor] = "笔色 上色 涂色",
         [LocalNames.DrawingDefaultThickness] = "粗细 笔刷 线宽",
         [LocalNames.DrawingSmoothingPasses] = "防抖 手抖 稳定",

@@ -30,7 +30,9 @@ public static class WaylandProtocolCatalog
             [WaylandInterfaceNames.ExtOutputImageCaptureSourceManagerV1] = (DoctorNeed.Optional, [DoctorFeature.ScreenCapture]),
             [WaylandInterfaceNames.ZwlrScreencopyManagerV1] = (DoctorNeed.Optional, [DoctorFeature.ScreenCapture]),
             [WaylandInterfaceNames.ZwpPointerGesturesV1] = (DoctorNeed.Optional, [DoctorFeature.TouchpadPinch]),
-            [WaylandInterfaceNames.ZwpTabletManagerV2] = (DoctorNeed.Optional, [DoctorFeature.Tablet])
+            [WaylandInterfaceNames.ZwpTabletManagerV2] = (DoctorNeed.Optional, [DoctorFeature.Tablet]),
+            [WaylandInterfaceNames.ZwlrVirtualPointerManagerV1] = (DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough]),
+            [WaylandInterfaceNames.OrgKdeKwinFakeInput] = (DoctorNeed.Optional, [DoctorFeature.ScrollPassthrough])
         }.ToFrozenDictionary( StringComparer.Ordinal );
 
     /// <summary>The interfaces this table explains.</summary>

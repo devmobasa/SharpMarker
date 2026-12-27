@@ -17,6 +17,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.ToolbarIdleFade] = "inactive transparent opacity",
         [LocalNames.InputHudEnabled] = "keystrokes keycast keyboard",
         [LocalNames.ClickHighlightEnabled] = "ripple mouse cursor",
+        [LocalNames.PassthroughScrollPassthrough] = "mouse wheel touchpad scroll_passthrough",
         [LocalNames.DrawingDefaultColor] = "paint brush ink",
         [LocalNames.DrawingDefaultThickness] = "brush line weight",
         [LocalNames.DrawingSmoothingPasses] = "stabilizer stabiliser steady shaky wobble",

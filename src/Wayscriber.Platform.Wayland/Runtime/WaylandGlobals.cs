@@ -30,7 +30,7 @@ public static class WaylandGlobals
         WaylandInterfaceNames.WpCursorShapeManagerV1, WaylandInterfaceNames.ZwpTextInputManagerV3, WaylandInterfaceNames.WpFractionalScaleManagerV1,
         WaylandInterfaceNames.WpViewporter, WaylandInterfaceNames.WpPresentation, WaylandInterfaceNames.ExtImageCopyCaptureManagerV1,
         WaylandInterfaceNames.ExtOutputImageCaptureSourceManagerV1, WaylandInterfaceNames.ZwlrScreencopyManagerV1, WaylandInterfaceNames.ZwpTabletManagerV2,
-        WaylandInterfaceNames.ZwpPointerGesturesV1
+        WaylandInterfaceNames.ZwpPointerGesturesV1, WaylandInterfaceNames.ZwlrVirtualPointerManagerV1, WaylandInterfaceNames.OrgKdeKwinFakeInput
     ];
 
     /// <param name="displayName">A display socket name or absolute socket path; null uses <c>WAYLAND_DISPLAY</c>.</param>

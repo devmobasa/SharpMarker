@@ -3,6 +3,7 @@ using global::Wayland.SourceGenerator;
 using Microsoft.Extensions.Logging;
 using Wayscriber.Domain;
 using Wayscriber.Interaction.Input;
+using Wayscriber.Interaction.Runtime.Host;
 
 namespace Wayscriber.Platform.Wayland;
 
@@ -19,6 +20,14 @@ internal sealed partial class SeatInput : IDisposable, WlTouch.IEvents
 
     private readonly SeatPinch _pinch;
 
+    private readonly WheelReplay? _wheelReplay;
+
+    private readonly Func<Point2, Modifiers, bool>? _shouldTakePlainWheel;
+
+    private readonly Func<bool>? _canReplayWheelNow;
+
+    private readonly Func<bool>? _passesThroughNow;
+
     private WlTouch? _touch;
 
     /// <summary>
@@ -28,21 +37,58 @@ internal sealed partial class SeatInput : IDisposable, WlTouch.IEvents
     /// </summary>
     private SeatContact _contact = SeatContact.Nobody.Now;
 
+    internal static SeatInput Create( WaylandConnection connection, OverlaySurface surface, Action<InputEvent> dispatch, InteractionController controller,
+        TimeProvider time, ILogger logger, PointerInjector? injector )
+    {
+        var wheelReplay = injector is not null ? new WheelReplay( injector, logger ) : null;
+        try
+        {
+            return wheelReplay is not null
+                ? new( connection, surface, dispatch, controller.Router.ResolveKeyOwner, time, logger, wheelReplay,
+                    controller.ShouldTakePlainWheel, controller.CanReplayWheelNow, ( ) => controller.Passthrough || controller.InputArea is not null )
+                : new( connection, surface, dispatch, controller.Router.ResolveKeyOwner, time, logger );
+        }
+        catch
+        {
+            wheelReplay?.Dispose( );
+
+            throw;
+        }
+    }
+
     internal SeatInput( WaylandConnection connection, OverlaySurface surface, Action<InputEvent> dispatch, Func<KeyEvent, KeyboardOwner> owner,
-        TimeProvider time, ILogger logger )
+        TimeProvider time, ILogger logger, WheelReplay? wheelReplay = null, Func<Point2, Modifiers, bool>? shouldTakePlainWheel = null,
+        Func<bool>? canReplayWheelNow = null, Func<bool>? passesThroughNow = null )
     {
         _connection = connection;
         _surface = surface;
         _dispatch = dispatch;
         _time = time;
-        Mouse = new( this, connection, dispatch, time );
+        _wheelReplay = wheelReplay;
+        _shouldTakePlainWheel = shouldTakePlainWheel;
+        _canReplayWheelNow = canReplayWheelNow;
+        _passesThroughNow = passesThroughNow;
+        Mouse = new( this, connection, dispatch, time, wheelReplay );
         Fingers = new( this, connection.FingerDrawing, time, dispatch );
-        Keyboard = new( connection, surface, dispatch, owner, IsPointingAtOverlay, time, logger );
+        Keyboard = new( connection, surface, dispatch, owner, IsPointingAtOverlay, time, logger, wheelReplay );
         _pinch = new( connection, dispatch, time ) { Locate = LocatePinch };
         connection.SeatChanged += Rebind;
         connection.EnableInput( );
         Rebind( );
     }
+
+    internal WaylandDisplay Display => _connection.Display;
+
+    internal WlCompositor? Compositor => _connection.Compositor;
+
+    internal WlSeat? Seat => _connection.Seat;
+
+    internal bool ShouldTakePlainWheel( Point2 position, Modifiers mods ) => _shouldTakePlainWheel?.Invoke( position, mods ) == true;
+
+    internal bool CanReplayWheelNow( ) => _canReplayWheelNow?.Invoke( ) == true;
+
+    internal bool IsPassingThrough( WlSurface surface ) =>
+        _passesThroughNow?.Invoke( ) == true || surface.Events is OverlaySurface overlay && overlay.InputArea is not null;
 
     internal SeatKeyboard Keyboard { get; }
 

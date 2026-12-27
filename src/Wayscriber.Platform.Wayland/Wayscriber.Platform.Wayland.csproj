@@ -18,6 +18,8 @@
   <ItemGroup>
     <ProjectReference Include="../../tools/Wayland.SourceGenerator/Wayland.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" PrivateAssets="all" />
     <AdditionalFiles Include="../../wayland-protocols/*.xml" />
+    <AdditionalFiles Include="../../tools/protocols/wlr-virtual-pointer-unstable-v1.xml" />
+    <AdditionalFiles Include="../../tools/Wayscriber.Proofs/Compositors/fake-input.xml" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" />
   </ItemGroup>
 </Project>

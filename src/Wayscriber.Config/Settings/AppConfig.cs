@@ -457,6 +457,13 @@ public sealed record PassthroughConfig
     /// <summary>Whether entering passthrough says where input goes and how to leave.</summary>
     public bool Notice { get; init; } = true;
 
+    /// <summary>
+    /// Over a transparent, un-frozen, un-zoomed board outside click-through passthrough, send the plain mouse wheel and touchpad scroll to
+    /// the window under the overlay instead of changing the stroke width; Alt+wheel still changes it. Needs
+    /// <c>zwlr_virtual_pointer_manager_v1</c> (wlroots, Hyprland, niri) or KWin's <c>org_kde_kwin_fake_input</c>.
+    /// </summary>
+    public bool ScrollPassthrough { get; init; }
+
     public PassthroughConfig Normalize( ) => this with
     {
         Chip = Enum.IsDefined( Chip ) ? Chip : PassthroughChip.Full,

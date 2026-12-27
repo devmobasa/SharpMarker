@@ -76,6 +76,22 @@ public sealed class WayscriberSettingsTests
         Assert.Equal( "passthrough.notice", entry.Target );
     }
 
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void ScrollPassthroughMapsToPassthroughScrollPassthrough( bool enabled )
+    {
+        var source = $"[ui]\nscroll_passthrough = {(enabled ? "true" : "false")}";
+        var current = new AppConfig { Passthrough = new( ) { ScrollPassthrough = !enabled } };
+
+        var result = WayscriberSettings.Read( source, current );
+
+        Assert.Equal( enabled, result.Config.Passthrough.ScrollPassthrough );
+        var entry = Assert.Single( result.Entries );
+        Assert.Equal( ImportDisposition.Mapped, entry.Disposition );
+        Assert.Equal( "passthrough.scrollPassthrough", entry.Target );
+    }
+
     [Fact]
     public void ShareToolColorIsReportedAsSkipped( )
     {

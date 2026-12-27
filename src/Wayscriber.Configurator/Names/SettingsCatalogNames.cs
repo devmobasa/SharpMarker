@@ -283,6 +283,8 @@ internal static class SettingsCatalogNames
 
     internal const string PassthroughNotice = "passthrough.notice";
 
+    internal const string PassthroughScrollPassthrough = "passthrough.scrollPassthrough";
+
     internal const string PresenterPrefix = "presenter";
 
     internal const string TimerPrefix = "timer";

@@ -82,7 +82,7 @@ public enum DoctorFeature
 {
     Overlay, OverlayFallback, Buffers, Monitors, MonitorGeometry, Input, Activation, CursorShapes, InputMethods, FractionalScaling, FrameTiming,
     ScreenCapture, Tablet, PortalScreenshots, ColorPicker, FileDialogs, OpenFolders, GlobalShortcuts, CopyTextFromScreen, Clipboard,
-    ReplayExport, PdfImport, ScreenRecording, TouchpadPinch, DesktopNotifications
+    ReplayExport, PdfImport, ScreenRecording, TouchpadPinch, ScrollPassthrough, DesktopNotifications
 }
 
 /// <param name="Interfaces">The portal interfaces Wayscriber calls; empty when the bus was not reached.</param>

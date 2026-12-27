@@ -128,6 +128,11 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.PassthroughChipPosition] = new( "设置标签片的位置。", Label: "标签片位置" ),
         [LocalNames.PassthroughDrawTool] = new( "设置穿透模式下绘图所用的工具；当前为激光时仍使用激光。", Label: "绘图工具" ),
         [LocalNames.PassthroughNotice] = new( "进入穿透模式时，提示输入去向及退出方式。", Label: "进入通知" ),
+        [LocalNames.PassthroughScrollPassthrough] = new(
+            "在透明、未冻结且未缩放的叠层上（非点击穿透模式），将普通滚轮和触摸板滚动传给下方窗口。" +
+            "Alt+滚轮仍调整笔画粗细，Shift+滚轮仍调整字号。" +
+            "需要 zwlr_virtual_pointer_manager_v1（wlroots、Hyprland、niri）或 KWin 的 org_kde_kwin_fake_input；GNOME 和 COSMIC 上滚轮仍由 Wayscriber 处理。" +
+            "下次打开叠层时生效。", Label: "滚动下方窗口" ),
         [LocalNames.OverlayPresenterHideStatusBar] = new( "演示时隐藏状态栏、缩放标签和浮动标记。", Label: "隐藏状态栏" ),
         [LocalNames.OverlayPresenterHideToolPreview] = new( "演示时隐藏指针旁的工具预览。", Label: "隐藏工具预览" ),
         [LocalNames.OverlayPresenterHideToolbar] = new( "演示时隐藏工具栏。", Label: "隐藏工具栏" ),

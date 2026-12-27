@@ -16,22 +16,42 @@ public sealed class WaylandGlobalsTests
     public async Task TheConnectionBindsExactlyTheGlobalsTheReportLists( )
     {
         await Task.Yield( );
-        using var compositor = new FakeWaylandCompositor( Everything( ) );
         using var inheritedSocket = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
-        Assert.True( WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out var error ), error );
-        using ( connection )
-        {
-            connection!.Initialize( tablet: true );
-        }
+        var all = Everything( );
+        var bound = BoundGlobals( all, scrollPassthrough: true );
 
-        var bound = compositor
-            .Requests.Where( request => request.StartsWith( "bind ", StringComparison.Ordinal ) )
-            .Select( request => request.Split( ' ' )[1] )
-            .ToHashSet( StringComparer.Ordinal );
+        // With both scroll-injection protocols advertised, wlr virtual pointer is preferred over KWin fake input.
+        Assert.Contains( "zwlr_virtual_pointer_manager_v1", bound );
+        Assert.DoesNotContain( "org_kde_kwin_fake_input", bound );
+
+        var withoutWlr = all
+            .Where( global => global.Interface != "zwlr_virtual_pointer_manager_v1" )
+            .ToArray( );
+
+        var fallbackBound = BoundGlobals( withoutWlr, scrollPassthrough: true );
+        Assert.Contains( "org_kde_kwin_fake_input", fallbackBound );
+        bound.UnionWith( fallbackBound );
 
         Assert.Equal( WaylandGlobals.Bound.Order( StringComparer.Ordinal ), bound.Order( StringComparer.Ordinal ) );
         Assert.Equal( WaylandGlobals.Bound.Length, WaylandGlobals.Bound.Distinct( ).Count( ) );
+    }
+
+    private static HashSet<string> BoundGlobals( FakeGlobal[] globals, bool scrollPassthrough )
+    {
+        using var compositor = new FakeWaylandCompositor( globals );
+        Assert.True( WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out var error ), error );
+        using ( connection )
+        {
+            connection!.Initialize( tablet: true, FingerDrawingMode.UnlessPenNearby, scrollPassthrough, out var injector );
+            injector?.Dispose( );
+        }
+
         Assert.Null( compositor.Failure );
+
+        return compositor
+            .Requests.Where( request => request.StartsWith( "bind ", StringComparison.Ordinal ) )
+            .Select( request => request.Split( ' ' )[1] )
+            .ToHashSet( StringComparer.Ordinal );
     }
 
     [Fact( Timeout = 10_000 )]
@@ -64,12 +84,19 @@ public sealed class WaylandGlobalsTests
         Assert.Empty( snapshot.Globals );
     }
 
-    /// <summary>One global for every interface in the repository's protocol files, at the version each file declares.</summary>
+    /// <summary>One global for every interface in the compiled protocol files, at the version each file declares.</summary>
     private static FakeGlobal[] Everything( )
     {
-        var protocols = Path.Combine( RepositoryRoot( ), "wayland-protocols" );
-        var interfaces = Directory
-            .EnumerateFiles( protocols, "*.xml" )
+        var root = RepositoryRoot( );
+        var files = Directory
+            .EnumerateFiles( Path.Combine( root, "wayland-protocols" ), "*.xml" )
+            .Concat(
+            [
+                Path.Combine( root, "tools", "protocols", "wlr-virtual-pointer-unstable-v1.xml" ),
+                Path.Combine( root, "tools", "Wayscriber.Proofs", "Compositors", "fake-input.xml" )
+            ] );
+
+        var interfaces = files
             .SelectMany( file => XDocument
                 .Load( file )
                 .Descendants( "interface" ) )
