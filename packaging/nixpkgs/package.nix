@@ -55,7 +55,7 @@ let
   sources = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = "sha256-e0+Uyq8DMpZpoilun3aSSnuzimWkXVl69wn44ybarmk=";
+      hash = lib.fakeHash;
     };
   };
   source =
@@ -64,7 +64,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "${package}-bin";
-  version = "0.1.0";
+  version = "0.1.1";
 
   src = fetchurl {
     url = "https://github.com/devmobasa/SharpMarker/releases/download/v${finalAttrs.version}/${package}-v${finalAttrs.version}-linux-${source.arch}.tar.gz";

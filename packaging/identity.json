@@ -11,5 +11,6 @@
   "description": "Screen annotation for Wayland compositors",
   "homepage": "https://wayscriber.com",
   "releases": "https://github.com/devmobasa/SharpMarker/releases",
-  "maintainer": "devmobasa"
+  "maintainer": "devmobasa",
+  "version": "0.1.1"
 }

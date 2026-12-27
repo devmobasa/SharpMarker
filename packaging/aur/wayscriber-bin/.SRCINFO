@@ -1,6 +1,6 @@
 pkgbase = wayscriber-bin
 	pkgdesc = Screen annotation for Wayland compositors
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://wayscriber.com
 	arch = x86_64
@@ -38,7 +38,7 @@ pkgbase = wayscriber-bin
 	conflicts = wayscriber-configurator
 	options = !strip
 	options = !debug
-	source_x86_64 = wayscriber-v0.1.0-linux-x86_64.tar.gz::https://github.com/devmobasa/SharpMarker/releases/download/v0.1.0/wayscriber-v0.1.0-linux-x86_64.tar.gz
-	sha256sums_x86_64 = 7b4f94caaf03329669a2296e9f76924a7bb38a65a45d597af709f8e326daae69
+	source_x86_64 = wayscriber-v0.1.1-linux-x86_64.tar.gz::https://github.com/devmobasa/SharpMarker/releases/download/v0.1.1/wayscriber-v0.1.1-linux-x86_64.tar.gz
+	sha256sums_x86_64 = SKIP
 
 pkgname = wayscriber-bin
