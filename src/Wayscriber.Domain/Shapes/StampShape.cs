@@ -15,6 +15,9 @@ public static class StampLimits
 
     /// <summary>A stamp's line: bolder than the pen, so a mark reads at its default size.</summary>
     public const float DefaultWidth = 5;
+
+    /// <summary>The widest a stamp's line draws, as a share of its size, so a thick pen never fills the mark in.</summary>
+    public const float MaximumStrokeShare = 0.2f;
 }
 
 /// <summary>A vector mark centred on its placement origin; size is the side of its square in scene units.</summary>

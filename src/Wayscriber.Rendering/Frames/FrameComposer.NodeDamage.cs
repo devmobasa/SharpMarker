@@ -60,13 +60,15 @@ public sealed partial class FrameComposer
             node is not null && RegionMotionDamage( old, node, scale, damage );
     }
 
-    /// <summary>The copy flash, which damages only the bands along its edges as it appears, fades, follows the view or goes.</summary>
-    private sealed class CopyFlashNode : NodeDamage
+    /// <summary>An outline whose appearance, change and removal damage only its edges when it paints the same under any clip.</summary>
+    private sealed class OutlineNode(
+        Func<DisplayNode?, DisplayNode?, float, DamageRegions, bool> damageChange,
+        Func<DisplayNode, bool>? paintsExactly = null ) : NodeDamage
     {
-        internal override bool PaintsExactlyUnderClip( DisplayNode node, float scale ) => true;
+        internal override bool PaintsExactlyUnderClip( DisplayNode node, float scale ) => paintsExactly?.Invoke( node ) ?? true;
 
         internal override bool DamageChange( DisplayNode? old, DisplayNode? node, Viewport viewport, float scale, DamageRegions damage ) =>
-            CopyFlashDamage( old, node, scale, damage );
+            damageChange( old, node, scale, damage );
     }
 
     /// <summary>A live shape, or a recognised shape's preview, which paints as far as its painted bounds reach.</summary>
@@ -135,7 +137,9 @@ public sealed partial class FrameComposer
 
     private static readonly NodeDamage Region = new RegionNode( );
 
-    private static readonly NodeDamage CopyFlash = new CopyFlashNode( );
+    private static readonly NodeDamage CopyFlash = new OutlineNode( CopyFlashDamage );
+
+    private static readonly NodeDamage SelectionFrame = new OutlineNode( SelectionFrameDamage.Apply, SelectionFrameDamage.IsAxisAligned );
 
     /// <summary>The damage rules of a payload's kind.</summary>
     private NodeDamage DamageFor( object payload ) => payload switch
@@ -146,6 +150,7 @@ public sealed partial class FrameComposer
         PresentationVisual => Presentation,
         ScreenRegionVisual => Region,
         CopyFlashVisual => CopyFlash,
+        SelectionFrameVisual => SelectionFrame,
         _ => Chrome
     };
 }

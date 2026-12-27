@@ -262,8 +262,14 @@ public sealed record ValueEntryVisual( string Title, string Typed, string Curren
 
 public sealed record TextCaretVisual( Affine2 Transform, Point2 Position, float Height, bool Visible, string Preedit, TextStyle TextStyle, Style Style );
 
+/// <summary>The corners of one selected object's box.</summary>
+public readonly record struct SelectionOutline( Point2 TopLeft, Point2 TopRight, Point2 BottomRight, Point2 BottomLeft );
+
 public sealed record SelectionFrameVisual( Point2 TopLeft, Point2 TopRight, Point2 BottomRight, Point2 BottomLeft, Point2? RotateHandle )
 {
+    /// <summary>A box around each selected object, a group counting as one, when several are selected.</summary>
+    public ImmutableArray<SelectionOutline> Objects { get; init; } = [];
+
     public Point2 Corner( int index ) => index switch
     {
         0 => TopLeft,

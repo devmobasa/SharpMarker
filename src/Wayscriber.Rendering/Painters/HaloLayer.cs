@@ -1,5 +1,6 @@
 using SkiaSharp;
 using Wayscriber.Domain;
+using Wayscriber.Domain.Kinds;
 
 namespace Wayscriber.Rendering.Painters;
 
@@ -17,7 +18,7 @@ internal static class HaloLayer
             return SKRect.Inflate( new( at.X, at.Y, at.X, at.Y ), width / 2, width / 2 );
         }
 
-        var reach = ShapePainter.StrokeReach( shape, width );
+        var reach = ShapeStrokeBounds.StrokeReach( shape, width );
 
         return SKRect.Inflate( halo.Bounds, reach, reach );
     }

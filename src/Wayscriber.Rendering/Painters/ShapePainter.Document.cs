@@ -168,7 +168,7 @@ public sealed partial class ShapePainter
         }
 
         // A halo is the stroke widened by its reach on each side, so square caps and mitres reach as far as that wider stroke does.
-        var padding = StrokeReach( shape, shape.Style.Width + 2 * HaloPadding( shape ) ) + 0.5f;
+        var padding = ShapeStrokeBounds.StrokeReach( shape, shape.Style.Width + 2 * HaloPadding( shape ) ) + 0.5f;
         if ( shape is TextShape label )
         {
             padding = label.TextStyle.Halo ? 4 : 1;
@@ -184,17 +184,6 @@ public sealed partial class ShapePainter
         }
 
         return (bounds.Inflate( padding ), local);
-    }
-
-    /// <summary>How far a stroke this wide along a shape's path reaches from it, with the shape's caps and joins.</summary>
-    internal static float StrokeReach( Shape shape, float width )
-    {
-        if ( shape.Style.Join == LineJoin.Miter && shape is StrokeShape or PolygonShape or ArrowShape )
-        {
-            return width * 4;
-        }
-
-        return width * (shape.Style.Cap == LineCap.Square || shape is RectangleShape && shape.Style.Join == LineJoin.Miter ? 0.7072f : 0.5f);
     }
 
     public void PaintDocument( SKCanvas canvas, DocumentVisual document, Viewport viewport, float scale = 1 ) =>

@@ -6,9 +6,6 @@ namespace Wayscriber.Rendering.Painters;
 /// <summary>The stamps' vector marks, drawn on a 24 unit square centred on the shape's origin, so every output and machine draws them alike.</summary>
 internal static class StampGlyphPaths
 {
-    /// <summary>The widest a stamp's line draws, as a share of its size, so a thick pen never fills the mark in.</summary>
-    internal const float MaximumStrokeShare = 0.2f;
-
     private const float Grid = 24;
 
     private const float Middle = Grid / 2;

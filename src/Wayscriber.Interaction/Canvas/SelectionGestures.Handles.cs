@@ -22,6 +22,9 @@ internal sealed partial class SelectionGestures
 
     private SelectionFrame? _selectionFrame;
 
+    /// <summary>A frame for each selected object, when several are selected.</summary>
+    private ImmutableArray<SelectionFrame> _objectFrames = [];
+
     private ShapePreviewVisual? _handlesPreview;
 
     private IReadOnlyList<SelectionHandle>? _styledHandles;
@@ -90,6 +93,7 @@ internal sealed partial class SelectionGestures
                 .ToArray( );
 
             _selectionFrame = SelectionFrame.For( selected, State.Kinds, State.ShapeContext );
+            _objectFrames = SelectionFrame.ForObjects( selected, State.Kinds, State.ShapeContext );
             _handlesPreview = null;
         }
         else if ( _handlesViewport != State.Viewport )
@@ -237,9 +241,50 @@ internal sealed partial class SelectionGestures
                 .Inflate( 4 ) );
         }
 
+        // The boxes lie around the ink, so they reach a little past the frame around the whole selection.
+        var objects = ObjectOutlines( preview );
+        foreach ( var outline in objects )
+        {
+            damage = damage
+                .Union( Rect2.FromPoints( outline.TopLeft, outline.BottomRight ) )
+                .Union( Rect2.FromPoints( outline.TopRight, outline.BottomLeft ) );
+        }
+
         _built.Add( new( new( NodeLayer.Live, LocalNames.SelectionFrame, 0 ), damage.Inflate( 2 ), NodeSpace.Screen,
-            new SelectionFrameVisual( topLeft, topRight, bottomRight, bottomLeft, handle ) ) );
+            new SelectionFrameVisual( topLeft, topRight, bottomRight, bottomLeft, handle ) { Objects = objects } ) );
     }
+
+    /// <summary>The object frames in screen space. Drags and geometry-changing previews show the shared frame alone until they end.</summary>
+    private ImmutableArray<SelectionOutline> ObjectOutlines( ShapePreviewVisual? preview )
+    {
+        if ( ShouldHideOutlines( preview ) || _objectFrames.IsEmpty )
+        {
+            return [];
+        }
+
+        var outlines = ImmutableArray.CreateBuilder<SelectionOutline>( _objectFrames.Length );
+        foreach ( var frame in _objectFrames )
+        {
+            var toPage = frame.ToWorld;
+            var bounds = frame.Bounds;
+            outlines.Add( new(
+                State.Viewport.ToScreen( toPage.Transform( new Point2( bounds.Left, bounds.Top ) ) ),
+                State.Viewport.ToScreen( toPage.Transform( new Point2( bounds.Right, bounds.Top ) ) ),
+                State.Viewport.ToScreen( toPage.Transform( new Point2( bounds.Right, bounds.Bottom ) ) ),
+                State.Viewport.ToScreen( toPage.Transform( new Point2( bounds.Left, bounds.Bottom ) ) ) ) );
+        }
+
+        return outlines.MoveToImmutable( );
+    }
+
+    private static bool ShouldHideOutlines( ShapePreviewVisual? preview ) => preview is not null && preview is not StyleVisual
+    {
+        Property.Value: DomainTokens.DrawingPropertyNames.Stroke
+            or DomainTokens.DrawingPropertyNames.Fill
+            or DomainTokens.DrawingPropertyNames.Opacity
+            or DomainTokens.DrawingPropertyNames.Background
+            or DomainTokens.DrawingPropertyNames.TextHalo
+    };
 
     private static Point2? RotateHandle( IReadOnlyList<SelectionHandle> handles )
     {

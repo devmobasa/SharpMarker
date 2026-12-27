@@ -69,7 +69,7 @@ internal sealed partial class ChromePainter : IDisposable
     /// <summary>Keeps the capture a frame's review shows, decoded once, or lets it go when no review shows.</summary>
     internal void RetainReview( ReadOnlyMemory<byte>? bytes ) => _review.Retain( bytes );
 
-    private static readonly SKPathEffect FrameDash = SKPathEffect.CreateDash( [5, 4], 0 );
+    internal static readonly SKPathEffect FrameDash = SKPathEffect.CreateDash( [5, 4], 0 );
 
     public void Dispose( )
     {

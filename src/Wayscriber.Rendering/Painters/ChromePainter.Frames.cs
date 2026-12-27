@@ -152,7 +152,7 @@ internal sealed partial class ChromePainter
 
                 return true;
             case SelectionFrameVisual selection:
-                SelectionFrame( canvas, selection );
+                SelectionFramePainter.Paint( canvas, _paint, Accent, selection );
 
                 return true;
             case CopyFlashVisual flash:
@@ -173,25 +173,6 @@ internal sealed partial class ChromePainter
                 return true;
             default:
                 return false;
-        }
-    }
-
-    private void SelectionFrame( SKCanvas canvas, SelectionFrameVisual selection )
-    {
-        _paint.Style = SKPaintStyle.Stroke;
-        _paint.Color = Accent;
-        _paint.StrokeWidth = 1;
-        for ( var index = 0; index < 4; index++ )
-        {
-            var start = selection.Corner( index );
-            var end = selection.Corner( (index + 1) % 4 );
-            canvas.DrawLine( start.X, start.Y, end.X, end.Y, _paint );
-        }
-
-        if ( selection.RotateHandle is { } handle )
-        {
-            var top = new Point2( (selection.TopLeft.X + selection.TopRight.X) / 2, (selection.TopLeft.Y + selection.TopRight.Y) / 2 );
-            canvas.DrawLine( top.X, top.Y, handle.X, handle.Y, _paint );
         }
     }
 

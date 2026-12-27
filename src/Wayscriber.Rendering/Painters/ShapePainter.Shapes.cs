@@ -90,7 +90,7 @@ public sealed partial class ShapePainter
 
                 break;
             case StampShape stamp:
-                _paint.StrokeWidth = MathF.Min( stamp.Style.Width, stamp.Size * StampGlyphPaths.MaximumStrokeShare );
+                _paint.StrokeWidth = MathF.Min( stamp.Style.Width, stamp.Size * StampLimits.MaximumStrokeShare );
                 PaintPath( canvas, shape, _geometry.Path( shape, Colors.Rimmed ) );
 
                 break;

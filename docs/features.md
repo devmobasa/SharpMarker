@@ -635,6 +635,12 @@ menu. The status bar's tool and size open it too, and the Configurator can give
 `toggle_radial_menu` a key. Escape, the centre or a click outside closes it.
 The ring shows the palette's first 24 colours, then up to six recent colours that are not already shown, including colours from later palette slots.
 
+## What is selected
+
+One object shows a frame with handles. Several show one dashed frame around all of them, which moves, resizes and rotates them together,
+and a thin outline around each selected object, so an object that only lies between them does not look selected. A group counts as one
+object. While you drag or change a shape's size or geometry, and when more than 200 objects are selected, the frame shows alone.
+
 ## Selecting with Alt and double-click
 
 **Alt+click selects with any tool.** As in Wayscriber 0.9, Alt+click selects the object under the pointer and leaves the tool you draw
