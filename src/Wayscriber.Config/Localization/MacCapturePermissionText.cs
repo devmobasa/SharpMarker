@@ -34,7 +34,7 @@ public abstract class MacCapturePermissionText(
 file sealed class EnglishMacCapturePermissionText( ) : MacCapturePermissionText(
         "Screen Recording",
         "Wayscriber reads your screen for screenshots, recording and drawing tools and processes the pixels on this Mac.",
-        "Turn on Wayscriber in Screen Recording settings.",
+        "Turn on Wayscriber in Screen Recording settings. If it is already on, remove it with the “-” button and add it again.",
         "Allow…",
         "Screen Recording access is ready. You can retry capture.",
         "Open Privacy & Security in System Settings, choose Screen Recording and enable Wayscriber. If prompted, quit and reopen the app. Retry capture.",
@@ -50,7 +50,7 @@ file sealed class EnglishMacCapturePermissionText( ) : MacCapturePermissionText(
 file sealed class SimplifiedChineseMacCapturePermissionText( ) : MacCapturePermissionText(
         "屏幕录制",
         "Wayscriber 为截图、录制和绘图工具读取屏幕，并在这台 Mac 上处理像素。",
-        "请在屏幕录制设置中启用 Wayscriber。",
+        "请在屏幕录制设置中启用 Wayscriber。如果开关已经打开，请点击“-”按钮将其移除，然后重新添加。",
         "允许…",
         "屏幕录制权限已就绪。可以重试截图。",
         "在系统设置中打开隐私与安全性，选择屏幕录制并启用 Wayscriber。按提示退出并重新打开应用，然后重试截图。",

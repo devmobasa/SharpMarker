@@ -305,9 +305,10 @@ in System Settings › Privacy & Security. If macOS reports that the app is dama
 xattr -dr com.apple.quarantine /Applications/Wayscriber.app
 ```
 
-Screen capture needs Screen Recording permission: turn on **Wayscriber** in System Settings › Privacy & Security › Screen Recording,
+Screen capture needs Screen Recording permission: turn on **Wayscriber** in System Settings › Privacy & Security › Screen & System Audio Recording,
 then quit and reopen it. macOS grants the permission to the app's signature and identifier, `cs.wayscriber.mac`. A notarized release
-keeps it across updates; macOS asks again after each update of an unsigned build.
+keeps it across updates; after updating an unsigned build, the switch can stay on while capture fails (see
+[Screen Recording on macOS](docs/troubleshooting.md#screen-recording-on-macos)).
 
 A normal launch opens straight into the drawing overlay while staying in the menu bar and Dock. Press **Esc** to hide the
 overlay; click the Dock icon, choose **Draw** from the menu bar, or press the global shortcut to reopen drawing. Pass

@@ -204,6 +204,17 @@ restart, use **Relaunch Wayscriber** in the helper. Wayscriber restores your
 drawing and reopens the overlay in its previous mode if it was open. Then
 retry capture. If you cancel the relaunch, the overlay returns with your drawing.
 
+For unsigned builds downloaded as a zip, move `Wayscriber.app` into `/Applications`
+before opening it (running a quarantined download directly from `Downloads` launches
+it from a temporary App Translocation path where permissions may not stick), and
+clear quarantine with `xattr -dr com.apple.quarantine /Applications/Wayscriber.app`
+if macOS reports it is damaged. After updating an unsigned build, System Settings
+can leave the old Screen Recording switch turned on while capture fails. In
+**Privacy & Security › Screen & System Audio Recording**, select Wayscriber,
+remove it with the **`-`** button, and drag it back in from the helper (or run
+`tccutil reset ScreenCapture cs.wayscriber.mac`), then relaunch Wayscriber and
+allow Screen Recording again.
+
 ## Environment variables
 
 Common toggles:

@@ -14,7 +14,7 @@ public sealed record MacCode( string Path, bool Executable );
 /// another Mac until the user allows it there, so its archive is named unsigned. With one, every Mach-O file is signed inside out with the
 /// hardened runtime and a secure timestamp, the executables with the entitlements in <see cref="EntitlementsPath"/>, and the app is
 /// notarized with an App Store Connect API key and stapled. Screen Recording permission follows the code signature: a Developer ID app
-/// keeps it across updates, while macOS asks again after every ad-hoc build.
+/// keeps it across updates, while an ad-hoc build does not carry it over and must be re-granted after each update.
 /// </summary>
 public sealed record MacSigning( string? Identity, string? Keychain, MacNotary? Notary )
 {

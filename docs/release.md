@@ -210,7 +210,8 @@ under the hardened runtime, the .NET runtime needs another exception, most likel
 `com.apple.security.cs.allow-unsigned-executable-memory`; add it to `packaging/macos/Wayscriber.entitlements` and its test only then.
 
 Screen Recording permission follows the code signature: macOS keeps it for a notarized release across updates, because every release
-has the same identifier (`cs.wayscriber.mac`) and team, and asks again after every update of an ad-hoc build.
+has the same identifier (`cs.wayscriber.mac`) and team, and does not carry it over across updates of an ad-hoc build (the old switch
+can stay on while capture fails until removed and re-added).
 
 **APT and RPM repositories - `wayscriber.com`.**
 

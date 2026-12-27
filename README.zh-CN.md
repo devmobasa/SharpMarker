@@ -280,7 +280,7 @@ brew install --cask devmobasa/tap/wayscriber
 xattr -dr com.apple.quarantine /Applications/Wayscriber.app
 ```
 
-捕获屏幕需要在“系统设置”中为 Wayscriber 打开“屏幕录制”权限，然后退出并重新打开应用。macOS 按应用的签名和标识符 `cs.wayscriber.mac` 授予该权限。经过公证的发布版在更新后仍保留该权限；未签名的版本每次更新后 macOS 都会再次询问。
+捕获屏幕需要在“系统设置 › 隐私与安全性 › 录屏与系统录音”中为 Wayscriber 打开权限，然后退出并重新打开应用。macOS 按应用的签名和标识符 `cs.wayscriber.mac` 授予该权限。经过公证的发布版在更新后仍保留该权限；更新未签名版本后，开关可能仍显示已打开但截图失败，请参阅 [Screen Recording on macOS](docs/troubleshooting.md#screen-recording-on-macos)。
 
 正常启动会直接打开绘图叠层，并保留在菜单栏和程序坞（Dock）中。按 **Esc** 可隐藏叠层；点击程序坞图标、从菜单栏选择**绘制**（**Draw**），或按下全局快捷键即可重新打开绘图。使用 `--background` 可在菜单栏中静默启动，不打开控件窗口或绘图叠层。菜单栏还提供**设置…**（**Settings…**）、**显示控件**（**Show controls**）和**绘图快捷键…**（**Drawing shortcut…**）。
 

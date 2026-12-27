@@ -47,6 +47,7 @@ public sealed class HomebrewCaskTests
         Assert.Contains( "Open Anyway in System Settings > Privacy & Security", text );
         Assert.Contains( "If macOS reports that the app is damaged", text );
         Assert.Contains( "xattr -dr com.apple.quarantine /Applications/Wayscriber.app", text );
+        Assert.Contains( "tccutil reset ScreenCapture cs.wayscriber.mac", text );
         Assert.EndsWith( "  EOS\nend\n", text );
         Assert.Equal( cask, HomebrewCask.Parse( PackagingFixtures.Wayscriber, text ) );
     }

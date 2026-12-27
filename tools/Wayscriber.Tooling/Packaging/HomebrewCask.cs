@@ -136,7 +136,10 @@ public sealed record HomebrewCask( PackageIdentity Identity, string Version, str
               refuses to open it at first. Open it once, then choose Open Anyway in System Settings > Privacy & Security.
               If macOS reports that the app is damaged, clear the quarantine attribute in Terminal.
                 xattr -dr com.apple.quarantine /Applications/{{MacBundleNames.App}}
-              macOS asks for Screen Recording permission again after each update of an unsigned build.
+              After updating an unsigned build, Screen Recording may still look enabled while pointing at the old build.
+              Remove {{BuildInfo.ProductName}} with the "-" button and add it again in Privacy & Security > Screen & System Audio Recording, or run
+                tccutil reset ScreenCapture {{MacBundleNames.Identifier}}
+              Then relaunch {{BuildInfo.ProductName}} and allow Screen Recording again.
             EOS
 
           """;

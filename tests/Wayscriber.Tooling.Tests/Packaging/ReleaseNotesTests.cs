@@ -39,7 +39,9 @@ public sealed class ReleaseNotesTests
         Assert.Contains( "### Unsigned downloads", notes );
         Assert.Contains( "choose **Open Anyway** in System Settings › Privacy & Security", notes );
         Assert.Contains( "If macOS reports that the app is damaged", notes );
+        Assert.Contains( "Move `Wayscriber.app` to `/Applications`", notes );
         Assert.Contains( "xattr -dr com.apple.quarantine /Applications/Wayscriber.app", notes );
+        Assert.Contains( "tccutil reset ScreenCapture cs.wayscriber.mac", notes );
         Assert.Contains( "SmartScreen", notes );
     }
 }
