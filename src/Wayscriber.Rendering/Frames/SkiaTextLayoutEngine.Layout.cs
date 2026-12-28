@@ -146,8 +146,9 @@ public sealed partial class SkiaTextLayoutEngine
         SKPath? outline = null;
         try
         {
-            var ink = GlyphInk( segment.Font, glyphs, shaped.Points );
-            outline = Outline( segment.Font, glyphs, shaped.Points );
+            segment.Font.GetGlyphWidths( glyphs, out var rectangles );
+            var ink = GlyphInk( rectangles, shaped.Points );
+            outline = Outline( segment.Font, glyphs, rectangles, shaped.Points );
             runs.Add( new( blob, width, baseline, ink, outline ) );
         }
         catch
@@ -241,7 +242,7 @@ public sealed partial class SkiaTextLayoutEngine
         return carets.ToImmutable( );
     }
 
-    private SKPath? Outline( SKFont font, ushort[] glyphs, SKPoint[] positions )
+    private SKPath? Outline( SKFont font, ushort[] glyphs, SKRect[] bounds, SKPoint[] positions )
     {
         if ( !OutlinesText )
         {
@@ -254,6 +255,12 @@ public sealed partial class SkiaTextLayoutEngine
             using var glyph = font.GetGlyphPath( glyphs[index] );
             if ( glyph is null )
             {
+                // CoreText returns null instead of an empty path for blank glyphs such as spaces; only inked glyphs without outlines force rasterization.
+                if ( bounds[index].IsEmpty )
+                {
+                    continue;
+                }
+
                 return null;
             }
 
@@ -263,9 +270,8 @@ public sealed partial class SkiaTextLayoutEngine
         return outline.Detach( );
     }
 
-    private static Rect2? GlyphInk( SKFont font, ushort[] glyphs, SKPoint[] positions )
+    private static Rect2? GlyphInk( SKRect[] rectangles, SKPoint[] positions )
     {
-        font.GetGlyphWidths( glyphs, out var rectangles );
         Rect2? ink = null;
         for ( var i = 0; i < rectangles.Length; i++ )
         {

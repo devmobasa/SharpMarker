@@ -2,26 +2,53 @@ using System.Runtime.InteropServices;
 
 namespace Wayscriber.Config;
 
-/// <summary>One background enumeration per process through CoreText on macOS and fontconfig on Linux.</summary>
+/// <summary>One background enumeration per process through CoreText on macOS, fontconfig on Linux, and the host loader on Windows.</summary>
 public static class SystemFontCatalog
 {
     private static FontCatalog? _ready;
 
+    private static Func<FontCatalog>? _windowsLoader;
+
     private static readonly Lazy<Task<FontCatalog>> Cached = new( ( ) => Task.Run( ( ) =>
     {
         var fonts = OperatingSystem.IsWindows( )
-            ? Ready ?? new( [], error: "Windows font enumeration is unavailable; enter the font family by name." )
+            ? LoadWindows( )
             : OperatingSystem.IsMacOS( ) ? CoreTextFonts.Load( ) : Fontconfig.Load( );
-        Volatile.Write( ref _ready, fonts );
+        if ( !OperatingSystem.IsWindows( ) || Ready is null or { Error: not null } )
+        {
+            Volatile.Write( ref _ready, fonts );
+        }
 
-        return fonts;
+        return Ready ?? fonts;
     } ) );
 
     public static Task<FontCatalog> LoadAsync( ) => OperatingSystem.IsWindows( ) && Ready is { } fonts ? Task.FromResult( fonts ) : Cached.Value;
 
     public static void SetWindowsFamilies( IEnumerable<FontFamily> families ) => Volatile.Write( ref _ready, new( families ) );
 
+    public static void SetWindowsLoader( Func<FontCatalog> loader )
+    {
+        ArgumentNullException.ThrowIfNull( loader );
+
+        Volatile.Write( ref _windowsLoader, loader );
+    }
+
     public static FontCatalog? Ready => Volatile.Read( ref _ready );
+
+    private static FontCatalog LoadWindows( )
+    {
+        if ( Ready is { Error: null } ready )
+        {
+            return ready;
+        }
+
+        if ( Volatile.Read( ref _windowsLoader ) is { } loader )
+        {
+            return loader( );
+        }
+
+        return Ready ?? new( [], error: "Windows font enumeration is unavailable; enter the font family by name." );
+    }
 }
 
 internal static partial class Fontconfig

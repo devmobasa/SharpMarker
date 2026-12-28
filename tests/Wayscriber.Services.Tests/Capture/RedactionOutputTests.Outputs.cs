@@ -89,10 +89,7 @@ public sealed partial class RedactionOutputTests
             .Value;
     }
 
-    /// <summary>
-    /// A copied selection of a picture and the redactions over it, in a box around them all. The box gives the selection a width and height in
-    /// whole pixels: some fractional ones have no scale that rounds to both, and are refused.
-    /// </summary>
+    /// <summary>A copied selection of a picture and the redactions over it, inside a fixed frame so both runs crop the same area.</summary>
     private static byte[] SelectionPng( RedactedContent page )
     {
         var picture = new ImageShape

@@ -32,11 +32,12 @@ public static class SelectionImageExporter
         using var layout = new SkiaTextLayoutEngine( );
         var context = new ShapeContext( layout, id => assets.GetValueOrDefault( id ) );
         var bounds = kinds.SelectionBounds( shapes, context )!.Value.Inflate( shapes.Max( shape => shape.Style.Width ) + 2 );
-        var size = new Size2( Math.Max( 1, bounds.Width ), Math.Max( 1, bounds.Height ) );
+        var width = checked(( int ) Math.Ceiling( Math.Max( 1, bounds.Width ) * scale ));
+        var height = checked(( int ) Math.Ceiling( Math.Max( 1, bounds.Height ) * scale ));
         var scene = Scene.Create( "Selection" ) with { Shapes = shapes };
-        var viewport = new Viewport( size ) { Pan = new( -bounds.Left, -bounds.Top ) };
+        var viewport = new Viewport( new Size2( width / scale, height / scale ) ) { Pan = new( -bounds.Left, -bounds.Top ) };
 
-        return DocumentRaster.Render( scene, Backdrop.Live, viewport, checked(( int ) Math.Ceiling( size.Width * scale )),
-            checked(( int ) Math.Ceiling( size.Height * scale )), reader, context.AssetMetadata, antialiasing: antialiasing, stop: stop, colors: colors );
+        return DocumentRaster.Render( scene, Backdrop.Live, viewport, width, height, reader, context.AssetMetadata, antialiasing: antialiasing, stop: stop,
+            colors: colors, pixelScale: scale );
     }
 }
