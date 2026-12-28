@@ -41,9 +41,9 @@ internal sealed partial class WayscriberSession
         var background = Color( value.GetProperty( "background" ) );
         var textStyle = ReadTextStyle( value ) with { Background = background };
         var style = new Style( StickyNoteInk( background ), DefaultStrokeWidthPixels, null, 1, LineCap.Round, LineJoin.Round );
-        var wrapWidth = OptionalWidth( value ) ?? StickyNotes.WrapWidth( textStyle.Size );
+        var explicitWidth = OptionalWidth( value );
 
-        return LayoutText( value, style, textStyle, text, wrapWidth );
+        return LayoutText( value, style, textStyle, text, explicitWidth, preserveUnwrappedNote: explicitWidth is null );
     }
 
     private static TextStyle ReadTextStyle( JsonElement value )
@@ -60,9 +60,11 @@ internal sealed partial class WayscriberSession
         return new( Word( font, "family", FontNames.Sans ), size, weight, italic );
     }
 
-    private TextShape LayoutText( JsonElement value, Style style, TextStyle textStyle, string text, float? wrapWidth )
+    private TextShape LayoutText( JsonElement value, Style style, TextStyle textStyle, string text, float? wrapWidth,
+        bool preserveUnwrappedNote = false )
     {
         var origin = Point( value, "x", "y" );
+        var admittedWrap = preserveUnwrappedNote ? StickyNotes.WrapWidth( textStyle.Size ) : wrapWidth;
         var shape = new TextShape
         {
             Id = ShapeId.New( ),
@@ -70,7 +72,7 @@ internal sealed partial class WayscriberSession
             Style = style,
             Text = text,
             TextStyle = textStyle,
-            WrapWidth = wrapWidth
+            WrapWidth = admittedWrap
         };
 
         // Native admission is pure: reject length, style and geometry before allocating font/glyph/caret structures.
@@ -81,13 +83,18 @@ internal sealed partial class WayscriberSession
         }
 
         using var metrics = new SkiaTextLayoutEngine( );
-        var layout = metrics.Layout( shape.Text, textStyle, shape.WrapWidth );
+        var layout = metrics.Layout( shape.Text, textStyle, preserveUnwrappedNote ? null : shape.WrapWidth );
         if ( !layout.Lines.IsEmpty )
         {
             origin = new( origin.X, origin.Y - layout.Lines[0].Baseline );
         }
 
-        return shape with { Placement = new( origin, 0 ) };
+        // Wayscriber 0.9 leaves wrap_width unset on unresized notes and renders them without wrapping; size the card to fit.
+        var finalWrap = preserveUnwrappedNote
+            ? MathF.Max( StickyNotes.WrapWidth( textStyle.Size ), MathF.Ceiling( layout.Size.Width ) )
+            : shape.WrapWidth;
+
+        return shape with { Placement = new( origin, 0 ), WrapWidth = finalWrap };
     }
 
     private static Rgba StickyNoteInk( Rgba background ) => background.IsLight( ) ? StickyNotes.Ink : LightStickyNoteInk;

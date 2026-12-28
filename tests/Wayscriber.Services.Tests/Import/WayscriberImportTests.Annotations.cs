@@ -54,6 +54,7 @@ public sealed partial class WayscriberImportTests
             Assert.Null( arrow.Label );
             Assert.Equal( 16, arrow.LabelSize );
         } );
+
         Assert.Equal( 1, page.NextArrowLabel );
     }
 
@@ -243,19 +244,22 @@ public sealed partial class WayscriberImportTests
 
         var darkExplicitWrap = StickyNoteValue( "Dark note", 0.1f, 0.15f, 0.25f, size: 18f, wrapWidth: 280 );
         var emptyNote = StickyNoteValue( "", 1f, 0.94f, 0.55f, size: 18f, wrapWidth: null );
+        var longUnwrapped = StickyNoteValue( "A long single-line sticky note from 0.9 that should not re-wrap into multiple lines on import",
+            1f, 0.94f, 0.55f, size: 18f, wrapWidth: null );
 
         var imported = ReadReleaseShapes(
         [
             ("StickyNote", lightDefaultWrap, true),
             ("StickyNote", smallNullWrap, false),
             ("StickyNote", darkExplicitWrap, false),
-            ("StickyNote", emptyNote, false)
+            ("StickyNote", emptyNote, false),
+            ("StickyNote", longUnwrapped, false)
         ] );
 
         var page = imported.Session.Document.Scenes.Single( scene => !scene.Shapes.IsEmpty );
         var notes = page.Shapes.OfType<TextShape>( ).ToArray( );
         Assert.Empty( imported.Entries );
-        Assert.Equal( 4, notes.Length );
+        Assert.Equal( 5, notes.Length );
         Assert.All( notes, note =>
         {
             Assert.True( StickyNotes.IsNote( note ) );
@@ -285,6 +289,11 @@ public sealed partial class WayscriberImportTests
         // empty sticky note stays valid and keeps note identity
         Assert.Equal( "", notes[3].Text );
         Assert.Equal( 264, notes[3].WrapWidth!.Value, 3 );
+
+        // long unwrapped note keeps a single line instead of re-wrapping to 264 px
+        Assert.True( notes[4].WrapWidth!.Value > 264 );
+        using var metrics = new SkiaTextLayoutEngine( );
+        Assert.Single( metrics.Layout( notes[4].Text, notes[4].TextStyle, notes[4].WrapWidth ).Lines );
 
         using var lightPixels = RenderShape( notes[0], new Rgba( 248, 249, 252 ), 400, 220 );
         using var darkPixels = RenderShape( notes[2], new Rgba( 248, 249, 252 ), 400, 220 );
