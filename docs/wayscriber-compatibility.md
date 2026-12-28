@@ -90,8 +90,8 @@ Saved arrow bends are normalized from Wayscriber 0.9's selected-head direction t
 Arrow labels and step markers import their numbers and convert point sizes at 96/72 using native badge typography instead of per-shape
 font descriptors; arrow label sizes clamp to 10–28 px and callout radii (sized for native badge text) clamp to 2–500 px. Each imported page
 advances its next arrow-label and callout counters past the highest imported number, saturating at `int.MaxValue`. Sticky notes import as
-wrapped text cards using their saved background, contrasting dark or light ink, and either their saved `wrap_width` or the native default
-wrap width when omitted.
+wrapped text cards using their saved background, contrasting dark or light ink, and either their saved `wrap_width` or a width sized to
+preserve their unwrapped lines (at least the native default wrap width) when omitted.
 
 Compound settings are resolved from the complete table: a disabled autosave wins over its interval; double arrows have both heads;
 explicit toolbar display mode wins over the older minimized flag; custom step buttons require both visibility and enablement.

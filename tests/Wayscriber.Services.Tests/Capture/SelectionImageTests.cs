@@ -53,10 +53,18 @@ public sealed class SelectionImageTests
         var bytes = SelectionImageExporter.Render( [shape], ImmutableDictionary<AssetId, AssetInfo>.Empty, _ => null, scale,
             stop: TestContext.Current.CancellationToken );
 
+        // Rectangle bounds inflate by stroke width (2) + margin (2) on each side, so total logical span is size + 8.
+        var expectedWidth = checked(( int ) Math.Ceiling( (width + 8f) * scale ));
+        var expectedHeight = checked(( int ) Math.Ceiling( (height + 8f) * scale ));
+
         using var bitmap = SKBitmap.Decode( bytes );
-        Assert.True( bitmap.Width > 0 );
-        Assert.True( bitmap.Height > 0 );
+        Assert.Equal( expectedWidth, bitmap.Width );
+        Assert.Equal( expectedHeight, bitmap.Height );
         Assert.Equal( ( byte ) 0, bitmap.GetPixel( 0, 0 )
+            .Alpha );
+
+        Assert.Equal( SKColors.Red, bitmap.GetPixel( expectedWidth / 2, expectedHeight / 2 ) );
+        Assert.Equal( ( byte ) 0, bitmap.GetPixel( expectedWidth - 1, expectedHeight - 1 )
             .Alpha );
     }
 
