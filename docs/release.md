@@ -173,45 +173,38 @@ repository that publishes the release. `GITHUB_TOKEN` needs no setup; the draft 
 | `AUR_GIT_USERNAME` | Git author name for automated AUR commits |
 | `AUR_GIT_EMAIL` | Git author email for automated AUR commits |
 
-**Windows: Azure Artifact Signing**, formerly Trusted Signing.
+**Windows: SignPath Foundation.**
 
-1. In an Azure subscription, register the `Microsoft.CodeSigning` resource provider and create an Artifact Signing account in a
-   region it supports; its overview shows the endpoint.
-2. Validate the publisher's identity in the Azure portal, on the account's Identity validation page, with the Identity Verifier role:
-   an organization with its legal and tax records, or an individual where Microsoft offers that (the United States and Canada when
-   this was written). Validation takes days, and the certificate names the validated publisher, so do it well before the release.
-3. Create a Public Trust certificate profile from the validated identity.
-4. In Microsoft Entra ID, register an application, create a client secret for it, and give its service principal the Certificate
-   Profile Signer role (Artifact Signing Certificate Profile Signer) on the account.
-5. Store the tenant ID, client ID, client secret, endpoint, account name and profile name as the six Windows secrets.
+Windows releases will be signed for free through [SignPath Foundation](https://signpath.org), whose certificate names SignPath
+Foundation as the publisher. This is not set up yet. The workflow still has steps for Azure Artifact Signing, which this project does not
+use, so leave the `AZURE_*` and `ARTIFACT_SIGNING_*` secrets unset. Until SignPath replaces those steps, the Windows files ship unsigned
+and the release notes say so.
 
-The signing action signs every bundled executable and library that arrives without a signature and signs `<package>-v<version>-windows-x64-setup.exe`;
-the .NET runtime's files keep Microsoft's signatures. Inno Setup's generated `unins000.exe` is not separately signed. The job ships both
-the Inno Setup per-user installer and the portable zip, each with its `.sha256` file for `SHA256SUMS`. SmartScreen trusts a signed
-download by the publisher's reputation, which a new certificate builds over time.
+1. Publish a release that carries the unsigned Windows installer. SignPath's [terms](https://signpath.org/terms) accept only a project
+   that is already released in the form to be signed.
+2. Add a "Code signing policy" with SignPath's credit line, the team roles and a privacy statement to the home page and the download
+   page, and turn on multi-factor authentication for everyone who can write to the repository.
+3. Apply to SignPath Foundation and wait for its approval.
+4. Replace both Azure signing steps in [release.yml](../.github/workflows/release.yml), and update the secrets table above and
+   `ReleaseWorkflowTests` with them. Sign only the setup installer and the files built from this repository. Today's steps sign every
+   file that arrives without a signature, and the check after them fails when one stays unsigned; SignPath does not allow signing
+   third-party libraries, so both must leave those out.
+5. Approve the signing request of each release by hand.
 
-**macOS: Developer ID and notarization.**
+The job ships both the Inno Setup per-user installer and the portable zip, each with its `.sha256` file for `SHA256SUMS`. The .NET
+runtime's files keep Microsoft's signatures, and Inno Setup's generated `unins000.exe` is not separately signed. SmartScreen may still
+warn about a signed download until the file has built up a reputation.
 
-1. Join the Apple Developer Program, as an individual or an organization.
-2. As the team's Account Holder, create a Developer ID Application certificate in Certificates, Identifiers & Profiles from a
-   certificate signing request that Keychain Access makes, and install it.
-3. In Keychain Access, export the certificate with its private key as a `.p12` with a password, and store
-   `base64 -i developer-id.p12` as `APPLE_CERTIFICATE_P12` and the password as `APPLE_CERTIFICATE_PASSWORD`.
-   `security find-identity -v -p codesigning` prints the identity for `APPLE_SIGNING_IDENTITY`.
-4. In App Store Connect › Users and Access › Integrations › App Store Connect API, generate a team key with the Developer role, which is
-   enough to notarize. Download its `.p8` file (Apple offers it once), and store its text, its key ID and the issuer ID.
+**macOS: unsigned.**
 
-The job imports the certificate into a temporary keychain that it deletes at the end. It signs every Mach-O file inside out with the
-hardened runtime, a secure timestamp and one entitlement, `com.apple.security.cs.allow-jit`, which the .NET runtime's JIT compiler
-needs; every bundled library is signed with the same identity, so library validation needs no exception, and the app sends no Apple
-events. `notarytool` submits the app with the API key and waits for Apple's verdict, `stapler` attaches the ticket, and the extracted
-archive must pass `codesign --verify --deep --strict`, `stapler validate` and `spctl --assess`. If the extracted app fails to start
-under the hardened runtime, the .NET runtime needs another exception, most likely
-`com.apple.security.cs.allow-unsigned-executable-memory`; add it to `packaging/macos/Wayscriber.entitlements` and its test only then.
+This project does not use the Apple Developer Program, so leave the `APPLE_*` and `APP_STORE_CONNECT_*` secrets unset. The job then
+signs the app ad hoc, names its archive `Wayscriber-v<version>-macos-arm64-unsigned.zip`, and the release notes say that it is unsigned.
+macOS refuses to open such an app at first; the [README](../README.md#wayscriber-for-macos) tells users how to open it. The workflow
+keeps its Developer ID and notarization steps, which run only when every Apple secret is set.
 
-Screen Recording permission follows the code signature: macOS keeps it for a notarized release across updates, because every release
-has the same identifier (`cs.wayscriber.mac`) and team, and does not carry it over across updates of an ad-hoc build (the old switch
-can stay on while capture fails until removed and re-added).
+Screen Recording permission follows the code signature, and macOS does not carry it over across updates of an ad-hoc build: the old
+switch can stay on while capture fails until it is removed and added again. See
+[Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
 
 **APT and RPM repositories - `wayscriber.com`.**
 
