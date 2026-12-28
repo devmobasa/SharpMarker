@@ -89,7 +89,7 @@ public sealed record ArrowShape : Shape
 
     public float HeadAngle { get; init; } = 28;
 
-    public float LabelSize { get; init; } = 16;
+    public float LabelSize { get; init; } = ArrowDefaults.DefaultLabelSize;
 
     public int? Label { get; init; }
 
@@ -119,11 +119,26 @@ public sealed record PolygonShape : Shape
     public PolygonGenerator Generator { get; init; } = new( PolygonGeneratorKind.Triangle, 3 );
 }
 
+public static class CalloutLimits
+{
+    public const float DefaultRadius = 18;
+
+    public const float MinimumRadius = 2;
+
+    public const float MaximumRadius = 500;
+
+    /// <summary>The badge ring's default width, thinner than the pen so it frames the filled circle cleanly.</summary>
+    public const float DefaultWidth = 2;
+
+    /// <summary>A callout's digits are drawn bold at this multiple of its radius.</summary>
+    public const float LabelSizePerRadius = 1.1f;
+}
+
 public sealed record CalloutShape : Shape
 {
     public int Number { get; init; }
 
-    public float Radius { get; init; } = 18;
+    public float Radius { get; init; } = CalloutLimits.DefaultRadius;
 }
 
 public sealed record TextShape : Shape

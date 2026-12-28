@@ -8,6 +8,12 @@ public sealed record ArrowDefaults(
     float HeadLength = 32,
     float HeadAngle = 28 )
 {
+    public const float DefaultLabelSize = 16;
+
+    public const float MinimumLabelSize = 10;
+
+    public const float MaximumLabelSize = 28;
+
     public bool IsValid( ) => Enum.IsDefined( Style ) &&
                               Enum.IsDefined( Heads ) &&
                               float.IsFinite( Bend ) &&

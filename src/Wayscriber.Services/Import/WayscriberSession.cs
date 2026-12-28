@@ -112,6 +112,8 @@ internal sealed partial class WayscriberSession
 
             var page = Scene.Create( Word( frame, "page_name", (pages.Count + 1).ToString( CultureInfo.InvariantCulture ) ), board: board );
             var shapes = ImmutableArray.CreateBuilder<Shape>( );
+            var highestCallout = 0;
+            var highestArrowLabel = 0;
             foreach ( var drawn in frame.GetProperty( "shapes" ).EnumerateArray( ) )
             {
                 if ( ++_visitedShapes > MaximumShapes )
@@ -119,15 +121,29 @@ internal sealed partial class WayscriberSession
                     throw new FormatException( );
                 }
 
-                var shape = ReadShape( drawn, look );
-                if ( shape is not null )
+                if ( ReadShape( drawn, look ) is { } imported )
                 {
-                    shapes.Add( shape );
+                    shapes.Add( imported.Shape );
                     _shapeCount++;
+                    if ( imported.Inspection.CalloutNumber is { } callout )
+                    {
+                        highestCallout = Math.Max( highestCallout, callout );
+                    }
+
+                    if ( imported.Inspection.ArrowLabel is { } label )
+                    {
+                        highestArrowLabel = Math.Max( highestArrowLabel, label );
+                    }
                 }
             }
 
-            pages.Add( page with { Shapes = shapes.ToImmutable( ) } );
+            pages.Add( page with
+            {
+                Shapes = shapes.ToImmutable( ),
+                NextCallout = NextCounter( highestCallout ),
+                NextArrowLabel = NextCounter( highestArrowLabel )
+            } );
+
             if ( frame.TryGetProperty( "view_offset", out var offset ) )
             {
                 var point = TuplePoint( offset, 2 );
@@ -149,7 +165,7 @@ internal sealed partial class WayscriberSession
         return pages.ToImmutable( );
     }
 
-    private Shape? ReadShape( JsonElement drawn, BoardLook look )
+    private (Shape Shape, ShapeInspection Inspection)? ReadShape( JsonElement drawn, BoardLook look )
     {
         var kind = "shape";
         try
@@ -162,11 +178,6 @@ internal sealed partial class WayscriberSession
 
             var entry = tagged.EnumerateObject( ).Single( );
             kind = entry.Name;
-            if ( kind == "Arrow" && entry.Value.TryGetProperty( "label", out var label ) && label.ValueKind != JsonValueKind.Null )
-            {
-                _entries.Add( new( "Arrow.label", null, ImportDisposition.Skipped ) );
-            }
-
             var shape = ConvertShape( kind, entry.Value, look );
             if ( shape is null )
             {
@@ -176,12 +187,18 @@ internal sealed partial class WayscriberSession
             }
 
             shape = shape with { Locked = Flag( drawn, "locked" ) };
-            if ( !_kinds.For( shape ).Inspect( shape, _assets.ToImmutable( ) ).Valid )
+            var assets = _assets.ToImmutable( );
+            var page = Scene.Create( nameof( Shape ) ) with { Shapes = [shape] };
+            if ( !DocumentValidator.ValidatePage( page, assets, _kinds ).IsEmpty )
             {
                 throw new FormatException( );
             }
 
-            return shape;
+            var inspection = _kinds
+                .For( shape )
+                .Inspect( shape, assets );
+
+            return (shape, inspection);
         }
         catch ( Exception error ) when ( error is JsonException or FormatException or ArgumentException or InvalidOperationException or
                                         KeyNotFoundException or OverflowException )
@@ -190,6 +207,21 @@ internal sealed partial class WayscriberSession
 
             return null;
         }
+    }
+
+    private static int NextCounter( int highest )
+    {
+        if ( highest < 1 )
+        {
+            return 1;
+        }
+
+        if ( highest == int.MaxValue )
+        {
+            return int.MaxValue;
+        }
+
+        return highest + 1;
     }
 
     private static IEnumerable<(string Id, IEnumerable<JsonElement> Frames, JsonElement Appearance, int Active)> Boards( JsonElement root )

@@ -20,6 +20,9 @@ main session envelope and replace its shape records using the serializer definit
 | Same file, `ArrowStyle`, `serde(rename_all = "kebab-case")` | `standard`, `pointy`, `curved`, `double` |
 | Same file, `BlurStyle`, `serde(rename_all = "kebab-case")` | `gaussian`, `pixelate`, `secure`, `black-out` |
 | Same file, Arrow `head_at_end` | Boolean; double style renders both heads regardless of this flag |
+| Same file, `Arrow.label` (`ArrowLabel`) | Optional `{value, size, font_descriptor}`; value `1..int.MaxValue`, size points converted at 96/72 and clamped to 10–28 px, native badge font |
+| Same file, `Shape::StepMarker` (`StepMarkerLabel`) | `{x, y, color, label: {value, size, font_descriptor}}`; imported as `CalloutShape` with native badge fill/ring, radius from size clamped to 2–500 px |
+| Same file, `Shape::StickyNote` | `{x, y, text, background, size, font_descriptor, wrap_width?}`; imported as a `TextShape` note with contrasting ink and native default wrap width when omitted |
 | Same file, stroke `serialize_points` / `serialize_pressure` | Coordinate tuples have two values; pressure tuples have three |
 | `src/draw/shape/polygon.rs`, `PolygonKind` | Internally tagged `type`, kebab-case; e.g. `{"type":"freeform"}`; imported vertices own geometry |
 | `src/config/types/board_grid.rs`, `BoardGridKindConfig` | `none`, `cartesian`, `isometric`, `isometric-dots` |
@@ -28,5 +31,7 @@ main session envelope and replace its shape records using the serializer definit
 | `src/draw/render/text.rs`, `text_outline_color` | Rec. 601 contrast from known background, else text ink; card alpha 0.3 |
 
 Pango's named `ultraheavy` is 1000; the native document supports at most 900, so that one saved-text weight is capped at 900.
+Arrow labels and step markers use native badge typography rather than per-shape `font_descriptor`, clamp converted sizes/radii to native
+limits, and advance per-page `NextArrowLabel` and `NextCallout` past the highest imported number (saturating at `int.MaxValue`).
 The remaining mapped config tokens come from the complete example and their `serde` declarations in `src/config/enums.rs`,
 `src/config/types/{toolbar,presenter_mode,session,export}`; they are never derived from native C# enum spellings.

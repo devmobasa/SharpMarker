@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Wayscriber.Config;
 using Wayscriber.Domain;
+using Wayscriber.Domain.Kinds;
 using Wayscriber.Rendering;
 using Wayscriber.Services.Images;
 
@@ -14,7 +15,38 @@ internal sealed partial class WayscriberSession
 
     private const float ContrastMidpointBrightness = Rgba.MaximumBrightness / 2f;
 
+    private static readonly Rgba LightStickyNoteInk = new( byte.MaxValue, byte.MaxValue, byte.MaxValue );
+
     private TextShape Text( JsonElement value, Style style, BoardLook look )
+    {
+        var textStyle = ReadTextStyle( value );
+        if ( Flag( value, "background_enabled" ) )
+        {
+            textStyle = textStyle with { Background = TextBackground( look, style.Stroke ) };
+        }
+
+        return LayoutText( value, style, textStyle, Word( value, "text" ), OptionalWidth( value ) );
+    }
+
+    private TextShape StickyNote( JsonElement value )
+    {
+        var text = value
+            .GetProperty( "text" )
+            .GetString( );
+        if ( text is null )
+        {
+            throw new FormatException( );
+        }
+
+        var background = Color( value.GetProperty( "background" ) );
+        var textStyle = ReadTextStyle( value ) with { Background = background };
+        var style = new Style( StickyNoteInk( background ), DefaultStrokeWidthPixels, null, 1, LineCap.Round, LineJoin.Round );
+        var wrapWidth = OptionalWidth( value ) ?? StickyNotes.WrapWidth( textStyle.Size );
+
+        return LayoutText( value, style, textStyle, text, wrapWidth );
+    }
+
+    private static TextStyle ReadTextStyle( JsonElement value )
     {
         var font = value.GetProperty( "font_descriptor" );
         var weight = WayscriberTypography.FontWeight( Word( font, "weight", "normal" ) ) ?? DrawingDefaultLimits.DefaultFontWeight;
@@ -24,21 +56,21 @@ internal sealed partial class WayscriberSession
 
         var italic = fontStyle is "italic" or "oblique";
         var size = Number( value, "size", DefaultTextSizePoints ) * WayscriberTypography.PixelsPerPoint;
-        var origin = Point( value, "x", "y" );
-        var textStyle = new TextStyle( Word( font, "family", "Sans" ), size, weight, italic );
-        if ( Flag( value, "background_enabled" ) )
-        {
-            textStyle = textStyle with { Background = TextBackground( look, style.Stroke ) };
-        }
 
+        return new( Word( font, "family", FontNames.Sans ), size, weight, italic );
+    }
+
+    private TextShape LayoutText( JsonElement value, Style style, TextStyle textStyle, string text, float? wrapWidth )
+    {
+        var origin = Point( value, "x", "y" );
         var shape = new TextShape
         {
             Id = ShapeId.New( ),
             Placement = new( origin, 0 ),
             Style = style,
-            Text = Word( value, "text" ),
+            Text = text,
             TextStyle = textStyle,
-            WrapWidth = OptionalWidth( value )
+            WrapWidth = wrapWidth
         };
 
         // Native admission is pure: reject length, style and geometry before allocating font/glyph/caret structures.
@@ -57,6 +89,8 @@ internal sealed partial class WayscriberSession
 
         return shape with { Placement = new( origin, 0 ) };
     }
+
+    private static Rgba StickyNoteInk( Rgba background ) => background.IsLight( ) ? StickyNotes.Ink : LightStickyNoteInk;
 
     private static Rgba TextBackground( BoardLook look, Rgba ink )
     {

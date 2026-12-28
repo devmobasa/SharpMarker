@@ -101,9 +101,9 @@ public static partial class SceneEdits
         };
     }
 
-    public static EditResult<Scene> PlaceCallout( Scene scene, Point2 point, Style style, float radius = 18 )
+    public static EditResult<Scene> PlaceCallout( Scene scene, Point2 point, Style style, float radius = CalloutLimits.DefaultRadius )
     {
-        if ( !float.IsFinite( radius ) || radius is < 2 or > 500 )
+        if ( !float.IsFinite( radius ) || radius is < CalloutLimits.MinimumRadius or > CalloutLimits.MaximumRadius )
         {
             return new( scene, EditRefusal.InvalidValue );
         }

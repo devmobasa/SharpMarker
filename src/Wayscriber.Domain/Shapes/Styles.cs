@@ -153,7 +153,7 @@ public sealed record ToolSettings
     /// <summary>The eraser keeps its own width (the pixel brush diameter); new sessions start it wider than the pen.</summary>
     private static float DefaultWidth( Tool tool, float width, float minimum, float maximum ) => tool switch
     {
-        Tool.Callout => 2,
+        Tool.Callout => CalloutLimits.DefaultWidth,
         Tool.Stamp => StampLimits.DefaultWidth,
         Tool.Eraser => Math.Clamp( 4 * width, minimum, maximum ),
         _ => width
