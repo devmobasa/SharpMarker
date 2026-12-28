@@ -7,6 +7,7 @@ using Wayscriber.Config;
 using Wayscriber.Configurator.Model;
 using Wayscriber.Foundation;
 using Wayscriber.Services.Diagnostics;
+using Wayscriber.Services.Integration;
 using Wayscriber.Services.Persistence;
 using Wayscriber.Services.Portals;
 using Wayscriber.Services.Styles;
@@ -41,7 +42,7 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
             var windows = OperatingSystem.IsWindows( );
             if ( windows )
             {
-                SystemFontCatalog.SetWindowsFamilies( Avalonia.Media.FontManager.Current.SystemFonts.Select( font => new FontFamily( font.Name ) ) );
+                WindowsFontCatalog.Register( );
             }
 
             var sessions = new SavedSessionsSource( new SessionLibrary( paths.Catalogue ), CompanionPlatform.RevealAsync );

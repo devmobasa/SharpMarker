@@ -35,6 +35,31 @@ public sealed class SelectionImageTests
             .Alpha );
     }
 
+    [Theory]
+    [InlineData( 103.49f, 40.01f, 1f )]
+    [InlineData( 103.49f, 40.01f, 1.25f )]
+    [InlineData( 17.01f, 91.49f, 1.5f )]
+    [InlineData( 63.01f, 29.49f, 2f )]
+    public void CopyAsImageAcceptsFractionalSelectionBoundsAtAnyScale( float width, float height, float scale )
+    {
+        var shape = new RectangleShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 10.25f, 15.75f ), 0 ),
+            Size = new( width, height ),
+            Style = new( new( 255, 0, 0 ), 2, new( 255, 0, 0 ), 1, LineCap.Round, LineJoin.Round )
+        };
+
+        var bytes = SelectionImageExporter.Render( [shape], ImmutableDictionary<AssetId, AssetInfo>.Empty, _ => null, scale,
+            stop: TestContext.Current.CancellationToken );
+
+        using var bitmap = SKBitmap.Decode( bytes );
+        Assert.True( bitmap.Width > 0 );
+        Assert.True( bitmap.Height > 0 );
+        Assert.Equal( ( byte ) 0, bitmap.GetPixel( 0, 0 )
+            .Alpha );
+    }
+
     /// <summary>In High contrast a copy keeps the colours its ink has on the whiteboard it came from, though the picture has no board.</summary>
     [Fact]
     public void CopyAsImageShowsInkAsOnTheBoardItCameFrom( )

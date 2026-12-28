@@ -33,8 +33,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
 | Rendering | AntialiasingTests | (whole class) | Assert.Equal() Failure: Collections differ |
-| Rendering | DocumentSvgTests | TextIsOutlinedSoAFileNeedsNoFont | Assert.NotEmpty() Failure: Collection was empty |
-| Rendering | ListGlyphRenderingTests | PngPdfAndSvgExportEachSymbolUsingCoveredGlyphs | Assert.InRange() Failure: Value not in range |
 | Rendering | NestedRedactionSamplingTests | (whole class) | Assert.Empty() Failure: Collection was not empty |
 | Rendering | PaperPaintingTests | OpaquePaperMatchesPaperCompositedOverTheBoardsColour | Assert.Equal() Failure: Collections differ |
 | Rendering | RenderProfilePaintingTests | MovingChromeAndAlternatingBuffersMatchFreshPixels | Assert.True() Failure |
@@ -166,8 +164,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | SessionStoreTests | DanglingLockSymlinkDoesNotCreateItsTargetAndFifoDoesNotBlock | System.AggregateException : One or more errors occurred. (Assert.Equal() Failure: Values differ |
 | Services | SettingsDocumentMachineTests | (whole class) | Assert.Equal() Failure: Values differ |
 | Services | ShapeClipboardTests | ExactlyOneLocalCopiedFileCanBeImportedButRemoteAndMultipleUrisAreRefused | Assert.NotNull() Failure: Value is null |
-| Services | TextHaloExportTests | APageShownInPrintHasTheSameHaloOnScreenInAnExportAndInACopy | System.ArgumentException : The target must be premultiplied RGBA or BGRA at the viewport's pixel scale. (Parameter 'targ |
-| Services | TextHaloExportTests | CopyAsImageStaysTransparentWithTheHaloTheScreenShows | System.ArgumentException : The target must be premultiplied RGBA or BGRA at the viewport's pixel scale. (Parameter 'targ |
 | Services | UpdateCheckTests | TheRecordedCheckoutMustBeAnAbsolutePath | Assert.Equal() Failure: Strings differ |
 | Services | WayscriberImportTests | DestinationSymlinksCannotWriteIntoSourceStorage | Assert.Throws() Failure: Exception type was not an exact match |
 | Tooling | DotnetHostTests | AnExplicitDotnetVariableWinsAndIsResolvedToAnAbsolutePath | Assert.Equal() Failure: Strings differ |

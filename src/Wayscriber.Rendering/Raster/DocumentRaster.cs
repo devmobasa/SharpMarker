@@ -47,11 +47,11 @@ public static class DocumentRaster
     /// <param name="lent">The pixels of images already decoded, such as a captured desktop; the others are decoded from their assets.</param>
     public static byte[] Render( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         Func<AssetId, AssetInfo?> metadata, ReadOnlyMemory<byte>? primaryFont = null, bool antialiasing = true, CancellationToken stop = default,
-        InkColors? colors = null, Func<AssetId, RasterPixels?>? lent = null )
+        InkColors? colors = null, Func<AssetId, RasterPixels?>? lent = null, float? pixelScale = null )
     {
         using var text = new SkiaTextLayoutEngine( primaryFont );
         using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets,
-            metadata, text, antialiasing, stop, colors, lent: lent );
+            metadata, text, antialiasing, stop, colors, pixelScale: pixelScale, lent: lent );
 
         return Png( bitmap, stop );
     }

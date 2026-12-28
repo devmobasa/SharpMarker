@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Wayscriber.Config;
 using Wayscriber.Desktop;
 using Wayscriber.Services.Diagnostics;
+using Wayscriber.Services.Integration;
 
 namespace Wayscriber.App.Windows;
 
@@ -47,6 +48,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
 
         TaskScheduler.UnobservedTaskException += ( _, args ) => Dispatcher.UIThread.Post( ( ) => Fault( "task", args.Exception ) );
         ReportDpiAwareness( );
+        WindowsFontCatalog.Register( );
 
         // native messages
         var messages = new MessageWindow { Faulted = error => Fault( "native message", error ) };
