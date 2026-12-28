@@ -33,7 +33,7 @@ public sealed partial class ShapePainter
     /// <summary>The style of a callout's number: bold, a little larger than the badge's radius.</summary>
     private TextStyle CalloutLabelStyle( CalloutShape callout )
     {
-        var size = MathF.Max( 8, callout.Radius * 1.1f );
+        var size = MathF.Max( 8, callout.Radius * CalloutLimits.LabelSizePerRadius );
         if ( _calloutLabelStyles.TryGetValue( size, out var style ) )
         {
             return style;

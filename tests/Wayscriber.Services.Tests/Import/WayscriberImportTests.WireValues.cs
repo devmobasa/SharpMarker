@@ -168,7 +168,7 @@ public sealed partial class WayscriberImportTests
         "background_enabled":false,"wrap_width":null,"font_descriptor":{"family":"Sans","weight":"normal","style":"normal"}}
         """ )!;
 
-    private static ImportedWork ReadReleaseShape( string tag, JsonNode value, byte? background = null )
+    private static ImportedWork ReadReleaseShape( string tag, JsonNode value, byte? background = null, bool locked = false )
     {
         var root = ReleasePayload( );
         var board = root["boards"]![0]!;
@@ -186,7 +186,7 @@ public sealed partial class WayscriberImportTests
         board["pages"]![0]!["shapes"] = new JsonArray( new JsonObject
         {
             ["id"] = 1,
-            ["locked"] = false,
+            ["locked"] = locked,
             ["created_at"] = 1791203540999,
             ["shape"] = new JsonObject { [tag] = value }
         } );

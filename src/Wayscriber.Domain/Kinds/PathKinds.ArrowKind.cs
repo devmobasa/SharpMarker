@@ -97,7 +97,8 @@ public sealed class ArrowKind( ) : ShapeKind<ArrowShape>( DrawingKindNames.Arrow
                                                                               shape.Bend is >= -1 and <= 1 &&
                                                                               shape.Label is null or > 0 &&
                                                                               float.IsFinite( shape.LabelSize ) &&
-                                                                              shape.LabelSize is >= 10 and <= 28, [], ArrowLabel: shape.Label );
+                                                                              shape.LabelSize is >= ArrowDefaults.MinimumLabelSize
+                                                                                  and <= ArrowDefaults.MaximumLabelSize, [], ArrowLabel: shape.Label );
 
     protected override Rect2 Bounds( ArrowShape shape, ShapeContext context )
     {

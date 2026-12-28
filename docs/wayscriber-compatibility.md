@@ -23,7 +23,7 @@ wayscriber --import-wayscriber
 
 The import backs up changed settings, imports saved boards and pages as new named sessions without replacing your boards, and
 reports what it mapped, skipped, did not know, or found invalid. Repeating it keeps work already imported. Undo history, saved tool
-state, eraser replay, persistent spotlights, arrow labels, step markers and sticky notes are skipped. A 0.9 `.wayscriber-session`
+state, eraser replay and persistent spotlights are skipped. A 0.9 `.wayscriber-session`
 file must be imported before you can open it.
 
 Compositor binds and autostart lines from 0.9 keep working: `--daemon-toggle`, `--daemon`, `--active`, `-a`, `-d`, `-m`, the four
@@ -37,7 +37,7 @@ Compositor binds and autostart lines from 0.9 keep working: `--daemon-toggle`, `
 | Desktop and service | Packaged desktop entry launches `--active`; user service launches `--daemon`; identity renders both | Existing integration files are not rewritten by import; cut-over is a separate step |
 | Everyday CLI | `--mode`/`-m`, `--freeze`, `--freeze-on-show`, `--no-tray`, capture-exit and resume pairs, session info/clear/tool reset/rename/file, About, updates, language, listings, version/help and short forms | Rust's private `--runtime-capabilities` protocol is refused with `--doctor --json` as the equivalent; Rust session files must be imported first |
 | Saved boards and pages | Versions 1–8; JSON or gzip by content; display/output `session-*.json`, named `*.wayscriber-session`, catalogued named paths; fresh named Wayscriber sessions with imported board names, page names, active pages, paper and pan offsets | Undo/redo history and saved tool state are reported as skipped: their models differ. Recovery/backup artifacts are not imported as duplicate work |
-| Drawing objects | Pen and highlighter, pressure ink, lines, arrows, rectangles, ellipses, polygons, text, images, redactions | Eraser replay and persistent spotlights are reported as skipped: Wayscriber commits eraser cuts and uses a transient spotlight. Arrow labels, step markers and sticky notes are reported as skipped. Unsupported/invalid objects are counted, never silently dropped |
+| Drawing objects | Pen and highlighter, pressure ink, lines, arrows (including numbered labels), step markers (as callouts), rectangles, ellipses, polygons, text, sticky notes, images, redactions | Eraser replay and persistent spotlights are reported as skipped: Wayscriber commits eraser cuts and uses a transient spotlight. Unsupported/invalid objects are counted, never silently dropped |
 | Drawing defaults | Colour (including translated named colours), width, font and style, smoothing, recognition, fills, eraser, arrows, drag tools, history step counts | Engine-specific hit-test tuning has no stable equivalent; `drawing.share_tool_color` is reported as skipped because Wayscriber 1.0 already shares the active colour across non-highlighter tools |
 | Interface and everyday settings | Language/theme/motion, status/badges/help, passthrough notices and scroll (`ui.show_light_mode_toasts` maps to `passthrough.notice`; `ui.scroll_passthrough` maps to `passthrough.scrollPassthrough`), toolbar layout/display/scale/sections, context menu, HUD, click highlights, presenter defaults, laser/spotlight, capture/OCR, PDF size/fit/label content, session timings/limits/compression, boards and tablet switches | Backend/renderer tuning, absolute toolbar offsets, per-output persistence, detailed PDF-label decoration and system-wide HUD need different models and are reported as skipped |
 | Xdg-shell fallback placement | `ui.xdg_fullscreen` is recognized and reported as skipped | Wayscriber 0.9 chooses fullscreen (`true`) or maximized (`false`) for its xdg-shell fallback. Wayscriber's Wayland overlay uses layer-shell and has no equivalent placement setting |
@@ -86,6 +86,12 @@ stored card colour; it does not resample other drawings or a live desktop after 
 
 Saved arrow bends are normalized from Wayscriber 0.9's selected-head direction to native Start-to-End geometry: negate for an end head
 (also the omitted flag's default), retain for a start head. Double arrows remain straight and retain the normalized bend for style changes.
+
+Arrow labels and step markers import their numbers and convert point sizes at 96/72 using native badge typography instead of per-shape
+font descriptors; arrow label sizes clamp to 10–28 px and callout radii (sized for native badge text) clamp to 2–500 px. Each imported page
+advances its next arrow-label and callout counters past the highest imported number, saturating at `int.MaxValue`. Sticky notes import as
+wrapped text cards using their saved background, contrasting dark or light ink, and either their saved `wrap_width` or the native default
+wrap width when omitted.
 
 Compound settings are resolved from the complete table: a disabled autosave wins over its interval; double arrows have both heads;
 explicit toolbar display mode wins over the older minimized flag; custom step buttons require both visibility and enablement.

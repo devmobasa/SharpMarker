@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using Wayscriber.Config;
 using Wayscriber.Domain;
 
 namespace Wayscriber.Services.Import;
@@ -13,6 +14,11 @@ internal sealed partial class WayscriberSession
     private const float DefaultArrowHeadAngleDegrees = 26;
 
     private const float DefaultRedactionStrength = 12;
+
+    private const float MaximumBadgeSizePoints = 10_000;
+
+    private static readonly Style BaseCalloutStyle = new(
+        new Rgba( 0, 0, 0 ), CalloutLimits.DefaultWidth, new Rgba( 0, 0, 0 ), 1, LineCap.Round, LineJoin.Round );
 
     private Shape? ConvertShape( string kind, JsonElement value, BoardLook look )
     {
@@ -48,6 +54,8 @@ internal sealed partial class WayscriberSession
                 Vertices = Points( value )
             },
             "Text" => Text( value, style, look ),
+            "StickyNote" => StickyNote( value ),
+            "StepMarker" => StepMarker( value, placement, style ),
             "Image" => Image( value ),
             "BlurRect" => new RedactionShape
             {
@@ -148,6 +156,8 @@ internal sealed partial class WayscriberSession
             heads = ArrowHeads.Both;
         }
 
+        var (label, labelSize) = ReadArrowLabel( value );
+
         return new ArrowShape
         {
             Id = ShapeId.New( ),
@@ -160,8 +170,77 @@ internal sealed partial class WayscriberSession
             // Rust bends left of tail-to-selected-head; native curves use the fixed Start-to-End normal.
             Bend = headAtEnd ? -bend : bend,
             HeadLength = Number( value, "arrow_length", DefaultArrowHeadLengthPixels ),
-            HeadAngle = Number( value, "arrow_angle", DefaultArrowHeadAngleDegrees )
+            HeadAngle = Number( value, "arrow_angle", DefaultArrowHeadAngleDegrees ),
+            Label = label,
+            LabelSize = labelSize
         };
+    }
+
+    private static CalloutShape StepMarker( JsonElement value, Placement placement, Style style )
+    {
+        var label = value.GetProperty( "label" );
+        var (number, sizePixels) = ReadBadgeLabel( label );
+        var radius = CalloutLimits.DefaultRadius;
+        if ( sizePixels is { } pixels )
+        {
+            radius = Math.Clamp( pixels / CalloutLimits.LabelSizePerRadius, CalloutLimits.MinimumRadius, CalloutLimits.MaximumRadius );
+        }
+
+        return new CalloutShape
+        {
+            Id = ShapeId.New( ),
+            Placement = placement,
+            Style = CalloutColor.Recolored( BaseCalloutStyle, style.Stroke ),
+            Number = number,
+            Radius = radius
+        };
+    }
+
+    private static (int? Number, float Size) ReadArrowLabel( JsonElement value )
+    {
+        if ( !value.TryGetProperty( "label", out var field ) || field.ValueKind == JsonValueKind.Null )
+        {
+            return (null, ArrowDefaults.DefaultLabelSize);
+        }
+
+        var (number, sizePixels) = ReadBadgeLabel( field );
+        var labelSize = ArrowDefaults.DefaultLabelSize;
+        if ( sizePixels is { } pixels )
+        {
+            labelSize = Math.Clamp( pixels, ArrowDefaults.MinimumLabelSize, ArrowDefaults.MaximumLabelSize );
+        }
+
+        return (number, labelSize);
+    }
+
+    private static (int Number, float? SizePixels) ReadBadgeLabel( JsonElement label )
+    {
+        if ( label.ValueKind != JsonValueKind.Object )
+        {
+            throw new FormatException( );
+        }
+
+        var number = label
+            .GetProperty( "value" )
+            .GetInt32( );
+        if ( number < 1 )
+        {
+            throw new FormatException( );
+        }
+
+        float? sizePixels = null;
+        if ( label.TryGetProperty( "size", out var field ) )
+        {
+            var points = field.GetSingle( );
+            if ( !float.IsFinite( points ) || points is <= 0 or > MaximumBadgeSizePoints )
+            {
+                throw new FormatException( );
+            }
+
+            sizePixels = points * WayscriberTypography.PixelsPerPoint;
+        }
+
+        return (number, sizePixels);
     }
 
     private static ArrowStyle ArrowKind( string kind ) => kind switch

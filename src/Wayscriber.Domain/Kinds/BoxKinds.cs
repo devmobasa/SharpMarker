@@ -58,7 +58,8 @@ public sealed class CalloutKind( )
             :
             handle.Value == LocalNames.Radius
                 ?
-                SetProperty( shape, new( DrawingPropertyNames.Radius ), new PropertyValue.Number( Math.Clamp( (point - default( Point2 )).Length, 2, 500 ) ),
+                SetProperty( shape, new( DrawingPropertyNames.Radius ),
+                    new PropertyValue.Number( Math.Clamp( (point - default( Point2 )).Length, CalloutLimits.MinimumRadius, CalloutLimits.MaximumRadius ) ),
                     context )
                 : throw new ArgumentException( "Unknown radius handle", nameof( handle ) );
 
@@ -85,11 +86,11 @@ public sealed class CalloutKind( )
 
     protected override CalloutShape ResizeGeometry( CalloutShape shape, Rect2 from, Rect2 to ) => shape with
     {
-        Radius = Math.Clamp( MathF.Max( to.Width, to.Height ) / 2, 2, 500 )
+        Radius = Math.Clamp( MathF.Max( to.Width, to.Height ) / 2, CalloutLimits.MinimumRadius, CalloutLimits.MaximumRadius )
     };
 
     protected override IEnumerable<PropertySpec> SpecificProperties( CalloutShape shape ) =>
-        [Number( DrawingPropertyNames.Radius, DomainText.Captions.Radius, shape.Radius, 2, 500 )];
+        [Number( DrawingPropertyNames.Radius, DomainText.Captions.Radius, shape.Radius, CalloutLimits.MinimumRadius, CalloutLimits.MaximumRadius )];
 
     protected override CalloutShape SetSpecific( CalloutShape shape, string id, PropertyValue value ) => id == DrawingPropertyNames.Radius
         ? shape with { Radius = (( PropertyValue.Number ) value).Value }
