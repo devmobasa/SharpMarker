@@ -25,12 +25,12 @@ public sealed class WindowLister( IProcessRunner? runner = null, string hyprctl 
 
         if ( !string.IsNullOrEmpty( Environment.GetEnvironmentVariable( EnvironmentNames.HYPRLANDINSTANCESIGNATURE ) ) )
         {
-            var monitors = await RunAsync( hyprctl, [CliOptions.J, "monitors"], stop )
+            var monitors = await AskHyprlandAsync( "monitors", stop )
                 .ConfigureAwait( false );
 
             var clients = monitors is null
                 ? null
-                : await RunAsync( hyprctl, [CliOptions.J, "clients"], stop )
+                : await AskHyprlandAsync( "clients", stop )
                     .ConfigureAwait( false );
 
             return monitors is null || clients is null ? [] : HyprlandListing( monitors, clients, output );
@@ -45,6 +45,16 @@ public sealed class WindowLister( IProcessRunner? runner = null, string hyprctl 
         }
 
         return [];
+    }
+
+    private Task<string?> AskHyprlandAsync( string request, CancellationToken stop )
+    {
+        if ( runner is not null )
+        {
+            return RunAsync( hyprctl, [CliOptions.J, request], stop );
+        }
+
+        return HyprlandRequests.AskJsonAsync( request, TimeProvider.System, token => RunAsync( hyprctl, [CliOptions.J, request], token ), stop );
     }
 
     private async Task<string?> RunAsync( string executable, string[] arguments, CancellationToken stop )

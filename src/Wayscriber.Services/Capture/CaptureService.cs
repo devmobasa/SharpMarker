@@ -35,6 +35,8 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
     private const long WindowPixelLimit = 64L * 1024 * 1024;
 
+    private const string ActiveWindow = "activewindow";
+
     private readonly IProcessRunner _runner = runner ?? new ProcessRunner( );
 
     /// <param name="others">
@@ -263,19 +265,20 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
             return null;
         }
 
-        var result = await _runner
-            .RunAsync( hyprland ? hyprctl : swaymsg, hyprland ? ["activewindow", CliOptions.J] : [CliOptions.T, ProtocolNames.GetTree, CliOptions.R],
-                new( TimeSpan.FromSeconds( 2 ), 256 * 1024, Lifetime: ChildLifetime.Owned ), cancellationToken: stop )
-            .ConfigureAwait( false );
+        var json = hyprland
+            ? await AskHyprlandWindowAsync( stop )
+                .ConfigureAwait( false )
+            : await RunWindowQueryAsync( swaymsg, [CliOptions.T, ProtocolNames.GetTree, CliOptions.R], stop )
+                .ConfigureAwait( false );
 
-        if ( !result.Success )
+        if ( json is null )
         {
             return null;
         }
 
         try
         {
-            using var document = JsonDocument.Parse( result.Output );
+            using var document = JsonDocument.Parse( json );
 
             return ReadWindow( document.RootElement, hyprland );
         }
@@ -283,6 +286,26 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
         {
             return null;
         }
+    }
+
+    private Task<string?> AskHyprlandWindowAsync( CancellationToken stop )
+    {
+        if ( runner is not null )
+        {
+            return RunWindowQueryAsync( hyprctl, [ActiveWindow, CliOptions.J], stop );
+        }
+
+        return HyprlandRequests.AskJsonAsync( ActiveWindow, TimeProvider.System,
+            token => RunWindowQueryAsync( hyprctl, [ActiveWindow, CliOptions.J], token ), stop );
+    }
+
+    private async Task<string?> RunWindowQueryAsync( string executable, string[] arguments, CancellationToken stop )
+    {
+        var result = await _runner
+            .RunAsync( executable, arguments, new( TimeSpan.FromSeconds( 2 ), 256 * 1024, Lifetime: ChildLifetime.Owned ), cancellationToken: stop )
+            .ConfigureAwait( false );
+
+        return result.Success ? result.Text : null;
     }
 
     internal static Rect2? HyprlandRectangle( JsonElement window ) => WindowGeometry.Hyprland( window, WindowPixelLimit );

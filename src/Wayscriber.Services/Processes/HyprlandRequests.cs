@@ -1,5 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
+using Wayscriber.Foundation;
 
 namespace Wayscriber.Services.Processes;
 
@@ -12,6 +14,9 @@ internal static class HyprlandRequests
     private const int MaximumReplyBytes = 8 * 1024 * 1024;
 
     private const int ReceiveBufferBytes = 64 * 1024;
+
+    /// <summary>How long Hyprland may take to answer over its socket, where it answers in a few milliseconds.</summary>
+    private static readonly TimeSpan SocketTimeout = TimeSpan.FromMilliseconds( 500 );
 
     /// <summary>The request socket of the Hyprland instance this process runs in; null outside Hyprland.</summary>
     internal static string? SocketPath( ) => InstanceDirectory( ) is { } directory ? Path.Combine( directory, LocalNames.RequestSocket ) : null;
@@ -49,6 +54,55 @@ internal static class HyprlandRequests
             .ConfigureAwait( false );
     }
 
+    /// <summary>
+    /// Hyprland's JSON answer to <paramref name="request"/>, or null. A socket that is absent, fails or gives an unreadable answer leaves the
+    /// question to <paramref name="fallback"/> (<c>hyprctl</c>). A compositor that does not answer in time does not: <c>hyprctl</c> would wait
+    /// for the same socket.
+    /// </summary>
+    internal static async Task<string?> AskJsonAsync( string request, TimeProvider time, Func<CancellationToken, Task<string?>> fallback,
+        CancellationToken stop )
+    {
+        if ( SocketPath( ) is { } socket )
+        {
+            using var deadline = Deadline.Start( SocketTimeout, time, stop );
+            try
+            {
+                var answer = await AskAsync( socket, LocalNames.JsonPrefix + request, deadline.Token )
+                    .ConfigureAwait( false );
+
+                if ( IsJson( answer ) )
+                {
+                    return answer;
+                }
+            }
+            catch ( OperationCanceledException ) when ( deadline.HasExpired )
+            {
+                return null;
+            }
+            catch ( Exception error ) when ( error is SocketException or IOException )
+            {
+                // hyprctl asks below, and finds the instance in ways of its own.
+            }
+        }
+
+        return await fallback( stop )
+            .ConfigureAwait( false );
+    }
+
+    private static bool IsJson( string answer )
+    {
+        try
+        {
+            using var document = JsonDocument.Parse( answer );
+
+            return true;
+        }
+        catch ( JsonException )
+        {
+            return false;
+        }
+    }
+
     /// <summary>Everything Hyprland sends until it closes the connection, refusing an answer larger than any real one.</summary>
     private static async Task<string> ReceiveAllAsync( Socket socket, string request, CancellationToken stop )
     {
@@ -73,6 +127,9 @@ internal static class HyprlandRequests
 file static class LocalNames
 {
     internal const string Hypr = "hypr";
+
+    /// <summary>Asks Hyprland's request socket for JSON, as <c>hyprctl -j</c> does.</summary>
+    internal const string JsonPrefix = "j/";
 
     internal const string RequestSocket = ".socket.sock";
 

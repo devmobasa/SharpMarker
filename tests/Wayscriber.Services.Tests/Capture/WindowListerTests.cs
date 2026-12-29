@@ -1,6 +1,11 @@
+using System.Net.Sockets;
+using System.Runtime.Versioning;
+using System.Text;
 using System.Text.Json;
 using Wayscriber.Domain;
 using Wayscriber.Services.Capture;
+using Wayscriber.Services.Processes;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Services.Tests;
 
@@ -170,4 +175,185 @@ public sealed class WindowListerTests
     public async Task AnUnnamedOutputListsNothing( ) =>
         Assert.Empty( await new WindowLister( ).ListAsync( new( null, 0, 0, 100, 100, 100,
             100 ), TestContext.Current.CancellationToken ) );
+}
+
+/// <summary>
+/// Hyprland window lookups ask Hyprland's request socket first so interactive listing and active-window capture start no process; a missing
+/// or broken socket falls back to <c>hyprctl</c>, a silent compositor does not, and an injected runner stays on its own path.
+/// </summary>
+[Collection( ReceivedCommandSocketCollection.Name )]
+[Trait( "Category", "Linux" )]
+[SupportedOSPlatform( "linux" )]
+public sealed class HyprlandWindowListingTests : IDisposable
+{
+    private const string MonitorsJson =
+        """[{"id":1,"name":"DP-3","x":1920,"y":0,"activeWorkspace":{"id":2,"name":"2"},"specialWorkspace":{"id":0,"name":""}}]""";
+
+    private const string ClientsJson =
+        """[{"fullscreen":0,"visible":true,"mapped":true,"hidden":false,"at":[2000,50],"size":[400,300],""" +
+        """ "workspace":{"id":2,"name":"2"},"floating":false,"monitor":1,"pinned":false,"focusHistoryID":1}]""";
+
+    private const string ActiveWindowJson = """{"at":[1940,40],"size":[300,200],"class":"editor","title":"Notes"}""";
+
+    private static readonly CaptureGeometry Output = new( "DP-3", 1920, 0, 2304, 1296, 3840, 2160 );
+
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds( 10 );
+
+    private readonly DirectoryInfo _runtime = Directory.CreateTempSubdirectory( "sm-hypr-win-" );
+
+    private readonly StandInTool _hyprctl = new(
+        "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" +
+        "case \"$*\" in\n" +
+        "  *monitors*) printf '%s' '" + MonitorsJson + "' ;;\n" +
+        "  *clients*) printf '%s' '" + ClientsJson + "' ;;\n" +
+        "  *activewindow*) printf '%s' '" + ActiveWindowJson + "' ;;\n" +
+        "esac\n", "hyprctl" );
+
+    private readonly Dictionary<string, string?> _previous;
+
+    public HyprlandWindowListingTests( )
+    {
+        var instance = _runtime.CreateSubdirectory( "hypr" ).CreateSubdirectory( "test" );
+        SocketPath = Path.Combine( instance.FullName, ".socket.sock" );
+        var environment = new Dictionary<string, string?>
+        {
+            ["PATH"] = _hyprctl.Folder,
+            ["XDG_RUNTIME_DIR"] = _runtime.FullName,
+            ["HYPRLAND_INSTANCE_SIGNATURE"] = "test",
+            ["SWAYSOCK"] = null
+        };
+
+        _previous = environment.Keys.ToDictionary( name => name, Environment.GetEnvironmentVariable );
+        SetEnvironment( environment );
+    }
+
+    private string SocketPath { get; }
+
+    [Fact]
+    public async Task HyprlandWindowsComeFromTheSocketWithoutAProcess( )
+    {
+        using var listener = Listen( );
+        var compositor = AnswerSequenceAsync( listener, MonitorsJson, ClientsJson );
+
+        var windows = await new WindowLister( ).ListAsync( Output, TestContext.Current.CancellationToken );
+
+        var window = Assert.Single( windows );
+        Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
+        Assert.False( _hyprctl.Called( ) );
+        Assert.Equal( ["j/monitors", "j/clients"], await compositor );
+    }
+
+    [Fact]
+    public async Task AMissingSocketFallsBackToHyprctl( )
+    {
+        var windows = await new WindowLister( ).ListAsync( Output, TestContext.Current.CancellationToken );
+
+        var window = Assert.Single( windows );
+        Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
+        Assert.Equal( ["-j monitors", "-j clients"], _hyprctl.Calls( ) );
+    }
+
+    [Fact]
+    public async Task ASilentCompositorIsNotAskedAgainThroughHyprctl( )
+    {
+        using var listener = Listen( );
+        var listing = new WindowLister( ).ListAsync( Output, TestContext.Current.CancellationToken );
+        using var client = await AcceptAsync( listener );
+
+        var windows = await listing.WaitAsync( Patience, TestContext.Current.CancellationToken );
+
+        Assert.Empty( windows );
+        Assert.False( _hyprctl.Called( ) );
+    }
+
+    [Fact]
+    public async Task AnInjectedProcessRunnerBypassesTheSocket( )
+    {
+        var runner = new StubRunner( MonitorsJson, ClientsJson );
+
+        var windows = await new WindowLister( runner: runner ).ListAsync( Output, TestContext.Current.CancellationToken );
+
+        var window = Assert.Single( windows );
+        Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
+        Assert.Equal( 2, runner.Calls );
+        Assert.False( _hyprctl.Called( ) );
+    }
+
+    [Fact]
+    public async Task ActiveWindowCaptureReadsTheSocketWithoutAProcess( )
+    {
+        using var listener = Listen( );
+        var compositor = AnswerSequenceAsync( listener, ActiveWindowJson );
+        var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( 3840, 2160, 10, 20, 30 ), true, null ) );
+
+        var result = await new CaptureService( direct: direct ).CaptureAsync( Output, "window", TestContext.Current.CancellationToken );
+
+        Assert.True( result.Success );
+        Assert.Equal( "editor", result.App );
+        Assert.Equal( "Notes", result.Window );
+        Assert.False( _hyprctl.Called( ) );
+        Assert.Equal( ["j/activewindow"], await compositor );
+    }
+
+    private Socket Listen( )
+    {
+        var listener = new Socket( AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified );
+        listener.Bind( new UnixDomainSocketEndPoint( SocketPath ) );
+        listener.Listen( 4 );
+
+        return listener;
+    }
+
+    private static async Task<Socket> AcceptAsync( Socket listener )
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
+        patience.CancelAfter( Patience );
+
+        return await listener.AcceptAsync( patience.Token );
+    }
+
+    private static async Task<string[]> AnswerSequenceAsync( Socket listener, params string[] answers )
+    {
+        var requests = new string[answers.Length];
+        for ( var index = 0; index < answers.Length; index++ )
+        {
+            using var client = await AcceptAsync( listener );
+            var buffer = new byte[256];
+            var read = await client.ReceiveAsync( buffer, SocketFlags.None, TestContext.Current.CancellationToken );
+            requests[index] = Encoding.ASCII.GetString( buffer, 0, read );
+            await client.SendAsync( Encoding.UTF8.GetBytes( answers[index] ), SocketFlags.None, TestContext.Current.CancellationToken );
+            client.Shutdown( SocketShutdown.Both );
+        }
+
+        return requests;
+    }
+
+    private static void SetEnvironment( Dictionary<string, string?> environment )
+    {
+        foreach ( var (name, value) in environment )
+        {
+            Environment.SetEnvironmentVariable( name, value );
+        }
+    }
+
+    public void Dispose( )
+    {
+        SetEnvironment( _previous );
+        _hyprctl.Dispose( );
+        _runtime.Delete( true );
+    }
+
+    private sealed class StubRunner( params string[] replies ) : IProcessRunner
+    {
+        internal int Calls { get; private set; }
+
+        public Task<ProcessResult> RunAsync( string executable, IReadOnlyList<string> arguments, ProcessLimits limits,
+            ReadOnlyMemory<byte>? input = null, CancellationToken cancellationToken = default, Func<ReadOnlyMemory<byte>, bool>? ready = null,
+            IReadOnlyDictionary<string, string?>? environment = null, Func<Stream, CancellationToken, Task>? feed = null )
+        {
+            var reply = replies[Calls++];
+
+            return Task.FromResult( new ProcessResult( 0, Encoding.UTF8.GetBytes( reply ), "" ) );
+        }
+    }
 }
