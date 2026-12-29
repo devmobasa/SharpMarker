@@ -18,15 +18,13 @@ internal sealed class FilterBlocks( CancellationToken stop )
 
     internal SKColor Average( SKImage source, SKRectI region )
     {
-        using var pixels = new SKBitmap( source.Width, source.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
-        source.ReadPixels( pixels.Info, pixels.GetPixels( ), pixels.RowBytes, 0, 0 );
+        using var pixmap = PeekPixels( source );
 
-        return Average( pixels, region );
+        return Average( pixmap.GetPixelSpan( ), pixmap.RowBytes, region );
     }
 
-    private SKColor Average( SKBitmap pixels, SKRectI region )
+    private SKColor Average( ReadOnlySpan<byte> bytes, int rowBytes, SKRectI region )
     {
-        var bytes = pixels.GetPixelSpan( );
         var mask = new Vector<uint>( 255 );
         long red = 0;
         long green = 0;
@@ -35,7 +33,7 @@ internal sealed class FilterBlocks( CancellationToken stop )
         for ( var y = region.Top; y < region.Bottom; y++ )
         {
             stop.ThrowIfCancellationRequested( );
-            var row = MemoryMarshal.Cast<byte, uint>( bytes.Slice( y * pixels.RowBytes + region.Left * 4, region.Width * 4 ) );
+            var row = MemoryMarshal.Cast<byte, uint>( bytes.Slice( y * rowBytes + region.Left * 4, region.Width * 4 ) );
             var r = Vector<uint>.Zero;
             var g = Vector<uint>.Zero;
             var b = Vector<uint>.Zero;
@@ -134,8 +132,9 @@ internal sealed class FilterBlocks( CancellationToken stop )
     {
         var width = Math.Max( 1, (source.Width + step - 1) / step );
         var height = Math.Max( 1, (source.Height + step - 1) / step );
-        using var input = new SKBitmap( source.Width, source.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
-        source.ReadPixels( input.Info, input.GetPixels( ), input.RowBytes, 0, 0 );
+        using var pixmap = PeekPixels( source );
+        var input = pixmap.GetPixelSpan( );
+        var rowBytes = pixmap.RowBytes;
         using var small = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Opaque );
         var output = small.GetPixelSpan( );
         for ( var y = 0; y < height; y++ )
@@ -144,7 +143,7 @@ internal sealed class FilterBlocks( CancellationToken stop )
             for ( var x = 0; x < width; x++ )
             {
                 var region = new SKRectI( x * step, y * step, Math.Min( (x + 1) * step, source.Width ), Math.Min( (y + 1) * step, source.Height ) );
-                var color = Average( input, region );
+                var color = Average( input, rowBytes, region );
                 var destination = y * small.RowBytes + x * 4;
                 output[destination] = color.Blue;
                 output[destination + 1] = color.Green;
@@ -153,7 +152,19 @@ internal sealed class FilterBlocks( CancellationToken stop )
             }
         }
 
+        small.SetImmutable( );
         using var pixels = SKImage.FromBitmap( small );
         canvas.DrawImage( pixels, SKRect.Create( width * step / reduction, height * step / reduction ), new SKSamplingOptions( SKFilterMode.Nearest ) );
+    }
+
+    private static SKPixmap PeekPixels( SKImage source )
+    {
+        var pixmap = source.PeekPixels( );
+        if ( pixmap is null )
+        {
+            throw new InvalidOperationException( "Unable to access redaction sample pixels." );
+        }
+
+        return pixmap;
     }
 }
