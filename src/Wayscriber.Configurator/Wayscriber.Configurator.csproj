@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <Version>$(WayscriberProductVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
     <!-- The file description Task Manager shows for Settings on Windows: BuildInfo.ProductName and Settings. -->
     <AssemblyTitle>Wayscriber Settings</AssemblyTitle>
     <!-- macOS only at startup; shared with the preview and pinned to Avalonia 12.2.0. -->

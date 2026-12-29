@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <Version>$(WayscriberProductVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
     <!-- The overlay formats and sorts nothing in the user's culture, so it does not load ICU, which saves memory. -->
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Project defaults override environment properties; an explicit global -p switch still wins. -->

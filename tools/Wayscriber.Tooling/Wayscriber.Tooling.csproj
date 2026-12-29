@@ -2,6 +2,7 @@
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsAotCompatible>false</IsAotCompatible>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
     <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
   </PropertyGroup>
   <ItemGroup>

@@ -2,6 +2,7 @@
   <PropertyGroup>
     <AssemblyName>Wayscriber.Desktop</AssemblyName>
     <Version>$(WayscriberProductVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
     <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>

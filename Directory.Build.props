@@ -9,6 +9,8 @@
     <DisableMicrosoftNETSdkWorkloadAutoImportProps>true</DisableMicrosoftNETSdkWorkloadAutoImportProps>
     <DisableMicrosoftNETSdkWorkloadManifestTargets>true</DisableMicrosoftNETSdkWorkloadManifestTargets>
     <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceLink>false</EnableSourceLink>
     <!-- The one product version that both executables report: the overlay CLI version and the Configurator About window. The release
          identity below overrides it when it carries a "version". -->
     <WayscriberProductVersion>0.1.0</WayscriberProductVersion>

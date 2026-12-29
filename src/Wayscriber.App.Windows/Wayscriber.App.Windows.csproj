@@ -9,6 +9,7 @@
     <!-- The file description Task Manager shows for the running app; it matches BuildInfo.ProductName. -->
     <AssemblyTitle>Wayscriber</AssemblyTitle>
     <Version>$(WayscriberProductVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <IsPackable>false</IsPackable>
