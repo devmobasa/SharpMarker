@@ -36,7 +36,7 @@ dotnet_style_predefined_type_for_locals_parameters_members     = true:suggestion
 dotnet_style_predefined_type_for_member_access                 = true:suggestion
 dotnet_style_require_accessibility_modifiers                   = for_non_interface_members:suggestion
 csharp_style_namespace_declarations                            = file_scoped:warning
-# Folders group a project's files by area; namespaces stay per project or subsystem, not per folder.
+# Folders group most projects' files by area; Wayscriber.Interaction enforces folder-matching namespaces (InteractionFolderTests).
 dotnet_style_namespace_match_folder                            = false
 resharper_check_namespace_highlighting                         = none
 csharp_style_var_for_built_in_types                            = true:suggestion

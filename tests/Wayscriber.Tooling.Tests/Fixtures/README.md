@@ -7,8 +7,8 @@ pass/fail and eligibility, and at most `1e-9` numeric difference.
 - `python-release-manifest.json`: Python-written release inventory with Unicode
   filenames and an empty directory. The C# recorder must reproduce its bytes once
   the test gives the release marker and the overlay the names they have since
-  the app took Wayscriber's (`.wayscriber-release`, `wayscriber`); the file keeps
-  the recorded `sharpmarker-next` names, and the same applies to the nested one.
+  the app took Wayscriber's (`.wayscriber-release`, `wayscriber`); the fixture keeps
+  its original pre-rename manifest keys for byte-level compatibility, and the same applies to the nested one.
 - `python-release-nested-manifest.json`: Python-written inventory of nested
   folders beside `x-…`, `x.…`, `x …` and `x0` siblings. Python sorts pathlib
   components, so `x/…` precedes those siblings in both arrays. It was produced

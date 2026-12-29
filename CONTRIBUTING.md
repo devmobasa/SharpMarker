@@ -27,9 +27,8 @@ support obligation. The [principles](https://wayscriber.com/docs/ethos/gift-exch
 
 ```sh
 dotnet build Wayscriber.slnx -c Release -warnaserror
-dotnet test Wayscriber.slnx -c Release
-dotnet format Wayscriber.slnx --verify-no-changes
-tools/check-ci.sh             # the local CI lane; add --native for the Native AOT publishes and CLI checks
+tools/check-ci.sh --fast      # fast gate - Release build, architecture tests, i18n inventory, formatting and whitespace
+tools/check-ci.sh             # full local CI lane; add --native for the Native AOT publishes and CLI checks
 ./install-local.sh            # install your build as ~/.local/bin/wayscriber, keeping the previous one for rollback
 ./build.sh --development      # build the Linux release archive, as the release workflow does
 ```

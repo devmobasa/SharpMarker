@@ -16,6 +16,13 @@
 - Every cache, index, kept raster or partial repaint has a generated test (CsCheck) that runs random sequences of changes through it and compares each result with what a fresh instance makes from nothing. The reference shares no state with the code under test: build a new composer, painter or cache for each comparison, never a warm one. `MixedDamageTests` and `LiveInkDamageTests` are the models. Where Skia antialiases the same edge differently under another clip, turn antialiasing off in both and allow a few stray pixels, with the measured count in a comment; never allow a colour tolerance that would hide missing or stale content.
 - Every output that can carry what lies beneath a page (overlay frames, exports, copies, captures, bundles and the text that recognition reads) has a row in a redaction output table: `RedactionOutputTests` in `Wayscriber.Rendering.Tests` for what the overlay shows and the files it writes, and in `Wayscriber.Services.Tests` for what the workers deliver. Each row checks that what a Secure or Black-out redaction hides changes nothing in the output. A new output adds a row; an output that shows the desktop as it was by choice says so in the table's summary. `RedactionRowTests` fails for a type of `Wayscriber.Services`, outside its previews, that uses `DocumentRaster` and is not named in the Services table, or that uses only `DocumentPdf` or `DocumentSvg` and is covered by neither table.
 
+## Before running checks
+
+- Rebuild `Wayscriber.slnx -c Release` before running `Wayscriber.Architecture.Tests` so `.CompilerArguments.rsp` files stay current.
+- Update `tests/Wayscriber.Architecture.Tests/Baselines/state-machines.tsv` in the same commit when adding, moving, or changing a state machine or its writer.
+- Add new user-facing strings to both the English and Simplified Chinese catalogues, or allow-list non-UI strings in `tools/Wayscriber.Tooling/I18n/non-ui.allowlist.tsv` via `smtool i18n inventory --file <path>` (or `--file <new> --moved-from <old>` for moved files).
+- Historical tool and diagnostic prefixes (`smtool`, `smproof`, `SMSTYLE*`) remain unchanged even though the product is Wayscriber.
+
 ## C# readability
 
 Follow `.editorconfig` and run `dotnet format whitespace` before completing a work package.

@@ -53,8 +53,7 @@ For classic Hyprland syntax, `wayscriber --print-binds hyprland-conf` prints a h
 runs. Use `--draw-on` and `--draw-off` for separate press and release commands. See [Hold to draw](features.md#hold-to-draw).
 For service, tray and update commands, see [installation](install.md).
 
-[Diagnostics](#diagnostics) · [Keymap](#keymap) · [Daemon commands](#daemon-commands) · [Open frozen](#open-frozen) · [Wayscriber 0.9 names](#wayscriber-09-names) · [Session commands](#session-commands) ·
-[Launch overrides](#launch-overrides)
+[Exit codes](#exit-codes) · [JSON output](#json-output) · [Shell completions](#shell-completions) · [Keymap](#keymap) · [Diagnostics](#diagnostics) · [Open frozen](#open-frozen) · [Daemon commands](#daemon-commands) · [Ask someone to mark the screen](#ask-someone-to-mark-the-screen) · [Save a problem report](#save-a-problem-report) · [Read recent screenshots](#read-recent-screenshots) · [Wayscriber 0.9 names](#wayscriber-09-names) · [Session commands](#session-commands) · [Launch overrides](#launch-overrides) · [Coming from Wayscriber 0.9](#coming-from-wayscriber-09)
 
 ## Exit codes
 
