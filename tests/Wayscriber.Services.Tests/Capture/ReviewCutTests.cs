@@ -122,6 +122,27 @@ public sealed class ReviewCutTests
         Assert.Throws<OperationCanceledException>( ( ) => ReviewCutPreparation.Prepare( request, new( true ) ) );
     }
 
+    [Fact]
+    public void CutsOverASubsetCropCollapseExactSourcePixels( )
+    {
+        var png = Pixels( 40 );
+        var source = new ReviewImage( png, png, 80, 60, WorkerNoticeId.ReviewRegion );
+        var request = new PrepareReviewCuts( default, source, new( 10, 8, 70, 52 ),
+            [new( ReviewCutAxis.Rows, 5, 15 ), new( ReviewCutAxis.Columns, 12, 22 )] );
+
+        var result = ReviewCutPreparation.Prepare( request, TestContext.Current.CancellationToken );
+
+        Assert.Equal( (50, 34), (result.Width, result.Height) );
+        using var actual = SKBitmap.Decode( result.Png.ToArray( ) );
+        using var preview = SKBitmap.Decode( result.Preview.ToArray( ) );
+
+        Assert.Equal( (50, 34), (actual.Width, actual.Height) );
+        Assert.Equal( (50, 34), (preview.Width, preview.Height) );
+        Assert.Equal( new SKColor( 10, 8, 40 ), actual.GetPixel( 0, 0 ) );
+        Assert.Equal( new SKColor( 32, 23, 40 ), actual.GetPixel( 12, 5 ) );
+        Assert.Equal( new SKColor( 69, 51, 40 ), actual.GetPixel( 49, 33 ) );
+    }
+
     private static Scenario OpenReview( )
     {
         var s = Scenario.Start( );

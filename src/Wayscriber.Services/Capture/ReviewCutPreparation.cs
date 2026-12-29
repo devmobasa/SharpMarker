@@ -11,13 +11,7 @@ public static class ReviewCutPreparation
     public static ReviewImage Prepare( PrepareReviewCuts request, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
-        using var data = SKData.CreateCopy( ExportPixels.Crop( request.Source.Png, request.Crop ) );
-        var pixels = SKBitmap.Decode( data );
-        if ( pixels is null )
-        {
-            throw new ArgumentException( "The review image could not be decoded" );
-        }
-
+        var pixels = Crop( request.Source.Png, request.Crop );
         try
         {
             foreach ( var cut in request.Cuts )
@@ -30,13 +24,33 @@ public static class ReviewCutPreparation
 
             using var png = pixels.Encode( SKEncodedImageFormat.Png, LocalNames.PngQuality );
             stop.ThrowIfCancellationRequested( );
+            pixels.SetImmutable( );
 
-            return ExportPixels.Prepare( png.ToArray( ), request.Source.Caption );
+            return ExportPixels.Prepare( png.ToArray( ), pixels, request.Source.Caption );
         }
         finally
         {
             pixels.Dispose( );
         }
+    }
+
+    private static SKBitmap Crop( ReadOnlyMemory<byte> png, PixelCrop crop )
+    {
+        using var decoded = ExportPixels.Decode( png );
+        if ( crop is { Left: < 0 } or { Top: < 0 } || crop.Right > decoded.Width || crop.Bottom > decoded.Height || crop.Width <= 0 || crop.Height <= 0 )
+        {
+            throw new ArgumentException( "The crop must contain at least one source pixel inside the image" );
+        }
+
+        var subset = new SKBitmap( );
+        if ( !decoded.ExtractSubset( subset, new SKRectI( crop.Left, crop.Top, crop.Right, crop.Bottom ) ) )
+        {
+            subset.Dispose( );
+
+            throw new ArgumentException( "The crop could not be extracted" );
+        }
+
+        return subset;
     }
 
     private static SKBitmap Collapse( SKBitmap source, ReviewCut cut, CancellationToken stop )
