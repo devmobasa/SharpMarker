@@ -59,9 +59,9 @@ public sealed partial class MarkdownExportServiceTests
         {
             var files = FileOperations.Durable with
             {
+                WriteNewFile = WriteUnflushedFile,
                 FlushDirectory = path =>
                 {
-                    FileOperations.Durable.FlushDirectory( path );
                     if ( path != fixture.Root )
                     {
                         Assert.True( rendezvous.SignalAndWait( RaceGuard, stop.Token ) );
@@ -92,5 +92,20 @@ public sealed partial class MarkdownExportServiceTests
             Assert.True( competitor.Join( RaceGuard ) );
             Assert.Null( competitorFailure );
         }
+    }
+
+    [SupportedOSPlatform( "linux" )]
+    private static void WriteUnflushedFile( string path, Action<Stream> write )
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew,
+            Access = FileAccess.Write,
+            Share = FileShare.None,
+            UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite
+        };
+
+        using var stream = new FileStream( path, options );
+        write( stream );
     }
 }
