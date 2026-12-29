@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -36,13 +37,43 @@ public static class StringInventory
         return new( entries, Counts( entries ), stale );
     }
 
-    private static Entry[] CollectEntries( string root, string source, IReadOnlySet<AllowListRow> allowed ) => SourceFiles( source )
-        .SelectMany( file => ReadConfigurations( root, file, allowed ) )
-        .OrderBy( entry => entry.File, StringComparer.Ordinal )
-        .ThenBy( entry => entry.Line )
-        .ThenBy( entry => entry.Column )
-        .ThenBy( entry => entry.Key, StringComparer.Ordinal )
-        .ToArray( );
+    private static Entry[] CollectEntries( string root, string source, IReadOnlySet<AllowListRow> allowed )
+    {
+        var files = SourceFiles( source )
+            .Order( StringComparer.Ordinal )
+            .ToArray( );
+
+        var results = new (Entry[] Entries, Exception? Error)[files.Length];
+        Parallel.For( 0, files.Length, index =>
+        {
+            try
+            {
+                results[index] = (ReadConfigurations( root, files[index], allowed ), null);
+            }
+            catch ( Exception error )
+            {
+                results[index] = ([], error);
+            }
+        } );
+
+        foreach ( var result in results )
+        {
+            if ( result.Error is not null )
+            {
+                ExceptionDispatchInfo
+                    .Capture( result.Error )
+                    .Throw( );
+            }
+        }
+
+        return results
+            .SelectMany( result => result.Entries )
+            .OrderBy( entry => entry.File, StringComparer.Ordinal )
+            .ThenBy( entry => entry.Line )
+            .ThenBy( entry => entry.Column )
+            .ThenBy( entry => entry.Key, StringComparer.Ordinal )
+            .ToArray( );
+    }
 
     /// <summary>The rows that review nothing, because no string matches the row or a rule covers every string that does.</summary>
     private static string[] StaleRows( Entry[] entries, IReadOnlySet<AllowListRow> allowed )
@@ -73,32 +104,47 @@ public static class StringInventory
             .ThenBy( entry => entry.Key, StringComparer.Ordinal )
             .ToArray( );
 
-    private static IEnumerable<Entry> ReadConfigurations( string root, string file, IReadOnlySet<AllowListRow> allowed ) =>
-        ReadEntries( root, file, allowed, false )
-            .Concat( ReadEntries( root, file, allowed, true ) )
-            .Distinct( );
+    private static Entry[] ReadConfigurations( string root, string file, IReadOnlySet<AllowListRow> allowed )
+    {
+        var sourceText = File.ReadAllText( file );
+        var release = ReadEntries( root, file, sourceText, allowed, diagnostics: false, out var hasConditions );
+        if ( !hasConditions )
+        {
+            return release;
+        }
+
+        var diagnostic = ReadEntries( root, file, sourceText, allowed, diagnostics: true, out _ );
+
+        return release
+            .Concat( diagnostic )
+            .Distinct( )
+            .ToArray( );
+    }
 
     private static string RelativePath( string root, string file ) => Path
         .GetRelativePath( root, file )
         .Replace( '\\', '/' );
 
-    private static IEnumerable<Entry> ReadEntries( string root, string file, IReadOnlySet<AllowListRow> allowed, bool diagnostics )
+    private static Entry[] ReadEntries( string root, string file, string sourceText, IReadOnlySet<AllowListRow> allowed, bool diagnostics,
+        out bool hasConditions )
     {
         var relative = RelativePath( root, file );
         var symbols = diagnostics ? new[] { LocalNames.Diagnostics } : [];
         var options = new CSharpParseOptions( LanguageVersion.Preview, preprocessorSymbols: symbols );
-        var tree = CSharpSyntaxTree.ParseText( File.ReadAllText( file ), options, file );
+        var tree = CSharpSyntaxTree.ParseText( sourceText, options, file );
         var errors = tree
             .GetDiagnostics( )
             .Where( diagnostic => diagnostic.Severity == DiagnosticSeverity.Error )
             .ToArray( );
+
         if ( errors.Length != 0 )
         {
             throw new InvalidDataException( $"Inventory cannot parse {Path.GetRelativePath( root, file )}: {errors[0]}" );
         }
 
-        RefuseUnknownConditions( tree );
+        hasConditions = ScanPreprocessorConditions( tree );
 
+        var entries = new List<Entry>( );
         foreach ( var expression in StringRoots( tree ) )
         {
             var text = StringText( expression );
@@ -122,8 +168,10 @@ public static class StringInventory
                 Classification = classification
             };
 
-            yield return entry with { Allowed = entry.Allowed || allowed.Contains( AllowListRow.Of( entry ) ) };
+            entries.Add( entry with { Allowed = entry.Allowed || allowed.Contains( AllowListRow.Of( entry ) ) } );
         }
+
+        return entries.ToArray( );
     }
 
     private static IEnumerable<ExpressionSyntax> StringRoots( SyntaxTree tree ) => tree
@@ -138,21 +186,36 @@ public static class StringInventory
         .FirstOrDefault( )
         ?.Identifier.ValueText ?? LocalNames.TopLevel;
 
-    private static void RefuseUnknownConditions( SyntaxTree tree )
+    private static bool ScanPreprocessorConditions( SyntaxTree tree )
     {
-        var conditions = tree
-            .GetRoot( )
-            .DescendantTrivia( descendIntoTrivia: true )
-            .Select( trivia => trivia.GetStructure( ) )
-            .Where( node => node is IfDirectiveTriviaSyntax or ElifDirectiveTriviaSyntax )
-            .SelectMany( node => node!
-                .DescendantNodes( )
-                .OfType<IdentifierNameSyntax>( ) );
-
-        if ( conditions.Any( condition => condition.Identifier.ValueText != LocalNames.Diagnostics ) )
+        var root = tree.GetRoot( );
+        if ( !root.ContainsDirectives )
         {
-            throw new InvalidDataException( "Inventory needs an explicit scan configuration for this preprocessor condition: " + tree.FilePath );
+            return false;
         }
+
+        var hasConditions = false;
+        foreach ( var trivia in root.DescendantTrivia( descendIntoTrivia: true ) )
+        {
+            var structure = trivia.GetStructure( );
+            if ( structure is not (IfDirectiveTriviaSyntax or ElifDirectiveTriviaSyntax) )
+            {
+                continue;
+            }
+
+            hasConditions = true;
+            var hasUnknown = structure
+                .DescendantNodes( )
+                .OfType<IdentifierNameSyntax>( )
+                .Any( condition => condition.Identifier.ValueText != LocalNames.Diagnostics );
+
+            if ( hasUnknown )
+            {
+                throw new InvalidDataException( "Inventory needs an explicit scan configuration for this preprocessor condition: " + tree.FilePath );
+            }
+        }
+
+        return hasConditions;
     }
 
     private static bool IsStringRoot( ExpressionSyntax node )
