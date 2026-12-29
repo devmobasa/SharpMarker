@@ -101,6 +101,7 @@ internal sealed partial class LiveInkPainter
             _inkBuilder?.Dispose( );
             _inkBuilder = null;
             _inkCount = 0;
+            _inkBounds = null;
             _inkRegions.Clear( );
         }
 

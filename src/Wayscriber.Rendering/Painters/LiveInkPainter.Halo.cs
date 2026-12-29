@@ -1,5 +1,6 @@
 using SkiaSharp;
 using Wayscriber.Domain;
+using Wayscriber.Domain.Kinds;
 using Wayscriber.Interaction.Boards;
 using Wayscriber.Interaction.Canvas;
 
@@ -84,7 +85,10 @@ internal sealed partial class LiveInkPainter
         }
 
         using var halo = InkHaloPath( ink, region );
-        painter.DrawHalo( canvas, _paint, shape, path, halo, color, dot );
+        if ( halo is not null )
+        {
+            painter.DrawHalo( canvas, _paint, shape, path, halo, color, dot );
+        }
     }
 
     /// <summary>
@@ -168,12 +172,13 @@ internal sealed partial class LiveInkPainter
     }
 
     /// <summary>The halo of the blocks that reach the part of the scene repainted, or of all of them, in the ink's own coordinates.</summary>
-    private SKPath InkHaloPath( InkVisual ink, Rect2? region )
+    private SKPath? InkHaloPath( InkVisual ink, Rect2? region )
     {
         var origin = ink.Prototype.Placement.Origin;
         var local = region?.Translate( new( -origin.X, -origin.Y ) );
-        var pad = ink.Prototype.Style.Width / 2 + ShapePainter.HaloReach( ink.Prototype.Style ) + 1;
+        var pad = ShapeStrokeBounds.StrokeReach( ink.Prototype, ink.Prototype.Style.Width + 2 * ShapePainter.HaloReach( ink.Prototype.Style ) ) + 1;
         using var builder = new SKPathBuilder( );
+        var added = false;
         foreach ( var block in _inkHaloBlocks )
         {
             if ( local is not { } area ||
@@ -182,16 +187,23 @@ internal sealed partial class LiveInkPainter
                      .Intersect( area ) is not null )
             {
                 builder.AddPath( block.Path, SKPathAddMode.Append );
+                added = true;
             }
         }
 
-        if ( _inkHaloBuilder is { } open )
+        if ( _inkHaloBuilder is { } open &&
+             (local is not { } tailArea ||
+              _inkHaloBounds is { } openBounds &&
+              openBounds
+                  .Inflate( pad )
+                  .Intersect( tailArea ) is not null) )
         {
             using var tail = open.Snapshot( );
             builder.AddPath( tail, SKPathAddMode.Append );
+            added = true;
         }
 
-        return builder.Detach( );
+        return added ? builder.Detach( ) : null;
     }
 
     private void ResetInkHalo( )

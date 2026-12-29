@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using CsCheck;
 using SkiaSharp;
+using Wayscriber.Config;
 using Wayscriber.Domain;
 using Wayscriber.TestSupport;
 
@@ -35,7 +36,7 @@ public sealed class LiveInkDamageTests
 
     private enum Change
     {
-        Grows, FewerPoints, EndMoves, AnotherStroke, BeneathMoves
+        Grows, FewerPoints, EndMoves, AnotherStroke, BeneathMoves, ChromeMoves
     }
 
     /// <summary>One change to the drawing, with an amount from 1 to 40 that sets how far it goes.</summary>
@@ -51,6 +52,68 @@ public sealed class LiveInkDamageTests
             .Select( Gen.Enum<Change>( ), Gen.Int[1, 40], ( change, amount ) => new Step( change, amount ) )
             .Array[4, 24]
             .Sample( steps => Exercise( steps, scale ), iter: 40 );
+    }
+
+    [Theory]
+    [InlineData( StrokeKind.Pen, 1f, StrokeHalo.On, 1f )]
+    [InlineData( StrokeKind.Pen, 0.4f, StrokeHalo.On, 1.25f )]
+    [InlineData( StrokeKind.Pen, 1f, StrokeHalo.Auto, 1.5f )]
+    [InlineData( StrokeKind.Pen, 0.4f, StrokeHalo.Auto, 2f )]
+    [InlineData( StrokeKind.Highlighter, 1f, StrokeHalo.Off, 1f )]
+    [InlineData( StrokeKind.Highlighter, 0.4f, StrokeHalo.Off, 2f )]
+    public void GeneratedFreehandInkWithMovingChromeMatchesAFreshComposer( StrokeKind kind, float opacity, StrokeHalo halo, float scale )
+    {
+        Gen
+            .Select( Gen.Enum<Change>( ), Gen.Int[1, 40], ( change, amount ) => new Step( change, amount ) )
+            .Array[6, 24]
+            .Sample( steps => ExerciseFreehand( steps, kind, opacity, halo, scale ), iter: 25 );
+    }
+
+    private static void ExerciseFreehand( Step[] steps, StrokeKind kind, float opacity, StrokeHalo halo, float scale )
+    {
+        var asset = new AssetId( new string( 'd', 64 ) );
+        var imageBytes = halo == StrokeHalo.Auto
+            ? ScenePngBuilder.Image( 64, 48, PngColor.Rgba, ( x, y ) => (x / 8 + y / 8) % 2 == 0 ? SKColors.Black : SKColors.White )
+            : null;
+
+        Func<AssetId, ReadOnlyMemory<byte>?>? assets = imageBytes is null ? null : id => id == asset ? imageBytes : null;
+        Func<InkColors> colors = ( ) => InkColors.For( ColorProfile.Normal, halo );
+        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
+        using var composer = new FrameComposer( text, assets: assets, antialiasing: Aliased, colors: colors );
+        var info = new SKImageInfo( ( int ) (400 * scale), ( int ) (300 * scale), SKColorType.Bgra8888, SKAlphaType.Premul );
+        using var expected = new SKBitmap( info );
+        var targets = new[] { new SKBitmap( info ), new SKBitmap( info ), new SKBitmap( info ) };
+        try
+        {
+            var viewport = new Viewport( new( 400, 300 ) );
+            if ( imageBytes is not null )
+            {
+                viewport = viewport with { Frozen = new( asset, true ) };
+            }
+
+            var drawing = new Drawing( stableCoverage: false, kind: kind, fixedOpacity: opacity, liveBackdrop: imageBytes is not null, withChrome: true );
+            var frameIndex = 0;
+            composer.Render( targets[frameIndex++ % targets.Length], drawing.Frame( ), viewport, scale );
+
+            foreach ( var step in steps )
+            {
+                drawing.Apply( step );
+                var frame = drawing.Frame( );
+                var actual = targets[frameIndex++ % targets.Length];
+                composer.Render( actual, frame, viewport, scale );
+                RenderFresh( expected, frame, viewport, scale, assets, colors );
+
+                FramePixels.AssertSame( expected, actual, $"Freehand {kind} (opacity {opacity}, halo {halo}) at scale {scale} after {step}", DumpName,
+                    StrayPixels );
+            }
+        }
+        finally
+        {
+            foreach ( var target in targets )
+            {
+                target.Dispose( );
+            }
+        }
     }
 
     private static void Exercise( Step[] steps, float scale )
@@ -76,10 +139,11 @@ public sealed class LiveInkDamageTests
     }
 
     /// <summary>The frame as a new composer paints it in full, sharing no live raster or index with the composer under test.</summary>
-    private static void RenderFresh( SKBitmap target, ImmutableArray<DisplayNode> frame, Viewport viewport, float scale )
+    private static void RenderFresh( SKBitmap target, ImmutableArray<DisplayNode> frame, Viewport viewport, float scale,
+        Func<AssetId, ReadOnlyMemory<byte>?>? assets = null, Func<InkColors>? colors = null )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var composer = new FrameComposer( text, antialiasing: Aliased );
+        using var composer = new FrameComposer( text, assets: assets, antialiasing: Aliased, colors: colors );
         composer.Render( target, frame, viewport, scale, forceFull: true );
     }
 
@@ -91,6 +155,14 @@ public sealed class LiveInkDamageTests
     {
         private static readonly Rgba Board = new( 236, 240, 232 );
 
+        private readonly bool _stableCoverage;
+
+        private readonly float? _fixedOpacity;
+
+        private readonly bool _liveBackdrop;
+
+        private readonly bool _withChrome;
+
         private ImmutableArray<Point2> _points = [.. Enumerable.Range( 0, MostPoints ).Select( Wave )];
 
         private int _count = 2;
@@ -99,18 +171,28 @@ public sealed class LiveInkDamageTests
 
         private DisplayNode? _ink;
 
-        private StrokeShape _prototype = PressurePaintingTests.Stroke( ) with
-        {
-            Placement = new( new( 20, 150 ), 0 ),
-            Points = [],
-            Pressure = null
-        };
+        private StrokeShape _prototype;
 
         private RectangleShape _beneath = ComposerTests.Box( 60, 120 );
 
-        internal Drawing( )
+        private Point2 _chromeAt = new( 30, 125 );
+
+        internal Drawing( bool stableCoverage = true, StrokeKind kind = StrokeKind.Pen, float? fixedOpacity = null, bool liveBackdrop = false,
+            bool withChrome = false )
         {
-            _prototype = _prototype with { Style = _prototype.Style with { Width = 12 } };
+            _stableCoverage = stableCoverage;
+            _fixedOpacity = fixedOpacity;
+            _liveBackdrop = liveBackdrop;
+            _withChrome = withChrome;
+            var baseStroke = PressurePaintingTests.Stroke( );
+            _prototype = baseStroke with
+            {
+                Kind = kind,
+                Placement = new( new( 20, 150 ), 0 ),
+                Points = [],
+                Pressure = null,
+                Style = baseStroke.Style with { Width = 12, Opacity = fixedOpacity ?? baseStroke.Style.Opacity }
+            };
         }
 
         internal void Apply( Step step )
@@ -136,7 +218,8 @@ public sealed class LiveInkDamageTests
 
                     break;
                 case Change.AnotherStroke:
-                    _prototype = _prototype with { Id = ShapeId.New( ), Style = _prototype.Style with { Opacity = step.Amount % 2 == 0 ? 1 : 0.4f } };
+                    var opacity = _fixedOpacity ?? (step.Amount % 2 == 0 ? 1 : 0.4f);
+                    _prototype = _prototype with { Id = ShapeId.New( ), Style = _prototype.Style with { Opacity = opacity } };
                     _count = step.Amount;
                     _blocks = null;
                     _ink = null;
@@ -146,17 +229,33 @@ public sealed class LiveInkDamageTests
                     _beneath = _beneath with { Placement = new( new( step.Amount * 9, 110 + step.Amount ), 0 ) };
 
                     break;
+                case Change.ChromeMoves:
+                    _chromeAt = new( 15 + step.Amount * 8, 95 + step.Amount * 2 );
+
+                    break;
             }
         }
 
         internal ImmutableArray<DisplayNode> Frame( )
         {
             _ink ??= new DisplayNode( new( NodeLayer.Live, InkNodeName, 0 ), Bounds( ), NodeSpace.World, Ink( ) );
+            var frame = _liveBackdrop
+                ? ComposerTests.Frame( [_beneath], _ink, backdrop: Backdrop.Live )
+                : ComposerTests.Frame( [_beneath], _ink, board: Board );
 
-            return ComposerTests.Frame( [_beneath], _ink, board: Board );
+            if ( _withChrome )
+            {
+                var chip = new DisplayNode( new( NodeLayer.Chrome, "chip", 0 ),
+                    new( _chromeAt.X, _chromeAt.Y, _chromeAt.X + 46, _chromeAt.Y + 46 ), NodeSpace.Screen,
+                    new WidgetVisual( WidgetKind.Swatch, "" ) { Color = new( 30, 90, 210 ) } );
+
+                frame = frame.Add( chip );
+            }
+
+            return frame;
         }
 
-        /// <summary>The ink's points so far, with the blocks sealed so far extended to every full block of 32, and Shape Pen's stable coverage.</summary>
+        /// <summary>The ink's points so far, with the blocks sealed so far extended to every full block of 32.</summary>
         private InkVisual Ink( )
         {
             var sealedCount = (_count - 1) / BlockSize * BlockSize;
@@ -165,7 +264,7 @@ public sealed class LiveInkDamageTests
                 _blocks = new( _points.Slice( first, BlockSize ), _blocks );
             }
 
-            return new( _prototype, _blocks, _points[sealedCount.._count] ) { StableCoverage = true };
+            return new( _prototype, _blocks, _points[sealedCount.._count] ) { StableCoverage = _stableCoverage };
         }
 
         /// <summary>Where the ink so far stands in the scene, widened by half its width, as the stroke session reports it.</summary>

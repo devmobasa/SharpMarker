@@ -1,5 +1,6 @@
 using SkiaSharp;
 using Wayscriber.Domain;
+using Wayscriber.Domain.Kinds;
 using Wayscriber.Interaction.Boards;
 
 namespace Wayscriber.Rendering.Painters;
@@ -19,6 +20,9 @@ internal sealed partial class LiveInkPainter( ShapePainter painter, HaloSampler 
 
     /// <summary>How many of the ink's points the path holds.</summary>
     private int _inkCount;
+
+    /// <summary>The ink's own bounds across the points added so far, in the ink's local coordinates.</summary>
+    private Rect2? _inkBounds;
 
     private readonly InkRegionIndex _inkRegions = new( );
 
@@ -58,35 +62,30 @@ internal sealed partial class LiveInkPainter( ShapePainter painter, HaloSampler 
             return;
         }
 
-        if ( _inkCount != ink.Count )
+        if ( ink.Count == 0 )
         {
-            _inkPrefix?.Dispose( );
-            _inkPrefix = null;
-            _inkBuilder ??= new( );
-            for ( var i = _inkCount; i < ink.Count; i++ )
-            {
-                var point = RenderPrimitives.Point( ink.PointAt( i ) );
-                if ( i == 0 )
-                {
-                    _inkBuilder.MoveTo( point );
-                }
-                else
-                {
-                    _inkBuilder.LineTo( point );
-                }
-            }
-
-            _inkCount = ink.Count;
-            _inkPrefix = _inkBuilder.Snapshot( );
+            return;
         }
 
+        ExtendPath( ink );
+        if ( canvas.IsClipEmpty )
+        {
+            return;
+        }
+
+        var clipRegion = region ?? ClipRegion( canvas, ink );
         using var canvasScope = new CanvasScope( canvas );
         canvas.Translate( ink.Prototype.Placement.Origin.X, ink.Prototype.Placement.Origin.Y );
         painter.SetStyle( _paint, ink.Prototype.Style, ShapePainter.Highlighter( ink.Prototype ) );
         _paint.Style = SKPaintStyle.Stroke;
-        using var local = region is { } changed && _inkCount > 1 ? _inkRegions.Build( ink, changed ) : null;
+        using var local = clipRegion is { } changed && _inkCount > 1 ? _inkRegions.Build( ink, changed ) : null;
+        if ( local is null )
+        {
+            _inkPrefix ??= _inkBuilder!.Snapshot( );
+        }
+
         var path = local ?? _inkPrefix!;
-        PaintInkHalo( canvas, ink, path, region );
+        PaintInkHalo( canvas, ink, path, clipRegion );
         if ( _inkCount == 1 )
         {
             _paint.Style = SKPaintStyle.Fill;
@@ -100,6 +99,65 @@ internal sealed partial class LiveInkPainter( ShapePainter painter, HaloSampler 
 
         canvas.Restore( );
     }
+
+    private void ExtendPath( InkVisual ink )
+    {
+        if ( _inkCount == ink.Count )
+        {
+            return;
+        }
+
+        _inkPrefix?.Dispose( );
+        _inkPrefix = null;
+        _inkBuilder ??= new( );
+        for ( var i = _inkCount; i < ink.Count; i++ )
+        {
+            var raw = ink.PointAt( i );
+            var point = RenderPrimitives.Point( raw );
+            if ( i == 0 )
+            {
+                _inkBuilder.MoveTo( point );
+                _inkBounds = Rect2.FromPoints( raw, raw );
+            }
+            else
+            {
+                _inkBuilder.LineTo( point );
+                _inkBounds = _inkBounds!.Value.Union( Rect2.FromPoints( raw, raw ) );
+            }
+        }
+
+        _inkCount = ink.Count;
+    }
+
+    private Rect2? ClipRegion( SKCanvas canvas, InkVisual ink )
+    {
+        var bounds = canvas.LocalClipBounds;
+        if ( bounds.IsEmpty )
+        {
+            return null;
+        }
+
+        var clip = new Rect2( bounds.Left, bounds.Top, bounds.Right, bounds.Bottom );
+        if ( _inkBounds is { } localBounds && Contains( clip, InkSceneBounds( ink, localBounds ) ) )
+        {
+            return null;
+        }
+
+        return clip;
+    }
+
+    private Rect2 InkSceneBounds( InkVisual ink, Rect2 localBounds )
+    {
+        var origin = ink.Prototype.Placement.Origin;
+        var reach = ShapeStrokeBounds.StrokeReach( ink.Prototype, ink.Prototype.Style.Width + 2 * painter.HaloPadding( ink.Prototype ) ) + 1;
+
+        return localBounds
+            .Translate( new( origin.X, origin.Y ) )
+            .Inflate( reach );
+    }
+
+    private static bool Contains( Rect2 outer, Rect2 inner ) =>
+        outer.Left <= inner.Left && outer.Top <= inner.Top && outer.Right >= inner.Right && outer.Bottom >= inner.Bottom;
 
     private void PaintPressureInk( SKCanvas canvas, InkVisual ink )
     {
