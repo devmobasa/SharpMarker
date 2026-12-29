@@ -75,6 +75,31 @@ public static class CliCommands
     /// </summary>
     private sealed record Definition( ToolCommand Command, ToolOperation Operation, string[] Required, string[] Optional, string[]? Modes = null );
 
+    private sealed record CommandGroup( string Heading, (ToolCommand Command, string Summary)[] Commands );
+
+    private static readonly IReadOnlyList<CommandGroup> HelpGroups =
+    [
+        new( "Validation and repository checks", [
+            (ToolCommand.Validate, "Run readability, diagnostics, native CLI, cadence, and memory gates"),
+            (ToolCommand.I18n, "Scan interface strings and check allow-list or baseline files"),
+            (ToolCommand.Fonts, "Subset embedded font files for interface text catalogues"),
+            (ToolCommand.Vendor, "Sync or verify vendored libraries"),
+            (ToolCommand.Docs, "Generate or verify the decision index")
+        ] ),
+        new( "Packaging and release", [
+            (ToolCommand.Package, "Build release archives, packages, recipes, checksums, and repos"),
+            (ToolCommand.Release, "Record, verify, and integrate local release bundles")
+        ] ),
+        new( "Platform, daemon, and measurements", [
+            (ToolCommand.MacPreview, "Build and verify the macOS preview app bundle"),
+            (ToolCommand.Daemon, "Restart, stop, or inspect an installed Linux daemon"),
+            (ToolCommand.Helpers, "Build native C helper binaries for tests and demos"),
+            (ToolCommand.Demo, "Run owned-input compositor demonstrations"),
+            (ToolCommand.Measure, "Run physical or nested frame cadence measurements"),
+            (ToolCommand.OwnerChecks, "Prepare and run interactive owner verification checks")
+        ] )
+    ];
+
     private static readonly string[] OwnerOptions =
     [
         "--output NEW_FOLDER", CliOptions.ViewOnly, "--runs N", "--root PATH", "--dotnet PATH",
@@ -156,9 +181,36 @@ public static class CliCommands
         .Select( definition => new ToolInvocation( definition.Command, definition.Operation ) )
         .ToArray( );
 
-    public static string Help => LocalNames.Usage +
-                                 string.Join( '\n', Definitions.SelectMany( Lines ) ) +
-                                 "\nsmtool --version\nRun `smtool COMMAND --help` or `smtool COMMAND OPERATION --help` for one command.";
+    public static string Help { get; } = BuildHelp( );
+
+    private static string BuildHelp( )
+    {
+        var lines = new List<string> { "Usage: smtool <command> <operation> [options]" };
+        var operationsByCommand = Definitions
+            .GroupBy( definition => definition.Command )
+            .ToDictionary( group => group.Key, group => string.Join( ", ", group.Select( item => Name( item.Operation ) ) ) );
+
+        var width = operationsByCommand.Keys.Max( command => Name( command ).Length );
+        foreach ( var group in HelpGroups )
+        {
+            lines.Add( "" );
+            lines.Add( group.Heading + ":" );
+            foreach ( var (command, summary) in group.Commands )
+            {
+                var name = Name( command ).PadRight( width );
+                var operations = operationsByCommand[command];
+                lines.Add( $"  {name}  {summary} ({operations})" );
+            }
+        }
+
+        lines.Add( "" );
+        lines.Add( "Other:" );
+        lines.Add( "  smtool --version" );
+        lines.Add( "" );
+        lines.Add( "Run `smtool COMMAND --help` or `smtool COMMAND OPERATION --help` for full option usage." );
+
+        return string.Join( '\n', lines );
+    }
 
     /// <summary>Usage for every operation of one command, as printed by `smtool COMMAND --help`.</summary>
     public static string CommandHelp( string command )

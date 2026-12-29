@@ -73,4 +73,23 @@ public sealed class DecisionIndexTests
             root.Delete( recursive: true );
         }
     }
+
+    [Fact]
+    public void RunThrowsArgumentExceptionNamingRootWhenDecisionsFileIsMissing( )
+    {
+        var root = Directory.CreateTempSubdirectory( );
+        try
+        {
+            var options = new CommandArguments( ["--root", root.FullName, "--check"], ["--root"], ["--check"] );
+
+            var error = Assert.Throws<ArgumentException>( ( ) => DecisionIndex.Run( options ) );
+
+            Assert.Contains( "--root", error.Message, StringComparison.Ordinal );
+            Assert.Contains( DecisionIndex.RecordPath, error.Message, StringComparison.Ordinal );
+        }
+        finally
+        {
+            root.Delete( recursive: true );
+        }
+    }
 }

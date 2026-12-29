@@ -1,15 +1,33 @@
 #!/bin/sh
-# Run the release CI lane locally. With --native, also run the hosted native job: Native AOT publishes, the diagnostics channel
-# checks and the CLI smoke tests (they need clang and zlib).
+# Run the release CI lane locally. With --fast, run the build, architecture tests, i18n check, formatting and whitespace checks.
+# With --native, also run the hosted native job: Native AOT publishes, diagnostics channel checks and CLI smoke tests (needs clang and zlib).
 set -eu
 cd "$(dirname "$0")/.."
+sm_fast=
 sm_native=
+usage( ) {
+  cat <<'EOF'
+usage: tools/check-ci.sh [--fast | --native] [-h | --help]
+
+Options:
+  --fast    Run Restore, Release build, Architecture.Tests, i18n inventory, formatting and whitespace checks.
+  --native  Run the full lane plus Native AOT publishes, diagnostics checks and CLI smoke tests.
+  -h, --help  Show this help message and exit.
+EOF
+}
 for sm_argument in "$@"; do
   case "$sm_argument" in
+    --fast) sm_fast=1 ;;
     --native) sm_native=1 ;;
-    *) echo "usage: tools/check-ci.sh [--native]" >&2; exit 2 ;;
+    -h | --help) usage; exit 0 ;;
+    *) echo "usage: tools/check-ci.sh [--fast | --native] [-h | --help]" >&2; exit 2 ;;
   esac
 done
+if [ -n "$sm_fast" ] && [ -n "$sm_native" ]; then
+  echo "tools/check-ci.sh: --fast and --native cannot be combined" >&2
+  echo "usage: tools/check-ci.sh [--fast | --native] [-h | --help]" >&2
+  exit 2
+fi
 sm_dotnet=${DOTNET:-dotnet}
 PATH="$(dirname "$sm_dotnet"):$PATH"
 export PATH
@@ -31,24 +49,29 @@ step 'Restore'
 "$sm_dotnet" restore Wayscriber.slnx
 step 'Release build'
 "$sm_dotnet" build Wayscriber.slnx -c Release --no-restore -warnaserror --disable-build-servers -p:UseSharedCompilation=false $sm_nodes
-# The App tests start real overlay and daemon processes and give each state a few seconds, so they run on their own, as in the hosted lane.
-sm_headless='Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
-step 'Headless tests'
-"$sm_dotnet" test Wayscriber.slnx -c Release --no-build --no-restore --filter "$sm_headless&FullyQualifiedName!~Wayscriber.App.Tests"
-step 'App tests'
-"$sm_dotnet" test tests/Wayscriber.App.Tests -c Release --no-build --no-restore --filter "$sm_headless" -- RunConfiguration.TreatNoTestsAsError=true
-step 'Isolated performance budgets'
-sm_performance_status=0
-for sm_project in Config Interaction Rendering
-do
-  "$sm_dotnet" test "tests/Wayscriber.$sm_project.Tests" -c Release --no-build --no-restore \
-    --filter 'Category=Performance' -- RunConfiguration.TreatNoTestsAsError=true || sm_performance_status=1
-done
-if [ "$sm_performance_status" -ne 0 ]; then
-  exit "$sm_performance_status"
+if [ -n "$sm_fast" ]; then
+  step 'Architecture tests'
+  "$sm_dotnet" test tests/Wayscriber.Architecture.Tests -c Release --no-build --no-restore -- RunConfiguration.TreatNoTestsAsError=true
+else
+  # The App tests start real overlay and daemon processes and give each state a few seconds, so they run on their own, as in the hosted lane.
+  sm_headless='Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
+  step 'Headless tests'
+  "$sm_dotnet" test Wayscriber.slnx -c Release --no-build --no-restore --filter "$sm_headless&FullyQualifiedName!~Wayscriber.App.Tests"
+  step 'App tests'
+  "$sm_dotnet" test tests/Wayscriber.App.Tests -c Release --no-build --no-restore --filter "$sm_headless" -- RunConfiguration.TreatNoTestsAsError=true
+  step 'Isolated performance budgets'
+  sm_performance_status=0
+  for sm_project in Config Interaction Rendering
+  do
+    "$sm_dotnet" test "tests/Wayscriber.$sm_project.Tests" -c Release --no-build --no-restore \
+      --filter 'Category=Performance' -- RunConfiguration.TreatNoTestsAsError=true || sm_performance_status=1
+  done
+  if [ "$sm_performance_status" -ne 0 ]; then
+    exit "$sm_performance_status"
+  fi
+  step 'Readability build negative controls'
+  "$sm_dotnet" "$sm_tool" validate readability --dotnet "$sm_dotnet"
 fi
-step 'Readability build negative controls'
-"$sm_dotnet" "$sm_tool" validate readability --dotnet "$sm_dotnet"
 step 'Interface text inventory'
 "$sm_dotnet" "$sm_tool" i18n inventory --root . \
   --allow-list tools/Wayscriber.Tooling/I18n/non-ui.allowlist.tsv --baseline tools/Wayscriber.Tooling/I18n/inventory.baseline.tsv --check --output /dev/null
@@ -81,10 +104,9 @@ for sm_rsp in src/Wayscriber.App/obj/Release/net11.0/linux-x64/native/Wayscriber
     exit 1
   fi
 done
-step 'Ordinary diagnostics channel exclusion'
-"$sm_dotnet" "$sm_tool" validate diagnostics --ordinary "$sm_out/native/Wayscriber.App"
 step 'Diagnostics binary positive control'
-"$sm_dotnet" publish src/Wayscriber.App/Wayscriber.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:WayscriberDiagnostics=true -warnaserror \
+"$sm_dotnet" publish src/Wayscriber.App/Wayscriber.App.csproj -c Release -r linux-x64 --self-contained true \
+  -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -p:WayscriberDiagnostics=true -warnaserror \
   -o "$sm_out/diagnostics"
 "$sm_dotnet" "$sm_tool" validate diagnostics --ordinary "$sm_out/native/Wayscriber.App" --diagnostics "$sm_out/diagnostics/Wayscriber.App"
 step 'CLI smoke tests'

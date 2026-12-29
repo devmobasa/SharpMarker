@@ -45,7 +45,13 @@ public static class DecisionIndex
     public static int Run( CommandArguments options )
     {
         var root = options.Optional( CliOptions.Root ) ?? Environment.CurrentDirectory;
-        var index = Render( File.ReadAllLines( Path.Combine( root, RecordPath ) ) );
+        var record = Path.Combine( root, RecordPath );
+        if ( !File.Exists( record ) )
+        {
+            throw new ArgumentException( $"Cannot find {RecordPath} under '{root}'. Pass {CliOptions.Root} pointing to the docs root." );
+        }
+
+        var index = Render( File.ReadAllLines( record ) );
         var target = Path.Combine( root, IndexPath );
 
         if ( !options.Has( I18nOptions.Check ) )
