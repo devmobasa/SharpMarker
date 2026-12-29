@@ -5,8 +5,12 @@ using Wayscriber.Config;
 
 namespace Wayscriber.Config.Tests;
 
-public sealed partial class ShortcutDocumentTests
+public sealed class ShortcutDocumentTests
 {
+    private static readonly Regex KeyPattern = new( "(?:<kbd>|`)(?<key>[^`]+?)(?:</kbd>|`)" );
+
+    private static readonly Regex RangePattern = new( @"<kbd>(?<prefix>[^<]*?)(?<first>\d)</kbd>–<kbd>\k<prefix>(?<last>\d)</kbd>" );
+
     [Fact]
     public void TheShortcutDocumentNamesEveryDefaultKey( )
     {
@@ -25,10 +29,10 @@ public sealed partial class ShortcutDocumentTests
     /// <summary>The keys the document marks, with a range such as Ctrl+1 to Ctrl+5 read as each key in it.</summary>
     private static IEnumerable<string> MarkedKeys( string text )
     {
-        var keys = KeyPattern( )
+        var keys = KeyPattern
             .Matches( text )
             .Select( match => match.Groups["key"].Value );
-        var ranges = RangePattern( )
+        var ranges = RangePattern
             .Matches( text )
             .SelectMany( KeysInRange );
 
@@ -44,12 +48,6 @@ public sealed partial class ShortcutDocumentTests
     }
 
     private static BindingChord? Chord( string key ) => KeybindingSyntax.TryParse( key, out var parsed, out _ ) ? parsed.Chord : null;
-
-    [GeneratedRegex( "(?:<kbd>|`)(?<key>[^`]+?)(?:</kbd>|`)" )]
-    private static partial Regex KeyPattern( );
-
-    [GeneratedRegex( @"<kbd>(?<prefix>[^<]*?)(?<first>\d)</kbd>–<kbd>\k<prefix>(?<last>\d)</kbd>" )]
-    private static partial Regex RangePattern( );
 
     private static string DocumentPath( [CallerFilePath] string source = "" ) =>
         Path.GetFullPath( Path.Combine( Path.GetDirectoryName( source )!, "../../../docs/shortcuts.md" ) );

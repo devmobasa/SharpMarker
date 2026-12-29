@@ -3,7 +3,6 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
-    <WayscriberGeneratesFormattedSources>true</WayscriberGeneratesFormattedSources>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

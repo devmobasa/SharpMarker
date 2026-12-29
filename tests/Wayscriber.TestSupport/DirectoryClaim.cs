@@ -6,7 +6,7 @@ namespace Wayscriber.TestSupport;
 
 /// <summary>Unlike Directory.CreateDirectory, mkdir reports whether this caller won a directory-name race.</summary>
 [SupportedOSPlatform( OsPlatformNames.Linux )]
-internal static partial class DirectoryClaim
+internal static class DirectoryClaim
 {
     private const int AlreadyExists = 17; // EEXIST
 
@@ -26,6 +26,6 @@ internal static partial class DirectoryClaim
         throw new IOException( "Cannot claim the competing directory.", error );
     }
 
-    [LibraryImport( "libc", EntryPoint = "mkdir", StringMarshalling = StringMarshalling.Utf8, SetLastError = true )]
-    private static partial int Mkdir( string path, uint mode );
+    [DllImport( "libc", EntryPoint = "mkdir", SetLastError = true )]
+    private static extern int Mkdir( [MarshalAs( UnmanagedType.LPUTF8Str )] string path, uint mode );
 }

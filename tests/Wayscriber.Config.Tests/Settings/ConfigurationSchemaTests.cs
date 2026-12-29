@@ -5,8 +5,11 @@ using Wayscriber.Config;
 
 namespace Wayscriber.Config.Tests;
 
-public sealed partial class ConfigurationSchemaTests( ITestOutputHelper output )
+public sealed class ConfigurationSchemaTests( ITestOutputHelper output )
 {
+    /// <summary>Fenced blocks and code spans, which is where the reference names keys.</summary>
+    private static readonly Regex CodePattern = new( "```.*?```|`[^`\n]+`", RegexOptions.Singleline );
+
     [Fact]
     public void PublishedSchemaMatchesTheConfigurationSerializationContract( )
     {
@@ -86,7 +89,7 @@ public sealed partial class ConfigurationSchemaTests( ITestOutputHelper output )
     public void TheSettingsReferenceNamesEveryKey( )
     {
         var schema = JsonNode.Parse( ConfigurationSchema.Format( ) );
-        var code = string.Join( '\n', CodePattern( ).Matches( File.ReadAllText( ReferencePath( ) ) ).Select( match => match.Value ) );
+        var code = string.Join( '\n', CodePattern.Matches( File.ReadAllText( ReferencePath( ) ) ).Select( match => match.Value ) );
 
         var missing = Keys( schema!, "" )
             .Where( path => !Regex.IsMatch( code, $@"(?<![\w$]){Regex.Escape( path[(path.LastIndexOf( '.' ) + 1)..] )}(?!\w)" ) )
@@ -106,10 +109,6 @@ public sealed partial class ConfigurationSchemaTests( ITestOutputHelper output )
 
         return properties.SelectMany( property => Keys( property.Value!, $"{prefix}{property.Key}." ).Prepend( prefix + property.Key ) );
     }
-
-    /// <summary>Fenced blocks and code spans, which is where the reference names keys.</summary>
-    [GeneratedRegex( "```.*?```|`[^`\n]+`", RegexOptions.Singleline )]
-    private static partial Regex CodePattern( );
 
     private static string PublishedPath( ) => DocumentPath( "config.schema.json" );
 

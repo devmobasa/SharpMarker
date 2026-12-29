@@ -3,13 +3,15 @@ using System.Text.RegularExpressions;
 namespace Wayscriber.Proofs.Tests;
 
 /// <summary>The proofs that CI runs under a headless Sway, read from the workflow, are ones that smproof still has.</summary>
-public sealed partial class HostedProofTests
+public sealed class HostedProofTests
 {
+    private static readonly Regex HostedProofs = new( "for proof in(?: '(?<proof>[a-z0-9 -]+)')+\n" );
+
     [Fact]
     public void EveryProofTheWorkflowRunsIsInTheCatalogue( )
     {
         var workflow = File.ReadAllText( Path.Combine( Repository( ), ".github/workflows/validate.yml" ) );
-        var list = HostedProofs( ).Match( workflow );
+        var list = HostedProofs.Match( workflow );
         Assert.True( list.Success, "validate.yml runs no compositor proof." );
 
         var proofs = list.Groups["proof"].Captures.Select( capture => capture.Value ).ToArray( );
@@ -40,7 +42,4 @@ public sealed partial class HostedProofTests
 
         throw new DirectoryNotFoundException( "Run the proof tests in the repository checkout." );
     }
-
-    [GeneratedRegex( "for proof in(?: '(?<proof>[a-z0-9 -]+)')+\n" )]
-    private static partial Regex HostedProofs( );
 }

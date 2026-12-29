@@ -136,7 +136,7 @@
     <WriteLinesToFile File="$(WayscriberGenerationPermit)" Lines="$(MSBuildProjectFullPath)" Overwrite="true" />
     <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Compile;RequireIsolatedCompilerOutput"
              RemoveProperties="IntermediateOutputPath"
-             Properties="WayscriberGenerationPass=true;WayscriberInternalGeneration=$(WayscriberGenerationPermit);WayscriberGenerationProject=$(MSBuildProjectFullPath);WayscriberGenerationIntermediatePath=$(WayscriberGenerationIntermediatePath);RunAnalyzersDuringBuild=true;EmitCompilerGeneratedFiles=true;CompilerGeneratedFilesOutputPath=$(WayscriberGeneratedDirectory);BuildProjectReferences=false" />
+             Properties="WayscriberGenerationPass=true;WayscriberInternalGeneration=$(WayscriberGenerationPermit);WayscriberGenerationProject=$(MSBuildProjectFullPath);WayscriberGenerationIntermediatePath=$(WayscriberGenerationIntermediatePath);RunAnalyzersDuringBuild=true;EmitCompilerGeneratedFiles=true;CompilerGeneratedFilesOutputPath=$(WayscriberGeneratedDirectory);BuildProjectReferences=false;DebugSymbols=false;DebugType=none" />
     <Delete Files="$(WayscriberGenerationPermit)" />
     <RemoveDir Directories="$(WayscriberGenerationIntermediatePath)" />
     <ItemGroup>
