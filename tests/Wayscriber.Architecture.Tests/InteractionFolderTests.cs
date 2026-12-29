@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -55,7 +56,7 @@ public sealed class InteractionFolderTests
             .SelectMany( tree => InteractionFolderRules.NamespaceViolations( tree, directory ) )
             .ToArray( );
 
-        Assert.True( errors.Length == 0, string.Join( Environment.NewLine, errors ) );
+        Assert.True( errors.Length == 0, FormatNamespaceViolation( errors ) );
     }
 
     [Fact]
@@ -297,9 +298,18 @@ public sealed class InteractionFolderTests
 
     private static IEnumerable<InteractionFolderRules.Edge> FeatureEdges( ) => Actual.Value.Where( edge => !InteractionFolderRules.IsFromBase( edge ) );
 
+    private static string FormatNamespaceViolation( string[] errors )
+    {
+        const string advice = "Every Wayscriber.Interaction file must declare a namespace matching its folder and must not add global feature imports. " +
+                              "Fix the namespace or remove the global using, rebuild Wayscriber.slnx -c Release, and re-run Wayscriber.Architecture.Tests.";
+
+        return string.Join( Environment.NewLine, errors.Append( advice ) );
+    }
+
     private static string FormatBaseViolation( InteractionFolderRules.Edge[] violations )
     {
-        const string advice = "Move the small type that the base needs into Runtime/Core, or move this file to its feature.";
+        const string advice = "Base folders (Names, Input, Localization, Widgets, Operations, Runtime/Core) may not reference features or Runtime/Host. " +
+                              "Move the shared type into Runtime/Core or move this file into its feature folder; no baseline exception exists.";
         var lines = violations
             .Select( edge => edge.ToString( ) )
             .Append( advice );
@@ -311,8 +321,11 @@ public sealed class InteractionFolderTests
     {
         var baseline = InteractionFolderRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
         var unlisted = InteractionFolderRules.Unlisted( actual, baseline );
+        const string advice = "Feature folders may use only themselves and the base folders, and only Runtime/Host may construct ISurface types. " +
+                              "Move shared types to Runtime/Core or route construction through Runtime/Host instead of growing " +
+                              InteractionFolderRules.BaselineFile + ".";
 
-        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Select( edge => edge.ToString( ) ) ) );
+        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Select( edge => edge.ToString( ) ).Append( advice ) ) );
     }
 
     private static void AssertNoneStale( IEnumerable<InteractionFolderRules.Edge> actual )
@@ -324,8 +337,12 @@ public sealed class InteractionFolderTests
             .Distinct( )
             .Count( );
 
-        Assert.Equal( baseline.Length, unique );
-        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( edge => edge.ToString( ) ) ) );
+        Assert.True( baseline.Length == unique,
+            "Duplicate rows found in " + InteractionFolderRules.BaselineFile + ". Remove duplicate entries and re-run Wayscriber.Architecture.Tests." );
+        const string advice = "Remove these stale rows from " + InteractionFolderRules.BaselineFile +
+                              " (folder dependencies may only shrink) and re-run Wayscriber.Architecture.Tests.";
+
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( edge => edge.ToString( ) ).Append( advice ) ) );
     }
 
     private static InteractionFolderRules.Edge[] EdgesOfUse( string folder, string target )
@@ -373,10 +390,21 @@ public sealed class InteractionFolderTests
     private static InteractionFolderRules.Edge[] LoadEdges( )
     {
         var (directory, compilation) = Load( );
-
-        return compilation.SyntaxTrees
+        var trees = compilation.SyntaxTrees
             .Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) )
-            .SelectMany( tree => InteractionFolderRules.Violations( compilation, tree, directory ) )
+            .ToArray( );
+
+        var cache = new InteractionFolderRules.ScanCache( );
+        var edges = new ConcurrentBag<InteractionFolderRules.Edge>( );
+        Parallel.ForEach( trees, tree =>
+        {
+            foreach ( var edge in InteractionFolderRules.Violations( compilation, tree, directory, cache ) )
+            {
+                edges.Add( edge );
+            }
+        } );
+
+        return edges
             .Distinct( )
             .OrderBy( edge => edge.ToString( ), StringComparer.Ordinal )
             .ToArray( );

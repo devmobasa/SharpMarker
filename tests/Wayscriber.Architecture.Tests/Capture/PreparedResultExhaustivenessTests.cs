@@ -11,6 +11,10 @@ public sealed class PreparedResultExhaustivenessTests
 
     private const string MissingCaseDiagnostic = "CS8509";
 
+    private sealed record BaselineModels( CSharpCompilation Services, CSharpCompilation App, CSharpCompilation Preview, Diagnostic[] BaselineErrors );
+
+    private static readonly Lazy<BaselineModels> Baseline = new( LoadBaseline, LazyThreadSafetyMode.ExecutionAndPublication );
+
     [Theory]
     [InlineData( "PdfPrepared", "PdfExportService.cs", "CaptureCoordinator.Export.cs", "SavePdf", "PreviewVectorExport.cs", "Save" )]
     [InlineData( "SvgPrepared", "SvgExportService.cs", "CaptureCoordinator.Svg.cs", "SaveSvg", "PreviewVectorExport.cs", "SaveSvg" )]
@@ -19,20 +23,29 @@ public sealed class PreparedResultExhaustivenessTests
     public void ANewCaseRequiresBothConsumersToHandleIt( string result, string producerFile, string appFile, string appMethod,
         string previewFile, string previewMethod )
     {
+        var baseline = Baseline.Value;
+        Assert.Empty( baseline.BaselineErrors );
+
+        var changed = AddCase( baseline.Services, result, producerFile );
+        Assert.Empty( Errors( changed ) );
+        AssertCheckedReader( WithServices( baseline.App, changed ), appFile, appMethod );
+        AssertCheckedReader( WithServices( baseline.Preview, changed ), previewFile, previewMethod );
+    }
+
+    private static BaselineModels LoadBaseline( )
+    {
         var root = ProjectModel.RepositoryRoot( );
         var services = ProjectModel.Load( root, "Services" );
         var app = ProjectModel.Load( root, "App" );
         var preview = ProjectModel.Load( root, ProjectModel.Desktop );
-        Assert.Empty( Errors( services ) );
-        Assert.Empty( Errors( app ) );
-        Assert.Empty( Errors( preview ) );
-        Assert.Empty( Errors( WithServices( app, services ) ) );
-        Assert.Empty( Errors( WithServices( preview, services ) ) );
+        var errors = Errors( services )
+            .Concat( Errors( app ) )
+            .Concat( Errors( preview ) )
+            .Concat( Errors( WithServices( app, services ) ) )
+            .Concat( Errors( WithServices( preview, services ) ) )
+            .ToArray( );
 
-        var changed = AddCase( services, result, producerFile );
-        Assert.Empty( Errors( changed ) );
-        AssertCheckedReader( WithServices( app, changed ), appFile, appMethod );
-        AssertCheckedReader( WithServices( preview, changed ), previewFile, previewMethod );
+        return new( services, app, preview, errors );
     }
 
     private static CSharpCompilation WithServices( CSharpCompilation reader, CSharpCompilation services )
@@ -86,7 +99,13 @@ public sealed class PreparedResultExhaustivenessTests
         var maskedRoot = root.ReplaceNode( empty.Pattern, SyntaxFactory.DiscardPattern( ) );
         var maskedTree = tree.WithRootAndOptions( maskedRoot, tree.Options );
         var masked = reader.ReplaceSyntaxTree( tree, maskedTree );
-        Assert.Empty( Errors( masked ) );
+        var maskedErrors = masked
+            .GetSemanticModel( maskedTree )
+            .GetDiagnostics( cancellationToken: TestContext.Current.CancellationToken )
+            .Where( diagnostic => diagnostic.Severity == DiagnosticSeverity.Error )
+            .ToArray( );
+
+        Assert.Empty( maskedErrors );
     }
 
     private static string MethodPath( SyntaxNode node )

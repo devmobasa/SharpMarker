@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -36,7 +37,57 @@ internal static class InteractionFolderRules
         public override string ToString( ) => string.Join( '\t', File, Rule, Target );
     }
 
-    internal static IEnumerable<Edge> Violations( Compilation compilation, SyntaxTree tree, string directory )
+    internal sealed class ScanCache
+    {
+        private readonly ConcurrentDictionary<INamedTypeSymbol, string?> _typeFolders = new( SymbolEqualityComparer.IncludeNullability );
+
+        private readonly ConcurrentDictionary<ITypeSymbol, string[]> _nonBaseFolders = new( SymbolEqualityComparer.IncludeNullability );
+
+        private readonly ConcurrentDictionary<ITypeSymbol, bool> _surfaceTypes = new( SymbolEqualityComparer.IncludeNullability );
+
+        internal string[] NonBaseFolders( ITypeSymbol root ) => _nonBaseFolders.GetOrAdd( root, ComputeNonBaseFolders );
+
+        internal bool IsSurface( ITypeSymbol type ) => _surfaceTypes.GetOrAdd( type, IsSurfaceType );
+
+        private string? FolderOf( INamedTypeSymbol type ) => _typeFolders.GetOrAdd( type, TypeFolder );
+
+        private string[] ComputeNonBaseFolders( ITypeSymbol root )
+        {
+            var pending = new Stack<ITypeSymbol>( );
+            pending.Push( root );
+            var seen = new HashSet<ITypeSymbol>( SymbolEqualityComparer.Default );
+            HashSet<string>? folders = null;
+            while ( pending.TryPop( out var type ) )
+            {
+                if ( !seen.Add( type ) )
+                {
+                    continue;
+                }
+
+                if ( type is INamedTypeSymbol named )
+                {
+                    var folder = FolderOf( named );
+                    if ( folder is not null && !IsBase( folder ) )
+                    {
+                        folders ??= new HashSet<string>( StringComparer.Ordinal );
+                        folders.Add( folder );
+                    }
+                }
+
+                foreach ( var component in ComponentTypes( type ) )
+                {
+                    pending.Push( component );
+                }
+            }
+
+            return folders is null ? [] : folders.ToArray( );
+        }
+    }
+
+    internal static IEnumerable<Edge> Violations( Compilation compilation, SyntaxTree tree, string directory ) =>
+        Violations( compilation, tree, directory, new ScanCache( ) );
+
+    internal static IEnumerable<Edge> Violations( Compilation compilation, SyntaxTree tree, string directory, ScanCache cache )
     {
         var file = RelativeFile( directory, tree );
         var from = Folder( file );
@@ -51,16 +102,18 @@ internal static class InteractionFolderRules
                      .GetRoot( )
                      .DescendantNodes( ) )
         {
-            foreach ( var type in ReferencedTypes( node, model ) )
+            foreach ( var rootType in ReferencedTypeRoots( node, model ) )
             {
-                var target = TypeFolder( type );
-                if ( target is not null && target != from && !IsBase( target ) )
+                foreach ( var target in cache.NonBaseFolders( rootType ) )
                 {
-                    found.Add( new( file, Reference, target ) );
+                    if ( target != from )
+                    {
+                        found.Add( new( file, Reference, target ) );
+                    }
                 }
             }
 
-            if ( node is BaseObjectCreationExpressionSyntax && model.GetTypeInfo( node ).Type is { } created && IsSurfaceType( created ) )
+            if ( node is BaseObjectCreationExpressionSyntax && model.GetTypeInfo( node ).Type is { } created && cache.IsSurface( created ) )
             {
                 found.Add( new( file, Construction, created.ToDisplayString( ) ) );
             }
@@ -203,29 +256,6 @@ internal static class InteractionFolderRules
         }
 
         return name[(RootNamespace.Length + 1)..].Replace( '.', '/' );
-    }
-
-    private static IEnumerable<INamedTypeSymbol> ReferencedTypes( SyntaxNode node, SemanticModel model )
-    {
-        var pending = new Stack<ITypeSymbol>( ReferencedTypeRoots( node, model ) );
-        var seen = new HashSet<ITypeSymbol>( SymbolEqualityComparer.Default );
-        while ( pending.TryPop( out var type ) )
-        {
-            if ( !seen.Add( type ) )
-            {
-                continue;
-            }
-
-            if ( type is INamedTypeSymbol named )
-            {
-                yield return named;
-            }
-
-            foreach ( var component in ComponentTypes( type ) )
-            {
-                pending.Push( component );
-            }
-        }
     }
 
     private static IEnumerable<ITypeSymbol> ReferencedTypeRoots( SyntaxNode node, SemanticModel model )

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -102,11 +103,53 @@ internal static class ArchitectureRules
         return folder == "src" || (folder == "vendor" && Vendored.ContainsKey( Path.GetFileNameWithoutExtension( path ) ));
     }
 
-    public static IReadOnlyList<string> SourceViolations( string project, Compilation compilation, SyntaxTree tree )
+    internal sealed class ProjectScanCache( string project )
+    {
+        private readonly ConcurrentDictionary<INamedTypeSymbol, TypeVerdict> _namedTypes = new( SymbolEqualityComparer.IncludeNullability );
+
+        private readonly ConcurrentDictionary<ITypeSymbol, bool> _domainReferences = new( SymbolEqualityComparer.IncludeNullability );
+
+        private readonly ConcurrentDictionary<ISymbol, SymbolVerdict> _symbols = new( SymbolEqualityComparer.IncludeNullability );
+
+        internal TypeVerdict NamedType( INamedTypeSymbol type ) => _namedTypes.GetOrAdd( type, EvaluateNamedType );
+
+        internal bool IsDomainRef( ITypeSymbol type ) => _domainReferences.GetOrAdd( type, IsDomainReference );
+
+        internal SymbolVerdict Symbol( ISymbol symbol ) => _symbols.GetOrAdd( symbol, EvaluateSymbol );
+
+        private TypeVerdict EvaluateNamedType( INamedTypeSymbol type )
+        {
+            var display = type.ToDisplayString( );
+            var forbidden = IsForbidden( project, display ) || (project == "Platform.Wayland" && IsDomainRef( type ));
+            var unreferenced = IsUnreferencedLayer( project, type );
+            var concreteShape = IsConcreteShape( type );
+
+            return new( display, forbidden, unreferenced, concreteShape );
+        }
+
+        private SymbolVerdict EvaluateSymbol( ISymbol symbol )
+        {
+            var runtimeTypeRead = project == "Foundation" && IsRuntimeTypeRead( symbol );
+            var clockRead = ClockAccessRules.IsClockRead( symbol );
+
+            return new( runtimeTypeRead, clockRead );
+        }
+    }
+
+    internal readonly record struct TypeVerdict( string Display, bool Forbidden, bool UnreferencedLayer, bool ConcreteShape );
+
+    internal readonly record struct SymbolVerdict( bool RuntimeTypeRead, bool ClockRead );
+
+    public static IReadOnlyList<string> SourceViolations( string project, Compilation compilation, SyntaxTree tree ) =>
+        SourceViolations( project, compilation, tree, new ProjectScanCache( project ) );
+
+    internal static IReadOnlyList<string> SourceViolations( string project, Compilation compilation, SyntaxTree tree, ProjectScanCache cache )
     {
         var model = compilation.GetSemanticModel( tree );
         var errors = new HashSet<string>( );
         var classifies = !IsKindOrPainter( tree.FilePath );
+        var mayReadClock = ClockAccessRules.MayReadTheClock( tree.FilePath );
+        var mayUseSystemTimer = ClockAccessRules.MayUseASystemTimer( tree.FilePath );
         foreach ( var node in tree
                      .GetRoot( )
                      .DescendantNodes( ) )
@@ -114,27 +157,35 @@ internal static class ArchitectureRules
             var symbol = model.GetSymbolInfo( node ).Symbol;
 
             var type = symbol as INamedTypeSymbol ?? symbol?.ContainingType;
-            if ( type is not null && (IsForbidden( project, type.ToDisplayString( ) ) || project == "Platform.Wayland" && IsDomainReference( type )) )
+            if ( type is not null )
             {
-                errors.Add( $"{tree.FilePath}: {project} must not use {type.ToDisplayString( )}" );
+                var typeVerdict = cache.NamedType( type );
+                if ( typeVerdict.Forbidden )
+                {
+                    errors.Add( $"{tree.FilePath}: {project} must not use {typeVerdict.Display}" );
+                }
+
+                if ( typeVerdict.UnreferencedLayer )
+                {
+                    errors.Add( $"{tree.FilePath}: {project} must not use {typeVerdict.Display} from a project it may not reference" );
+                }
             }
 
-            if ( project == "Foundation" && IsRuntimeTypeRead( symbol ) )
+            if ( symbol is not null )
             {
-                errors.Add( $"{tree.FilePath}: {project} must not read a type at run time with object.GetType or an attribute lookup" );
+                var symbolVerdict = cache.Symbol( symbol );
+                if ( symbolVerdict.RuntimeTypeRead )
+                {
+                    errors.Add( $"{tree.FilePath}: {project} must not read a type at run time with object.GetType or an attribute lookup" );
+                }
+
+                if ( !mayReadClock && symbolVerdict.ClockRead )
+                {
+                    errors.Add( $"{tree.FilePath}: {project} must be given a clock rather than read {symbol.ToDisplayString( )}" );
+                }
             }
 
-            if ( type is not null && IsUnreferencedLayer( project, type ) )
-            {
-                errors.Add( $"{tree.FilePath}: {project} must not use {type.ToDisplayString( )} from a project it may not reference" );
-            }
-
-            if ( symbol is not null && ClockAccessRules.IsClockRead( symbol ) && !ClockAccessRules.MayReadTheClock( tree.FilePath ) )
-            {
-                errors.Add( $"{tree.FilePath}: {project} must be given a clock rather than read {symbol.ToDisplayString( )}" );
-            }
-
-            if ( ClockAccessRules.SystemTimer( model, node ) is { } timer && !ClockAccessRules.MayUseASystemTimer( tree.FilePath ) )
+            if ( !mayUseSystemTimer && ClockAccessRules.SystemTimer( model, node ) is { } timer )
             {
                 errors.Add( $"{tree.FilePath}: {project} must wait on its injected clock rather than {timer.ToDisplayString( )}" );
             }
@@ -143,7 +194,7 @@ internal static class ArchitectureRules
                  node is ExpressionSyntax &&
                  model.GetTypeInfo( node )
                      .Type is { IsValueType: false } value &&
-                 IsDomainReference( value ) )
+                 cache.IsDomainRef( value ) )
             {
                 errors.Add( $"{tree.FilePath}: {project} must not use {value.ToDisplayString( )}" );
             }
@@ -153,8 +204,13 @@ internal static class ArchitectureRules
                 continue;
             }
 
-            foreach ( var shape in ClassifiedShapes( node, model ) )
+            foreach ( var shape in ClassifiedTypes( node, model ).OfType<INamedTypeSymbol>( ) )
             {
+                if ( !cache.NamedType( shape ).ConcreteShape )
+                {
+                    continue;
+                }
+
                 var line = node
                                .GetLocation( )
                                .GetLineSpan( )

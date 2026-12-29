@@ -18,9 +18,13 @@ public sealed partial class DocumentLinkTests
         var tracked = TrackedTree.Current;
         var broken = Links( File.ReadAllText( Path.Combine( root, document ) ) )
             .Where( link => !IsReachable( root, document, link, tracked ) )
-            .Select( link => link.Written );
+            .Select( link => $"{document}: broken link '{link.Written}'" )
+            .ToArray( );
 
-        Assert.Empty( broken );
+        const string advice = "Every relative Markdown link must resolve to a git-tracked file or folder and an existing heading anchor. " +
+                              "Fix the path or anchor in the Markdown file (or stage the target with 'git add') and re-run Wayscriber.Architecture.Tests.";
+
+        Assert.True( broken.Length == 0, string.Join( Environment.NewLine, broken.Append( advice ) ) );
     }
 
     [Fact]

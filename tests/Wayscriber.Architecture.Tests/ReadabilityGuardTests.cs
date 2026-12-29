@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -30,53 +31,42 @@ public sealed class ReadabilityGuardTests
     public void HandwrittenRepositoryFilesContainNoGeneratedMarkersOrReadabilitySuppressions( )
     {
         var root = FindRoot( );
-        foreach ( var file in Directory.EnumerateFiles( root, "*.cs", SearchOption.AllDirectories ) )
+        var sourceFiles = Directory
+            .EnumerateFiles( root, "*.cs", SearchOption.AllDirectories )
+            .Select( file => (File: file, Relative: RelativePath( root, file )) )
+            .Where( entry => !IsBuildOutputOrVendor( entry.Relative ) )
+            .ToArray( );
+
+        var sourceErrors = new ConcurrentBag<string>( );
+        Parallel.ForEach( sourceFiles, entry =>
         {
-            var relative = Path
-                .GetRelativePath( root, file )
-                .Replace( '\\', '/' );
-
-            if ( relative
-                     .Split( '/' )
-                     .Any( part => part is "bin" or "obj" ) ||
-                 ReadabilityAnalyzer.IsVendorSource( relative, "" ) )
+            foreach ( var error in SourceViolations( entry.Relative, File.ReadAllText( entry.File ) ) )
             {
-                continue;
+                sourceErrors.Add( error );
             }
+        } );
 
-            Assert.Empty( SourceViolations( relative, File.ReadAllText( file ) ) );
-        }
+        Assert.Empty( sourceErrors.Order( StringComparer.Ordinal ) );
 
-        foreach ( var extension in new[] { "*.csproj", "*.props", "*.targets" } )
+        var buildFiles = new[] { "*.csproj", "*.props", "*.targets" }
+            .SelectMany( extension => Directory.EnumerateFiles( root, extension, SearchOption.AllDirectories ) )
+            .Where( file => !IsBuildOutputOrVendor( RelativePath( root, file ) ) )
+            .ToArray( );
+
+        var buildErrors = new ConcurrentBag<string>( );
+        Parallel.ForEach( buildFiles, file =>
         {
-            foreach ( var file in Directory.EnumerateFiles( root, extension, SearchOption.AllDirectories ) )
+            foreach ( var error in BuildViolations( File.ReadAllText( file ) ) )
             {
-                var relative = Path
-                    .GetRelativePath( root, file )
-                    .Replace( '\\', '/' );
-
-                if ( relative
-                         .Split( '/' )
-                         .Any( part => part is "bin" or "obj" ) ||
-                     ReadabilityAnalyzer.IsVendorSource( relative, "" ) )
-                {
-                    continue;
-                }
-
-                Assert.Empty( BuildViolations( File.ReadAllText( file ) ) );
+                buildErrors.Add( error );
             }
-        }
+        } );
+
+        Assert.Empty( buildErrors.Order( StringComparer.Ordinal ) );
 
         foreach ( var file in Directory.EnumerateFiles( root, ".editorconfig", SearchOption.AllDirectories ) )
         {
-            var relative = Path
-                .GetRelativePath( root, file )
-                .Replace( '\\', '/' );
-
-            if ( relative
-                     .Split( '/' )
-                     .Any( part => part is "bin" or "obj" ) ||
-                 ReadabilityAnalyzer.IsVendorSource( relative, "" ) )
+            if ( IsBuildOutputOrVendor( RelativePath( root, file ) ) )
             {
                 continue;
             }
@@ -84,6 +74,16 @@ public sealed class ReadabilityGuardTests
             CheckEditorConfig( File.ReadAllLines( file ) );
         }
     }
+
+    private static string RelativePath( string root, string file ) => Path
+        .GetRelativePath( root, file )
+        .Replace( '\\', '/' );
+
+    private static bool IsBuildOutputOrVendor( string relative ) =>
+        relative
+            .Split( '/' )
+            .Any( part => part is "bin" or "obj" ) ||
+        ReadabilityAnalyzer.IsVendorSource( relative, "" );
 
     private static void CheckEditorConfig( string[] config )
     {

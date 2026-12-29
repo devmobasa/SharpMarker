@@ -12,14 +12,10 @@ public sealed class InteractionOwnershipTests
     [InlineData( "var state = context.State;", "CS1061" )]
     public void PanelsCannotAssignSessionsOrReceiveTheController( string statement, string error )
     {
-        var references = (( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!)
-            .Split( Path.PathSeparator )
-            .Concat( new[]
-            {
-                typeof( Session ).Assembly.Location, typeof( WidgetContext ).Assembly.Location, typeof( Wayscriber.Config.AppConfig ).Assembly.Location
-            } )
-            .Distinct( )
-            .Select( path => MetadataReference.CreateFromFile( path ) );
+        var references = ProjectModel.TrustedPlatformReferencesWith(
+            typeof( Session ).Assembly.Location,
+            typeof( WidgetContext ).Assembly.Location,
+            typeof( Wayscriber.Config.AppConfig ).Assembly.Location );
 
         var source = "using Wayscriber.Interaction.Runtime.Host; using Wayscriber.Interaction.Widgets; using Wayscriber.Domain; " +
                      "class Fixture { void Bad(WidgetContext context, InteractionController controller, Session session) { " +

@@ -1,7 +1,7 @@
 # State machines that StateMachineTests finds or that are listed here by hand, with the file that declares each and the files
 # that may assign a field or property of its type (separated by ;), or "not a machine" for a type that only carries data.
 # Writer lists may only shrink; a new machine is added with its row.
-# The unit is the file because the test sees files; the recipe's "one writer" is one method, which may sit in one of several partial
+# The unit is the file because the test checks files; the single-writer rule means one transition method, which may sit in one of several partial
 # files of the same class.
 # DecisionCardSurface presents DecisionState; DecisionBoard remains its sole lifecycle holder and writer.
 # Phase-two observations use the same writer; undoable Clear bypasses confirmation without adding a state.

@@ -19,10 +19,8 @@ public sealed class EnglishTextRuleTests
             }
             sealed class EnglishMacCapturePermissionText : MacCapturePermissionText {}
             """;
-        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
-        var references = assemblies.Split( Path.PathSeparator ).Select( path => MetadataReference.CreateFromFile( path ) );
         var tree = CSharpSyntaxTree.ParseText( source, path: path, cancellationToken: TestContext.Current.CancellationToken );
-        var compilation = CSharpCompilation.Create( "MacPermissionLanguageSelection", [tree], references );
+        var compilation = CSharpCompilation.Create( "MacPermissionLanguageSelection", [tree], ProjectModel.TrustedPlatformReferences );
 
         Assert.Equal( violation, EnglishTextRules.Violations( compilation, tree ).Count > 0 );
     }
@@ -30,11 +28,9 @@ public sealed class EnglishTextRuleTests
     [Fact]
     public void OmittingRuntimeAreasIsACompilerError( )
     {
-        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
-        var references = assemblies.Split( Path.PathSeparator ).Select( path => MetadataReference.CreateFromFile( path ) );
         var tree = CSharpSyntaxTree.ParseText( "class Probe { object Read() => new Wayscriber.Interaction.Localization.UiText(\"en\", null!, null!); }",
             cancellationToken: TestContext.Current.CancellationToken );
-        var compilation = CSharpCompilation.Create( "RequiredAreas", [tree], references,
+        var compilation = CSharpCompilation.Create( "RequiredAreas", [tree], ProjectModel.TrustedPlatformReferences,
             new CSharpCompilationOptions( OutputKind.DynamicallyLinkedLibrary ) );
         Assert.Contains( compilation.GetDiagnostics( TestContext.Current.CancellationToken ), diagnostic => diagnostic.Id == "CS9035" );
     }
@@ -150,12 +146,8 @@ public sealed class EnglishTextRuleTests
         "src/Wayscriber.Configurator/Settings/Probe.cs" )]
     public void DisplayCodeCannotChooseEnglishOrOmitText( string source, string file = "Panels/Probe.cs" )
     {
-        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
-        var references = assemblies
-            .Split( Path.PathSeparator )
-            .Select( path => MetadataReference.CreateFromFile( path ) );
         var tree = CSharpSyntaxTree.ParseText( source, path: file, cancellationToken: TestContext.Current.CancellationToken );
-        var compilation = CSharpCompilation.Create( "EnglishLeak", [tree], references,
+        var compilation = CSharpCompilation.Create( "EnglishLeak", [tree], ProjectModel.TrustedPlatformReferences,
             new CSharpCompilationOptions( OutputKind.DynamicallyLinkedLibrary ) );
         Assert.DoesNotContain( compilation.GetDiagnostics( TestContext.Current.CancellationToken ),
             diagnostic => diagnostic.Severity == DiagnosticSeverity.Error );
@@ -173,13 +165,9 @@ public sealed class EnglishTextRuleTests
                 private static object CreateSimplifiedChinese( ) => EditorText.SimplifiedChinese;
             }
             """;
-        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
-        var references = assemblies
-            .Split( Path.PathSeparator )
-            .Select( path => MetadataReference.CreateFromFile( path ) );
         var tree = CSharpSyntaxTree.ParseText( source, path: "src/Wayscriber.Configurator/Companion/ConfiguratorLanguages.cs",
             cancellationToken: TestContext.Current.CancellationToken );
-        var compilation = CSharpCompilation.Create( "ConfiguratorChineseSelection", [tree], references,
+        var compilation = CSharpCompilation.Create( "ConfiguratorChineseSelection", [tree], ProjectModel.TrustedPlatformReferences,
             new CSharpCompilationOptions( OutputKind.DynamicallyLinkedLibrary ) );
         Assert.DoesNotContain( compilation.GetDiagnostics( TestContext.Current.CancellationToken ),
             diagnostic => diagnostic.Severity == DiagnosticSeverity.Error );
@@ -208,11 +196,9 @@ public sealed class EnglishTextRuleTests
     [Fact]
     public void WorkerNoticesCannotImplicitlyAcceptUntranslatedStrings( )
     {
-        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
-        var references = assemblies.Split( Path.PathSeparator ).Select( path => MetadataReference.CreateFromFile( path ) );
         var tree = CSharpSyntaxTree.ParseText( "class Probe { Wayscriber.Interaction.Operations.WorkerNotice Notice() => \"Untranslated text\"; }",
             cancellationToken: TestContext.Current.CancellationToken );
-        var compilation = CSharpCompilation.Create( "NoticeContract", [tree], references,
+        var compilation = CSharpCompilation.Create( "NoticeContract", [tree], ProjectModel.TrustedPlatformReferences,
             new CSharpCompilationOptions( OutputKind.DynamicallyLinkedLibrary ) );
         Assert.Contains( compilation.GetDiagnostics( TestContext.Current.CancellationToken ),
             diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && diagnostic.Id == "CS0029" );
@@ -234,10 +220,8 @@ public sealed class EnglishTextRuleTests
         "src/Wayscriber.App/CommandLine/Probe.cs" )]
     public void InvariantDiagnosticsRemainAvailableToLoggingAndCliOwners( string source, string file )
     {
-        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
-        var references = assemblies.Split( Path.PathSeparator ).Select( path => MetadataReference.CreateFromFile( path ) );
         var tree = CSharpSyntaxTree.ParseText( source, path: file, cancellationToken: TestContext.Current.CancellationToken );
-        var compilation = CSharpCompilation.Create( "DiagnosticBoundary", [tree], references,
+        var compilation = CSharpCompilation.Create( "DiagnosticBoundary", [tree], ProjectModel.TrustedPlatformReferences,
             new CSharpCompilationOptions( OutputKind.DynamicallyLinkedLibrary ) );
         Assert.DoesNotContain( compilation.GetDiagnostics( TestContext.Current.CancellationToken ),
             diagnostic => diagnostic.Severity == DiagnosticSeverity.Error );

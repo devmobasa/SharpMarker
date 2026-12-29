@@ -12,7 +12,10 @@ public sealed class ServicesNamespaceTests
 {
     private const string Services = "Wayscriber.Services";
 
-    /// <summary>The Services namespaces Settings uses, as the dependency rules in the architecture spec list them.</summary>
+    /// <summary>
+    /// The Services namespaces Settings may use: Settings shares persistence, capture, preview, shortcut, style, portal, integration,
+    /// process and diagnostics services, and never uses overlay-only modules such as Tray or Recording.
+    /// </summary>
     private static readonly string[] ConfiguratorServices =
     [
         Services,
@@ -67,7 +70,7 @@ public sealed class ServicesNamespaceTests
         Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted ) );
     }
 
-    // The list only names what Settings uses, so the spec's table stays true: a namespace it stops using must leave the list and the table.
+    // The list names only what Settings currently uses: remove a namespace once Settings stops referencing it.
     [Fact]
     public void TheConfiguratorStillUsesEveryServicesNamespaceTheSpecLists( )
     {

@@ -18,7 +18,12 @@ public sealed class HostArchitectureTests
                 .Descendants( "ProjectReference" )
                 .Select( reference => Path.GetFileNameWithoutExtension( (( string ) reference.Attribute( "Include" )!).Replace( '\\', '/' ) ) );
 
-            Assert.Empty( HostRules.ReferenceViolations( host, declared ) );
+            var violations = HostRules.ReferenceViolations( host, declared ).ToArray( );
+            const string advice = "Each host project may reference only the layers listed in HostRules.Hosts " +
+                                  "(tests/Wayscriber.Architecture.Tests/HostRules.cs). Remove the disallowed ProjectReference from the host .csproj " +
+                                  "and rebuild Wayscriber.slnx -c Release.";
+
+            Assert.True( violations.Length == 0, string.Join( Environment.NewLine, violations.Append( advice ) ) );
         }
     }
 
@@ -36,7 +41,11 @@ public sealed class HostArchitectureTests
                 .ToArray( );
 
             Assert.NotEmpty( grants );
-            Assert.Empty( HostRules.GrantViolations( host, grants ) );
+            var violations = HostRules.GrantViolations( host, grants ).ToArray( );
+            const string advice = "Host assemblies may grant InternalsVisibleTo only to the assemblies listed in HostRules.Hosts " +
+                                  "(tests/Wayscriber.Architecture.Tests/HostRules.cs). Remove the extra grant and rebuild Wayscriber.slnx -c Release.";
+
+            Assert.True( violations.Length == 0, string.Join( Environment.NewLine, violations.Append( advice ) ) );
         }
     }
 
@@ -50,9 +59,12 @@ public sealed class HostArchitectureTests
 
         var added = found.Except( listed ).Select( finding => $"found: {finding}" );
         var stale = listed.Except( found ).Select( finding => $"listed: {finding}" );
-        var differences = string.Join( Environment.NewLine, added.Concat( stale ) );
+        var differences = added.Concat( stale ).ToArray( );
+        const string advice = "Host projects follow App layer rules and report failures without Console.Error; existing findings in " +
+                              HostRules.BaselineFile + " may only shrink. Fix any 'found:' violation or remove/lower any stale 'listed:' row in " +
+                              HostRules.BaselineFile + ", rebuild Wayscriber.slnx -c Release, and re-run Wayscriber.Architecture.Tests.";
 
-        Assert.True( differences.Length == 0, differences );
+        Assert.True( differences.Length == 0, string.Join( Environment.NewLine, differences.Append( advice ) ) );
     }
 
     [Theory]

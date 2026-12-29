@@ -6,43 +6,55 @@ namespace Wayscriber.Architecture.Tests;
 /// <summary>A small file cannot hide an unbounded class spread across partials.</summary>
 public sealed class SourceSizeTests
 {
-    private static readonly Lazy<SourceSizeRules.ClassSize[]> Actual = new( LoadClasses );
+    private sealed record MeasuredSources( (string Path, int Lines)[] Files, SourceSizeRules.ClassSize[] Classes );
+
+    private static readonly Lazy<MeasuredSources> Measured = new( LoadSources, LazyThreadSafetyMode.ExecutionAndPublication );
 
     [Fact]
     public void HandwrittenCSharpFilesHaveAtMostFiveHundredLines( )
     {
-        var root = ProjectModel.RepositoryRoot( );
-        var oversized = SourceSizeRules.Files( root )
-            .Select( path => (Path: path, Lines: SourceSizeRules.LineCount( File.ReadAllText( Path.Combine( root, path ) ) )) )
+        var oversized = Measured.Value.Files
             .Where( file => file.Lines > SourceSizeRules.FileLines )
             .Select( file => $"{file.Path}: {file.Lines} lines" )
             .ToArray( );
 
-        Assert.True( oversized.Length == 0, string.Join( Environment.NewLine, oversized ) );
+        const string advice = "Every handwritten C# file may have at most 500 lines. " +
+                              "Split oversized files by responsibility into a separate class or partial file, then re-run Wayscriber.Architecture.Tests.";
+
+        Assert.True( oversized.Length == 0, string.Join( Environment.NewLine, oversized.Append( advice ) ) );
     }
 
     [Fact]
     public void ClassesStayWithinTheBudgetOrTheCeilingOfTheirRow( )
     {
         var baseline = SourceSizeRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
-        var unlisted = SourceSizeRules.Unlisted( Actual.Value, baseline );
+        var unlisted = SourceSizeRules.Unlisted( Measured.Value.Classes, baseline );
+        const string advice = "Classes have a 1,500-line and 30-instance-field budget across all partial files. " +
+                              "Move a concern into another class, or raise the ceiling rounded up to the next 50 lines in " +
+                              SourceSizeRules.BaselineFile + " with the reason in the commit message.";
 
-        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Select( size => size.ToString( ) ) ) );
+        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Select( size => size.ToString( ) ).Append( advice ) ) );
     }
 
     [Fact]
     public void RemovedOrSmallerClassOffendersLeaveOrLowerTheirBaseline( )
     {
         var baseline = SourceSizeRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
-        var stale = SourceSizeRules.Stale( Actual.Value, baseline );
+        var stale = SourceSizeRules.Stale( Measured.Value.Classes, baseline );
 
         var unique = baseline
             .Select( size => size.Name )
             .Distinct( StringComparer.Ordinal )
             .Count( );
 
-        Assert.Equal( baseline.Length, unique );
-        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( DescribeStaleRow ) ) );
+        Assert.True( baseline.Length == unique,
+            "Duplicate class rows found in " + SourceSizeRules.BaselineFile + ". Remove duplicate entries and re-run Wayscriber.Architecture.Tests." );
+
+        const string advice = "Update " + SourceSizeRules.BaselineFile +
+                              ": remove rows back within 1,500 lines and 30 fields, or lower rows more than 100 lines above measured size " +
+                              "to the next 50-line step.";
+
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( DescribeStaleRow ).Append( advice ) ) );
     }
 
     [Fact]
@@ -54,7 +66,10 @@ public sealed class SourceSizeTests
             .Select( row => row.ToString( ) )
             .ToArray( );
 
-        Assert.True( unrounded.Length == 0, string.Join( Environment.NewLine, unrounded ) );
+        const string advice = "Line ceilings in " + SourceSizeRules.BaselineFile +
+                              " must be multiples of 50. Round each reported row up to the next multiple of 50.";
+
+        Assert.True( unrounded.Length == 0, string.Join( Environment.NewLine, unrounded.Append( advice ) ) );
     }
 
     [Theory]
@@ -220,7 +235,7 @@ public sealed class SourceSizeTests
 
     private static string DescribeStaleRow( SourceSizeRules.ClassSize row )
     {
-        var size = Actual.Value.SingleOrDefault( candidate => candidate.Name == row.Name );
+        var size = Measured.Value.Classes.SingleOrDefault( candidate => candidate.Name == row.Name );
         var measured = size?.ToString( ) ?? "no such class";
 
         return $"row {row}, measured {measured} - remove the row, or lower it to the measured lines rounded up to the next {SourceSizeRules.RowStepLines}";
@@ -228,13 +243,20 @@ public sealed class SourceSizeTests
 
     private static SyntaxTree Tree( string source, string file ) => CSharpSyntaxTree.ParseText( source, path: "src/Probe/" + file );
 
-    private static SourceSizeRules.ClassSize[] LoadClasses( )
+    private static MeasuredSources LoadSources( )
     {
         var root = ProjectModel.RepositoryRoot( );
-        var trees = SourceSizeRules
-            .Files( root )
-            .Select( path => CSharpSyntaxTree.ParseText( File.ReadAllText( Path.Combine( root, path ) ), path: path ) );
+        var paths = SourceSizeRules.Files( root );
+        var files = new (string Path, int Lines)[paths.Length];
+        var trees = new SyntaxTree[paths.Length];
+        Parallel.For( 0, paths.Length, index =>
+        {
+            var path = paths[index];
+            var source = File.ReadAllText( Path.Combine( root, path ) );
+            files[index] = (path, SourceSizeRules.LineCount( source ));
+            trees[index] = CSharpSyntaxTree.ParseText( source, path: path );
+        } );
 
-        return SourceSizeRules.Classes( trees );
+        return new( files, SourceSizeRules.Classes( trees ) );
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -57,17 +58,17 @@ public sealed class DesktopSessionIsolationTests
     public void TestsNeverConstructToolsFromTheOwnersProcess( )
     {
         var root = ProjectModel.RepositoryRoot( );
-        var unsafeCalls = new List<string>( );
-        foreach ( var file in Directory.EnumerateFiles( Path.Combine( root, "tests" ), "*.cs", SearchOption.AllDirectories ) )
-        {
-            if ( IsBuildOutput( file ) )
-            {
-                continue;
-            }
+        var files = Directory
+            .EnumerateFiles( Path.Combine( root, "tests" ), "*.cs", SearchOption.AllDirectories )
+            .Where( file => !IsBuildOutput( file ) )
+            .ToArray( );
 
-            var tree = CSharpSyntaxTree.ParseText( File.ReadAllText( file ), cancellationToken: TestContext.Current.CancellationToken );
-            var calls = Invocations( tree );
-            foreach ( var call in calls )
+        var cancellation = TestContext.Current.CancellationToken;
+        var unsafeCalls = new ConcurrentBag<string>( );
+        Parallel.ForEach( files, file =>
+        {
+            var tree = CSharpSyntaxTree.ParseText( File.ReadAllText( file ), cancellationToken: cancellation );
+            foreach ( var call in Invocations( tree, cancellation ) )
             {
                 if ( call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ForThisProcess" } member &&
                      member.Expression.ToString( ).EndsWith( "DesktopTools", StringComparison.Ordinal ) )
@@ -75,9 +76,9 @@ public sealed class DesktopSessionIsolationTests
                     unsafeCalls.Add( Path.GetRelativePath( root, file ) );
                 }
             }
-        }
+        } );
 
-        Assert.Empty( unsafeCalls );
+        Assert.Empty( unsafeCalls.Order( StringComparer.Ordinal ) );
     }
 
     private static bool IsTestProject( string path ) => XDocument
@@ -89,8 +90,8 @@ public sealed class DesktopSessionIsolationTests
         .Split( Path.DirectorySeparatorChar )
         .Any( part => part is "obj" or "bin" );
 
-    private static IEnumerable<InvocationExpressionSyntax> Invocations( Microsoft.CodeAnalysis.SyntaxTree tree ) => tree
-        .GetRoot( TestContext.Current.CancellationToken )
+    private static IEnumerable<InvocationExpressionSyntax> Invocations( Microsoft.CodeAnalysis.SyntaxTree tree, CancellationToken cancellation ) => tree
+        .GetRoot( cancellation )
         .DescendantNodes( )
         .OfType<InvocationExpressionSyntax>( );
 }

@@ -25,6 +25,37 @@ internal static class ProjectModel
 
     private static readonly ConcurrentDictionary<(string Root, string ProjectPath), Lazy<CSharpCompilation>> LoadedCompilations = new( );
 
+    private static readonly ConcurrentDictionary<(string Path, MetadataReferenceProperties Props), MetadataReference> LoadedReferences = new( );
+
+    private static readonly Lazy<string[]> CachedTrustedPlatformAssemblyPaths = new( LoadTrustedPlatformAssemblyPaths,
+        LazyThreadSafetyMode.ExecutionAndPublication );
+
+    private static readonly Lazy<MetadataReference[]> CachedTrustedPlatformReferences = new( LoadTrustedPlatformReferences,
+        LazyThreadSafetyMode.ExecutionAndPublication );
+
+    private static readonly Lazy<string[]> CachedTrackedPaths = new( LoadTrackedPaths, LazyThreadSafetyMode.ExecutionAndPublication );
+
+    public static MetadataReference[] TrustedPlatformReferences => CachedTrustedPlatformReferences.Value;
+
+    public static MetadataReference Reference( string path, MetadataReferenceProperties properties = default ) =>
+        LoadedReferences.GetOrAdd( (Path.GetFullPath( path ), properties), static key => MetadataReference.CreateFromFile( key.Path, key.Props ) );
+
+    public static MetadataReference[] TrustedPlatformReferencesWith( params string[] extraPaths )
+    {
+        var seen = new HashSet<string>( CachedTrustedPlatformAssemblyPaths.Value, StringComparer.Ordinal );
+        var result = new List<MetadataReference>( CachedTrustedPlatformReferences.Value );
+        foreach ( var path in extraPaths )
+        {
+            var full = Path.GetFullPath( path );
+            if ( seen.Add( full ) )
+            {
+                result.Add( Reference( full ) );
+            }
+        }
+
+        return result.ToArray( );
+    }
+
     public static string Configuration => typeof( ProjectModel ).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>( )!.Configuration;
 
     public static string RepositoryRoot( )
@@ -105,9 +136,16 @@ internal static class ProjectModel
         RequireNoErrors( project, parsed.Errors );
 
         // Generator output is already a plain source here: the build compiles its formatted copy from obj and drops those generators.
-        var trees = parsed.SourceFiles.Select( source => CSharpSyntaxTree.ParseText( File.ReadAllText( source.Path ), parsed.ParseOptions, source.Path ) );
+        var sourceFiles = parsed.SourceFiles;
+        var trees = new SyntaxTree[sourceFiles.Length];
+        Parallel.For( 0, sourceFiles.Length, index =>
+        {
+            var source = sourceFiles[index];
+            trees[index] = CSharpSyntaxTree.ParseText( File.ReadAllText( source.Path ), parsed.ParseOptions, source.Path );
+        } );
+
         var references = parsed.MetadataReferences.Select( reference =>
-            MetadataReference.CreateFromFile( Path.GetFullPath( reference.Reference, directory ), reference.Properties ) );
+            Reference( Path.GetFullPath( reference.Reference, directory ), reference.Properties ) );
 
         var compilation = CSharpCompilation.Create( parsed.CompilationName, trees, references, parsed.CompilationOptions );
 
@@ -146,7 +184,18 @@ internal static class ProjectModel
     }
 
     /// <summary>Every path that Git tracks in the checkout, relative to its root, with forward slashes.</summary>
-    public static string[] TrackedPaths( )
+    public static string[] TrackedPaths( ) => CachedTrackedPaths.Value;
+
+    private static string[] LoadTrustedPlatformAssemblyPaths( ) => (( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!)
+        .Split( Path.PathSeparator )
+        .Select( Path.GetFullPath )
+        .ToArray( );
+
+    private static MetadataReference[] LoadTrustedPlatformReferences( ) => CachedTrustedPlatformAssemblyPaths.Value
+        .Select( path => Reference( path ) )
+        .ToArray( );
+
+    private static string[] LoadTrackedPaths( )
     {
         var info = new ProcessStartInfo( "git" )
         {

@@ -63,13 +63,5 @@ public sealed class ResultExhaustivenessTests
         return compilation.GetDiagnostics( );
     }
 
-    private static IEnumerable<MetadataReference> References( )
-    {
-        var runtime = (( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!).Split( Path.PathSeparator );
-
-        return runtime
-            .Append( typeof( Backoff ).Assembly.Location )
-            .Distinct( StringComparer.Ordinal )
-            .Select( path => MetadataReference.CreateFromFile( path ) );
-    }
+    private static MetadataReference[] References( ) => ProjectModel.TrustedPlatformReferencesWith( typeof( Backoff ).Assembly.Location );
 }

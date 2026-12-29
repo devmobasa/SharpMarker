@@ -11,11 +11,7 @@ public sealed class ResizeApiTests
     [InlineData( "new Wayscriber.Domain.ResizeOptions(KeepAspect: true)" )]
     public void ResizeCallersMustProvideTheirFixedAnchor( string expression )
     {
-        var references = (( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!)
-            .Split( Path.PathSeparator )
-            .Append( typeof( ResizeOptions ).Assembly.Location )
-            .Distinct( )
-            .Select( path => MetadataReference.CreateFromFile( path ) );
+        var references = ProjectModel.TrustedPlatformReferencesWith( typeof( ResizeOptions ).Assembly.Location );
 
         var source = "public static class Fixture { public static object Create() => " + expression + "; }";
         var syntax = CSharpSyntaxTree.ParseText( source, cancellationToken: TestContext.Current.CancellationToken );

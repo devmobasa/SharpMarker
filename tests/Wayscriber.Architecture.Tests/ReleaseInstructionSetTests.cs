@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -13,16 +14,17 @@ public sealed class ReleaseInstructionSetTests
 {
     private const string BaselineProperty = "IlcInstructionSet";
 
-    private const string IntrinsicsNamespace = "System.Runtime.Intrinsics";
-
     private const int EvaluateTimeoutSeconds = 60;
 
-    private static readonly string[] PlatformNamespaces = [IntrinsicsNamespace + ".X86", IntrinsicsNamespace + ".Arm", IntrinsicsNamespace + ".Wasm"];
-
-    private static readonly string[] WideVectors = ["Vector256", "Vector512"];
-
-    // Project files set properties through evaluation, which the theory below asks MSBuild for; documentation may name the property.
-    private static readonly string[] EvaluatedOrDocumentation = [".csproj", ".props", ".targets", ".md"];
+    // Project files set properties through evaluation, which the theory below asks MSBuild for; documentation may name the property,
+    // and binary assets contain no publish command lines.
+    private static readonly string[] IgnoredExtensions =
+    [
+        ".csproj", ".props", ".targets", ".md",
+        ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".icns",
+        ".mp4", ".webm", ".ttf", ".otf", ".woff", ".woff2",
+        ".pdf", ".zip", ".gz", ".dll", ".exe", ".so", ".dylib"
+    ];
 
     private static readonly string ThisFile = "tests/Wayscriber.Architecture.Tests/" + nameof( ReleaseInstructionSetTests ) + ".cs";
 
@@ -43,7 +45,7 @@ public sealed class ReleaseInstructionSetTests
         var root = ProjectModel.RepositoryRoot( );
         var offenders = ProjectModel
             .TrackedPaths( )
-            .Where( path => path != ThisFile && !EvaluatedOrDocumentation.Any( extension => path.EndsWith( extension, StringComparison.Ordinal ) ) )
+            .Where( path => path != ThisFile && !IgnoredExtensions.Any( extension => path.EndsWith( extension, StringComparison.OrdinalIgnoreCase ) ) )
             .Where( path => File.Exists( Path.Combine( root, path ) ) )
             .Where( path => File
                 .ReadAllText( Path.Combine( root, path ) )
@@ -57,15 +59,49 @@ public sealed class ReleaseInstructionSetTests
     public void ProductCodeUsesOnlyVectorsTheReleaseBaselineAccelerates( )
     {
         var root = ProjectModel.RepositoryRoot( );
-        var offenders = new List<string>( );
-        foreach ( var project in ArchitectureRules.AllowedReferences.Keys )
+        var work = new ConcurrentBag<(Compilation Compilation, SyntaxTree Tree)>( );
+        Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, project =>
         {
             var compilation = ProjectModel.Load( root, project );
             foreach ( var tree in compilation.SyntaxTrees )
             {
-                offenders.AddRange( Unaccelerated( compilation.GetSemanticModel( tree ), tree ) );
+                work.Add( (compilation, tree) );
             }
-        }
+        } );
+
+        var offenders = new ConcurrentBag<string>( );
+        Parallel.ForEach( work, item =>
+        {
+            var model = item.Compilation.GetSemanticModel( item.Tree );
+            foreach ( var offender in Unaccelerated( model, item.Tree ) )
+            {
+                offenders.Add( offender );
+            }
+        } );
+
+        Assert.Empty( offenders.Order( StringComparer.Ordinal ) );
+    }
+
+    [Theory]
+    [InlineData( "using System.Runtime.Intrinsics; class Probe { Vector256<byte> Make() => Vector256<byte>.Zero; }" )]
+    [InlineData( "using System.Runtime.Intrinsics; class Probe { Vector512<byte> Make() => Vector512<byte>.Zero; }" )]
+    [InlineData( "using System.Runtime.Intrinsics.X86; class Probe { bool Check() => Avx2.IsSupported; }" )]
+    [InlineData( "class Probe { bool Check() => System.Runtime.Intrinsics.Arm.AdvSimd.IsSupported; }" )]
+    [InlineData( "class Probe { bool Check() => System.Runtime.Intrinsics.Wasm.PackedSimd.IsSupported; }" )]
+    public void WideVectorsAndPlatformIntrinsicsAreRejected( string source )
+    {
+        var (compilation, tree) = ArchitectureRuleTests.Compile( source, "Probe.cs" );
+        var offenders = Unaccelerated( compilation.GetSemanticModel( tree ), tree ).ToArray( );
+
+        Assert.NotEmpty( offenders );
+    }
+
+    [Fact]
+    public void Baseline128BitVectorsAreAccepted( )
+    {
+        const string source = "using System.Runtime.Intrinsics; class Probe { Vector128<byte> Make() => Vector128<byte>.Zero; }";
+        var (compilation, tree) = ArchitectureRuleTests.Compile( source, "Probe.cs" );
+        var offenders = Unaccelerated( compilation.GetSemanticModel( tree ), tree ).ToArray( );
 
         Assert.Empty( offenders );
     }
@@ -90,8 +126,23 @@ public sealed class ReleaseInstructionSetTests
         _ => false
     };
 
-    private static bool HasUnacceleratedSignature( IMethodSymbol method ) => IsUnacceleratedType( method.ContainingType ) ||
-        IsUnacceleratedType( method.ReturnType ) || method.Parameters.Any( parameter => IsUnacceleratedType( parameter.Type ) );
+    private static bool HasUnacceleratedSignature( IMethodSymbol method )
+    {
+        if ( IsUnacceleratedType( method.ContainingType ) || IsUnacceleratedType( method.ReturnType ) )
+        {
+            return true;
+        }
+
+        foreach ( var parameter in method.Parameters )
+        {
+            if ( IsUnacceleratedType( parameter.Type ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static bool IsUnacceleratedType( ITypeSymbol? type ) => type switch
     {
@@ -102,9 +153,24 @@ public sealed class ReleaseInstructionSetTests
     };
 
     private static bool IsWideVector( ITypeSymbol type ) =>
-        WideVectors.Contains( type.Name ) && type.ContainingNamespace?.ToDisplayString( ) == IntrinsicsNamespace;
+        type.Name is "Vector256" or "Vector512" && IsIntrinsicsNamespace( type.ContainingNamespace );
 
-    private static bool IsPlatformNamespace( INamespaceSymbol? space ) => space is not null && PlatformNamespaces.Contains( space.ToDisplayString( ) );
+    private static bool IsPlatformNamespace( INamespaceSymbol? space ) =>
+        space is { Name: "X86" or "Arm" or "Wasm" } && IsIntrinsicsNamespace( space.ContainingNamespace );
+
+    private static bool IsIntrinsicsNamespace( INamespaceSymbol? space ) => space is
+    {
+        Name: "Intrinsics",
+        ContainingNamespace:
+        {
+            Name: "Runtime",
+            ContainingNamespace:
+            {
+                Name: "System",
+                ContainingNamespace.IsGlobalNamespace: true
+            }
+        }
+    };
 
     /// <summary>
     /// A property as MSBuild evaluates it for a release publish, with the properties <c>install-local.sh</c> and <c>NativePublish</c> pass:

@@ -20,11 +20,9 @@ public sealed class UnsafeCodeGuardTests
 {
     private const string DiagnosticsSymbol = "WAYSCRIBER_DIAGNOSTICS";
 
-    private static readonly CSharpParseOptions[] ParseModes =
-    [
-        CSharpParseOptions.Default,
-        CSharpParseOptions.Default.WithPreprocessorSymbols( DiagnosticsSymbol )
-    ];
+    private static readonly CSharpParseOptions DefaultParseOptions = CSharpParseOptions.Default;
+
+    private static readonly CSharpParseOptions DiagnosticsParseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols( DiagnosticsSymbol );
 
     private static readonly HashSet<string> AllowedUnsafeAssemblies = new( StringComparer.Ordinal )
     {
@@ -150,10 +148,27 @@ public sealed class UnsafeCodeGuardTests
         var results = new ConcurrentBag<(HashSet<string> Violations, Dictionary<string, int> Counts)>( );
         Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, project =>
         {
-            var localViolations = new HashSet<string>( StringComparer.Ordinal );
-            var localCounts = new Dictionary<string, int>( StringComparer.Ordinal );
-            CollectProjectSemanticViolations( root, project, cancellation, localViolations, localCounts );
-            results.Add( (localViolations, localCounts) );
+            var directory = ProjectModel.ProjectDirectory( root, project );
+            var allowImports = AllowedImportProjects.Contains( project );
+            var compilation = ProjectModel.Load( root, project );
+            var trees = compilation.SyntaxTrees
+                .Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) )
+                .ToArray( );
+
+            Parallel.ForEach( trees, tree =>
+            {
+                var localViolations = new HashSet<string>( StringComparer.Ordinal );
+                var localCounts = new Dictionary<string, int>( StringComparer.Ordinal );
+                var relative = Path
+                    .GetRelativePath( root, tree.FilePath )
+                    .Replace( '\\', '/' );
+
+                var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
+                var model = compilation.GetSemanticModel( tree );
+                var syntaxRoot = tree.GetRoot( cancellation );
+                CollectSemanticViolations( relative, syntaxRoot, model, allowImports, allowUnsafe, cancellation, localViolations, localCounts );
+                results.Add( (localViolations, localCounts) );
+            } );
         } );
 
         var violations = new HashSet<string>( StringComparer.Ordinal );
@@ -161,30 +176,6 @@ public sealed class UnsafeCodeGuardTests
         MergeResults( results, violations, rawMarshalCounts );
         CheckBudgets( "AllowedRawMemoryMarshalFileBudgets", AllowedRawMemoryMarshalFileBudgets, rawMarshalCounts, violations );
         Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations.Order( StringComparer.Ordinal ) ) );
-    }
-
-    private static void CollectProjectSemanticViolations( string root, string project, CancellationToken cancellation,
-        HashSet<string> violations, Dictionary<string, int> rawMarshalCounts )
-    {
-        var directory = ProjectModel.ProjectDirectory( root, project );
-        var allowImports = AllowedImportProjects.Contains( project );
-        var compilation = ProjectModel.Load( root, project );
-        foreach ( var tree in compilation.SyntaxTrees )
-        {
-            if ( !ProjectModel.IsHandwritten( directory, tree.FilePath ) )
-            {
-                continue;
-            }
-
-            var relative = Path
-                .GetRelativePath( root, tree.FilePath )
-                .Replace( '\\', '/' );
-
-            var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
-            var model = compilation.GetSemanticModel( tree );
-            var syntaxRoot = tree.GetRoot( cancellation );
-            CollectSemanticViolations( relative, syntaxRoot, model, allowImports, allowUnsafe, cancellation, violations, rawMarshalCounts );
-        }
     }
 
     [Fact]
@@ -195,10 +186,20 @@ public sealed class UnsafeCodeGuardTests
         var results = new ConcurrentBag<(HashSet<string> Violations, Dictionary<string, int> Counts)>( );
         Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, project =>
         {
-            var localViolations = new HashSet<string>( StringComparer.Ordinal );
-            var localCounts = new Dictionary<string, int>( StringComparer.Ordinal );
-            CollectProjectSyntaxViolations( root, project, cancellation, localViolations, localCounts );
-            results.Add( (localViolations, localCounts) );
+            var directory = ProjectModel.ProjectDirectory( root, project );
+            var allowImports = AllowedImportProjects.Contains( project );
+            var files = Directory
+                .EnumerateFiles( directory, "*.cs", SearchOption.AllDirectories )
+                .Where( file => ProjectModel.IsHandwritten( directory, file ) )
+                .ToArray( );
+
+            Parallel.ForEach( files, file =>
+            {
+                var localViolations = new HashSet<string>( StringComparer.Ordinal );
+                var localCounts = new Dictionary<string, int>( StringComparer.Ordinal );
+                CheckFileSyntaxViolations( root, file, allowImports, cancellation, localViolations, localCounts );
+                results.Add( (localViolations, localCounts) );
+            } );
         } );
 
         var violations = new HashSet<string>( StringComparer.Ordinal );
@@ -208,50 +209,52 @@ public sealed class UnsafeCodeGuardTests
         Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations.Order( StringComparer.Ordinal ) ) );
     }
 
-    private static void CollectProjectSyntaxViolations( string root, string project, CancellationToken cancellation,
+    private static void CheckFileSyntaxViolations( string root, string file, bool allowImports, CancellationToken cancellation,
         HashSet<string> violations, Dictionary<string, int> unsafeCounts )
     {
-        var directory = ProjectModel.ProjectDirectory( root, project );
-        var allowImports = AllowedImportProjects.Contains( project );
-        foreach ( var file in Directory.EnumerateFiles( directory, "*.cs", SearchOption.AllDirectories ) )
+        var relative = Path
+            .GetRelativePath( root, file )
+            .Replace( '\\', '/' );
+
+        var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
+        var source = File.ReadAllText( file );
+        var defaultRoot = CSharpSyntaxTree
+            .ParseText( source, DefaultParseOptions, path: relative, cancellationToken: cancellation )
+            .GetRoot( cancellation );
+
+        var maxCount = CheckSyntaxRoot( relative, defaultRoot, allowUnsafe, allowImports, violations );
+        if ( defaultRoot.ContainsDirectives )
         {
-            if ( !ProjectModel.IsHandwritten( directory, file ) )
+            var diagnosticsRoot = CSharpSyntaxTree
+                .ParseText( source, DiagnosticsParseOptions, path: relative, cancellationToken: cancellation )
+                .GetRoot( cancellation );
+
+            maxCount = Math.Max( maxCount, CheckSyntaxRoot( relative, diagnosticsRoot, allowUnsafe, allowImports, violations ) );
+        }
+
+        if ( maxCount > 0 )
+        {
+            unsafeCounts[relative] = maxCount;
+        }
+    }
+
+    private static int CheckSyntaxRoot( string relative, SyntaxNode syntaxRoot, bool allowUnsafe, bool allowImports, HashSet<string> violations )
+    {
+        var hits = FindUnsafeSyntax( syntaxRoot ).ToArray( );
+        if ( !allowUnsafe )
+        {
+            foreach ( var (line, description) in hits )
             {
-                continue;
-            }
-
-            var relative = Path
-                .GetRelativePath( root, file )
-                .Replace( '\\', '/' );
-
-            var allowUnsafe = AllowedHandwrittenUnsafeFileBudgets.ContainsKey( relative );
-            var source = File.ReadAllText( file );
-            var maxCount = 0;
-            foreach ( var options in ParseModes )
-            {
-                var tree = CSharpSyntaxTree.ParseText( source, options, path: relative, cancellationToken: cancellation );
-                var syntaxRoot = tree.GetRoot( cancellation );
-                var hits = FindUnsafeSyntax( syntaxRoot ).ToArray( );
-                maxCount = Math.Max( maxCount, hits.Length );
-                if ( !allowUnsafe )
-                {
-                    foreach ( var (line, description) in hits )
-                    {
-                        violations.Add( $"{relative}:{line}: {description} is forbidden" );
-                    }
-                }
-
-                if ( !allowImports )
-                {
-                    CollectImportViolations( relative, syntaxRoot, violations );
-                }
-            }
-
-            if ( maxCount > 0 )
-            {
-                unsafeCounts[relative] = maxCount;
+                violations.Add( $"{relative}:{line}: {description} is forbidden" );
             }
         }
+
+        if ( !allowImports )
+        {
+            CollectImportViolations( relative, syntaxRoot, violations );
+        }
+
+        return hits.Length;
     }
 
     private static void MergeResults( IEnumerable<(HashSet<string> Violations, Dictionary<string, int> Counts)> results,

@@ -18,8 +18,11 @@ public sealed class RuntimeReceiverTests
         var baseline = RuntimeReceiverRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
         var actual = RuntimeReceiverRules.Receivers( Interaction.Value );
         var unlisted = RuntimeReceiverRules.Unlisted( actual, baseline );
+        const string advice = "New types must take only the collaborators they use instead of InteractionRuntime. " +
+                              "Pass narrow dependencies, or if an exception is required add the type to " + RuntimeReceiverRules.BaselineFile +
+                              " with the reason in the commit message.";
 
-        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted ) );
+        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Append( advice ) ) );
     }
 
     [Fact]
@@ -33,8 +36,13 @@ public sealed class RuntimeReceiverTests
             .Distinct( StringComparer.Ordinal )
             .Count( );
 
-        Assert.Equal( baseline.Length, unique );
-        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale ) );
+        Assert.True( baseline.Length == unique,
+            "Duplicate rows found in " + RuntimeReceiverRules.BaselineFile + ". Remove duplicate entries and re-run Wayscriber.Architecture.Tests." );
+
+        const string advice = "Remove these stale rows from " + RuntimeReceiverRules.BaselineFile +
+                              " because those types no longer receive InteractionRuntime, then re-run Wayscriber.Architecture.Tests.";
+
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Append( advice ) ) );
     }
 
     [Fact]
@@ -42,7 +50,9 @@ public sealed class RuntimeReceiverTests
     {
         var interfaces = RuntimeReceiverRules.OneClassInterfaces( Interaction.Value );
         var message = $"{interfaces.Length} interfaces have at most one implementing class or struct (limit {OneClassInterfaceLimit}):" +
-                      $"{Environment.NewLine}{string.Join( Environment.NewLine, interfaces )}";
+                      $"{Environment.NewLine}{string.Join( Environment.NewLine, interfaces )}{Environment.NewLine}" +
+                      "Add an interface only when at least two classes or structs implement it. Inline the single-implementation interface, or raise " +
+                      "OneClassInterfaceLimit in tests/Wayscriber.Architecture.Tests/RuntimeReceiverTests.cs with the reason in the commit message.";
 
         Assert.True( interfaces.Length <= OneClassInterfaceLimit, message );
     }

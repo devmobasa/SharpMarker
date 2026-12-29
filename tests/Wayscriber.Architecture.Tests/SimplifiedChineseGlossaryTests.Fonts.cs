@@ -22,7 +22,11 @@ public sealed partial class SimplifiedChineseGlossaryTests
         var generated = Path.Combine( root, FontNames.GeneratedScalars );
         Directory.CreateDirectory( Path.GetDirectoryName( generated )! );
         File.WriteAllText( generated, scalars );
-        Assert.Equal( File.ReadAllText( Path.Combine( root, FontNames.ScalarInput ) ), scalars );
+        var committed = File.ReadAllText( Path.Combine( root, FontNames.ScalarInput ) );
+        Assert.True( string.Equals( committed, scalars, StringComparison.Ordinal ),
+            $"Committed Chinese scalar list {FontNames.ScalarInput} does not match the shipped Simplified Chinese catalogues. " +
+            $"Copy {FontNames.GeneratedScalars} to {FontNames.ScalarInput} and rebuild {FontNames.Fixture} with 'smtool fonts subset' " +
+            "(see tests/Wayscriber.TestSupport/Fixtures/InterfaceLanguages/README.md)." );
 
         var bytes = File.ReadAllBytes( Path.Combine( root, FontNames.Fixture ) );
         using var data = SKData.CreateCopy( bytes );

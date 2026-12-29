@@ -12,8 +12,11 @@ public sealed class NameTableTests
     public void EachNamesValueIsDeclaredInOneProjectUnlessListed( )
     {
         var unlisted = NameTableRules.Unlisted( Production.Value );
+        const string advice = "Each string constant in a Names/ folder must have one owner in the lowest shared project. " +
+                              "Reference the shared constant from the lower project, or add a justified entry to NameTableRules.Repeated in " +
+                              "tests/Wayscriber.Architecture.Tests/NameTableRules.Repeated.cs and rebuild Wayscriber.slnx -c Release.";
 
-        Assert.True( unlisted.Count == 0, string.Join( Environment.NewLine, unlisted ) );
+        Assert.True( unlisted.Count == 0, string.Join( Environment.NewLine, unlisted.Append( advice ) ) );
     }
 
     // The list names only values still repeated, so an entry goes once its copies are merged or a project stops declaring it.
@@ -21,8 +24,10 @@ public sealed class NameTableTests
     public void EveryListedValueIsStillDeclaredInTheProjectsItNames( )
     {
         var stale = NameTableRules.Stale( Production.Value );
+        const string advice = "Update or remove these stale entries in NameTableRules.Repeated " +
+                              "(tests/Wayscriber.Architecture.Tests/NameTableRules.Repeated.cs) and re-run Wayscriber.Architecture.Tests.";
 
-        Assert.True( stale.Count == 0, string.Join( Environment.NewLine, stale ) );
+        Assert.True( stale.Count == 0, string.Join( Environment.NewLine, stale.Append( advice ) ) );
     }
 
     [Fact]

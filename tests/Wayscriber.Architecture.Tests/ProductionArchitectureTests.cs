@@ -132,17 +132,23 @@ public sealed class ProductionArchitectureTests
     private static List<string> FilesStartingASystemTimer( string root )
     {
         var files = new ConcurrentBag<string>( );
+        var work = new ConcurrentBag<(Microsoft.CodeAnalysis.CSharp.CSharpCompilation Compilation, Microsoft.CodeAnalysis.SyntaxTree Tree)>( );
         Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, name =>
         {
             var directory = ProjectModel.ProjectDirectory( root, name );
             var compilation = ProjectModel.Load( root, name );
-            var starting = compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) &&
-                                                                  ClockAccessRules.UsesASystemTimer( compilation, tree ) );
+            foreach ( var tree in compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) ) )
+            {
+                work.Add( (compilation, tree) );
+            }
+        } );
 
-            foreach ( var tree in starting )
+        Parallel.ForEach( work, item =>
+        {
+            if ( ClockAccessRules.UsesASystemTimer( item.Compilation, item.Tree ) )
             {
                 files.Add( Path
-                    .GetRelativePath( root, tree.FilePath )
+                    .GetRelativePath( root, item.Tree.FilePath )
                     .Replace( '\\', '/' ) );
             }
         } );
@@ -171,17 +177,25 @@ public sealed class ProductionArchitectureTests
     public void ProductionCodeDoesNotUseForbiddenFrameworksOrConcreteShapeClassifications( )
     {
         var root = ProjectModel.RepositoryRoot( );
-        var violations = new ConcurrentBag<string>( );
+        var work = new ConcurrentBag<(string Name, Microsoft.CodeAnalysis.CSharp.CSharpCompilation Compilation,
+            ArchitectureRules.ProjectScanCache Cache, Microsoft.CodeAnalysis.SyntaxTree Tree)>( );
         Parallel.ForEach( ArchitectureRules.AllowedReferences.Keys, name =>
         {
             var directory = ProjectModel.ProjectDirectory( root, name );
             var compilation = ProjectModel.Load( root, name );
+            var cache = new ArchitectureRules.ProjectScanCache( name );
             foreach ( var tree in compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) ) )
             {
-                foreach ( var violation in ArchitectureRules.SourceViolations( name, compilation, tree ) )
-                {
-                    violations.Add( violation );
-                }
+                work.Add( (name, compilation, cache, tree) );
+            }
+        } );
+
+        var violations = new ConcurrentBag<string>( );
+        Parallel.ForEach( work, item =>
+        {
+            foreach ( var violation in ArchitectureRules.SourceViolations( item.Name, item.Compilation, item.Tree, item.Cache ) )
+            {
+                violations.Add( violation );
             }
         } );
 

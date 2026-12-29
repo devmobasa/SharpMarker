@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Wayscriber.Architecture.Tests;
 
 /// <summary>
@@ -7,6 +9,8 @@ namespace Wayscriber.Architecture.Tests;
 /// </summary>
 public sealed class StateMachineTests
 {
+    private static readonly Lazy<StateMachineRules.Assignment[]> ListedAssignments = new( LoadAssignments, LazyThreadSafetyMode.ExecutionAndPublication );
+
     private static IEnumerable<string> Projects => ArchitectureRules.AllowedReferences.Keys
         .Append( ProjectModel.Desktop )
         .Append( ProjectModel.AppMac );
@@ -28,7 +32,11 @@ public sealed class StateMachineTests
             unlisted.AddRange( found );
         }
 
-        Assert.Empty( unlisted );
+        const string advice = "Every state-shaped enum or abstract type held by a field or returned by a static After must be listed in " +
+                              StateMachineRules.BaselinePath + ". Add a row naming its declaring file and writer file (or '" +
+                              StateMachineRules.NotAMachine + "'), rebuild Wayscriber.slnx -c Release, and re-run Wayscriber.Architecture.Tests.";
+
+        Assert.True( unlisted.Count == 0, string.Join( Environment.NewLine, unlisted.Append( advice ) ) );
     }
 
     // The baseline merges by union, so two branches that change one machine's row leave both rows behind.
@@ -39,9 +47,13 @@ public sealed class StateMachineTests
             .Baseline( ProjectModel.RepositoryRoot( ) )
             .GroupBy( row => row.Name, StringComparer.Ordinal )
             .Where( group => group.Count( ) > 1 )
-            .Select( group => group.Key );
+            .Select( group => group.Key )
+            .ToArray( );
 
-        Assert.Empty( repeated );
+        const string advice = "Each type may appear only once in " + StateMachineRules.BaselinePath +
+                              ". Merge or remove the duplicate row and re-run Wayscriber.Architecture.Tests.";
+
+        Assert.True( repeated.Length == 0, string.Join( Environment.NewLine, repeated.Append( advice ) ) );
     }
 
     [Fact]
@@ -61,9 +73,14 @@ public sealed class StateMachineTests
         var stale = StateMachineRules
             .Baseline( root )
             .Where( row => !IsDeclaredWhereListed( declared, row ) )
-            .Select( row => row.Name + "\t" + row.DeclaredIn );
+            .Select( row => row.Name + "\t" + row.DeclaredIn )
+            .ToArray( );
 
-        Assert.Empty( stale );
+        const string advice = "Each row in " + StateMachineRules.BaselinePath +
+                              " must name the file declaring that type. Update the declaring file path or remove the stale row, " +
+                              "then rebuild Wayscriber.slnx -c Release.";
+
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Append( advice ) ) );
     }
 
     [Fact]
@@ -75,20 +92,18 @@ public sealed class StateMachineTests
             .Where( row => row.IsMachine )
             .ToDictionary( row => row.Name, StringComparer.Ordinal );
 
-        var names = machines.Keys.ToHashSet( StringComparer.Ordinal );
-        var outside = new List<string>( );
-        foreach ( var project in Projects )
-        {
-            var compilation = ProjectModel.Load( root, project );
-            var found = StateMachineRules
-                .Assignments( root, project, compilation, names )
-                .Where( assignment => !machines[assignment.Machine].Writers.Contains( assignment.File, StringComparer.Ordinal ) )
-                .Select( assignment => assignment.Machine + "\t" + assignment.File );
+        var outside = ListedAssignments.Value
+            .Where( assignment => !machines[assignment.Machine].Writers.Contains( assignment.File, StringComparer.Ordinal ) )
+            .Select( assignment => assignment.Machine + "\t" + assignment.File )
+            .Distinct( StringComparer.Ordinal )
+            .Order( StringComparer.Ordinal )
+            .ToArray( );
 
-            outside.AddRange( found );
-        }
+        const string advice = "Only the writer files listed in " + StateMachineRules.BaselinePath +
+                              " may assign a state machine. Route the write through the existing writer or update the writer column, " +
+                              "then rebuild Wayscriber.slnx -c Release.";
 
-        Assert.Empty( outside.Distinct( StringComparer.Ordinal ) );
+        Assert.True( outside.Length == 0, string.Join( Environment.NewLine, outside.Append( advice ) ) );
     }
 
     // The baseline merges by union, so a writer one branch removed can come back with another branch's line; it must still write.
@@ -101,27 +116,21 @@ public sealed class StateMachineTests
             .Where( row => row.IsMachine )
             .ToArray( );
 
-        var names = machines
-            .Select( row => row.Name )
-            .ToHashSet( StringComparer.Ordinal );
-
-        var written = new HashSet<(string Machine, string File)>( );
-        foreach ( var project in Projects )
-        {
-            var compilation = ProjectModel.Load( root, project );
-            foreach ( var assignment in StateMachineRules.Assignments( root, project, compilation, names ) )
-            {
-                written.Add( (assignment.Machine, assignment.File) );
-            }
-        }
+        var written = ListedAssignments.Value
+            .Select( assignment => (assignment.Machine, assignment.File) )
+            .ToHashSet( );
 
         var stale = machines
             .Where( row => written.Any( pair => pair.Machine == row.Name ) )
             .SelectMany( row => row.Writers.Select( writer => (Machine: row.Name, File: writer) ) )
             .Where( pair => !written.Contains( pair ) )
-            .Select( pair => pair.Machine + "\t" + pair.File );
+            .Select( pair => pair.Machine + "\t" + pair.File )
+            .ToArray( );
 
-        Assert.Empty( stale );
+        const string advice = "Every listed writer in " + StateMachineRules.BaselinePath +
+                              " must still assign its state machine. Remove unused writer paths from " + StateMachineRules.BaselinePath + ".";
+
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Append( advice ) ) );
     }
 
     [Fact]
@@ -132,9 +141,45 @@ public sealed class StateMachineTests
             .Baseline( root )
             .Where( row => row.IsMachine )
             .SelectMany( row => row.Writers )
-            .Where( writer => !File.Exists( Path.Combine( root, writer ) ) );
+            .Where( writer => !File.Exists( Path.Combine( root, writer ) ) )
+            .ToArray( );
 
-        Assert.Empty( missing );
+        const string advice = "Every writer path in " + StateMachineRules.BaselinePath +
+                              " must exist on disk. Update moved paths or remove deleted files from " + StateMachineRules.BaselinePath + ".";
+
+        Assert.True( missing.Length == 0, string.Join( Environment.NewLine, missing.Append( advice ) ) );
+    }
+
+    private static StateMachineRules.Assignment[] LoadAssignments( )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var names = StateMachineRules
+            .Baseline( root )
+            .Where( row => row.IsMachine )
+            .Select( row => row.Name )
+            .ToHashSet( StringComparer.Ordinal );
+
+        var work = new ConcurrentBag<(Microsoft.CodeAnalysis.CSharp.CSharpCompilation Compilation, Microsoft.CodeAnalysis.SyntaxTree Tree)>( );
+        Parallel.ForEach( Projects, project =>
+        {
+            var directory = ProjectModel.ProjectDirectory( root, project );
+            var compilation = ProjectModel.Load( root, project );
+            foreach ( var tree in compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) ) )
+            {
+                work.Add( (compilation, tree) );
+            }
+        } );
+
+        var assignments = new ConcurrentBag<StateMachineRules.Assignment>( );
+        Parallel.ForEach( work, item =>
+        {
+            foreach ( var assignment in StateMachineRules.AssignmentsInTree( root, item.Compilation, item.Tree, names ) )
+            {
+                assignments.Add( assignment );
+            }
+        } );
+
+        return assignments.ToArray( );
     }
 
     private static HashSet<string> ListedNames( string root ) => StateMachineRules

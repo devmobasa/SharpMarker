@@ -6,7 +6,7 @@ namespace Wayscriber.Architecture.Tests;
 
 /// <summary>
 /// Finds the state machines that the code marks: an enum or abstract type named for a state and held by a field, and, whatever its
-/// name, an enum or abstract type that a static <c>After</c> returns (the recipe's transition). The baseline lists each one with the file
+/// name, an enum or abstract type returned by a static pure <c>After</c> transition method. The baseline lists each one with the file
 /// that declares it and the files that may assign it.
 /// What the rules cannot see: a flag or nullable field that encodes a lifecycle, state kept in a collection or passed through a
 /// method that builds the holder anew, and a writer reached only through reflection. Those stay a review matter.
@@ -67,15 +67,23 @@ internal static class StateMachineRules
         var directory = ProjectModel.ProjectDirectory( root, project );
         foreach ( var tree in compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) ) )
         {
-            var model = compilation.GetSemanticModel( tree );
-            var file = RepositoryPath( root, tree.FilePath );
-            foreach ( var target in WrittenTargets( tree, model ) )
+            foreach ( var assignment in AssignmentsInTree( root, compilation, tree, machines ) )
             {
-                var machine = StoredType( model.GetSymbolInfo( target ).Symbol );
-                if ( machine is not null && machines.Contains( machine ) )
-                {
-                    yield return new Assignment( machine, file );
-                }
+                yield return assignment;
+            }
+        }
+    }
+
+    internal static IEnumerable<Assignment> AssignmentsInTree( string root, CSharpCompilation compilation, SyntaxTree tree, ISet<string> machines )
+    {
+        var model = compilation.GetSemanticModel( tree );
+        var file = RepositoryPath( root, tree.FilePath );
+        foreach ( var target in WrittenTargets( tree, model ) )
+        {
+            var machine = StoredType( model.GetSymbolInfo( target ).Symbol );
+            if ( machine is not null && machines.Contains( machine ) )
+            {
+                yield return new Assignment( machine, file );
             }
         }
     }

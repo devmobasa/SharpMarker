@@ -7,9 +7,10 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Wayscriber.Architecture.Tests;
 
 /// <summary>
-/// Time comes from an injected <see cref="TimeProvider"/> (spec 03 §3), so tests can drive it. Production code reads the system clock
-/// itself only in a composition root, which hands that clock to what it builds, and in the files that already did so when this rule
-/// came. That second list may only shrink: a file is taken off it once it is given a clock, and a new direct read anywhere fails.
+/// Time comes from an injected <see cref="TimeProvider"/> rather than reading the system clock directly, so tests can drive it.
+/// Production code reads the system clock itself only in a composition root, which hands that clock to what it builds, and in the files
+/// that already did so when this rule came. That second list may only shrink: a file is taken off it once it is given a clock, and a new
+/// direct read anywhere fails.
 /// </summary>
 internal static class ClockAccessRules
 {

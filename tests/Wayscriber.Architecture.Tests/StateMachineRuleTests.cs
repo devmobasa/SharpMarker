@@ -118,11 +118,7 @@ public sealed class StateMachineRuleTests
     {
         var path = Path.Combine( ProjectModel.ProjectDirectory( Root, Project ), "Source.cs" );
         var tree = CSharpSyntaxTree.ParseText( source, path: path );
-        var references = (( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!)
-            .Split( Path.PathSeparator )
-            .Select( assembly => MetadataReference.CreateFromFile( assembly ) );
-
-        var compilation = CSharpCompilation.Create( Project, [tree], references, new( OutputKind.DynamicallyLinkedLibrary ) );
+        var compilation = CSharpCompilation.Create( Project, [tree], ProjectModel.TrustedPlatformReferences, new( OutputKind.DynamicallyLinkedLibrary ) );
         var errors = compilation
             .GetDiagnostics( )
             .Where( diagnostic => diagnostic.Severity == DiagnosticSeverity.Error );

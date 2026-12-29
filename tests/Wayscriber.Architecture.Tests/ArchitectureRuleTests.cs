@@ -7,9 +7,7 @@ public sealed class ArchitectureRuleTests
 {
     private static readonly string[] RuntimeAssemblies = (( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!).Split( Path.PathSeparator );
 
-    private static readonly MetadataReference[] RuntimeReferences = RuntimeAssemblies
-        .Select( path => MetadataReference.CreateFromFile( path ) )
-        .ToArray( );
+    private static MetadataReference[] RuntimeReferences => ProjectModel.TrustedPlatformReferences;
 
     private static readonly string[] ReferenceArguments = RuntimeAssemblies
         .Select( path => "/reference:" + path )
