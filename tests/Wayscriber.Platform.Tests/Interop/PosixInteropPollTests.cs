@@ -108,4 +108,18 @@ public sealed class PosixInteropPollTests
         Assert.Equal( expected,
             PosixInterop.GetRemainingPollTimeoutMilliseconds( originalTimeoutMilliseconds, startedTimestamp, currentTimestamp, timestampFrequency ) );
     }
+
+    [Fact]
+    public void DrainEventFd_ReturnsImmediatelyWhenUnsignaled( )
+    {
+        var fd = PosixInterop.CreateEventFd( );
+        try
+        {
+            PosixInterop.DrainEventFd( fd );
+        }
+        finally
+        {
+            PosixInterop.Close( fd );
+        }
+    }
 }

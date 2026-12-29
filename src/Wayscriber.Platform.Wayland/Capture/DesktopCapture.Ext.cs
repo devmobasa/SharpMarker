@@ -110,7 +110,17 @@ internal sealed partial class DesktopCapture
         {
         }
 
-        public void OnReady( ) => Owner.Ready( this, Storage!, _transform, false );
+        public void OnReady( )
+        {
+            if ( Storage is not { } storage )
+            {
+                Owner.Failed( this, WorkerNoticeId.NativeFrameFailed );
+
+                return;
+            }
+
+            Owner.Ready( this, storage, _transform, false );
+        }
 
         public void OnFailed( ExtImageCopyCaptureFrameV1.FailureReasonEnum reason )
         {

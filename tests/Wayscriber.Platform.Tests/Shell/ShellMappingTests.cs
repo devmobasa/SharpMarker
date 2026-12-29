@@ -171,6 +171,44 @@ public sealed class ShellMappingTests
             .Take( attach - release - 1 ) );
     }
 
+    [Fact]
+    public void ScaleTrackingSurvivesNullOutputEvents( )
+    {
+        using var compositor = new FakeWaylandCompositor( [
+            .. FakeWaylandCompositor.OverlayGlobals( ),
+            new( 105, "wl_output", 4, new( "TEST", 640, 480, 0, 0, 640,
+                480 ) )
+        ] );
+
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        var output = Assert.Single( owner.Outputs );
+        using var surface = new OverlaySurface( owner, output, new ConfirmedShell( ), NullLogger.Instance );
+        surface.KeyboardFocus( true );
+
+        surface.OnEnter( null! );
+        Assert.False( surface.AcceptsInput );
+
+        surface.OnEnter( output.Output );
+        Assert.True( surface.AcceptsInput );
+
+        surface.OnEnter( null! );
+        compositor.OutputScale( "TEST", 3, true );
+        owner.Display.Roundtrip( );
+
+        Assert.Equal( 3, surface.Scale );
+        Assert.NotNull( surface.CaptureOutput );
+
+        surface.OnLeave( null! );
+        compositor.OutputScale( "TEST", 4, true );
+        owner.Display.Roundtrip( );
+
+        Assert.Equal( 4, surface.Scale );
+        Assert.True( surface.AcceptsInput );
+    }
+
     private sealed class ConfirmedShell : IWaylandShellAdapter
     {
         private readonly LayerShellAdapter _inner = new( NullLogger.Instance );

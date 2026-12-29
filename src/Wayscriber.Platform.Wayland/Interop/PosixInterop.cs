@@ -19,6 +19,8 @@ internal static partial class PosixInterop
 
     private const int EFD_CLOEXEC = 0x80000;
 
+    private const int EFD_NONBLOCK = 0x800;
+
     private const short POLLIN = 0x001;
 
     private const short POLLOUT = 0x004;
@@ -118,7 +120,7 @@ internal static partial class PosixInterop
 
     internal static int CreateEventFd( )
     {
-        var fd = eventfd( 0, EFD_CLOEXEC );
+        var fd = eventfd( 0, EFD_CLOEXEC | EFD_NONBLOCK );
 
         return fd >= 0 ? fd : throw new InvalidOperationException( $"eventfd failed (errno {Marshal.GetLastPInvokeError( )})." );
     }

@@ -15,6 +15,47 @@ internal sealed partial class OverlaySurface
 
     private WlCallback? _keyboardReclaimBarrier;
 
+    private OverlayKeyboard _keyboard;
+
+    /// <summary>Passthrough gives up the keyboard and keeps the overlay mapped; layer-shell only, as a toplevel unmaps without focus.</summary>
+    internal bool SupportsPassthrough => _shell.SupportsKeyboardClaim;
+
+    /// <summary>
+    /// How the overlay asks for the keyboard; the next commit applies it. Normal asks for it exclusively until the overlay has it and has been
+    /// used, as after a dialog, and on demand after that. Passthrough gives it to the desktop, unless its drawing owns input or waits for the
+    /// keyboard, which keeps it exclusively for as long as that lasts.
+    /// </summary>
+    internal void Keyboard( OverlayKeyboard mode )
+    {
+        if ( mode == _keyboard || !SupportsPassthrough )
+        {
+            return;
+        }
+
+        _keyboard = mode;
+        ResetKeyboardReclaim( );
+        Claim.Forget( );
+        if ( mode == OverlayKeyboard.None )
+        {
+            _shell.ReleaseKeyboard( );
+
+            return;
+        }
+
+        if ( mode == OverlayKeyboard.OnDemand )
+        {
+            _shell.ShareKeyboard( );
+
+            return;
+        }
+
+        _shell.ClaimKeyboard( );
+        if ( mode == OverlayKeyboard.Normal )
+        {
+            Claim.Hold( _time.GetTimestamp( ) );
+        }
+    }
+
     /// <summary>Apply a desktop's pointer policy after the input batch, with the same barrier as other deliberate claim changes.</summary>
     internal void FollowPointerKeyboard( OverlayKeyboard mode )
     {

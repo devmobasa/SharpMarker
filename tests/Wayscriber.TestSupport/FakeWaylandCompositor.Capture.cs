@@ -18,7 +18,10 @@ internal enum FakeCaptureOutcome
     Withheld,
 
     /// <summary>An ext frame's constraints change once: a new batch, then the frame fails with buffer_constraints; the next frame is ready.</summary>
-    Renegotiate
+    Renegotiate,
+
+    /// <summary>The compositor sends ready before any buffer has been attached or copied.</summary>
+    PrematureReady
 }
 
 /// <summary>
@@ -161,6 +164,13 @@ internal sealed partial class FakeWaylandCompositor
     private void WlrBuffer( uint frame )
     {
         var script = Wlr;
+        if ( script.Outcome == FakeCaptureOutcome.PrematureReady )
+        {
+            Send( frame, 2, U32( 0 ), U32( 0 ), U32( 0 ) );
+
+            return;
+        }
+
         foreach ( var format in script.Offered )
         {
             Send( frame, 0, U32( format ), U32( ( uint ) script.Width ), U32( ( uint ) script.Height ), U32( ( uint ) (script.Stride ?? script.Width * 4) ) );

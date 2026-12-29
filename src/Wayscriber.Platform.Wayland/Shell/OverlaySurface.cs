@@ -148,47 +148,6 @@ internal sealed partial class OverlaySurface : IDisposable, IWaylandShellEvents,
     /// <summary>The part of the surface that takes pointer input while it accepts input, in surface coordinates; all of it when null.</summary>
     internal Rect2? InputArea { get; set; }
 
-    /// <summary>Passthrough gives up the keyboard and keeps the overlay mapped; layer-shell only, as a toplevel unmaps without focus.</summary>
-    internal bool SupportsPassthrough => _shell.SupportsKeyboardClaim;
-
-    private OverlayKeyboard _keyboard;
-
-    /// <summary>
-    /// How the overlay asks for the keyboard; the next commit applies it. Normal asks for it exclusively until the overlay has it and has been
-    /// used, as after a dialog, and on demand after that. Passthrough gives it to the desktop, unless its drawing owns input or waits for the
-    /// keyboard, which keeps it exclusively for as long as that lasts.
-    /// </summary>
-    internal void Keyboard( OverlayKeyboard mode )
-    {
-        if ( mode == _keyboard || !SupportsPassthrough )
-        {
-            return;
-        }
-
-        _keyboard = mode;
-        ResetKeyboardReclaim( );
-        Claim.Forget( );
-        if ( mode == OverlayKeyboard.None )
-        {
-            _shell.ReleaseKeyboard( );
-
-            return;
-        }
-
-        if ( mode == OverlayKeyboard.OnDemand )
-        {
-            _shell.ShareKeyboard( );
-
-            return;
-        }
-
-        _shell.ClaimKeyboard( );
-        if ( mode == OverlayKeyboard.Normal )
-        {
-            Claim.Hold( _time.GetTimestamp( ) );
-        }
-    }
-
     /// <summary>
     /// The input and opaque regions last sent. They are surface state the compositor keeps from commit to commit, so a commit that would send
     /// the same ones sends nothing; remapping after a dialog forgets them, so they are sent again with the new role state.
@@ -433,6 +392,11 @@ internal sealed partial class OverlaySurface : IDisposable, IWaylandShellEvents,
 
     public void OnEnter( WlOutput output )
     {
+        if ( output is null )
+        {
+            return;
+        }
+
         _enteredOutputs.Add( output );
         WatchOutput( _connection.FindOutput( output ) );
         Transition( _focus.OnOutputEnter( ) );
@@ -441,6 +405,11 @@ internal sealed partial class OverlaySurface : IDisposable, IWaylandShellEvents,
 
     public void OnLeave( WlOutput output )
     {
+        if ( output is null )
+        {
+            return;
+        }
+
         _enteredOutputs.Remove( output );
         if ( !_dialog && _enteredOutputs.Count == 0 )
         {

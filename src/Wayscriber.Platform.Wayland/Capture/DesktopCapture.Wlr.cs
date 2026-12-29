@@ -52,7 +52,17 @@ internal sealed partial class DesktopCapture
 
         public void OnFlags( ZwlrScreencopyFrameV1.FlagsEnum flags ) => _yInvert = flags.HasFlag( ZwlrScreencopyFrameV1.FlagsEnum.YInvert );
 
-        public void OnReady( uint tvSecHi, uint tvSecLo, uint tvNsec ) => Owner.Ready( this, Storage!, transform!.Value, _yInvert );
+        public void OnReady( uint tvSecHi, uint tvSecLo, uint tvNsec )
+        {
+            if ( Storage is not { } storage )
+            {
+                Owner.Failed( this, WorkerNoticeId.NativeFrameFailed );
+
+                return;
+            }
+
+            Owner.Ready( this, storage, transform!.Value, _yInvert );
+        }
 
         public void OnFailed( ) => Owner.Failed( this, WorkerNoticeId.NativeFrameFailed );
 

@@ -335,6 +335,24 @@ public sealed class DesktopCaptureTests
         Assert.Contains( "ext_image_copy_capture_frame_v1.destroy", fixture.Server.Requests );
     }
 
+    [Fact]
+    public void PrematureReadyWithoutStorageFailsCleanlyAndDoesNotWedgeCapture( )
+    {
+        using var fixture = new RuntimeFixture( capture: ["wlr"] );
+        fixture.Server.Wlr = new( FakeCaptureOutcome.PrematureReady );
+
+        var failed = Capture( fixture );
+
+        Assert.Null( failed.Frame );
+        Assert.Equal( "Desktop capture failed (wlr: the frame failed)", failed.Failure?.Format( UiText.English ) );
+
+        fixture.Server.Wlr = new( );
+        using var recovered = Assert.IsType<DesktopFrame>( Capture( fixture )
+            .Frame );
+
+        Assert.Equal( ("wlr", true), (recovered.Backend, recovered.Verified) );
+    }
+
     private static DesktopCaptureResult Capture( RuntimeFixture fixture )
     {
         var results = new List<DesktopCaptureResult>( );
