@@ -88,10 +88,18 @@ internal static class Program
         CompanionHost.Start( owner => new PickerApp( owner, picker.Session, ConfiguratorLanguage.Startup( picker.Language ) ),
             ShutdownMode.OnExplicitShutdown, watchOwner: true );
 
-    private static int RunEditor( CompanionLaunch.Editor editor, WindowsRunLog? log = null ) => CompanionHost.Start(
-        owner => new EditorApplication( editor.ConfigPath, owner, editor.OwnerPipe, editor.Section, editor.Search, editor.Language,
-            editor.Field, editor.Paths, log ),
-        ShutdownMode.OnMainWindowClose, watchOwner: editor.OwnerPipe, monitorMessages: true );
+    private static int RunEditor( CompanionLaunch.Editor editor, WindowsRunLog? log = null )
+    {
+        if ( !OperatingSystem.IsWindows( ) )
+        {
+            _ = SystemFontCatalog.LoadAsync( );
+        }
+
+        return CompanionHost.Start(
+            owner => new EditorApplication( editor.ConfigPath, owner, editor.OwnerPipe, editor.Section, editor.Search, editor.Language,
+                editor.Field, editor.Paths, log ),
+            ShutdownMode.OnMainWindowClose, watchOwner: editor.OwnerPipe, monitorMessages: true );
+    }
 
     /// <summary>The About window alone: no configuration document, settings file or session is opened.</summary>
     private static int RunAbout( CompanionLaunch.About about ) => CompanionHost.Start(
