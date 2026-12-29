@@ -144,12 +144,12 @@ public sealed partial class FrameComposer : IDisposable
         (PathUsage, ImageUsage, _text.Usage, _text.FaceUsage, _shapes.PressureRasterUsage);
 
     public FrameResult Render( SKBitmap target, ImmutableArray<DisplayNode> nodes, Viewport viewport, float scale = 1, bool forceFull = false,
-        bool transientView = false, double refreshHz = 60 )
+        bool transientView = false, double refreshHz = 60, bool forceFullTarget = false )
     {
         _owner.Check( );
         try
         {
-            return Compose( target, _thumbnails.WithFrames( nodes ), viewport, scale, forceFull, transientView, refreshHz );
+            return Compose( target, _thumbnails.WithFrames( nodes ), viewport, scale, forceFull, transientView, refreshHz, forceFullTarget );
         }
         catch
         {
@@ -162,7 +162,7 @@ public sealed partial class FrameComposer : IDisposable
     }
 
     private FrameResult Compose( SKBitmap target, ImmutableArray<DisplayNode> nodes, Viewport viewport, float scale, bool forceFull, bool transientView,
-        double refreshHz )
+        double refreshHz, bool forceFullTarget )
     {
         // A colour profile changes every colour the document was painted in, and the images and redactions painted from them.
         if ( _colors( ) is var colors && colors != _shapes.Colors )
@@ -213,7 +213,7 @@ public sealed partial class FrameComposer : IDisposable
         var full = new Rect2( 0, 0, target.Width, target.Height );
         var adaptive = _viewPolicy.Choose( transientView, ( long ) target.Width * target.Height, refreshHz );
         if ( questionMarks is null && !_questionBadges.Visible && UseCachedView( target, visual, background, viewport, scale, transientView,
-                forceFull, adaptive ) )
+                forceFull, forceFullTarget, adaptive ) )
         {
             return MeasuredTransform( target, nodes, viewport, scale, started );
         }
@@ -223,7 +223,7 @@ public sealed partial class FrameComposer : IDisposable
 
         var regions = new DamageRegions( );
         regions.Add( documentRegions );
-        if ( invalidated )
+        if ( invalidated || forceFullTarget )
         {
             regions.Add( full );
         }

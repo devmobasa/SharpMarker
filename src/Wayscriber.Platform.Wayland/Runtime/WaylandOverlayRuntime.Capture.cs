@@ -146,7 +146,7 @@ public sealed partial class WaylandOverlayRuntime
             view = view with { Frozen = null };
         }
 
-        var result = Toolbar.Composer.Render( bitmap, nodes, view, units / 120f, forceFull: MustCommitWholeFrame,
+        var result = Toolbar.Composer.Render( bitmap, nodes, view, units / 120f, forceFullTarget: MustCommitWholeFrame,
             transientView: _controller.IsViewGestureActive, refreshHz: Toolbar.Surface.RefreshHz );
 #if WAYSCRIBER_DIAGNOSTICS
         return result.ViewDiagnostics is { } metrics ? result with { ViewDiagnostics = metrics with { BuildMs = buildMs } } : result;

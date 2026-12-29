@@ -108,8 +108,8 @@ public sealed partial class WaylandOverlayRuntime
 
         return host.Composer.Render( bitmap, nodes, viewport,
             host.Raster.Units / ( float ) OverlayHost.ScaleUnitsPerInteger,
-            forceFull: host.Surface.NeedsAttachment || host.RestoreCaptureFrame, transientView: _controller.IsViewGestureActive,
-            refreshHz: host.Surface.RefreshHz );
+            transientView: _controller.IsViewGestureActive, refreshHz: host.Surface.RefreshHz,
+            forceFullTarget: host.Surface.NeedsAttachment || host.RestoreCaptureFrame );
     }
 
     /// <summary>The monitor's quiet status line: its output's name, the board and page it shows, and whether it passes input through.</summary>
@@ -128,7 +128,8 @@ public sealed partial class WaylandOverlayRuntime
 
         return host.Composer.Render( bitmap, nodes, viewport,
             host.Raster.Units / ( float ) OverlayHost.ScaleUnitsPerInteger,
-            forceFull: host.Surface.NeedsAttachment || host.RestoreCaptureFrame, refreshHz: host.Surface.RefreshHz );
+            refreshHz: host.Surface.RefreshHz,
+            forceFullTarget: host.Surface.NeedsAttachment || host.RestoreCaptureFrame );
     }
 
     /// <summary>

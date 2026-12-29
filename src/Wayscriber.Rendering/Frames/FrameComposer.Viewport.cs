@@ -41,12 +41,13 @@ public sealed partial class FrameComposer
     }
 
     private bool UseCachedView( SKBitmap target, DocumentVisual visual, Backdrop background, Viewport viewport, float scale, bool transient, bool forceFull,
-        bool adaptive ) => transient &&
-                           !adaptive &&
-                           !forceFull &&
-                           !_documentDamage.ShowsArrivals( visual ) &&
-                           CanTransformView( target, visual, background, viewport, scale ) &&
-                           (_raster.View != viewport || _raster.Transformed);
+        bool forceFullTarget, bool adaptive ) => transient &&
+                                                 !adaptive &&
+                                                 !forceFull &&
+                                                 !forceFullTarget &&
+                                                 !_documentDamage.ShowsArrivals( visual ) &&
+                                                 CanTransformView( target, visual, background, viewport, scale ) &&
+                                                 (_raster.View != viewport || _raster.Transformed);
 
     private bool CanTransformView( SKBitmap target, DocumentVisual visual, Backdrop background, Viewport viewport, float scale ) =>
         _raster.CanTransform( target.Info, viewport, scale ) &&
