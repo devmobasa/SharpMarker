@@ -29,6 +29,12 @@ public sealed class LiveInkDamageTests
     private const int StrayPixels = 4;
 
     /// <summary>
+    /// Freehand runs with a halo stroke two aliased paths (halo and ink) under multi-rect damage clips, where Skia's region rasterizer can
+    /// round up to 5 round-cap tangent pixels differently across both ends; missing or stale ink still changes hundreds.
+    /// </summary>
+    private const int FreehandStrayPixels = 8;
+
+    /// <summary>
     /// Edges without antialiasing. Skia antialiases the curved edges of ink appended under a clip a little differently from ink painted
     /// at once, which is not what these runs look for.
     /// </summary>
@@ -104,7 +110,7 @@ public sealed class LiveInkDamageTests
                 RenderFresh( expected, frame, viewport, scale, assets, colors );
 
                 FramePixels.AssertSame( expected, actual, $"Freehand {kind} (opacity {opacity}, halo {halo}) at scale {scale} after {step}", DumpName,
-                    StrayPixels );
+                    FreehandStrayPixels );
             }
         }
         finally
