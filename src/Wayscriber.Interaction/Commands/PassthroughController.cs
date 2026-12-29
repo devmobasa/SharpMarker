@@ -464,7 +464,20 @@ internal sealed partial class PassthroughController
         !HasLiveDrawingBackdrop( ) ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktop :
         State.Viewport.Frozen is not null ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktopGoLiveFirst :
         State.Surfaces.Any( static surface => surface.Traits.HasFlag( SurfaceTraits.Modal ) && !IsDrawingSurface( surface ) ) ||
-        Covering.Any( State.Operations.IsBusy ) ? _owner.UiText.ChromeNotices.PassthroughWaitsForWhatIsUnderWayToFinish : null;
+        HasBusyCoveringOperation( ) ? _owner.UiText.ChromeNotices.PassthroughWaitsForWhatIsUnderWayToFinish : null;
+
+    private bool HasBusyCoveringOperation( )
+    {
+        for ( var index = 0; index < Covering.Length; index++ )
+        {
+            if ( State.Operations.IsBusy( Covering[index] ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private bool HasLiveDrawingBackdrop( )
     {

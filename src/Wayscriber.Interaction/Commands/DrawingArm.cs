@@ -25,7 +25,7 @@ internal abstract record DrawingArm( long Generation )
         (_, DrawingEvent.Stopped ) => new( new Off( Next ), DrawingWork.Stop ),
         (_, DrawingEvent.Left ) => new( new Off( Next ) ),
         (OneStroke stroke, DrawingEvent.LaserPressed pressed ) => new( stroke with { LaserDown = pressed.OnCanvas } ),
-        (OneStroke stroke, DrawingEvent.LaserOff ) => new( stroke with { LaserDown = false } ),
+        (OneStroke stroke, DrawingEvent.LaserOff ) when stroke.LaserDown => new( stroke with { LaserDown = false } ),
         (OneStroke { LaserDown: true }, DrawingEvent.LaserReleased ) => new( new Off( Next ), DrawingWork.StrokeDrawn ),
         (OneStroke stroke, DrawingEvent.Settled settled ) when !stroke.Base.Contains( settled.Last ) => new( new Off( Next ), DrawingWork.StrokeDrawn ),
         _ => new( this )

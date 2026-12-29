@@ -124,6 +124,56 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     /// none. The path is sampled every half stroke width, at least every 2 units and at most 4096 times a contour, where the shape is drawn;
     /// each sample looks at the pixels on four sides of it, just beyond the stroke, and is faint when any of them is close to the ink.
     /// </summary>
+    /// <summary>
+    /// One pixmap's hoisted dimensions, row stride and pixel bytes, so per-sample lookups avoid repeated native queries and read opaque
+    /// BGRA8888 pixels directly without unpremultiplying.
+    /// </summary>
+    internal readonly ref struct PixelView
+    {
+        private readonly SKPixmap _pixmap;
+
+        private readonly ReadOnlySpan<byte> _bytes;
+
+        private readonly int _rowBytes;
+
+        private readonly bool _bgra8888;
+
+        internal int Width { get; }
+
+        internal int Height { get; }
+
+        internal PixelView( SKPixmap pixmap )
+        {
+            var info = pixmap.Info;
+            _pixmap = pixmap;
+            Width = info.Width;
+            Height = info.Height;
+            _rowBytes = pixmap.RowBytes;
+            _bgra8888 = info.ColorType == SKColorType.Bgra8888;
+            _bytes = _bgra8888 ? pixmap.GetPixelSpan( ) : default;
+        }
+
+        internal bool TryReadOpaque( int x, int y, out Rgba color )
+        {
+            if ( _bgra8888 )
+            {
+                var offset = y * _rowBytes + x * 4;
+                if ( _bytes[offset + 3] == byte.MaxValue )
+                {
+                    color = new Rgba( _bytes[offset + 2], _bytes[offset + 1], _bytes[offset] );
+
+                    return true;
+                }
+            }
+
+            color = default;
+
+            return false;
+        }
+
+        internal SKColor GetPixelColor( int x, int y ) => _pixmap.GetPixelColor( x, y );
+    }
+
     private (bool Whole, SKPath? Stretches) Stretches( Shape shape, SKPath path, Rgba ink, HaloGround ground, SKPixmap pixels, InkVisual? livePressure )
     {
         if ( livePressure is not null )
@@ -142,9 +192,10 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
 
         var shift = Shift;
         var radius = shape.Style.Width / 2 + ShapePainter.HaloReach( shape.Style );
+        var view = new PixelView( pixels );
         if ( shape is StrokeShape { Points.Length: 1 } dot )
         {
-            return (Faint( toWorld.Transform( dot.Points[0] ) + shift, radius, ink, ground, pixels ), null);
+            return (Faint( toWorld.Transform( dot.Points[0] ) + shift, radius, ink, ground, in view ), null);
         }
 
         using var measure = new SKPathMeasure( path, false );
@@ -152,7 +203,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         var any = false;
         do
         {
-            any |= Contour( measure, builder, Spacing( shape.Style ), point => Faint( toWorld.Transform( point ) + shift, radius, ink, ground, pixels ) );
+            any |= Contour( measure, builder, Spacing( shape.Style ), toWorld, shift, radius, ink, ground, in view );
         } while ( measure.NextContour( ) );
 
         return (false, any ? builder.Detach( ) : null);
@@ -165,7 +216,8 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     /// Adds the faint runs of the measured contour to <paramref name="builder"/>, each from half a step before its first faint sample to half a
     /// step after its last.
     /// </summary>
-    private static bool Contour( SKPathMeasure measure, SKPathBuilder builder, float step, Func<Point2, bool> faint )
+    private static bool Contour( SKPathMeasure measure, SKPathBuilder builder, float step, Affine2 toWorld, Vector2 shift, float radius, Rgba ink,
+        HaloGround ground, in PixelView pixels )
     {
         var length = measure.Length;
         if ( length <= 0 )
@@ -180,7 +232,9 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         for ( var index = 0; index <= count; index++ )
         {
             var distance = index * spacing;
-            var low = measure.GetPosition( distance, out var point ) && faint( new( point.X, point.Y ) );
+            var low = measure.GetPosition( distance, out var point ) &&
+                      Faint( toWorld.Transform( new Point2( point.X, point.Y ) ) + shift, radius, ink, ground, in pixels );
+
             if ( low && start is null )
             {
                 start = MathF.Max( 0, distance - spacing / 2 );
@@ -202,12 +256,12 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     }
 
     /// <summary>Whether ink at a scene point is hard to see over the pixels on four sides of it, <paramref name="radius"/> away.</summary>
-    internal static bool Faint( Point2 point, float radius, Rgba ink, HaloGround ground, SKPixmap pixels )
+    internal static bool Faint( Point2 point, float radius, Rgba ink, HaloGround ground, in PixelView pixels )
     {
         ReadOnlySpan<(float X, float Y)> sides = [(radius, 0), (-radius, 0), (0, radius), (0, -radius)];
         foreach ( var (x, y) in sides )
         {
-            if ( Beneath( new( point.X + x, point.Y + y ), ground, pixels ) is not { } under || InkColors.Faint( ink, under ) )
+            if ( Beneath( new( point.X + x, point.Y + y ), ground, in pixels ) is not { } under || InkColors.Faint( ink, under ) )
             {
                 return true;
             }
@@ -221,7 +275,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     /// underlay; none where nothing is known, as under a picture's translucent pixel with no underlay. What a redaction covers is never read: its
     /// fill lies there, or, under a blur or pixelate, nothing known.
     /// </summary>
-    private static Rgba? Beneath( Point2 point, HaloGround ground, SKPixmap pixels )
+    private static Rgba? Beneath( Point2 point, HaloGround ground, in PixelView pixels )
     {
         if ( ground.Redactions is { } redactions && redactions.At( point, ground.Below ) is { Covered: true } redacted )
         {
@@ -234,6 +288,11 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         if ( x < 0 || y < 0 || x >= pixels.Width || y >= pixels.Height )
         {
             return ground.Color;
+        }
+
+        if ( pixels.TryReadOpaque( x, y, out var opaque ) )
+        {
+            return opaque;
         }
 
         var pixel = pixels.GetPixelColor( x, y );
@@ -348,6 +407,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
             .For( text )
             .LocalBounds( text, context ) );
 
+        var view = new PixelView( pixels );
         var red = 0L;
         var green = 0L;
         var blue = 0L;
@@ -356,7 +416,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
             for ( var column = 0; column < GroundColumns; column++ )
             {
                 var local = new Point2( frame.Left + frame.Width * (column + 0.5f) / GroundColumns, frame.Top + frame.Height * (row + 0.5f) / GroundRows );
-                if ( Beneath( toWorld.Transform( local ) + Shift, ground, pixels ) is not { } color )
+                if ( Beneath( toWorld.Transform( local ) + Shift, ground, in view ) is not { } color )
                 {
                     return null;
                 }

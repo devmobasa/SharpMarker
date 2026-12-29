@@ -19,7 +19,18 @@ internal sealed partial class HaloSampler
 
     private int _pressureAutoPoints;
 
-    private sealed record PressureSampling( Affine2 Transform, Style Style, Rgba Ink, HaloGround Ground, SKPixmap Pixels );
+    private readonly ref struct PressureSampling( Affine2 transform, Style style, Rgba ink, HaloGround ground, PixelView pixels )
+    {
+        internal readonly Affine2 Transform = transform;
+
+        internal readonly Style Style = style;
+
+        internal readonly Rgba Ink = ink;
+
+        internal readonly HaloGround Ground = ground;
+
+        internal readonly PixelView Pixels = pixels;
+    }
 
     /// <summary>The stretches kept for the stroke being drawn, which the painter counts in its path usage.</summary>
     internal PressureOutline? LiveStretches => _pressureAuto;
@@ -38,33 +49,33 @@ internal sealed partial class HaloSampler
         var local = kinds
             .For( shape )
             .LocalBounds( shape, context );
-        var sampling = new PressureSampling( shape.Placement.Transform( local ), shape.Style, color, ground, pixels );
+        var sampling = new PressureSampling( shape.Placement.Transform( local ), shape.Style, color, ground, new PixelView( pixels ) );
         if ( ink.Count == 1 )
         {
             var radius = shape.Style.Width / 2 * ink.PressureAt( 0 ) + ShapePainter.HaloReach( shape.Style );
 
-            return (IsPressureFaint( ink.PointAt( 0 ), radius, sampling ), null);
+            return (IsPressureFaint( ink.PointAt( 0 ), radius, in sampling ), null);
         }
 
         if ( live )
         {
-            return (false, LivePressureStretches( ink, sampling ));
+            return (false, LivePressureStretches( ink, in sampling ));
         }
 
         using var builder = new PressureOutline( );
-        AppendPressureStretches( builder, ink, 0, ink.Count, sampling );
+        AppendPressureStretches( builder, ink, 0, ink.Count, in sampling );
 
         return (false, builder.Snapshot( ));
     }
 
-    private SKPath LivePressureStretches( InkVisual ink, PressureSampling sampling )
+    private SKPath LivePressureStretches( InkVisual ink, in PressureSampling sampling )
     {
         _pressureAuto ??= new( );
-        AppendPressureStretches( _pressureAuto, ink, _pressureAutoPoints, ink.Count - 1, sampling );
+        AppendPressureStretches( _pressureAuto, ink, _pressureAutoPoints, ink.Count - 1, in sampling );
         _pressureAutoPoints = ink.Count - 1;
         using var prefix = _pressureAuto.Snapshot( );
         using var tail = new PressureOutline( );
-        AppendPressureStretches( tail, ink, ink.Count - 1, ink.Count, sampling );
+        AppendPressureStretches( tail, ink, ink.Count - 1, ink.Count, in sampling );
         using var end = tail.Snapshot( );
         using var builder = new SKPathBuilder( );
         builder.AddPath( prefix, SKPathAddMode.Append );
@@ -73,7 +84,7 @@ internal sealed partial class HaloSampler
         return builder.Detach( );
     }
 
-    private void AppendPressureStretches( PressureOutline builder, InkVisual ink, int first, int end, PressureSampling sampling )
+    private void AppendPressureStretches( PressureOutline builder, InkVisual ink, int first, int end, in PressureSampling sampling )
     {
         var index = Math.Max( 0, first - 1 );
         (Point2 Point, float Radius)? previous = null;
@@ -84,28 +95,28 @@ internal sealed partial class HaloSampler
             var radius = halfWidth * pressure + reach;
             if ( index++ >= first && previous is { } before )
             {
-                AddPressureStretch( builder, new( before.Point, point, before.Radius, radius ), sampling );
+                AddPressureStretch( builder, new( before.Point, point, before.Radius, radius ), in sampling );
             }
 
             previous = (point, radius);
         }
     }
 
-    private void AddPressureStretch( PressureOutline builder, TaperedSegment segment, PressureSampling sampling )
+    private void AddPressureStretch( PressureOutline builder, TaperedSegment segment, in PressureSampling sampling )
     {
         var delta = segment.End - segment.Start;
         var change = segment.EndRadius - segment.StartRadius;
         var count = Math.Clamp( ( int ) MathF.Ceiling( delta.Length / Spacing( sampling.Style ) ), 1, MaximumPressureHaloSamples );
         var before = segment.Start;
         var beforeRadius = segment.StartRadius;
-        var beforeFaint = IsPressureFaint( before, beforeRadius, sampling );
+        var beforeFaint = IsPressureFaint( before, beforeRadius, in sampling );
         (Point2 Point, float Radius)? run = null;
         for ( var sample = 1; sample <= count; sample++ )
         {
             var fraction = sample / ( float ) count;
             var point = segment.Start + delta * fraction;
             var radius = segment.StartRadius + change * fraction;
-            var faint = IsPressureFaint( point, radius, sampling );
+            var faint = IsPressureFaint( point, radius, in sampling );
             if ( beforeFaint || faint )
             {
                 run ??= (before, beforeRadius);
@@ -127,8 +138,8 @@ internal sealed partial class HaloSampler
         }
     }
 
-    private bool IsPressureFaint( Point2 point, float radius, PressureSampling sampling ) =>
-        Faint( sampling.Transform.Transform( point ) + Shift, radius, sampling.Ink, sampling.Ground, sampling.Pixels );
+    private bool IsPressureFaint( Point2 point, float radius, in PressureSampling sampling ) =>
+        Faint( sampling.Transform.Transform( point ) + Shift, radius, sampling.Ink, sampling.Ground, in sampling.Pixels );
 
     private const int MaximumPressureHaloSamples = 4096;
 }

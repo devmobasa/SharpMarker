@@ -105,4 +105,42 @@ public sealed class HaloLayerTests
             }
         };
     }
+
+    [Theory]
+    [InlineData( SKColorType.Bgra8888, 255 )]
+    [InlineData( SKColorType.Bgra8888, 128 )]
+    [InlineData( SKColorType.Rgba8888, 255 )]
+    [InlineData( SKColorType.Rgba8888, 128 )]
+    public void HoistedHaloPixelViewMatchesNativePixmapReadsAcrossFormatsAndAlpha( SKColorType colorType, byte alpha )
+    {
+        using var bitmap = new SKBitmap( 40, 20, colorType, SKAlphaType.Premul );
+        using ( var canvas = new SKCanvas( bitmap ) )
+        {
+            canvas.Clear( new SKColor( 20, 30, 40, alpha ) );
+            using var paint = new SKPaint { Color = new SKColor( 235, 240, 245, alpha ) };
+            canvas.DrawRect( 20, 0, 20, 20, paint );
+        }
+
+        using var pixmap = bitmap.PeekPixels( );
+        Assert.NotNull( pixmap );
+        var view = new HaloSampler.PixelView( pixmap );
+        var ground = new HaloGround( new Rgba( 255, 255, 255 ), new( new string( 'a', 64 ) ), new( 0, 0, 40, 20 ) );
+        var darkInk = new Rgba( 15, 20, 25 );
+
+        // Dark ink over dark left half is faint when opaque, and readable once 50% alpha blends over white underlay.
+        Assert.Equal( alpha == 255, HaloSampler.Faint( new( 10, 10 ), 2, darkInk, ground, in view ) );
+        Assert.False( HaloSampler.Faint( new( 30, 10 ), 2, darkInk, ground, in view ) );
+
+        if ( colorType == SKColorType.Bgra8888 && alpha == 255 )
+        {
+            Assert.True( view.TryReadOpaque( 5, 5, out var dark ) );
+            Assert.Equal( new Rgba( 20, 30, 40 ), dark );
+            Assert.True( view.TryReadOpaque( 25, 5, out var light ) );
+            Assert.Equal( new Rgba( 235, 240, 245 ), light );
+        }
+        else
+        {
+            Assert.False( view.TryReadOpaque( 5, 5, out _ ) );
+        }
+    }
 }

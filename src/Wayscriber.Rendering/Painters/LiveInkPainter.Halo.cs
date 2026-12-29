@@ -101,6 +101,7 @@ internal sealed partial class LiveInkPainter
         var style = ink.Prototype.Style;
         var radius = style.Width / 2 + ShapePainter.HaloReach( style );
         var step = HaloSampler.Spacing( style );
+        var view = new HaloSampler.PixelView( pixels );
         for ( ; _inkHaloPoints < ink.Count; _inkHaloPoints++ )
         {
             var point = ink.PointAt( _inkHaloPoints );
@@ -110,7 +111,7 @@ internal sealed partial class LiveInkPainter
             for ( var sample = 1; sample <= count; sample++ )
             {
                 var at = _inkHaloLast is null ? point : from + along * (sample / ( float ) count);
-                AddInkSample( at, HaloSampler.Faint( new( origin.X + at.X, origin.Y + at.Y ), radius, color, ground, pixels ) );
+                AddInkSample( at, HaloSampler.Faint( new( origin.X + at.X, origin.Y + at.Y ), radius, color, ground, in view ) );
             }
         }
     }
