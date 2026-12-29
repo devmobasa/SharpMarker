@@ -5,7 +5,6 @@ using Wayscriber.TestSupport;
 
 namespace Wayscriber.Rendering.Tests;
 
-[Collection( "Rendering frame budgets" )]
 public sealed partial class MotionLookGoldenTests
 {
     [Fact]

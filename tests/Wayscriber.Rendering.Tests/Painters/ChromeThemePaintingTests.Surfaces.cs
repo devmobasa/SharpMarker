@@ -5,7 +5,6 @@ using Wayscriber.Domain;
 using Wayscriber.Interaction.Input;
 using Wayscriber.Interaction.Notices;
 using Wayscriber.Interaction.Operations;
-using Wayscriber.Rendering.Painters;
 using Wayscriber.TestSupport;
 
 namespace Wayscriber.Rendering.Tests;
@@ -45,47 +44,6 @@ public sealed partial class ChromeThemePaintingTests
         Assert.Equal( dark, pixels.Bytes );
     }
 
-    [Theory]
-    [InlineData( "regions" )]
-    [InlineData( "tool-preview" )]
-    [InlineData( "notice-buttons" )]
-    [InlineData( "toolbar-popup" )]
-    public void RepaintingNewLightChromeKeepsTheDarkAllocationCost( string name )
-    {
-        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var painter = new ChromePainter( text );
-        var (frame, size) = ThemeModel( name, text );
-        using var pixels = new SKBitmap( ( int ) size.Width, ( int ) size.Height );
-        using var canvas = new SKCanvas( pixels );
-        DisplayNode[] nodes = [.. frame.Where( node => node.Key.Layer > NodeLayer.Document && node.Payload is not LoupeVisual )];
-        Assert.NotEmpty( nodes );
-        var dark = WarmedPaintBytes( painter, canvas, nodes );
-        painter.Light = true;
-        var light = WarmedPaintBytes( painter, canvas, nodes );
-
-        Assert.Equal( dark, light );
-        if ( name is "regions" or "tool-preview" )
-        {
-            Assert.Equal( 0, light );
-        }
-    }
-
-    private static long WarmedPaintBytes( ChromePainter painter, SKCanvas canvas, DisplayNode[] nodes )
-    {
-        for ( var index = 0; index < WarmupPaints; index++ )
-        {
-            PaintAll( painter, canvas, nodes );
-        }
-
-        return AllocationMeasurement.Minimum( ( ) =>
-        {
-            for ( var index = 0; index < MeasuredPaints; index++ )
-            {
-                PaintAll( painter, canvas, nodes );
-            }
-        } );
-    }
-
     private static Rect2 NewPlate( string name, ImmutableArray<DisplayNode> frame ) => name switch
     {
         "picker" => frame.Single( node => node.Payload is ColorPickerVisual ).Bounds,
@@ -100,7 +58,7 @@ public sealed partial class ChromeThemePaintingTests
         _ => new( plate.Left + 6, plate.Top + 6, plate.Left + 18, plate.Bottom - 6 )
     };
 
-    private static (ImmutableArray<DisplayNode> Frame, Size2 Size) ThemeModel( string name, SkiaTextLayoutEngine text )
+    internal static (ImmutableArray<DisplayNode> Frame, Size2 Size) ThemeModel( string name, SkiaTextLayoutEngine text )
     {
         if ( name == "loupe" )
         {

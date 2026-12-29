@@ -6,7 +6,8 @@ using Wayscriber.Domain;
 
 namespace Wayscriber.Rendering.Tests;
 
-public sealed partial class RenderProfilePaintingTests
+[Collection( "Rendering frame budgets" )]
+public sealed class RenderProfileBudgetTests
 {
     private const int HoverWidth = 3840;
 
@@ -27,10 +28,11 @@ public sealed partial class RenderProfilePaintingTests
     [Theory]
     [InlineData( true, false )]
     [InlineData( false, true )]
+    [Trait( "Category", "Performance" )]
     public void AHoverFrameRemapsOnlyWhatItDamages( bool canvas, bool ui )
     {
         var plain = HoverMilliseconds( InkColors.AsDrawn );
-        var mapped = HoverMilliseconds( InkColors.Custom( Mapping( ), StrokeHalo.Off, canvas, ui ) );
+        var mapped = HoverMilliseconds( InkColors.Custom( RenderProfilePaintingTests.Mapping( ), StrokeHalo.Off, canvas, ui ) );
 
         Assert.True( mapped - plain < ProfileHoverMilliseconds, $"A hover frame took {mapped:F2} ms in the profile, {plain:F2} ms without." );
     }
@@ -63,7 +65,7 @@ public sealed partial class RenderProfilePaintingTests
     {
         var near = Swatch( "near", new( 20, 20, 60, 60 ), hovered );
         var far = Swatch( "far", new( HoverWidth - 60, HoverHeight - 60, HoverWidth - 20, HoverHeight - 20 ), hovered );
-        var board = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Red )], board: new( 255, 255, 255 ) );
+        var board = ComposerTests.Frame( [ComposerTests.Box( 100, 100, RenderProfilePaintingTests.Red )], board: new( 255, 255, 255 ) );
 
         return board
             .Add( near )
@@ -71,5 +73,6 @@ public sealed partial class RenderProfilePaintingTests
     }
 
     private static DisplayNode Swatch( string owner, Rect2 bounds, bool hovered ) =>
-        new( new( NodeLayer.Chrome, owner, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Swatch, "red" ) { Color = Red, Hovered = hovered } );
+        new( new( NodeLayer.Chrome, owner, 0 ), bounds, NodeSpace.Screen,
+            new WidgetVisual( WidgetKind.Swatch, "red" ) { Color = RenderProfilePaintingTests.Red, Hovered = hovered } );
 }

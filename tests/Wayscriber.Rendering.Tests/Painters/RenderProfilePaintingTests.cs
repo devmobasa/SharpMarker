@@ -5,12 +5,11 @@ using Wayscriber.Domain;
 
 namespace Wayscriber.Rendering.Tests;
 
-[Collection( "Rendering frame budgets" )]
 public sealed partial class RenderProfilePaintingTests
 {
-    private static readonly Rgba Red = new( 255, 0, 0 );
+    internal static readonly Rgba Red = new( 255, 0, 0 );
 
-    private static RenderColorProfile Mapping( ) => new( new( )
+    internal static RenderColorProfile Mapping( ) => new( new( )
     {
         Id = "ocean",
         Name = "Ocean",

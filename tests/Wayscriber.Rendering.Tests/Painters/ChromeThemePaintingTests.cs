@@ -9,12 +9,11 @@ namespace Wayscriber.Rendering.Tests;
 /// The chrome's light theme (<c>ui.theme</c> light): the panels, menus, toolbar, status line and radial menu in near-white with near-black
 /// text, the dark goldens unchanged; and the still forms reduced motion paints, a scan without its band and a laser trail that does not fade.
 /// </summary>
-[Collection( "Rendering frame budgets" )]
 public sealed partial class ChromeThemePaintingTests
 {
-    private const int WarmupPaints = 100;
+    internal const int WarmupPaints = 100;
 
-    private const int MeasuredPaints = 200;
+    internal const int MeasuredPaints = 200;
 
     public static TheoryData<string, int> LightPanels
     {
@@ -153,7 +152,7 @@ public sealed partial class ChromeThemePaintingTests
         GoldenTests.Compare( "reduced-motion-" + scale + ".png", actual );
     }
 
-    private static void PaintAll( ChromePainter painter, SKCanvas canvas, DisplayNode[] nodes )
+    internal static void PaintAll( ChromePainter painter, SKCanvas canvas, DisplayNode[] nodes )
     {
         foreach ( var node in nodes )
         {

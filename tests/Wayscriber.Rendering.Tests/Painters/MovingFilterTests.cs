@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Diagnostics;
 using CsCheck;
 using SkiaSharp;
 using Wayscriber.Domain;
@@ -13,21 +12,11 @@ namespace Wayscriber.Rendering.Tests;
 /// Blur and pixelate redactions while something beneath them moves. They work at a reduced scale for as long as that lasts and at full scale from
 /// the first frame after it, keep what they made while nothing they sample changes, and show what a composer that starts at that frame shows.
 /// </summary>
-[Collection( "Rendering frame budgets" )]
 public sealed class MovingFilterTests
 {
     private const int Iterations = 30;
 
     private const string DumpName = "moving-filter";
-
-    private const int LargeWidth = 3840;
-
-    private const int LargeHeight = 2160;
-
-    private const int MeasuredDrags = 15;
-
-    // Measured 0.6 to 0.7; 1 and more when both filter at full scale.
-    private const double MostOfADrop = 0.85;
 
     // Measured 0.2 to 0.9; 2.0 to 3.1 with a nested filter reduced twice.
     private const double MostLevelsApart = 1.4;
@@ -150,7 +139,7 @@ public sealed class MovingFilterTests
             .Select( shape => shape.Id )
     ];
 
-    private static Shape Moved( Shape shape, Vector2 by ) => shape with { Placement = shape.Placement with { Origin = shape.Placement.Origin + by } };
+    internal static Shape Moved( Shape shape, Vector2 by ) => shape with { Placement = shape.Placement with { Origin = shape.Placement.Origin + by } };
 
     /// <summary>
     /// A drag beneath a filter reduces its sample, also once the shape has left it, as the shape's own place is uncovered. A drag beneath nothing
@@ -376,57 +365,4 @@ public sealed class MovingFilterTests
         Placement = new( new( place % 5 * 80, place / 5 * 70 ), 0 ),
         Area = new( RedactionAreaKind.Rectangle, new( 60, 50 ) )
     };
-
-    /// <summary>
-    /// A frame of a drag beneath a blur over most of a 4K output takes less time than the frame that drops the shape, which repaints the same
-    /// shapes and filters at full scale, as every frame of the drag once did.
-    /// </summary>
-    [Fact]
-    [Trait( "Category", "Performance" )]
-    public void ADragBeneathALargeBlurFiltersFewPixels( )
-    {
-        FrameBudget.AssertFits( MeasureDrags );
-    }
-
-    private static FrameBudgetRound MeasureDrags( )
-    {
-        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var composer = new FrameComposer( text );
-        using var target = new SKBitmap( LargeWidth, LargeHeight, SKColorType.Bgra8888, SKAlphaType.Premul );
-        var view = new Viewport( new( LargeWidth, LargeHeight ) );
-        var blur = RedactionPaintingTests.Shape( RedactionMode.Blur ) with
-        {
-            Placement = new( new( LargeWidth * 0.1f, LargeHeight * 0.1f ), 0 ),
-            Area = new( RedactionAreaKind.Rectangle, new( LargeWidth * 0.8f, LargeHeight * 0.8f ) )
-        };
-
-        ImmutableArray<Shape> shapes = [RedactedShapes.Box( new( LargeWidth / 2, LargeHeight / 2 ), new( 60, 40 ), RedactedShapes.Dark ), blur];
-        var drags = new List<double>( );
-        var drops = new List<double>( );
-
-        double Time( ShapePreviewVisual? preview )
-        {
-            var started = Stopwatch.GetTimestamp( );
-            composer.Render( target, ComposerTests.Frame( shapes, preview: preview ), view );
-
-            return Stopwatch.GetElapsedTime( started ).TotalMilliseconds;
-        }
-
-        Time( null );
-        for ( var index = 0; index < MeasuredDrags; index++ )
-        {
-            var by = new Vector2( 10, 5 );
-            drags.Add( Time( new MoveVisual( new HashSet<ShapeId> { shapes[0].Id }, by, null ) ) );
-            shapes = shapes.SetItem( 0, Moved( shapes[0], by ) );
-            drops.Add( Time( null ) );
-        }
-
-        var ratio = Median( drags ) / Median( drops );
-
-        return new( ratio < MostOfADrop, $"a drag frame {Median( drags ):F1} ms, a drop {Median( drops ):F1} ms, ratio {ratio:F2}, budget < {MostOfADrop}" );
-    }
-
-    private static double Median( List<double> times ) => times
-        .Order( )
-        .ElementAt( times.Count / 2 );
 }

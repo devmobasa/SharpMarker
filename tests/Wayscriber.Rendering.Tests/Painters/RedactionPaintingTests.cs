@@ -4,7 +4,6 @@ using Wayscriber.Domain;
 
 namespace Wayscriber.Rendering.Tests;
 
-[Collection( "Rendering frame budgets" )]
 public sealed class RedactionPaintingTests
 {
     [Fact]
@@ -291,54 +290,6 @@ public sealed class RedactionPaintingTests
         Assert.InRange( composer.RedactionUsage.Bytes, 1, 64L * 1024 * 1024 );
     }
 
-    [Fact]
-    [Trait( "Category", "Performance" )]
-    public void MovingAShapeAboveABlurReusesTheProcessedPrefixAndMatchesAFreshFrame( )
-    {
-        FrameBudget.AssertFits( MeasureAboveBlurDrag );
-    }
-
-    private static FrameBudgetRound MeasureAboveBlurDrag( )
-    {
-        const double maximumP95Ms = 12;
-        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var composer = new FrameComposer( text );
-        using var fresh = new FrameComposer( text );
-        using var target = new SKBitmap( 1200, 900, SKColorType.Bgra8888, SKAlphaType.Premul );
-        using var expected = new SKBitmap( 1200, 900, SKColorType.Bgra8888, SKAlphaType.Premul );
-        var viewport = new Viewport( new( 1200, 900 ) );
-        var shape = Shape( RedactionMode.Blur ) with { Area = new( RedactionAreaKind.Rectangle, new( 900, 700 ) ) };
-        var above = Box( new( 0, 255, 0 ), new( 100, 100 ), new( 20, 20 ) );
-        var unchangedAbove = Box( new( 255, 0, 0 ), new( 600, 500 ), new( 20, 20 ) );
-        composer.Render( target, ComposerTests.Frame( [shape, above, unchangedAbove] ), viewport );
-        var times = new System.Collections.Generic.List<double>( );
-        for ( var index = 1; index <= 30; index++ )
-        {
-            var preview = new MoveVisual( new HashSet<ShapeId> { above.Id }, new( index, index ), null );
-            var frame = ComposerTests.Frame( [shape, above, unchangedAbove], preview: preview );
-            var start = System.Diagnostics.Stopwatch.GetTimestamp( );
-            var result = composer.Render( target, frame, viewport );
-            times.Add( System.Diagnostics.Stopwatch.GetElapsedTime( start )
-                .TotalMilliseconds );
-
-            Assert.Equal( 1, composer.RedactionUsage.Entries );
-            Assert.True( result.DocumentRegions.Sum( box => box.Width * box.Height ) < target.Width * target.Height * .1,
-                "An edit above an unchanged blur must repaint the edit, not the entire blur." );
-        }
-
-        fresh.Render( expected,
-            ComposerTests.Frame( [shape, above, unchangedAbove], preview: new MoveVisual( new HashSet<ShapeId> { above.Id }, new( 30, 30 ), null ) ), viewport,
-            forceFull: true );
-
-        Assert.Equal( expected.Bytes, target.Bytes );
-        var p95 = times
-            .Order( )
-            .ElementAt( 28 );
-
-        return new( p95 < maximumP95Ms,
-            $"Above-only blur drag: p95={p95:F3} ms, max={times.Max( ):F3} ms; budget < {maximumP95Ms} ms p95" );
-    }
-
     // The painter draws a pixelated image over what lies below, which matches replacing it only while that image is opaque everywhere. A
     // transparent board is not the live desktop, so the redaction is processed, over transparent pixels, rather than covered while waiting.
     [Theory]
@@ -406,7 +357,7 @@ public sealed class RedactionPaintingTests
         Strength = 12
     };
 
-    private static RectangleShape Box( Rgba color, Point2 origin, Size2 size ) => new( )
+    internal static RectangleShape Box( Rgba color, Point2 origin, Size2 size ) => new( )
     {
         Id = ShapeId.New( ),
         Placement = new( origin, 0 ),

@@ -6,7 +6,6 @@ using Wayscriber.TestSupport;
 
 namespace Wayscriber.Rendering.Tests;
 
-[Collection( "Rendering frame budgets" )]
 [Trait( "Category", "WindowsKnownFailure" )]
 public sealed class InlinePenFeelPaintingTests
 {

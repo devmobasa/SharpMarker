@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Diagnostics;
 using CsCheck;
 using SkiaSharp;
 using Wayscriber.Domain;
@@ -11,14 +10,11 @@ namespace Wayscriber.Rendering.Tests;
 /// Shapes added on top of a page, as at every lift of the pen, among the other changes a page sees. A shape that is only added is painted
 /// onto the kept pixels, whatever it crosses, and the frame must have the pixels that a new composer paints in full.
 /// </summary>
-[Collection( "Rendering frame budgets" )]
 public sealed class AppendedShapeTests
 {
     private const int Iterations = 60;
 
     private const string DumpName = "appended";
-
-    private const string InkNode = "ink";
 
     /// <summary>The operations that only add a shape come first, so that a run of them alone can be generated.</summary>
     private const int LastAppend = 6;
@@ -30,16 +26,6 @@ public sealed class AppendedShapeTests
     private const int FirstMixed = 2;
 
     private const int LastOperation = 17;
-
-    private const int DenseStrokes = 1500;
-
-    private const int MeasuredFrames = 9;
-
-    /// <summary>
-    /// How much of the time of a full repaint a lift of the pen over a dense page may take. Both are timed in the same round, so a busy machine
-    /// slows both.
-    /// </summary>
-    private const double MostOfFullRepaint = 0.5;
 
     /// <summary>The operation that moves the shape its X picks, and adds a stroke.</summary>
     private const int MoveAndAppend = 16;
@@ -200,46 +186,8 @@ public sealed class AppendedShapeTests
         Assert.Equal( added.DocumentRegions, added.Regions );
     }
 
-    [Fact]
-    [Trait( "Category", "Performance" )]
-    public void ALiftOfThePenOverADensePageCostsAFractionOfAFullRepaint( ) => FrameBudget.AssertFits( MeasureDensePage );
-
-    private static FrameBudgetRound MeasureDensePage( )
-    {
-        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var composer = new FrameComposer( text );
-        using var target = new SKBitmap( 3840, 2160, SKColorType.Bgra8888, SKAlphaType.Premul );
-        var view = new Viewport( new( 1920, 1080 ) );
-        var shapes = Dense( DenseStrokes, 1920, 1080 );
-        composer.Render( target, ComposerTests.Frame( shapes ), view, 2 );
-
-        var full = new List<double>( );
-        var lift = new List<double>( );
-        for ( var index = 0; index < MeasuredFrames; index++ )
-        {
-            full.Add( Time( composer, target, shapes, view, forceFull: true ) );
-            shapes = shapes.Add( Short( 200 + index * 100, 500 ) );
-            lift.Add( Time( composer, target, shapes, view, forceFull: false ) );
-        }
-
-        full.Sort( );
-        lift.Sort( );
-        var (whole, one) = (full[MeasuredFrames / 2], lift[MeasuredFrames / 2]);
-
-        return new( one < whole * MostOfFullRepaint, $"{DenseStrokes} strokes: a lift={one:F2} ms, a full repaint={whole:F2} ms" );
-    }
-
-    private static double Time( FrameComposer composer, SKBitmap target, ImmutableArray<Shape> shapes, Viewport view, bool forceFull )
-    {
-        var frame = ComposerTests.Frame( shapes );
-        var started = Stopwatch.GetTimestamp( );
-        composer.Render( target, frame, view, 2, forceFull );
-
-        return Stopwatch.GetElapsedTime( started ).TotalMilliseconds;
-    }
-
     /// <summary>Strokes in rows across an output, each touching the next in its row and in the row below.</summary>
-    private static ImmutableArray<Shape> Dense( int count, int width, int height )
+    internal static ImmutableArray<Shape> Dense( int count, int width, int height )
     {
         var columns = ( int ) MathF.Ceiling( MathF.Sqrt( count * width / ( float ) height ) );
         var rows = ( int ) MathF.Ceiling( count / ( float ) columns );
@@ -254,5 +202,5 @@ public sealed class AppendedShapeTests
         ];
     }
 
-    private static StrokeShape Short( float x, float y ) => RedactedShapes.Stroke( new( x, y ), new( x + 20, y ), RedactedShapes.Light );
+    internal static StrokeShape Short( float x, float y ) => RedactedShapes.Stroke( new( x, y ), new( x + 20, y ), RedactedShapes.Light );
 }

@@ -8,7 +8,6 @@ using Wayscriber.TestSupport;
 
 namespace Wayscriber.Rendering.Tests;
 
-[Collection( "Rendering frame budgets" )]
 public sealed class QuestionBadgeBudgetTests
 {
     [Fact]

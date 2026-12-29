@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Diagnostics;
 using CsCheck;
 using SkiaSharp;
 using Wayscriber.Config;
@@ -13,7 +12,6 @@ namespace Wayscriber.Rendering.Tests;
 /// The frames of a page switch, whose two pages come from the pixels the composer keeps: each has the pixels of the two pages painted afresh and
 /// put together, whatever the composer showed before, and the first of them takes little longer than painting the new page.
 /// </summary>
-[Collection( "Rendering frame budgets" )]
 public sealed class PageSwitchTests
 {
     private const int Iterations = 25;
@@ -21,22 +19,6 @@ public sealed class PageSwitchTests
     private const string DumpName = "page-switch";
 
     private const string TransitionNode = "page-transition";
-
-    private const int LargeWidth = 3840;
-
-    private const int LargeHeight = 2160;
-
-    private const int StrokesPerPage = 200;
-
-    private const int MeasuredSwitches = 7;
-
-    private const int FramesPerSwitch = 8;
-
-    // Measured 1.8 to 2; 5 to 9 when the motion painted both pages itself.
-    private const double MostPagesPainted = 3;
-
-    // Measured 5 to 8 ms; blending two resampled pages took over 90 ms for a fade.
-    private const double MostCopyMilliseconds = 16;
 
     private static readonly RenderColorProfile Mapping = new( new( )
     {
@@ -127,77 +109,6 @@ public sealed class PageSwitchTests
         composer.Render( target, Nodes( shown, motion ), shown.View );
         Assert.Equal( SKColors.Green, target.GetPixel( 60, 20 ) );
         Assert.Equal( SKColors.Green, target.GetPixel( 200, 150 ) );
-    }
-
-    /// <summary>
-    /// A switch between two full pages on a 4K output. Its first frame paints the page opened, which any switch has to, and beyond that only
-    /// copies pixels; painting both pages for the motion as well took five times the page and more. Each frame after it only copies.
-    /// </summary>
-    [Theory]
-    [InlineData( false )]
-    [InlineData( true )]
-    [Trait( "Category", "Performance" )]
-    public void ASwitchPaintsOnlyThePageOpened( bool fade )
-    {
-        FrameBudget.AssertFits( ( ) => MeasureSwitches( fade ) );
-    }
-
-    private static FrameBudgetRound MeasureSwitches( bool fade )
-    {
-        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var composer = new FrameComposer( text );
-        using var target = new SKBitmap( LargeWidth, LargeHeight, SKColorType.Bgra8888, SKAlphaType.Premul );
-        var view = new Viewport( new( LargeWidth, LargeHeight ) );
-        var left = new Page( Scene.Create( "Left" ) with { Shapes = ManyStrokes( 1 ) }, Grounds[0], view );
-        var opened = new Page( Scene.Create( "Opened" ) with { Shapes = ManyStrokes( 2 ) }, Grounds[0], view );
-        var whole = new List<double>( );
-        var first = new List<double>( );
-        var later = new List<double>( );
-
-        double Time( ImmutableArray<DisplayNode> nodes, bool forceFull = false )
-        {
-            var started = Stopwatch.GetTimestamp( );
-            composer.Render( target, nodes, view, forceFull: forceFull );
-
-            return Stopwatch.GetElapsedTime( started ).TotalMilliseconds;
-        }
-
-        for ( var round = 0; round < MeasuredSwitches; round++ )
-        {
-            Time( Nodes( left ) );
-            whole.Add( Time( Nodes( left ), forceFull: true ) );
-            for ( var step = 0; step < FramesPerSwitch; step++ )
-            {
-                var progress = step / ( float ) FramesPerSwitch;
-                var frame = Nodes( opened, Motion( left, opened, new Switch( ) with { Fade = fade, Forward = true }, progress ) );
-                (step == 0 ? first : later).Add( Time( frame ) );
-            }
-
-            (left, opened) = (opened, left);
-        }
-
-        var ratio = Median( first ) / Median( whole );
-
-        return new( ratio < MostPagesPainted && Median( later ) < MostCopyMilliseconds,
-            $"first frame {Median( first ):F1} ms, {ratio:F2} times a page painted whole, budget < {MostPagesPainted}; " +
-            $"later frames {Median( later ):F1} ms, budget < {MostCopyMilliseconds} ms" );
-    }
-
-    private static double Median( List<double> times ) => times
-        .Order( )
-        .ElementAt( times.Count / 2 );
-
-    private static ImmutableArray<Shape> ManyStrokes( int seed )
-    {
-        var random = new Random( seed );
-
-        return
-        [
-            .. Enumerable
-                .Range( 0, StrokesPerPage )
-                .Select( _ => new Point2( random.Next( LargeWidth ), random.Next( LargeHeight ) ) )
-                .Select( from => RedactedShapes.Stroke( from, new( from.X + 400, from.Y + 80 ), RedactedShapes.Dark ) )
-        ];
     }
 
     private static void Exercise( Switch[] switches, float scale, InkColors colors )
