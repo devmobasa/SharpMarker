@@ -11,20 +11,28 @@ namespace Wayscriber.CodeStyle;
 [DiagnosticAnalyzer( LanguageNames.CSharp )]
 public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
 {
+    private const int MaxLineLength = 160;
+
+    private const int MaxSuppressionArguments = 2;
+
     private static readonly DiagnosticDescriptor Braces = Rule( LocalNames.SMSTYLE001, "Control-flow bodies require braces" );
 
     private static readonly DiagnosticDescriptor Spacing = Rule( LocalNames.SMSTYLE002, "Separate members with a blank line" );
 
-    private static readonly DiagnosticDescriptor Length = Rule( LocalNames.SMSTYLE003, "Wrap C# lines at 160 characters" );
+    private static readonly DiagnosticDescriptor Length = Rule( LocalNames.SMSTYLE003, "Wrap C# lines at 160 characters",
+        "Wrap C# lines at 160 characters (line is {0} characters)" );
 
     private static readonly DiagnosticDescriptor GuardSpacing = Rule( LocalNames.SMSTYLE004, "Separate an if block from the next statement" );
 
-    private static readonly DiagnosticDescriptor Suppression = Rule( LocalNames.SMSTYLE005, "Readability diagnostics cannot be suppressed" );
+    private static readonly DiagnosticDescriptor Suppression = Rule( LocalNames.SMSTYLE005, "Readability diagnostics cannot be suppressed",
+        "Readability diagnostics cannot be suppressed ({0}:{1})" );
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create( Braces, Spacing, Length, GuardSpacing, Suppression );
+    private static readonly ImmutableArray<DiagnosticDescriptor> Supported = ImmutableArray.Create( Braces, Spacing, Length, GuardSpacing, Suppression );
 
-    private static DiagnosticDescriptor Rule( string id, string message ) =>
-        new( id, message, message, "Readability", DiagnosticSeverity.Error, isEnabledByDefault: true,
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => Supported;
+
+    private static DiagnosticDescriptor Rule( string id, string title, string? messageFormat = null ) =>
+        new( id, title, messageFormat ?? title, "Readability", DiagnosticSeverity.Error, isEnabledByDefault: true,
             customTags: [WellKnownDiagnosticTags.NotConfigurable] );
 
     public override void Initialize( AnalysisContext context )
@@ -37,33 +45,50 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
 
     private static void RejectSuppression( SyntaxNodeAnalysisContext context )
     {
+        var attribute = ( AttributeSyntax ) context.Node;
+        if ( attribute.ArgumentList is null )
+        {
+            return;
+        }
+
         context.Options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue( LocalNames.BuildPropertyWayscriberRepositoryRoot, out var repo );
         if ( IsVendorSource( context.Node.SyntaxTree.FilePath, repo ?? "" ) )
         {
             return;
         }
 
-        var attribute = ( AttributeSyntax ) context.Node;
         var constructor = context.SemanticModel.GetSymbolInfo( attribute, context.CancellationToken )
             .Symbol as IMethodSymbol;
 
-        if ( constructor?.ContainingType.ToDisplayString( ) is not (LocalNames.SystemDiagnosticsCodeAnalysisSuppressMessageAttribute
-                 or LocalNames.SystemDiagnosticsCodeAnalysisUnconditionalSuppressMessageAttribute) ||
-             attribute.ArgumentList is null )
+        if ( constructor?.ContainingType.Name is not (LocalNames.SuppressMessageAttribute or LocalNames.UnconditionalSuppressMessageAttribute) )
         {
             return;
         }
 
-        foreach ( var argument in attribute.ArgumentList.Arguments.Take( 2 ) )
+        if ( constructor.ContainingType.ToDisplayString( ) is not (LocalNames.SystemDiagnosticsCodeAnalysisSuppressMessageAttribute
+                 or LocalNames.SystemDiagnosticsCodeAnalysisUnconditionalSuppressMessageAttribute) )
         {
-            var constant = context.SemanticModel.GetConstantValue( argument.Expression, context.CancellationToken );
+            return;
+        }
+
+        var arguments = attribute.ArgumentList.Arguments;
+        var limit = System.Math.Min( MaxSuppressionArguments, arguments.Count );
+        for ( var index = 0; index < limit; index++ )
+        {
+            var constant = context.SemanticModel.GetConstantValue( arguments[index].Expression, context.CancellationToken );
             if ( constant.Value is string value &&
                  (value.StartsWith( "SMSTYLE", System.StringComparison.OrdinalIgnoreCase ) ||
                   value.StartsWith( "IDE0011", System.StringComparison.OrdinalIgnoreCase ) ||
                   value == LocalNames.Readability) )
             {
+                var lineSpan = attribute
+                    .GetLocation( )
+                    .GetLineSpan( );
+                var path = string.IsNullOrEmpty( lineSpan.Path ) ? context.Node.SyntaxTree.FilePath : lineSpan.Path;
+                var line = lineSpan.StartLinePosition.Line + 1;
+
                 // No source-symbol location: the offending attribute cannot suppress its own rejection.
-                context.ReportDiagnostic( Diagnostic.Create( Suppression, Location.None ) );
+                context.ReportDiagnostic( Diagnostic.Create( Suppression, Location.None, path, line ) );
 
                 return;
             }
@@ -126,62 +151,32 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
                 context.ReportDiagnostic( Diagnostic.Create( Braces, body.GetLocation( ) ) );
             }
 
-            var statements = node
-                .ChildNodes( )
-                .OfType<StatementSyntax>( )
-                .ToArray( );
-
-            for ( var i = 1; i < statements.Length; i++ )
+            if ( node is BlockSyntax block )
             {
-                if ( statements[i - 1] is not IfStatementSyntax )
-                {
-                    continue;
-                }
-
-                var end = text.Lines.GetLineFromPosition( statements[i - 1].Span.End ).LineNumber;
-
-                var next = text.Lines.GetLineFromPosition( statements[i].SpanStart ).LineNumber;
-
-                if ( !Enumerable
-                        .Range( end + 1, System.Math.Max( 0, next - end - 1 ) )
-                        .Any( line => string.IsNullOrWhiteSpace( text
-                            .Lines[line]
-                            .ToString( ) ) ) )
-                {
-                    context.ReportDiagnostic( Diagnostic.Create( GuardSpacing, statements[i]
-                        .GetLocation( ) ) );
-                }
+                CheckGuardSpacing( context, text, block.Statements );
+            }
+            else if ( node is SwitchSectionSyntax section )
+            {
+                CheckGuardSpacing( context, text, section.Statements );
             }
 
-            var members = node is EnumDeclarationSyntax
-                ? new MemberDeclarationSyntax[0]
-                : node
-                    .ChildNodes( )
-                    .OfType<MemberDeclarationSyntax>( )
-                    .Where( member => member is not GlobalStatementSyntax )
-                    .ToArray( );
-
-            for ( var i = 1; i < members.Length; i++ )
+            if ( node is TypeDeclarationSyntax typeDeclaration )
             {
-                var previous = text.Lines.GetLineFromPosition( members[i - 1].Span.End ).LineNumber;
-
-                var start = text.Lines.GetLineFromPosition( members[i].SpanStart ).LineNumber;
-
-                if ( !Enumerable
-                        .Range( previous + 1, System.Math.Max( 0, start - previous - 1 ) )
-                        .Any( line => string.IsNullOrWhiteSpace( text
-                            .Lines[line]
-                            .ToString( ) ) ) )
-                {
-                    context.ReportDiagnostic( Diagnostic.Create( Spacing, members[i]
-                        .GetLocation( ) ) );
-                }
+                CheckMemberSpacing( context, text, typeDeclaration.Members, skipGlobalStatements: false );
+            }
+            else if ( node is BaseNamespaceDeclarationSyntax namespaceDeclaration )
+            {
+                CheckMemberSpacing( context, text, namespaceDeclaration.Members, skipGlobalStatements: false );
+            }
+            else if ( node is CompilationUnitSyntax compilationUnit )
+            {
+                CheckMemberSpacing( context, text, compilationUnit.Members, skipGlobalStatements: true );
             }
         }
 
         foreach ( var line in text.Lines )
         {
-            if ( line.Span.Length <= 160 )
+            if ( line.Span.Length <= MaxLineLength )
             {
                 continue;
             }
@@ -193,8 +188,80 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            context.ReportDiagnostic( Diagnostic.Create( Length, Location.Create( context.Tree, new TextSpan( line.Start + 160, line.Span.Length - 160 ) ) ) );
+            var location = Location.Create( context.Tree, new TextSpan( line.Start + MaxLineLength, line.Span.Length - MaxLineLength ) );
+            context.ReportDiagnostic( Diagnostic.Create( Length, location, line.Span.Length ) );
         }
+    }
+
+    private static void CheckGuardSpacing( SyntaxTreeAnalysisContext context, SourceText text, SyntaxList<StatementSyntax> statements )
+    {
+        for ( var index = 1; index < statements.Count; index++ )
+        {
+            if ( statements[index - 1] is not IfStatementSyntax )
+            {
+                continue;
+            }
+
+            var end = text.Lines.GetLineFromPosition( statements[index - 1].Span.End ).LineNumber;
+            var next = text.Lines.GetLineFromPosition( statements[index].SpanStart ).LineNumber;
+            if ( !HasBlankLineBetween( text, end, next ) )
+            {
+                context.ReportDiagnostic( Diagnostic.Create( GuardSpacing, statements[index].GetLocation( ) ) );
+            }
+        }
+    }
+
+    private static void CheckMemberSpacing( SyntaxTreeAnalysisContext context, SourceText text, SyntaxList<MemberDeclarationSyntax> members,
+        bool skipGlobalStatements )
+    {
+        MemberDeclarationSyntax? previous = null;
+        for ( var index = 0; index < members.Count; index++ )
+        {
+            var member = members[index];
+            if ( skipGlobalStatements && member is GlobalStatementSyntax )
+            {
+                continue;
+            }
+
+            if ( previous is not null )
+            {
+                var end = text.Lines.GetLineFromPosition( previous.Span.End ).LineNumber;
+                var start = text.Lines.GetLineFromPosition( member.SpanStart ).LineNumber;
+                if ( !HasBlankLineBetween( text, end, start ) )
+                {
+                    context.ReportDiagnostic( Diagnostic.Create( Spacing, member.GetLocation( ) ) );
+                }
+            }
+
+            previous = member;
+        }
+    }
+
+    private static bool HasBlankLineBetween( SourceText text, int firstLine, int secondLine )
+    {
+        for ( var lineNumber = firstLine + 1; lineNumber < secondLine; lineNumber++ )
+        {
+            if ( IsBlankLine( text, text.Lines[lineNumber] ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsBlankLine( SourceText text, TextLine line )
+    {
+        var end = line.End;
+        for ( var position = line.Start; position < end; position++ )
+        {
+            if ( !char.IsWhiteSpace( text[position] ) )
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static bool IsVendorSource( string path, string repositoryRoot )
@@ -256,6 +323,8 @@ file static class LocalNames
 
     internal const string SMSTYLE005 = "SMSTYLE005";
 
+    internal const string SuppressMessageAttribute = "SuppressMessageAttribute";
+
     internal const string SystemDiagnosticsCodeAnalysisSuppressMessageAttribute = "System.Diagnostics.CodeAnalysis.SuppressMessageAttribute";
 
     internal const string SystemDiagnosticsCodeAnalysisUnconditionalSuppressMessageAttribute =
@@ -264,6 +333,8 @@ file static class LocalNames
     internal const string ToolsWaylandSourceGenerator = "tools/Wayland.SourceGenerator/";
 
     internal const string True = "true";
+
+    internal const string UnconditionalSuppressMessageAttribute = "UnconditionalSuppressMessageAttribute";
 
     internal const string VendorAvaloniaUnicode = "vendor/Avalonia.Unicode/";
 }

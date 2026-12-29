@@ -10,8 +10,13 @@ public sealed class ReadabilityRuleTests
     [Theory]
     [InlineData( "class Example\n{\n    void Run()\n    {\n        if (true) return;\n    }\n}", "SMSTYLE001" )]
     [InlineData( "class Example\n{\n    void A() {}\n    void B() {}\n}", "SMSTYLE002" )]
+    [InlineData( "namespace Demo;\n\nclass First { }\nclass Second { }", "SMSTYLE002" )]
+    [InlineData( "class Outer\n{\n    class First { }\n    class Second { }\n}", "SMSTYLE002" )]
     [InlineData( "class Example\n{\n    void Run() { } // ", "SMSTYLE003" )]
     [InlineData( "class Example\n{\n    void Run()\n    {\n        if (true)\n        {\n            return;\n        }\n" + "        Run();\n    }\n}",
+        "SMSTYLE004" )]
+    [InlineData( "class Example\n{\n    void Run(int x)\n    {\n        switch (x)\n        {\n            case 1:\n                if (x > 0)\n" +
+                 "                {\n                    break;\n                }\n                Run(0);\n                break;\n        }\n    }\n}",
         "SMSTYLE004" )]
     public async Task CompilerRejectsUnreadableBodiesMembersAndLines( string source, string id )
     {
@@ -21,7 +26,33 @@ public sealed class ReadabilityRuleTests
         }
 
         var diagnostics = await Analyze( source, "Example.cs" );
-        Assert.Contains( diagnostics, diagnostic => diagnostic.Id == id && diagnostic.Severity == DiagnosticSeverity.Error );
+        var diagnostic = Assert.Single( diagnostics, item => item.Id == id && item.Severity == DiagnosticSeverity.Error );
+        if ( id == "SMSTYLE003" )
+        {
+            Assert.Contains( "182", diagnostic.GetMessage( ), StringComparison.Ordinal );
+        }
+    }
+
+    [Fact]
+    public async Task EnumMembersAndTopLevelStatementsDoNotRequireBlankLines( )
+    {
+        var enumSource = """
+                         enum Color
+                         {
+                             Red,
+                             Green,
+                             Blue
+                         }
+                         """;
+
+        var topLevelSource = """
+                             var first = 1;
+                             var second = 2;
+                             _ = first + second;
+                             """;
+
+        Assert.Empty( await Analyze( enumSource, "Color.cs" ) );
+        Assert.Empty( await Analyze( topLevelSource, "Program.cs", OutputKind.ConsoleApplication ) );
     }
 
     [Fact]
@@ -71,14 +102,17 @@ public sealed class ReadabilityRuleTests
                      "[Alias(\"Readability\",\"SMSTYLE001\")] class Example { void Run() { if(true) return; } }";
 
         var diagnostics = await Analyze( source, "Example.cs" );
-        Assert.Contains( diagnostics, diagnostic => diagnostic.Id == "SMSTYLE005" );
+        var diagnostic = Assert.Single( diagnostics, item => item.Id == "SMSTYLE005" );
+        Assert.Equal( Location.None, diagnostic.Location );
+        Assert.Contains( "Example.cs:2", diagnostic.GetMessage( ), StringComparison.Ordinal );
     }
 
-    private static async Task<System.Collections.Immutable.ImmutableArray<Diagnostic>> Analyze( string source, string path )
+    private static async Task<System.Collections.Immutable.ImmutableArray<Diagnostic>> Analyze( string source, string path,
+        OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary )
     {
         var tree = CSharpSyntaxTree.ParseText( source, path: path );
         var compilation = CSharpCompilation.Create( "ReadabilityFixture", [tree], [MetadataReference.CreateFromFile( typeof( object ).Assembly.Location )],
-            new( OutputKind.DynamicallyLinkedLibrary ) );
+            new( outputKind ) );
 
         return await compilation
             .WithAnalyzers( [new ReadabilityAnalyzer( )] )
