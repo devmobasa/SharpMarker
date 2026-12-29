@@ -27,10 +27,16 @@ public sealed class ReleaseFeedIdentityTests
     {
         var releases = CommittedReleasePage( );
         var page = new Uri( releases );
-        var repository = Path.GetDirectoryName( page.AbsolutePath );
+        var path = page.AbsolutePath.TrimEnd( '/' );
+        var separator = path.LastIndexOf( '/' );
+
+        Assert.True( separator > 0 );
+
+        var repository = path[..separator];
+        var leaf = path[(separator + 1)..];
 
         Assert.Equal( "github.com", page.Host );
-        Assert.Equal( "releases", Path.GetFileName( page.AbsolutePath ) );
+        Assert.Equal( "releases", leaf );
         Assert.Equal( ReleaseFeedClient.DefaultPage, releases );
         Assert.Equal( ReleaseFeedClient.DefaultUrl, $"https://api.github.com/repos{repository}/releases/latest" );
     }

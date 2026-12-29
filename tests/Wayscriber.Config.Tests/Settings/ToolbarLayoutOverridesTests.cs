@@ -7,66 +7,66 @@ namespace Wayscriber.Config.Tests;
 /// <summary>The model of per-layout toolbar overrides: the JSON shape, omission when empty, normalisation, the effective view and the helpers.</summary>
 public sealed class ToolbarLayoutOverridesTests
 {
-    private const string DefaultToolbarJson = """
-                                              {
-                                                "enabled": true,
-                                                "layout": "Regular",
-                                                "display": "Full",
-                                                "visible": true,
-                                                "pinned": false,
-                                                "showAtStart": true,
-                                                "scale": 1,
-                                                "idleFade": true,
-                                                "useIcons": true,
-                                                "shortcutHints": false,
-                                                "quickColors": true,
-                                                "strokeControls": "panel",
-                                                "presets": true,
-                                                "history": true,
-                                                "stepSection": false,
-                                                "stepDelay": false,
-                                                "showToolPreview": false,
-                                                "showPresetToasts": true,
-                                                "rememberState": true,
-                                                "positionX": 0.5,
-                                                "positionY": 0,
-                                                "hiddenItems": [],
-                                                "itemOrder": []
-                                              }
-                                              """;
+    private static readonly string DefaultToolbarJson = """
+                                                        {
+                                                          "enabled": true,
+                                                          "layout": "Regular",
+                                                          "display": "Full",
+                                                          "visible": true,
+                                                          "pinned": false,
+                                                          "showAtStart": true,
+                                                          "scale": 1,
+                                                          "idleFade": true,
+                                                          "useIcons": true,
+                                                          "shortcutHints": false,
+                                                          "quickColors": true,
+                                                          "strokeControls": "panel",
+                                                          "presets": true,
+                                                          "history": true,
+                                                          "stepSection": false,
+                                                          "stepDelay": false,
+                                                          "showToolPreview": false,
+                                                          "showPresetToasts": true,
+                                                          "rememberState": true,
+                                                          "positionX": 0.5,
+                                                          "positionY": 0,
+                                                          "hiddenItems": [],
+                                                          "itemOrder": []
+                                                        }
+                                                        """.ReplaceLineEndings( "\n" );
 
-    private const string CustomToolbarJson = """
-                                             {
-                                               "enabled": true,
-                                               "layout": "Advanced",
-                                               "display": "Micro",
-                                               "visible": false,
-                                               "pinned": true,
-                                               "showAtStart": true,
-                                               "scale": 1.5,
-                                               "idleFade": false,
-                                               "useIcons": false,
-                                               "shortcutHints": true,
-                                               "quickColors": false,
-                                               "strokeControls": "panel",
-                                               "presets": false,
-                                               "history": false,
-                                               "stepSection": false,
-                                               "stepDelay": false,
-                                               "showToolPreview": true,
-                                               "showPresetToasts": true,
-                                               "rememberState": false,
-                                               "positionX": 0.25,
-                                               "positionY": 0.75,
-                                               "hiddenItems": [
-                                                 "pen",
-                                                 "text"
-                                               ],
-                                               "itemOrder": [
-                                                 "text"
-                                               ]
-                                             }
-                                             """;
+    private static readonly string CustomToolbarJson = """
+                                                       {
+                                                         "enabled": true,
+                                                         "layout": "Advanced",
+                                                         "display": "Micro",
+                                                         "visible": false,
+                                                         "pinned": true,
+                                                         "showAtStart": true,
+                                                         "scale": 1.5,
+                                                         "idleFade": false,
+                                                         "useIcons": false,
+                                                         "shortcutHints": true,
+                                                         "quickColors": false,
+                                                         "strokeControls": "panel",
+                                                         "presets": false,
+                                                         "history": false,
+                                                         "stepSection": false,
+                                                         "stepDelay": false,
+                                                         "showToolPreview": true,
+                                                         "showPresetToasts": true,
+                                                         "rememberState": false,
+                                                         "positionX": 0.25,
+                                                         "positionY": 0.75,
+                                                         "hiddenItems": [
+                                                           "pen",
+                                                           "text"
+                                                         ],
+                                                         "itemOrder": [
+                                                           "text"
+                                                         ]
+                                                       }
+                                                       """.ReplaceLineEndings( "\n" );
 
     private static readonly ToolbarLayout[] Layouts = [ToolbarLayout.Simple, ToolbarLayout.Regular, ToolbarLayout.Advanced];
 
@@ -87,7 +87,9 @@ public sealed class ToolbarLayoutOverridesTests
         return data;
     }
 
-    private static string Json( ToolbarConfig toolbar ) => JsonSerializer.Serialize( toolbar, ConfigJson.Default.ToolbarConfig );
+    private static string Json( ToolbarConfig toolbar ) => JsonSerializer
+        .Serialize( toolbar, ConfigJson.Default.ToolbarConfig )
+        .ReplaceLineEndings( "\n" );
 
     private static ToolbarConfig Read( string json ) => JsonSerializer.Deserialize( json, ConfigJson.Default.ToolbarConfig )!;
 

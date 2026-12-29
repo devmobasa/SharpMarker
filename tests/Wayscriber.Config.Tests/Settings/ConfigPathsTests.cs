@@ -26,7 +26,8 @@ public sealed class ConfigPathsTests
     [InlineData( "%" + Variable + "%/shots", "/srv/marker/shots" )]
     [InlineData( "$" + Variable, "/srv/marker" )]
     [Trait( "Category", "WindowsKnownFailure" )]
-    public void VariablesAndALeadingTildeExpand( string path, string expected ) => Assert.Equal( expected, ConfigPaths.Expand( path, Home ) );
+    public void VariablesAndALeadingTildeExpand( string path, string expected ) =>
+        Assert.Equal( Path.GetFullPath( expected ), ConfigPaths.Expand( path, Home ) );
 
     [Theory]
     [InlineData( "~other/x" )]
@@ -45,7 +46,7 @@ public sealed class ConfigPathsTests
         const string nested = "WAYSCRIBER_CONFIG_PATHS_TEST_NESTED";
         Environment.SetEnvironmentVariable( nested, "/srv/$" + Variable );
 
-        Assert.Equal( "/srv/$" + Variable, ConfigPaths.Expand( "$" + nested, Home ) );
+        Assert.Equal( Path.GetFullPath( "/srv/$" + Variable ), ConfigPaths.Expand( "$" + nested, Home ) );
     }
 
     [Fact]

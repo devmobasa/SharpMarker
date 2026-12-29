@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Services.Persistence;
@@ -21,20 +22,22 @@ public sealed class SessionFilesTests : IDisposable
     [Trait( "Category", "WindowsKnownFailure" )]
     public void TheNamesBesideARootAreTheStoredOnes( )
     {
-        var files = new SessionFiles( "/sessions/Lecture 4.wayscriber" );
+        var session = Path.Combine( _root, "Lecture 4.wayscriber" );
+        var assets = Path.Combine( _root, "Lecture 4.assets" );
+        var files = new SessionFiles( session );
 
-        Assert.Equal( "/sessions", files.Directory );
+        Assert.Equal( _root, files.Directory );
         Assert.Equal( "Lecture 4.wayscriber", files.Name );
-        Assert.Equal( "/sessions/Lecture 4.wayscriber.bak", files.Backup );
-        Assert.Equal( "/sessions/Lecture 4.wayscriber.lock", files.WriterLock );
-        Assert.Equal( "/sessions/Lecture 4.wayscriber.active.lock", files.LiveLock );
-        Assert.Equal( "/sessions/Lecture 4.wayscriber.copy", files.CopyJournal );
+        Assert.Equal( session + ".bak", files.Backup );
+        Assert.Equal( session + ".lock", files.WriterLock );
+        Assert.Equal( session + ".active.lock", files.LiveLock );
+        Assert.Equal( session + ".copy", files.CopyJournal );
         Assert.Equal( "Lecture 4.assets", files.DefaultAssetsDir );
-        Assert.Equal( "/sessions/Lecture 4.assets", files.AssetFolder( files.DefaultAssetsDir ) );
+        Assert.Equal( assets, files.AssetFolder( files.DefaultAssetsDir ) );
         Assert.Equal( "Lecture 4.wayscriber*.damaged-*", files.DamagedPattern );
         Assert.Equal( "Lecture 4.wayscriber.tmp-*", files.TemporaryPattern );
-        Assert.Equal( "/sessions/Lecture 4.assets/.owner", SessionFiles.OwnerMarker( "/sessions/Lecture 4.assets" ) );
-        Assert.Matches( "^/sessions/Lecture 4\\.wayscriber\\.bak\\.damaged-[0-9a-f]{32}$", SessionFiles.DamagedCopy( files.Backup ) );
+        Assert.Equal( Path.Combine( assets, ".owner" ), SessionFiles.OwnerMarker( assets ) );
+        Assert.Matches( "^" + Regex.Escape( session + ".bak.damaged-" ) + "[0-9a-f]{32}$", SessionFiles.DamagedCopy( files.Backup ) );
     }
 
     [Theory]

@@ -84,10 +84,20 @@ public sealed class UpdateCheckTests : IDisposable
         Assert.False( File.Exists( git.Path + ".calls" ) );
     }
 
+    public static TheoryData<string, string?> RecordedCheckoutCases( )
+    {
+        var absolute = Path.GetFullPath( Path.Combine( Path.GetTempPath( ), "wayscriber-checkout" ) );
+
+        return new( )
+        {
+            { absolute + "\n", absolute },
+            { "relative/checkout", null },
+            { "", null }
+        };
+    }
+
     [Theory]
-    [InlineData( "/home/someone/wayscriber\n", "/home/someone/wayscriber" )]
-    [InlineData( "relative/checkout", null )]
-    [InlineData( "", null )]
+    [MemberData( nameof( RecordedCheckoutCases ) )]
     [Trait( "Category", "WindowsKnownFailure" )]
     public void TheRecordedCheckoutMustBeAnAbsolutePath( string text, string? expected )
     {
