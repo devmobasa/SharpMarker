@@ -82,6 +82,42 @@ public static class DocumentRaster
         return Png( bitmap, stop );
     }
 
+    /// <summary>Paints a captured desktop's pixels and its marks at the raster's exact scale on each axis without PNG encoding.</summary>
+    public static RasterPixels RenderOverDesktop( Scene scene, Viewport viewport, Affine2 toPixels, AssetId desktop, RasterPixels pixels,
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata, bool antialiasing, CancellationToken stop, InkColors? colors )
+    {
+        stop.ThrowIfCancellationRequested( );
+        ValidateSize( pixels.Width, pixels.Height );
+        if ( pixels.Bgra.Length != ( long ) pixels.Width * pixels.Height * BytesPerPixel )
+        {
+            throw new ArgumentException( "The desktop pixels do not match their size", nameof( pixels ) );
+        }
+
+        using var text = new SkiaTextLayoutEngine( );
+        var document = BuildDocument( scene, metadata, text, stop );
+        using var bitmap = new SKBitmap( pixels.Width, pixels.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        pixels.Bgra.Span.CopyTo( bitmap.GetPixelSpan( ) );
+
+        var images = new ImageSource( assets, lent: asset => asset == desktop ? pixels : null );
+        using var canvas = new SKCanvas( bitmap );
+        using var painter = new ShapePainter( text, images, ExportBudgets, stop: stop );
+        painter.Antialiasing = antialiasing;
+        painter.Colors = colors ?? InkColors.AsDrawn;
+        painter.PaintOver( Backdrop.Live, viewport );
+
+        text.BeginFrame( );
+        canvas.Concat( new SKMatrix( toPixels.M11, toPixels.M21, toPixels.Dx, toPixels.M12, toPixels.M22, toPixels.Dy, 0, 0, 1 ) );
+        painter.PaintDocument( canvas, document, viewport );
+        canvas.Flush( );
+
+        stop.ThrowIfCancellationRequested( );
+        var bytes = bitmap
+            .GetPixelSpan( )
+            .ToArray( );
+
+        return new( bitmap.Width, bitmap.Height, bytes );
+    }
+
     /// <summary>
     /// The page as <paramref name="viewport"/> shows it over a captured desktop. The desktop comes in and the picture goes out as opaque pixels,
     /// so nothing is compressed between them. The view or the backdrop shows the desktop by its id, <paramref name="desktop"/>; a board is laid

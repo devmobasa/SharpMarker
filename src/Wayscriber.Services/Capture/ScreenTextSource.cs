@@ -14,6 +14,8 @@ namespace Wayscriber.Services.Capture;
 /// </summary>
 public sealed class ScreenTextSource
 {
+    private const long MaxPixels = 64L * 1024 * 1024;
+
     private readonly Cover? _cover;
 
     /// <param name="shown">The session on screen, whose active page lies over the desktop: during the tour, the practice drawing.</param>
@@ -41,7 +43,7 @@ public sealed class ScreenTextSource
         return Render( cover, desktop, size.Width, size.Height, stop );
     }
 
-    /// <summary>The same for a frozen desktop held as pixels; none when they cannot be encoded or the covered desktop decoded.</summary>
+    /// <summary>The same for a frozen desktop held as pixels; none when the desktop pixels are invalid.</summary>
     public RasterPixels? Covered( RasterPixels desktop, CancellationToken stop )
     {
         if ( _cover is not { } cover )
@@ -49,16 +51,18 @@ public sealed class ScreenTextSource
             return desktop;
         }
 
-        var png = CapturePixels.Png( desktop );
-        if ( png is null )
+        if ( desktop.Width <= 0 ||
+             desktop.Height <= 0 ||
+             ( long ) desktop.Width * desktop.Height > MaxPixels ||
+             desktop.Bgra.Length != ( long ) desktop.Width * desktop.Height * CapturePixels.BytesPerPixel )
         {
             return null;
         }
 
-        var covered = Render( cover, png, desktop.Width, desktop.Height, stop );
-        stop.ThrowIfCancellationRequested( );
+        var toPixels = Affine2.Scale( desktop.Width / cover.View.Size.Width, desktop.Height / cover.View.Size.Height );
 
-        return CapturePixels.Decode( covered, desktop.Width, desktop.Height );
+        return DocumentRaster.RenderOverDesktop( cover.Page, cover.View, toPixels, cover.Desktop, desktop, _ => null, _ => null, antialiasing: true,
+            stop, colors: null );
     }
 
     /// <summary>The page with only its redactions, laid over the frozen desktop; none when no redaction lies over it.</summary>

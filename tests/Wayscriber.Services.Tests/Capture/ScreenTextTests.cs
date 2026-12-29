@@ -153,4 +153,70 @@ public sealed class ScreenTextTests
     private static ScreenTextService Service( StandInTool engine, StandInTool copy, RecordingLogger? logger = null ) =>
         new( logger ?? new RecordingLogger( ), TimeProvider.System, engine: engine.Path,
             clipboard: new ClipboardService( TimeProvider.System, writer: copy.Path ) );
+
+    [Theory]
+    [InlineData( 2560, 1664, 1707, 1109 )]
+    [InlineData( 5120, 2160, 2926, 1234 )]
+    public void PixelCoverMatchesPngCoverAtFractionalDisplaySizes( int pixelWidth, int pixelHeight, int width, int height )
+    {
+        var png = ScenePngBuilder.Image( pixelWidth, pixelHeight, PngColor.Rgb, ScenePixels.Pattern );
+        var desktop = CapturePixels.Decode( png )!.Value;
+        var session = Session.Create( );
+        var redactions = new Shape[]
+        {
+            new RedactionShape
+            {
+                Id = ShapeId.New( ),
+                Placement = new( new( 120, 90 ), 0 ),
+                Style = session.Tools.StyleFor( Tool.Redaction ),
+                Area = new( RedactionAreaKind.Rectangle, new( 220, 110 ) ),
+                Mode = RedactionMode.Secure
+            },
+            new RedactionShape
+            {
+                Id = ShapeId.New( ),
+                Placement = new( new( 440, 260 ), 0 ),
+                Style = session.Tools.StyleFor( Tool.Redaction ),
+                Area = new( RedactionAreaKind.Ellipse, new( 180, 100 ) ),
+                Mode = RedactionMode.Blur
+            }
+        };
+
+        var active = session.Document.Active with { Shapes = [.. redactions] };
+        session = session with { Document = session.Document with { Scenes = [active] } };
+        var desktopId = new AssetId( new string( 'f', 64 ) );
+        var view = new Viewport( new( width, height ) ) { Frozen = new( desktopId, true ) };
+        var source = new ScreenTextSource( session, view, desktopId );
+
+        var expectedPng = source.Covered( png, TestContext.Current.CancellationToken );
+        var expected = CapturePixels.Decode( expectedPng.ToArray( ) )!.Value;
+        var actual = source.Covered( desktop, TestContext.Current.CancellationToken );
+
+        Assert.NotNull( actual );
+        Assert.Equal( (expected.Width, expected.Height), (actual.Value.Width, actual.Value.Height) );
+        Assert.True( expected.Bgra.Span.SequenceEqual( actual.Value.Bgra.Span ) );
+    }
+
+    [Fact]
+    public void PixelCoverReturnsNullWhenDesktopBufferDoesNotMatchItsSize( )
+    {
+        var session = Session.Create( );
+        var redaction = new RedactionShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 10, 10 ), 0 ),
+            Style = session.Tools.StyleFor( Tool.Redaction ),
+            Area = new( RedactionAreaKind.Rectangle, new( 20, 20 ) ),
+            Mode = RedactionMode.Secure
+        };
+
+        session = session with { Document = session.Document with { Scenes = [session.Document.Active with { Shapes = [redaction] }] } };
+        var desktopId = new AssetId( new string( 'f', 64 ) );
+        var view = new Viewport( new( 40, 30 ) ) { Frozen = new( desktopId, true ) };
+        var source = new ScreenTextSource( session, view, desktopId );
+
+        var covered = source.Covered( new RasterPixels( 40, 30, new byte[4] ), TestContext.Current.CancellationToken );
+
+        Assert.Null( covered );
+    }
 }
