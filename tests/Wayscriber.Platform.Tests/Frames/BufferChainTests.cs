@@ -72,4 +72,20 @@ public sealed class BufferChainTests
     [InlineData( 3, 180, 5 )]
     public void FractionalPixelsUseIntegerRoundHalfAway( int logical, uint units, int expected ) =>
         Assert.Equal( expected, BufferScale.Pixels( logical, units ) );
+
+    [Fact]
+    public void FreshShmBufferStartsWithAllZeroTransparentPixels( )
+    {
+        using var compositor = new FakeWaylandCompositor( FakeWaylandCompositor.OverlayGlobals( ) );
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+
+        using var buffer = new ShmBuffer( owner.Shm!, 32, 24, false, NullLogger.Instance );
+
+        var pixels = buffer.Bitmap.GetPixelSpan( );
+        Assert.Equal( 32 * 24 * 4, pixels.Length );
+        Assert.False( pixels.ContainsAnyExcept( ( byte ) 0 ) );
+    }
 }

@@ -41,11 +41,6 @@ internal sealed class ShmBuffer : IDisposable
                 throw new InvalidOperationException( "Skia could not borrow shared memory." );
             }
 
-            using ( var canvas = new SKCanvas( Bitmap ) )
-            {
-                canvas.Clear( SKColors.Transparent );
-            }
-
             if ( lockPages )
             {
                 _locked = PosixInterop.TryLock( _data, _length, out var error );
