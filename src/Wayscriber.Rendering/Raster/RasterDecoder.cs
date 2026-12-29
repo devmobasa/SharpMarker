@@ -57,6 +57,7 @@ public static class RasterDecoder
         using var canvas = new SKCanvas( upright );
         canvas.Clear( SKColors.Transparent );
         canvas.SetMatrix( Orientation( origin, decoded.Width, decoded.Height ) );
+        decoded.SetImmutable( );
         canvas.DrawBitmap( decoded, 0, 0, new SKSamplingOptions( SKFilterMode.Nearest ) );
         stop.ThrowIfCancellationRequested( );
 

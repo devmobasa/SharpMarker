@@ -52,6 +52,7 @@ public static class CapturePixels
             return null;
         }
 
+        decoded.SetImmutable( );
         using var opaque = new SKBitmap( new SKImageInfo( decoded.Width, decoded.Height, SKColorType.Bgra8888, SKAlphaType.Opaque, space ) );
         using ( var canvas = new SKCanvas( opaque ) )
         {

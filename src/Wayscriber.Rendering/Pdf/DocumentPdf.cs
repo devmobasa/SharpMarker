@@ -297,6 +297,7 @@ public static partial class DocumentPdf
         using var bitmap = DocumentRaster.Bitmap( scene, backdrop, view, width, height, _ => null,
             metadata, text, antialiasing: true, stop, colors, images.Decoded );
 
+        bitmap.SetImmutable( );
         using var image = SKImage.FromBitmap( bitmap );
         using var paint = new SKPaint( );
         canvas.DrawImage( image, SKRect.Create( view.Size.Width, view.Size.Height ), new SKSamplingOptions( SKFilterMode.Linear ), paint );

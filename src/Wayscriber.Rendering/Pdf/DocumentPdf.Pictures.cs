@@ -29,8 +29,7 @@ public static partial class DocumentPdf
         canvas.Scale( width / layout.Size.Width, height / layout.Size.Height );
         PaintLayout( canvas, page, layout, scale, painter, images, metadata, text, stop, colors, options, index, count, picture: true );
         stop.ThrowIfCancellationRequested( );
-        using var image = SKImage.FromBitmap( bitmap );
-        using var png = image.Encode( SKEncodedImageFormat.Png, 100 );
+        using var png = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
 
         return png.ToArray( );
     }
