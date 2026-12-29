@@ -47,11 +47,7 @@ public sealed class RecognitionMemo
             return ShapeRecognizer.Recognize( points, ink, sensitivity );
         }
 
-        var screen = points
-            .Select( point => new Point2( point.X * zoom, point.Y * zoom ) )
-            .ToArray( );
-
-        var recognized = ShapeRecognizer.Recognize( screen, ink with { Placement = default }, sensitivity );
+        var recognized = ShapeRecognizer.Recognize( points, ink with { Placement = default }, sensitivity, zoom );
         if ( recognized is null )
         {
             return null;

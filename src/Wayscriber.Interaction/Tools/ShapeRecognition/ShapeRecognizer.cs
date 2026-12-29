@@ -27,17 +27,16 @@ public static partial class ShapeRecognizer
         internal Point2 Rounded => new( ( float ) Math.Round( X, MidpointRounding.AwayFromZero ), ( float ) Math.Round( Y, MidpointRounding.AwayFromZero ) );
     }
 
-    public static Shape? Recognize( IReadOnlyList<Point2> points, StrokeShape ink, int sensitivity )
+    public static Shape? Recognize( IReadOnlyList<Point2> points, StrokeShape ink, int sensitivity ) => Recognize( points, ink, sensitivity, 1 );
+
+    internal static Shape? Recognize( IReadOnlyList<Point2> points, StrokeShape ink, int sensitivity, float zoom )
     {
         if ( points.Count < 2 )
         {
             return null;
         }
 
-        var path = points
-            .Select( point => new DPoint( point.X, point.Y ) )
-            .ToArray( );
-
+        var path = CopyPath( points, zoom );
         var box = Bounds( path );
         var level = Math.Clamp( sensitivity, 0, 4 );
         var length = Length( path );
@@ -106,15 +105,69 @@ public static partial class ShapeRecognizer
         return false;
     }
 
+    private static DPoint[] CopyPath( IReadOnlyList<Point2> points, float zoom )
+    {
+        var path = new DPoint[points.Count];
+        if ( points is Point2[] array )
+        {
+            CopySpan( array, path, zoom );
+
+            return path;
+        }
+
+        CopySequence( points, path, zoom );
+
+        return path;
+    }
+
+    private static void CopySpan( ReadOnlySpan<Point2> points, DPoint[] path, float zoom )
+    {
+        if ( zoom == 1 )
+        {
+            for ( var index = 0; index < points.Length; index++ )
+            {
+                var point = points[index];
+                path[index] = new( point.X, point.Y );
+            }
+
+            return;
+        }
+
+        for ( var index = 0; index < points.Length; index++ )
+        {
+            var point = points[index];
+            path[index] = new( ( float ) (point.X * zoom), ( float ) (point.Y * zoom) );
+        }
+    }
+
+    private static void CopySequence( IReadOnlyList<Point2> points, DPoint[] path, float zoom )
+    {
+        var written = 0;
+        if ( zoom == 1 )
+        {
+            foreach ( var point in points )
+            {
+                path[written++] = new( point.X, point.Y );
+            }
+
+            return;
+        }
+
+        foreach ( var point in points )
+        {
+            path[written++] = new( ( float ) (point.X * zoom), ( float ) (point.Y * zoom) );
+        }
+    }
+
     private static Shape? Closed( DPoint[] path, Box box, double length, StrokeShape ink, int level )
     {
-        if ( FitLap( path, box, length, ink, level ) is { } fit )
+        var coverage = Coverage( path, box );
+        if ( FitLap( path, box, length, ink, level, coverage, hasCoverage: true ) is { } fit )
         {
             return fit.Shape;
         }
 
-        var end = Coverage( path, box )?.LapEnd;
-
+        var end = coverage?.LapEnd;
         if ( end is null || end + 1 >= path.Length )
         {
             return null;
@@ -127,7 +180,8 @@ public static partial class ShapeRecognizer
         return fitted is { Oval: true } && FollowsLap( path, end.Value, lapBox ) ? fitted.Shape : null;
     }
 
-    private static Fit? FitLap( DPoint[] path, Box box, double length, StrokeShape ink, int level )
+    private static Fit? FitLap( DPoint[] path, Box box, double length, StrokeShape ink, int level, AngularTravel? knownCoverage = null,
+        bool hasCoverage = false )
     {
         if ( path.Length < 8 || box.Width < 24 || box.Height < 24 || (path[0] - path[^1]).Length > box.Diameter * (0.12 + 0.05 * level) )
         {
@@ -136,7 +190,8 @@ public static partial class ShapeRecognizer
 
         Fit? ellipse = null;
         Fit? rectangle = null;
-        if ( Coverage( path, box ) is { } coverage &&
+        var coverage = hasCoverage ? knownCoverage : Coverage( path, box );
+        if ( coverage is not null &&
              Math.Abs( coverage.Winding ) / Math.Tau is >= 0.8 and <= 1.2 &&
              coverage.Travel <= Math.Abs( coverage.Winding ) * 1.5 )
         {
@@ -144,8 +199,9 @@ public static partial class ShapeRecognizer
             rectangle = Rectangle( path, box, length, ink, level );
         }
 
-        rectangle ??= RoughRectangle( path, box, ink, level );
-        var triangle = Triangle( path, box, ink, level );
+        var samples = ResampleClosed( path, length );
+        rectangle ??= RoughRectangle( path, samples, box, ink, level );
+        var triangle = Triangle( path, samples, box, ink, level );
         var best = ellipse;
         foreach ( var candidate in new[] { rectangle, triangle } )
         {
@@ -160,10 +216,35 @@ public static partial class ShapeRecognizer
 
     private static Box Bounds( DPoint[] points )
     {
-        var left = points.Min( point => point.X );
-        var top = points.Min( point => point.Y );
+        var left = points[0].X;
+        var right = left;
+        var top = points[0].Y;
+        var bottom = top;
+        for ( var index = 1; index < points.Length; index++ )
+        {
+            var point = points[index];
+            if ( point.X < left )
+            {
+                left = point.X;
+            }
 
-        return new( left, top, points.Max( point => point.X ) - left, points.Max( point => point.Y ) - top );
+            if ( point.X > right )
+            {
+                right = point.X;
+            }
+
+            if ( point.Y < top )
+            {
+                top = point.Y;
+            }
+
+            if ( point.Y > bottom )
+            {
+                bottom = point.Y;
+            }
+        }
+
+        return new( left, top, right - left, bottom - top );
     }
 
     private static double Length( DPoint[] points )

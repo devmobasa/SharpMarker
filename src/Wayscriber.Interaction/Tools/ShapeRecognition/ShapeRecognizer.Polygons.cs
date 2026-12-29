@@ -48,9 +48,8 @@ public static partial class ShapeRecognizer
             Size = new( ( float ) Math.Round( width, MidpointRounding.AwayFromZero ), ( float ) Math.Round( height, MidpointRounding.AwayFromZero ) )
         }, error );
 
-    private static Fit? RoughRectangle( DPoint[] path, Box box, StrokeShape ink, int level )
+    private static Fit? RoughRectangle( DPoint[] path, DPoint[] samples, Box box, StrokeShape ink, int level )
     {
-        var samples = ResampleClosed( path );
         var corners = new DPoint[] { new( -1, -1 ), new( 1, -1 ), new( 1, 1 ), new( -1, 1 ) }
             .Select( direction => Farthest( samples, point => direction.X * point.X + direction.Y * point.Y ) )
             .ToArray( );
@@ -107,9 +106,8 @@ public static partial class ShapeRecognizer
         return mean <= 0.035 + 0.02 * level && worst <= 0.13 + 0.035 * level ? mean : null;
     }
 
-    private static Fit? Triangle( DPoint[] path, Box box, StrokeShape ink, int level )
+    private static Fit? Triangle( DPoint[] path, DPoint[] samples, Box box, StrokeShape ink, int level )
     {
-        var samples = ResampleClosed( path );
         var centroid = new DPoint( samples.Sum( point => point.X / samples.Length ), samples.Sum( point => point.Y / samples.Length ) );
         var a = Farthest( samples, point => (point - centroid).Length );
         var b = Farthest( samples, point => (point - samples[a]).Length );

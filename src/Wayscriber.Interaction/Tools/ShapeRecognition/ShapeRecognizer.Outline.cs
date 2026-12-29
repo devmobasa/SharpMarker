@@ -47,9 +47,9 @@ public static partial class ShapeRecognizer
         }
     }
 
-    private static DPoint[] ResampleClosed( DPoint[] points )
+    private static DPoint[] ResampleClosed( DPoint[] points, double pathLength )
     {
-        var total = Length( points ) + (points[^1] - points[0]).Length;
+        var total = pathLength + (points[^1] - points[0]).Length;
         var step = total / 96;
         var result = new List<DPoint>( 96 );
         var walked = 0d;
