@@ -147,7 +147,7 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         Action<int, int>? progress, CancellationToken stop )
     {
         var metadata = request.Snapshot.Document.Assets;
-        using var text = new SkiaTextLayoutEngine( );
+        using var rasterizer = DocumentRaster.CreateFrameRasterizer( assets, id => metadata.GetValueOrDefault( id ), stop: stop, colors: colors );
         var frame = new byte[plan.Width * plan.Height * BytesPerPixel];
         var faded = new byte[frame.Length];
         var cuts = PageCuts( request, plan );
@@ -157,10 +157,7 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         {
             var backdrop = request.Snapshot.Document.BackdropOf( drawing );
             var view = request.PageViews.GetValueOrDefault( drawing.Id, request.View );
-            var pixels = DocumentRaster.RenderPixels( drawing, backdrop, view, plan.Width, plan.Height, plan.Scale, assets,
-                id => metadata.GetValueOrDefault( id ), stop: stop, colors: colors, text: text );
-
-            Copy( pixels, frame, plan );
+            rasterizer.RenderTo( drawing, backdrop, view, plan.Width, plan.Height, plan.Scale, frame );
             Finish( frame, BackgroundOf( request ) );
         }
 
@@ -272,19 +269,6 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         }
 
         return request.Options.LivePage;
-    }
-
-    /// <summary>The picture, cut to the plan's even size.</summary>
-    private static void Copy( RasterPixels pixels, byte[] frame, ReplayPlan plan )
-    {
-        var stride = plan.Width * BytesPerPixel;
-        for ( var row = 0; row < plan.Height; row++ )
-        {
-            pixels.Bgra
-                .Span
-                .Slice( row * pixels.Width * BytesPerPixel, stride )
-                .CopyTo( frame.AsSpan( row * stride ) );
-        }
     }
 
     /// <summary>Lays premultiplied pixels on the background, or for a transparent one makes them the plain colours the encoder reads.</summary>

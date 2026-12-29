@@ -18,7 +18,16 @@ public static class DocumentRaster
     private const int BytesPerPixel = 4;
 
     /// <summary>An export paints each pressure stroke once, so it fills them directly instead of keeping images of them.</summary>
-    private static readonly RenderBudgets ExportBudgets = new( PressureRasters: 0 );
+    internal static readonly RenderBudgets ExportBudgets = new( PressureRasters: 0 );
+
+    /// <summary>
+    /// A reusable rasterizer for a sequence of frames that share assets and colour settings, keeping its decoded images, geometry and target
+    /// bitmap across frames instead of rebuilding them for each one.
+    /// </summary>
+    public static DocumentFrameRasterizer CreateFrameRasterizer( Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata,
+        ReadOnlyMemory<byte>? primaryFont = null, bool antialiasing = true, CancellationToken stop = default, InkColors? colors = null,
+        SkiaTextLayoutEngine? text = null ) =>
+        new( assets, metadata, primaryFont, antialiasing, stop, colors, text );
 
     /// <summary>Managed pixels at the requested display scale; a caller may lend its owner-thread text engine across frames.</summary>
     public static RasterPixels RenderPixels( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, double scale,
@@ -234,7 +243,7 @@ public static class DocumentRaster
         return bitmap;
     }
 
-    private static void ValidateSize( int width, int height )
+    internal static void ValidateSize( int width, int height )
     {
         if ( width <= 0 || height <= 0 || ( long ) width * height > MaxPixels )
         {
