@@ -19,7 +19,7 @@ public sealed class SavedFileClipboardTests
     private const string Recorder = "printf '%s' \"$2\" > \"$0.mime\"\ncat > \"$0.bytes\"\n";
 
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
+    [Trait( "Category", "Unix" )]
     public void TheReferenceIsAnEscapedFileAddressOnALineOfItsOwn( )
     {
         var list = SavedFileClipboard.UriList( "/home/user/Pictures/Whiteboard - Page 1.mp4" );

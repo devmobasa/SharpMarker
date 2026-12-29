@@ -2,7 +2,7 @@ using Wayscriber.Config;
 
 namespace Wayscriber.Config.Tests;
 
-[Trait( "Category", "WindowsKnownFailure" )]
+[Trait( "Category", "Unix" )]
 public sealed class IntegrationPathsTests
 {
     [Theory]

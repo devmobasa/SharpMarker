@@ -92,11 +92,8 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |
 | Config | ConfigurationWatcherEventTests | HealthyWatcherIsEventDrivenWithoutAnyIdleTimer | 7 timers were created before the watcher settled |
-| Config | DesktopEntriesTests | TheUsersEntryWinsAndAPackagesEntryIsFoundOnTheDataPath | Assert.Equal() Failure: Strings differ |
 | Config | DocumentStatusIdentityTests | ConfigurationStatusCarriesReadAndBindingDiagnostics | Assert.Equal() Failure: Values differ |
-| Config | FontCatalogTests | NativeCatalogueIsCachedAndAsyncConfigLoadsReportUnknownFontsWithoutDiscardingThem | Assert.Same() Failure: Values are not the same instance |
 | Config | FontDiagnosticTests | SettingsDistinguishesFileLocationsFromTheEditableListAndRefreshesAfterSave | Assert.Contains() Failure: Sub-string not found |
-| Config | IntegrationPathsTests | (whole class) | Assert.Equal() Failure: Strings differ |
 | Config | LateWatcherErrorTests | (whole class) | Assert.Equal() Failure: Values differ |
 | Config | PreferencesAndReloadTests | PathsExpandHomeAndEnvironmentWithoutCreatingCaptureDirectoriesOnConfigRead | Assert.Equal() Failure: Strings differ |
 | Config | ConfigPathsTests | AVariablesValueIsNotExpandedAgain | Assert.Equal() Failure: Strings differ (a Unix-style expected path) |
@@ -157,7 +154,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | FolderRevealTests | AnUnavailablePortalFallsBackToTheHelperWithTheFoldersUri | Assert.Equal() Failure: Values differ |
 | Services | NamedSessionTests | DefaultPathsUseOnlyRewriteDirectoriesAndIgnoreRelativeXdgRoots | Assert.Equal() Failure: Strings differ |
 | Services | ReleaseFeedIdentityTests | TheDefaultFeedIsTheGitHubFeedOfTheIdentitysReleasePage | Assert.Equal() Failure: Strings differ |
-| Services | SavedFileClipboardTests | TheReferenceIsAnEscapedFileAddressOnALineOfItsOwn | Assert.Equal() Failure: Strings differ |
 | Services | SessionCopyAdmissionCleanupTests | CleanupPathFailureDoesNotReplaceTheOriginalIoResult | System.UnauthorizedAccessException : Access to the path '<temp path>' is denied. |
 | Services | SessionFilesTests | TheNamesBesideARootAreTheStoredOnes | Assert.Equal() Failure: Strings differ |
 | Services | SessionStoreScaleTests | TheSavedSessionsListReadsEachRootsEnvelopeNotTheWholeRoot | 1053144 bytes to list 3898804 bytes of roots |

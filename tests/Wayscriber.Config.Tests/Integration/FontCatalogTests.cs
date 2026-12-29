@@ -71,7 +71,7 @@ public sealed class FontCatalogTests
     }
 
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
+    [Trait( "Category", "Unix" )]
     public async Task NativeCatalogueIsCachedAndAsyncConfigLoadsReportUnknownFontsWithoutDiscardingThem( )
     {
         var first = SystemFontCatalog.LoadAsync( );

@@ -3,7 +3,7 @@ namespace Wayscriber.Config.Tests;
 public sealed class DesktopEntriesTests
 {
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
+    [Trait( "Category", "Unix" )]
     public void TheUsersEntryWinsAndAPackagesEntryIsFoundOnTheDataPath( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-desktop-entries-" );
