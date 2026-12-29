@@ -13,4 +13,8 @@
     <ProjectReference Include="../Wayscriber.TestSupport/Wayscriber.TestSupport.csproj" />
     <ProjectReference Include="../../src/Wayscriber.Rendering/Wayscriber.Rendering.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../Wayscriber.TestSupport/Fixtures/Rendering/**/*" Link="Fixtures/Rendering/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
