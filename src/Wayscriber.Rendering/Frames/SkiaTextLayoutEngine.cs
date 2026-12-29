@@ -43,7 +43,7 @@ public sealed partial class SkiaTextLayoutEngine : ITextLayoutEngine, IDisposabl
         public void Dispose( ) => Font.Dispose( );
     }
 
-    private sealed record FaceKey( string Family, int Weight, bool Italic, int Codepoint, string? Language );
+    private readonly record struct FaceKey( string Family, int Weight, bool Italic, int Codepoint, string? Language );
 
     private sealed class FaceEntry( SKTypeface face, bool owned, Action retired ) : IDisposable
     {

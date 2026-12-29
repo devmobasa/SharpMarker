@@ -319,6 +319,13 @@ public sealed partial class SkiaTextLayoutEngine
             offset = paragraph.Offset;
             var text = paragraph.Text;
             var bidi = BidiParagraph.Resolve( text );
+            if ( key.Wrap is not { } maximum || text.Length == 0 )
+            {
+                yield return (text, offset, false, bidi, 0);
+
+                continue;
+            }
+
             var start = 0;
             var opportunities = new List<LineBreak>( );
             var breaks = new LineBreakEnumerator( text );
@@ -327,7 +334,7 @@ public sealed partial class SkiaTextLayoutEngine
                 opportunities.Add( opportunity );
             }
 
-            var advances = key.Wrap is null ? [] : Advances( text, key.Style, key.Language, bidi );
+            var advances = Advances( text, key.Style, key.Language, bidi );
             var stops = StringInfo
                 .ParseCombiningCharacters( text )
                 .Append( text.Length )
@@ -338,7 +345,7 @@ public sealed partial class SkiaTextLayoutEngine
             while ( start < text.Length )
             {
                 var end = text.Length;
-                if ( key.Wrap is { } maximum && advances[^1] - advances[start] > maximum )
+                if ( advances[^1] - advances[start] > maximum )
                 {
                     end = start;
                     while ( next < opportunities.Count && opportunities[next].PositionWrap <= start )
@@ -371,11 +378,6 @@ public sealed partial class SkiaTextLayoutEngine
 
                 yield return (text[start..end], offset + start, end < text.Length, bidi, start);
                 start = end;
-            }
-
-            if ( text.Length == 0 )
-            {
-                yield return ("", offset, false, bidi, 0);
             }
         }
     }
