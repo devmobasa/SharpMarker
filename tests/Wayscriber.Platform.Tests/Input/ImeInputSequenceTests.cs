@@ -7,7 +7,7 @@ using Wayscriber.TestSupport;
 
 namespace Wayscriber.Platform.Tests;
 
-[Collection( "NativeEnvironment" )]
+[Collection( "Native environment" )]
 public sealed class ImeInputSequenceTests
 {
     private static readonly string[] SampleTexts = ["", "a", "hello", "漢🙂文", "alpha beta"];

@@ -37,7 +37,6 @@ internal sealed class SettingsProfile : IDisposable
     /// <summary>Opens Settings over the profile's files as the application does: loaded, with a draft offered when there is one.</summary>
     internal async Task<EditorWindow> OpenAsync( string? section = null, ConfiguratorText? text = null )
     {
-        ListWindowsFonts( );
         Document = new( new( Paths ) );
         Styles = new( new( Paths.Styles ) );
         await Document.LoadAsync( );
@@ -50,15 +49,6 @@ internal sealed class SettingsProfile : IDisposable
         await AboutWindowTests.Settle( );
 
         return window;
-    }
-
-    /// <summary>On Windows the application hands over the installed fonts before it loads. The generic families are always among them.</summary>
-    private static void ListWindowsFonts( )
-    {
-        if ( OperatingSystem.IsWindows( ) && SystemFontCatalog.Ready is null or { Error: not null } )
-        {
-            SystemFontCatalog.SetWindowsFamilies( [] );
-        }
     }
 
     internal void EditThickness( float value ) => Document.Update( config => WithThickness( config, value ) );
