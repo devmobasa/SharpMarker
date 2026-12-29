@@ -1,5 +1,6 @@
 using Wayscriber.App;
 using Wayscriber.Config;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.App.Tests;
 
@@ -60,11 +61,12 @@ public sealed partial class DaemonControlTests
     [Fact]
     public void APressBeyondTheTombstoneWindowStillHolds( )
     {
-        using var daemon = new Daemon( );
-        daemon.Handle( new DrawRequested( DrawAction.Release, TimeProvider.System.GetTimestamp( ) ) );
+        var clock = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: clock );
+        daemon.Handle( new DrawRequested( DrawAction.Release, clock.GetTimestamp( ) ) );
 
-        Thread.Sleep( DrawingRequestLifecycle.TombstoneWindow + TimeSpan.FromMilliseconds( 50 ) );
-        daemon.Handle( new DrawRequested( DrawAction.Press, TimeProvider.System.GetTimestamp( ) ) );
+        clock.Advance( DrawingRequestLifecycle.TombstoneWindow + TimeSpan.FromMilliseconds( 50 ) );
+        daemon.Handle( new DrawRequested( DrawAction.Press, clock.GetTimestamp( ) ) );
 
         Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
     }

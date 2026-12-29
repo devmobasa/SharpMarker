@@ -139,8 +139,11 @@ public sealed partial class ControlFrameTests : IDisposable
     public async Task ADaemonThatStopsBeforeItCanActIsReportedAsNotRunning( )
     {
         var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
-        var sent = Task.Run( ( ) => DaemonInstance.RequestControl( _root.FullName, DaemonControl.Toggle ), TestContext.Current.CancellationToken );
-        await Task.Delay( 200, TestContext.Current.CancellationToken );
+        var waiting = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var sent = Task.Run( ( ) => DaemonInstance.RequestControl( _root.FullName, DaemonControl.Toggle, 0, null, ( ) => waiting.TrySetResult( ) ),
+            TestContext.Current.CancellationToken );
+
+        await waiting.Task.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
 
         holder!.Dispose( );
 

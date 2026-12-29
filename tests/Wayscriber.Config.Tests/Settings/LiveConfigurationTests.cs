@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Wayscriber.Config;
 using Wayscriber.Config.Storage;
 
@@ -96,8 +95,8 @@ public sealed class LiveConfigurationTests
         var root = Directory.CreateTempSubdirectory( "sm-next-config-blocked-" );
         using var entered = new ManualResetEventSlim( );
         using var release = new ManualResetEventSlim( );
+        var timedOut = 0;
         Task<SettingsWriteResult>? worker = null;
-        Task? delayedRelease = null;
         try
         {
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
@@ -106,7 +105,10 @@ public sealed class LiveConfigurationTests
                 WriteNewFile = ( _, _ ) =>
                 {
                     entered.Set( );
-                    release.Wait( TimeSpan.FromSeconds( 5 ) );
+                    if ( !release.Wait( TimeSpan.FromSeconds( 5 ) ) )
+                    {
+                        Volatile.Write( ref timedOut, 1 );
+                    }
 
                     throw new IOException( "Held publication failed" );
                 }
@@ -118,16 +120,10 @@ public sealed class LiveConfigurationTests
             Assert.True( entered.Wait( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken ) );
             File.WriteAllText( paths.Config, "{\"schemaVersion\":1,\"drawing\":{\"fontSize\":48}}" );
             var external = store.Load( );
-            delayedRelease = Task.Run( async ( ) =>
-            {
-                await Task.Delay( 750, TestContext.Current.CancellationToken );
-                release.Set( );
-            }, TestContext.Current.CancellationToken );
-
-            var clock = Stopwatch.StartNew( );
             Assert.True( live.TryReload( external ) );
-            Assert.True( clock.Elapsed < TimeSpan.FromMilliseconds( 200 ), "Owner reload must not wait for disk publication" );
+            Assert.True( Volatile.Read( ref timedOut ) == 0 && !worker.IsCompleted, "Owner reload must not wait for disk publication" );
             Assert.Equal( 48, live.Snapshot.Config.Drawing.FontSize );
+            release.Set( );
             Assert.False( (await worker).Success );
         }
         finally
@@ -136,11 +132,6 @@ public sealed class LiveConfigurationTests
             if ( worker is not null )
             {
                 await worker;
-            }
-
-            if ( delayedRelease is not null )
-            {
-                await delayedRelease;
             }
 
             root.Delete( true );

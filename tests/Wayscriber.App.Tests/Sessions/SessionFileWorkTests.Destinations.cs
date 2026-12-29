@@ -201,21 +201,24 @@ public sealed partial class SessionFileWorkTests
             Assert.True( result.Success );
             var destination = result.Active!.Path;
             app.Sessions.FileOperationStarted( request.Operation );
-            var release = new Thread( ( ) =>
-            {
-                Thread.Sleep( 750 );
-                var delivery = OperationCompletion.Of( delivered );
-                queue.Post( new ServiceCompleted( request.Operation, delivery ) );
-            } )
-            { IsBackground = true };
+            var deliveredEarly = 0;
 
-            release.Start( );
-            var elapsed = System.Diagnostics.Stopwatch.StartNew( );
+            void Deliver( )
+            {
+                if ( Interlocked.Exchange( ref deliveredEarly, 1 ) == 0 )
+                {
+                    var delivery = OperationCompletion.Of( delivered );
+                    queue.Post( new ServiceCompleted( request.Operation, delivery ) );
+                }
+            }
+
+            using var watchdog = new Timer( _ => Deliver( ), null, TimeSpan.FromSeconds( 5 ), Timeout.InfiniteTimeSpan );
             app.Showing.Hide( );
-            var hideTime = elapsed.Elapsed;
-            Assert.True( release.Join( TimeSpan.FromSeconds( 3 ) ) );
-            Assert.True( hideTime < TimeSpan.FromMilliseconds( 200 ), "Hide waited for file publication: " + hideTime );
+            var waited = Volatile.Read( ref deliveredEarly ) != 0;
+            watchdog.Dispose( );
+            Assert.False( waited, "Hide waited for file publication." );
             Assert.Null( app.Showing.Overlay );
+            Deliver( );
             queue.Drain( handle );
             app.AfterOwnerStep( );
             persistence.Wait( );

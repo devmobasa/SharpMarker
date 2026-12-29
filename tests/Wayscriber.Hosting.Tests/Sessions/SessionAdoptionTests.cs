@@ -21,16 +21,9 @@ public sealed class SessionAdoptionTests
             persistence.Wait( );
             var remainingCleanup = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
             persistence.ReplaceRunning( remainingCleanup.Task );
+            using var watchdog = new Timer( static state => (( TaskCompletionSource ) state!).TrySetResult( ), remainingCleanup,
+                TimeSpan.FromSeconds( 5 ), Timeout.InfiniteTimeSpan );
 
-            var release = new Thread( ( ) =>
-            {
-                Thread.Sleep( 750 );
-                remainingCleanup.SetResult( );
-            } )
-            { IsBackground = true };
-
-            release.Start( );
-            var elapsed = System.Diagnostics.Stopwatch.StartNew( );
             try
             {
                 var accepted = false;
@@ -44,11 +37,11 @@ public sealed class SessionAdoptionTests
                 } );
 
                 Assert.True( accepted );
-                Assert.True( elapsed.Elapsed < TimeSpan.FromMilliseconds( 250 ), "Completion waited for worker cleanup: " + elapsed.Elapsed );
+                Assert.False( remainingCleanup.Task.IsCompleted, "Completion waited for worker cleanup." );
             }
             finally
             {
-                Assert.True( release.Join( TimeSpan.FromSeconds( 3 ) ) );
+                remainingCleanup.TrySetResult( );
             }
 
             Assert.False( persistence.Saving );

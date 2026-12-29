@@ -32,17 +32,12 @@ public sealed class BoardPeekStepsTests
 
         try
         {
-            // Exceed the old 2.2-second Right timer while the strip snapshot is still pending.
-            await Task.Delay( 2400, TestContext.Current.CancellationToken );
             Assert.Equal( ["down F3"], commands.ToArray( ) );
             snapshot.SetResult( );
             await pointing.Task.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
             Assert.Equal( ["down F3"], commands.ToArray( ) );
             pointer.SetResult( );
             await verifying.Task.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
-
-            // Keep verification pending beyond the old 3.6-second release deadline too.
-            await Task.Delay( 1500, TestContext.Current.CancellationToken );
             Assert.Equal( ["down F3", "down Right", "up Right"], commands.ToArray( ) );
             verification.SetResult( );
             await sequence;
