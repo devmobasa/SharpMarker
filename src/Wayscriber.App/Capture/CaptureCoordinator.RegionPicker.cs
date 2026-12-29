@@ -36,7 +36,7 @@ internal sealed partial class CaptureCoordinator
             var assets = SnapshotAssets.Reader( owned, frozen, pending, stop );
 
             return RegionReviewPreparation.Prepare( pixels, request.Snapshot, request.Viewport, request.Region, assets, request.IncludeDrawings,
-                stop, antialiasing, colors );
+                stop, antialiasing, colors, hasFrozenAsset: id => id == frozen.Id );
         }, owned );
     }
 
@@ -114,7 +114,7 @@ internal sealed partial class CaptureCoordinator
             if ( owned is not null && frozen.Pixels( stop ) is { } desktop )
             {
                 var image = RegionReviewPreparation.Prepare( desktop, snapshot, sourceView, region, SnapshotAssets.Reader( owned, frozen, pending, stop ), true,
-                    stop, antialiasing, colors );
+                    stop, antialiasing, colors, hasFrozenAsset: id => id == frozen.Id );
 
                 var drawings = image.Region!.Drawings;
                 if ( drawings is null )

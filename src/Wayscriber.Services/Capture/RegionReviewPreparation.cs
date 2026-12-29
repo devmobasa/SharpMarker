@@ -11,10 +11,11 @@ namespace Wayscriber.Services.Capture;
 public static class RegionReviewPreparation
 {
     public static ReviewImage Prepare( RasterPixels desktop, Session snapshot, Viewport viewport, Rect2 region, Func<AssetId, ReadOnlyMemory<byte>?> assets,
-        bool includeDrawings, CancellationToken stop, bool antialiasing = true, InkColors? colors = null )
+        bool includeDrawings, CancellationToken stop, bool antialiasing = true, InkColors? colors = null, Func<AssetId, bool>? hasFrozenAsset = null )
     {
         stop.ThrowIfCancellationRequested( );
-        if ( viewport.Frozen is not { Verified: true } frozen || assets( frozen.Asset ) is not { IsEmpty: false } raw )
+        var frozenAvailable = hasFrozenAsset ?? (id => assets( id ) is { IsEmpty: false });
+        if ( viewport.Frozen is not { Verified: true } frozen || !frozenAvailable( frozen.Asset ) )
         {
             throw new ArgumentException( "Region review needs the verified frozen desktop" );
         }
@@ -34,7 +35,7 @@ public static class RegionReviewPreparation
             Math.Clamp( ( int ) MathF.Ceiling( selected.Right * sx - .001f ), 1, desktop.Width ),
             Math.Clamp( ( int ) MathF.Ceiling( selected.Bottom * sy - .001f ), 1, desktop.Height ) );
 
-        var image = ExportPixels.Prepare( ExportPixels.Crop( raw, crop ), WorkerNoticeId.ReviewRegion );
+        var image = PrepareCrop( desktop, crop, WorkerNoticeId.ReviewRegion );
         stop.ThrowIfCancellationRequested( );
 
         // Picker coordinates belong to the original desktop, even when it was selected through a zoomed viewport, on this monitor's part of
@@ -43,7 +44,7 @@ public static class RegionReviewPreparation
         var original = backdrop.IsLive ? viewport.Reset( ) with { Frozen = viewport.Frozen } : viewport;
         var bounds = SceneBounds( new Rect2( crop.Left / sx, crop.Top / sy, crop.Right / sx, crop.Bottom / sy ), backdrop, viewport );
 
-        var (drawings, failure) = PrepareDrawings( desktop, snapshot, original, crop, assets, antialiasing, colors, stop );
+        var (drawings, failure) = PrepareDrawings( desktop, snapshot, original, frozen.Asset, crop, assets, antialiasing, colors, stop );
 
         stop.ThrowIfCancellationRequested( );
 
@@ -64,7 +65,7 @@ public static class RegionReviewPreparation
     }
 
     private static (ReviewImage? Image, WorkerNotice? Failure) PrepareDrawings( RasterPixels desktop, Session snapshot, Viewport viewport,
-        PixelCrop crop, Func<AssetId, ReadOnlyMemory<byte>?> assets, bool antialiasing, InkColors? colors, CancellationToken stop )
+        AssetId frozenAsset, PixelCrop crop, Func<AssetId, ReadOnlyMemory<byte>?> assets, bool antialiasing, InkColors? colors, CancellationToken stop )
     {
         try
         {
@@ -76,15 +77,10 @@ public static class RegionReviewPreparation
             }
 
             var backdrop = snapshot.Document.BackdropOf( scene );
-            var annotated = DocumentRaster.Render( scene, backdrop, viewport, desktop.Width, desktop.Height, assets,
-                id => snapshot.Document.Assets.GetValueOrDefault( id ), antialiasing: antialiasing, stop: stop, colors: colors );
+            var annotated = DocumentRaster.RenderOverDesktop( scene, backdrop, viewport, frozenAsset, desktop, assets,
+                id => snapshot.Document.Assets.GetValueOrDefault( id ), antialiasing, stop, colors );
 
-            if ( !backdrop.IsLive )
-            {
-                annotated = ExportPixels.OverDesktop( desktop, annotated );
-            }
-
-            var image = ExportPixels.Prepare( ExportPixels.Crop( annotated, crop ), WorkerNoticeId.ReviewRegionDrawings );
+            var image = PrepareCrop( annotated, crop, WorkerNoticeId.ReviewRegionDrawings );
 
             return (image, null);
         }
@@ -92,5 +88,22 @@ public static class RegionReviewPreparation
         {
             return (null, new DrawingsUnavailableNotice( new DiagnosticWorkerNotice( error.Message ) ));
         }
+    }
+
+    private static ReviewImage PrepareCrop( RasterPixels source, PixelCrop crop, WorkerNotice label )
+    {
+        var cropped = CapturePixels.Crop( source, crop );
+        if ( cropped is null )
+        {
+            throw new ArgumentException( "The crop could not be extracted" );
+        }
+
+        var png = CapturePixels.Png( cropped.Value );
+        if ( png is null )
+        {
+            throw new ArgumentException( "The crop could not be extracted" );
+        }
+
+        return ExportPixels.Prepare( png, label );
     }
 }

@@ -247,4 +247,119 @@ public sealed class RegionReviewPreparationTests
         Assert.Equal( SKColors.Blue, drawn.GetPixel( 0, 0 ) );
         Assert.Equal( SKColors.Blue, drawn.GetPixel( 35, 35 ) );
     }
+
+    [Fact]
+    public void DirectDesktopCropMatchesExportPixelsCropPixelForPixel( )
+    {
+        var desktop = PatternDesktop( 120, 90 );
+        var raw = CapturePixels.Png( desktop )!;
+        var frozen = new AssetId( new string( 'd', 64 ) );
+        var viewport = new Viewport( new( 80, 60 ) ) { Frozen = new( frozen, true ) };
+        var region = new Rect2( 10.2f, 8.4f, 59.8f, 44.6f );
+
+        var image = RegionReviewPreparation.Prepare( desktop, Session.Create( ), viewport, region, id => id == frozen ? raw : null, false,
+            TestContext.Current.CancellationToken );
+
+        var expectedCrop = new PixelCrop( 15, 12, 90, 67 );
+        using var expected = SKBitmap.Decode( ExportPixels.Crop( raw, expectedCrop ) );
+        using var actual = SKBitmap.Decode( image.Png.ToArray( ) );
+
+        Assert.Equal( (expected.Width, expected.Height), (actual.Width, actual.Height) );
+        Assert.Equal( expected.Bytes, actual.Bytes );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void HasFrozenAssetBypassesFrozenPngReadsOnLiveAndBoardBackdrops( bool board )
+    {
+        var desktop = PatternDesktop( 100, 80 );
+        var frozen = new AssetId( new string( 'e', 64 ) );
+        var picturePng = ScenePngBuilder.Image( 24, 24, PngColor.Rgba, ( x, y ) => new( ( byte ) (x * 10), ( byte ) (y * 10), 200 ) );
+        var pictureId = new AssetId( new string( 'a', 64 ) );
+        var session = board ? Session.Create( start: BoardId.Whiteboard ) : Session.Create( );
+        var picture = new ImageShape
+        {
+            Id = ShapeId.New( ),
+            Asset = pictureId,
+            Placement = new( new( 16, 16 ), 0 ),
+            Size = new( 24, 24 ),
+            Style = session.Tools.StyleFor( Tool.Image )
+        };
+
+        var blur = new RedactionShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 26, 20 ), 0 ),
+            Style = session.Tools.StyleFor( Tool.Redaction ),
+            Area = new( RedactionAreaKind.Rectangle, new( 30, 24 ) ),
+            Mode = RedactionMode.Blur
+        };
+
+        session = session with
+        {
+            Document = session.Document with
+            {
+                Assets = session.Document.Assets.Add( pictureId, new( pictureId, "image/png", 24, 24, picturePng.Length ) ),
+                Scenes =
+                [
+                    .. session.Document.Scenes.Select( scene => scene.Id == session.Document.ActiveScene ? scene with { Shapes = [picture, blur] } : scene )
+                ]
+            }
+        };
+
+        var viewport = new Viewport( new( 100, 80 ) ) { Frozen = new( frozen, true ) };
+        var region = new Rect2( 10, 10, 70, 60 );
+        var desktopPng = CapturePixels.Png( desktop )!;
+
+        ReadOnlyMemory<byte>? ThrowingReader( AssetId id )
+        {
+            if ( id == frozen )
+            {
+                throw new InvalidOperationException( "Frozen PNG must not be requested" );
+            }
+
+            return id == pictureId ? picturePng : null;
+        }
+
+        ReadOnlyMemory<byte>? ReferenceReader( AssetId id )
+        {
+            if ( id == frozen )
+            {
+                return desktopPng;
+            }
+
+            return id == pictureId ? picturePng : null;
+        }
+
+        var bypassed = RegionReviewPreparation.Prepare( desktop, session, viewport, region, ThrowingReader, true,
+            TestContext.Current.CancellationToken, hasFrozenAsset: _ => true );
+
+        var reference = RegionReviewPreparation.Prepare( desktop, session, viewport, region, ReferenceReader, true,
+            TestContext.Current.CancellationToken );
+
+        Assert.NotNull( bypassed.Region );
+        Assert.Null( bypassed.Region.DrawingsFailure );
+        Assert.NotNull( bypassed.Region.Drawings );
+        Assert.Equal( reference.Png.ToArray( ), bypassed.Png.ToArray( ) );
+        Assert.Equal( reference.Region!.Drawings!.Png.ToArray( ), bypassed.Region.Drawings.Png.ToArray( ) );
+    }
+
+    private static RasterPixels PatternDesktop( int width, int height )
+    {
+        var bytes = new byte[width * height * 4];
+        for ( var y = 0; y < height; y++ )
+        {
+            for ( var x = 0; x < width; x++ )
+            {
+                var offset = (y * width + x) * 4;
+                bytes[offset] = ( byte ) (x * 2 + y);
+                bytes[offset + 1] = ( byte ) (x + y * 3);
+                bytes[offset + 2] = ( byte ) ((x ^ y) * 5);
+                bytes[offset + 3] = 255;
+            }
+        }
+
+        return new( width, height, bytes );
+    }
 }

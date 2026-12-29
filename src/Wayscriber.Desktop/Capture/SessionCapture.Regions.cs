@@ -90,7 +90,7 @@ internal sealed partial class SessionCapture
             }
 
             return OperationCompletion.Of( RegionReviewPreparation.Prepare( desktop, request.Snapshot, request.Viewport, request.Region,
-                id => assets.Read( id, stop ), request.IncludeDrawings, stop, antialiasing, colors ) );
+                id => assets.Read( id, stop ), request.IncludeDrawings, stop, antialiasing, colors, hasFrozenAsset: id => id == request.Frozen ) );
         }, stop ) ) );
     }
 
@@ -147,7 +147,7 @@ internal sealed partial class SessionCapture
         if ( config.IncludeDrawings && assets.Pixels( frozen, stop ) is { } desktop )
         {
             var image = RegionReviewPreparation.Prepare( desktop, snapshot, viewport, region, id => assets.Read( id, stop ), true,
-                stop, antialiasing, colors );
+                stop, antialiasing, colors, hasFrozenAsset: id => id == frozen );
 
             return image.Region?.Drawings is { } drawings ? CapturePixels.Encode( drawings.Png.ToArray( ), config.Format ) : null;
         }
