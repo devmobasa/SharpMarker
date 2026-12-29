@@ -39,7 +39,7 @@ public sealed partial class LanguageLayoutTests
             {
                 EditorTests.SelectSection( host.Window, section );
                 await Capture( host.Window, section, pseudo, minimum );
-                if ( pseudo is null )
+                if ( pseudo is null && IsExportingScreenshots( ) )
                 {
                     await CapturePageScroll( host.Window, section, minimum );
                 }
@@ -136,6 +136,9 @@ public sealed partial class LanguageLayoutTests
     }
 
     private static string ScrollSectionName( string section, int offset ) => section + "-scroll-" + offset;
+
+    private static bool IsExportingScreenshots( ) =>
+        Environment.GetEnvironmentVariable( "WAYSCRIBER_SCREENSHOT_OUTPUT" ) is { Length: > 0 };
 
     private async Task CapturePageScroll( EditorWindow window, string section, bool minimum )
     {

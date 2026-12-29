@@ -1,4 +1,6 @@
 using Wayscriber.Config;
+using Wayscriber.Services.Diagnostics;
+using Wayscriber.Services.Integration;
 
 namespace Wayscriber.Configurator.Tests;
 
@@ -14,9 +16,14 @@ internal static class SettingsScreenshot
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
             var document = new ConfigurationDocument( new( paths ) );
             await document.LoadAsync( );
-            var window = new EditorWindow( document, text ?? ConfiguratorText.English, ConfiguratorLanguages.Shipped, hyprland: hyprland );
+            var integrationSetup = new IntegrationSetup( paths, root.FullName, Path.Combine( root.FullName, "no-systemctl" ) );
+            var window = new EditorWindow( document, text ?? ConfiguratorText.English, ConfiguratorLanguages.Shipped, hyprland: hyprland,
+                integrationSetup: integrationSetup )
+            {
+                DiagnosticsSource = static _ => Task.FromResult<DoctorReport?>( null )
+            };
+
             window.Show( );
-            window.Rebuild( );
             window.UpdateLayout( );
             try
             {
@@ -26,9 +33,8 @@ internal static class SettingsScreenshot
             }
             finally
             {
-                document.Update( _ => new AppConfig( ) );
-                Assert.True( await document.SaveAsync( ) );
-                window.Close( );
+                SettingsProfile.Abandon( window );
+                Assert.False( window.IsVisible );
             }
         }
         finally

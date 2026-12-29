@@ -36,7 +36,8 @@ public sealed partial class EditorWindow : Window
     /// <summary>The settings and the style library, with the save session over both and the build and load guard of the controls.</summary>
     private readonly SettingsSession _session;
 
-    private readonly (bool OwnerBound, bool MacPreview, bool WindowsPreview, Action<string, bool>? RequireSessionAvailable) _platform;
+    private readonly (bool OwnerBound, bool MacPreview, bool WindowsPreview, Action<string, bool>? RequireSessionAvailable,
+        IntegrationSetup? IntegrationSetup) _platform;
 
     private readonly SettingsSidebar _sidebar;
 
@@ -79,7 +80,8 @@ public sealed partial class EditorWindow : Window
         string? section = null, string? search = null, StyleLibraryDocument? styles = null, UiLanguageEnvironment? languageEnvironment = null,
         ConfiguratorFieldTarget? field = null, Func<int, bool>? containsInterfaceGlyph = null, HyprlandKeySource? hyprland = null,
         SavedSessionsSource? savedSessions = null, Func<string>? launcher = null, Func<CancellationToken, Task<ShortcutSetup>>? detectShortcut = null,
-        bool macPreview = false, bool windowsPreview = false, Action<string, bool>? requireSessionAvailable = null )
+        bool macPreview = false, bool windowsPreview = false, Action<string, bool>? requireSessionAvailable = null,
+        IntegrationSetup? integrationSetup = null )
     {
         _languages = languages;
         _launcher = launcher ?? HyprlandBindText.InstalledLauncher;
@@ -92,7 +94,7 @@ public sealed partial class EditorWindow : Window
         UpdateInterfaceFontNotice( );
         ConfiguratorLanguage.ApplyCulture( _text.Language, _formatCulture, _originalUiCulture );
         _session = new SettingsSession( document, styles ?? DefaultStyles( document ), windowsPreview ? WindowsPreviewSettings.SettingSupported : null );
-        _platform = (ownerBound, macPreview, windowsPreview, requireSessionAvailable);
+        _platform = (ownerBound, macPreview, windowsPreview, requireSessionAvailable, integrationSetup);
         Title = _text.Editor.WindowTitle;
         Width = 960;
         Height = DefaultWindowHeight;

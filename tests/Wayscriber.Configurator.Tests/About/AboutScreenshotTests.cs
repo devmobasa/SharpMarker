@@ -55,7 +55,11 @@ public sealed class AboutScreenshotTests
             }
 
             await AboutWindowTests.Settle( );
-            await Task.Delay( 300, TestContext.Current.CancellationToken );
+            if ( state == "copied" )
+            {
+                await Task.Delay( 300, TestContext.Current.CancellationToken );
+            }
+
             AvaloniaHeadlessPlatform.ForceRenderTimerTick( 3 );
             using var frame = window.CaptureRenderedFrame( )!;
 
@@ -80,7 +84,6 @@ public sealed class AboutScreenshotTests
             await document.LoadAsync( );
             var window = new EditorWindow( document, text: ConfiguratorText.English );
             window.Show( );
-            window.Rebuild( );
             window.UpdateLayout( );
             try
             {

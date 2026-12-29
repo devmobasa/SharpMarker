@@ -7,6 +7,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Wayscriber.Config;
+using Wayscriber.Services.Diagnostics;
+using Wayscriber.Services.Integration;
 
 namespace Wayscriber.Configurator.Tests;
 
@@ -194,9 +196,14 @@ public sealed partial class SettingsWindowTests
                 await document.LoadAsync( );
             }
 
+            var integrationSetup = new IntegrationSetup( paths, root.FullName, Path.Combine( root.FullName, "no-systemctl" ) );
             var window = new EditorWindow( document, text, languages ?? ConfiguratorLanguages.Shipped,
-                section: section, search: search, languageEnvironment: languageEnvironment, field: field )
-            { IsEnabled = !loading };
+                section: section, search: search, languageEnvironment: languageEnvironment, field: field,
+                integrationSetup: integrationSetup )
+            {
+                IsEnabled = !loading,
+                DiagnosticsSource = static _ => Task.FromResult<DoctorReport?>( null )
+            };
 
             // A spotlight that never moves on its own: a test sees it until input ends it, and advances its own clock to see it fade.
             ManualSpotlightClock.Attach( window );
@@ -215,9 +222,8 @@ public sealed partial class SettingsWindowTests
             }
             finally
             {
-                document.Update( _ => new AppConfig( ) );
-                Assert.True( await document.SaveAsync( ) );
-                window.Close( );
+                SettingsProfile.Abandon( window );
+                Assert.False( window.IsVisible );
             }
         }
         finally

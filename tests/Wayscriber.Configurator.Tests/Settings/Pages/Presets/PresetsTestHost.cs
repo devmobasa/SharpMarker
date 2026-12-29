@@ -5,6 +5,8 @@ using Avalonia.VisualTree;
 using Wayscriber.Config;
 using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
+using Wayscriber.Services.Diagnostics;
+using Wayscriber.Services.Integration;
 using Wayscriber.Services.Styles;
 
 namespace Wayscriber.Configurator.Tests;
@@ -84,11 +86,15 @@ internal sealed class PresetsTestHost
             await document.LoadAsync( );
             var styles = new StyleLibraryDocument( store );
             await styles.LoadAsync( );
+            var integrationSetup = new IntegrationSetup( paths, root.FullName, Path.Combine( root.FullName, "no-systemctl" ) );
             var window = new EditorWindow( document, text ?? ConfiguratorText.English, languages ?? ConfiguratorLanguages.Shipped,
                 section: section, search: search, styles: styles, containsInterfaceGlyph: containsInterfaceGlyph,
-                launcher: launcher ?? (( ) => "wayscriber"), detectShortcut: detectShortcut );
+                launcher: launcher ?? (( ) => "wayscriber"), detectShortcut: detectShortcut, integrationSetup: integrationSetup )
+            {
+                DiagnosticsSource = static _ => Task.FromResult<DoctorReport?>( null )
+            };
+
             window.Show( );
-            window.Rebuild( );
             window.UpdateLayout( );
             var host = new PresetsTestHost( window, document, styles, store, paths );
             if ( section is null && search is null )

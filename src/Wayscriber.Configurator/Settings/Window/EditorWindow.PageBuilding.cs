@@ -150,7 +150,8 @@ public sealed partial class EditorWindow
             case PropertyNames.Background when _platform.MacPreview:
                 return new CompanionPlatform.UnavailablePage( _text.Interface.MacPreviewUnavailable );
             case PropertyNames.Background:
-                return new BackgroundPage( _text, ownerBound: _platform.OwnerBound, openShortcuts: ( ) => ShowSection( ConfiguratorSections.Keybindings ) );
+                return new BackgroundPage( _text, setup: _platform.IntegrationSetup, ownerBound: _platform.OwnerBound,
+                    openShortcuts: ( ) => ShowSection( ConfiguratorSections.Keybindings ) );
             case ConfiguratorSections.Diagnostics when _platform.WindowsPreview:
                 return new WindowsPreviewDiagnosticsPage( _text, _monitors, WindowsLog );
             case ConfiguratorSections.Diagnostics when _platform.MacPreview:
