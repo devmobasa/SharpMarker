@@ -6,11 +6,11 @@ namespace Wayscriber.Tooling.Tests;
 
 public sealed class ReadabilityShardTests
 {
-    private const int HeavyJobCount = 8;
+    private const int HeavyJobCount = 2;
 
     private const int MediumJobCount = 36;
 
-    private const int LightJobCount = 12;
+    private const int LightJobCount = 18;
 
     [Theory]
     [InlineData( "1/1", 1, 1 )]

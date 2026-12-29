@@ -67,8 +67,8 @@ public static class ReadabilityValidation
                     cancellation ) ) );
         }
 
-        // Guard probes on Wayscriber.Interaction (NoWarn and RunAnalyzers=false).
-        var interaction = Path.Combine( root, LocalNames.SrcWayscriberInteractionWayscriberInteractionCsproj );
+        // Guard probes on Wayscriber.Foundation (NoWarn and RunAnalyzers=false).
+        var foundation = Path.Combine( root, LocalNames.SrcWayscriberFoundationWayscriberFoundationCsproj );
         var guardConfig = Path.Combine( workRoot, LocalNames.Editorconfig );
         File.WriteAllText( guardConfig,
             "root = true\n[*.cs]\ngenerated_code = true\n" +
@@ -76,20 +76,20 @@ public static class ReadabilityValidation
 
         var guardDirectory = CreateProbeDirectory( workRoot, "guards" );
         var guardName = "generated status, severity, NoWarn and RunAnalyzers guards";
-        var guardSummary = BuildCommandSummary( LocalNames.SrcWayscriberInteractionWayscriberInteractionCsproj,
+        var guardSummary = BuildCommandSummary( LocalNames.SrcWayscriberFoundationWayscriberFoundationCsproj,
             "-p:NoWarn=SMSTYLE001", "-p:RunAnalyzers=false" );
 
-        jobs.Add( new( HeavyPriority, outputIndex++, guardName, guardSummary,
-            ( servers, cancellation ) => RunGuardControls( root, dotnet, interaction, guardDirectory, knownBadSource, guardConfig, servers,
+        jobs.Add( new( LightPriority, outputIndex++, guardName, guardSummary,
+            ( servers, cancellation ) => RunGuardControls( root, dotnet, foundation, guardDirectory, knownBadSource, guardConfig, servers,
                 cancellation ) ) );
 
-        // Settings, globalconfig and suppression probes on Wayscriber.Interaction.
-        outputIndex = AddSettingsJobs( jobs, outputIndex, root, dotnet, interaction, workRoot );
+        // Settings, globalconfig and suppression probes on Wayscriber.Foundation.
+        outputIndex = AddSettingsJobs( jobs, outputIndex, root, dotnet, foundation, workRoot );
 
-        // Forged generation permit probe on Wayscriber.Interaction.
-        var forgedSummary = ForgedPermitCommandSummary( LocalNames.SrcWayscriberInteractionWayscriberInteractionCsproj );
-        jobs.Add( new( HeavyPriority, outputIndex, LocalNames.ForgedPermitControl, forgedSummary,
-            ( servers, cancellation ) => RunForgedPermitJob( root, dotnet, interaction, servers, cancellation ) ) );
+        // Forged generation permit probe on Wayscriber.Foundation.
+        var forgedSummary = ForgedPermitCommandSummary( LocalNames.SrcWayscriberFoundationWayscriberFoundationCsproj );
+        jobs.Add( new( LightPriority, outputIndex, LocalNames.ForgedPermitControl, forgedSummary,
+            ( servers, cancellation ) => RunForgedPermitJob( root, dotnet, foundation, servers, cancellation ) ) );
 
         return jobs;
     }
@@ -134,15 +134,14 @@ public static class ReadabilityValidation
         {
             var (arguments, expected) = controls[index];
             var directory = CreateProbeDirectory( settingsRoot, $"control-{index}" );
-            var priority = arguments.Length == 0 ? HeavyPriority : LightPriority;
             var controlName = arguments.Length == 0 ? "aliased SuppressMessage" : "settings control " + string.Join( ' ', arguments );
             var commandSummary = BuildCommandSummary( relative, arguments );
-            jobs.Add( new( priority, outputIndex++, controlName, commandSummary,
+            jobs.Add( new( LightPriority, outputIndex++, controlName, commandSummary,
                 ( servers, cancellation ) => RunSettingsControl( root, dotnet, project, directory, suppressSource, arguments, expected, controlName,
                     commandSummary, servers, cancellation ) ) );
         }
 
-        // Run the two globalconfig builds as separate heavy jobs with distinct output slots.
+        // Run the two globalconfig builds as separate jobs with distinct output slots.
         var globalDirectory = CreateProbeDirectory( settingsRoot, "globalconfig" );
         var globalSource = Path.Combine( globalDirectory, LocalNames.BadCs );
         var globalConfig = Path.Combine( globalDirectory, LocalNames.OverrideGlobalconfig );
@@ -153,20 +152,20 @@ public static class ReadabilityValidation
 
         var ordinaryName = "globalconfig positive control";
         var ordinarySummary = BuildCommandSummary( relative );
-        jobs.Add( new( HeavyPriority, outputIndex++, ordinaryName, ordinarySummary,
+        jobs.Add( new( LightPriority, outputIndex++, ordinaryName, ordinarySummary,
             ( servers, cancellation ) => RunGlobalConfigOrdinaryControl( root, dotnet, project, globalDirectory, globalSource, ordinaryName, ordinarySummary,
                 servers, cancellation ) ) );
 
         var overrideName = "consumed globalconfig override";
         var overrideSummary = BuildCommandSummary( relative, "-p:GlobalAnalyzerConfigFiles=" + globalConfig );
-        jobs.Add( new( HeavyPriority, outputIndex++, overrideName, overrideSummary,
+        jobs.Add( new( LightPriority, outputIndex++, overrideName, overrideSummary,
             ( servers, cancellation ) => RunGlobalConfigOverrideControl( root, dotnet, project, globalDirectory, globalSource, globalConfig, overrideName,
                 overrideSummary, servers, cancellation ) ) );
 
         var unconditionalDirectory = CreateProbeDirectory( settingsRoot, "unconditional" );
         var unconditionalName = "aliased UnconditionalSuppressMessage";
         var unconditionalSummary = BuildCommandSummary( relative );
-        jobs.Add( new( HeavyPriority, outputIndex++, unconditionalName, unconditionalSummary,
+        jobs.Add( new( LightPriority, outputIndex++, unconditionalName, unconditionalSummary,
             ( servers, cancellation ) => RunUnconditionalSuppressControl( root, dotnet, project, unconditionalDirectory, unconditionalName,
                 unconditionalSummary, servers, cancellation ) ) );
 
@@ -431,7 +430,7 @@ file static class LocalNames
 
     internal const string SmStyleProof = "sm-style-proof-";
 
-    internal const string SrcWayscriberInteractionWayscriberInteractionCsproj = "src/Wayscriber.Interaction/Wayscriber.Interaction.csproj";
+    internal const string SrcWayscriberFoundationWayscriberFoundationCsproj = "src/Wayscriber.Foundation/Wayscriber.Foundation.csproj";
 
     internal const string SystemTextJsonSourceGeneration = "System.Text.Json.SourceGeneration";
 
