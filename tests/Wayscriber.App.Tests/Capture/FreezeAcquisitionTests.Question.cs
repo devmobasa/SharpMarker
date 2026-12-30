@@ -20,15 +20,19 @@ public sealed partial class FreezeAcquisitionTests
         try
         {
             var capture = new CaptureConfig { AllowPortalFallback = false, ScreenshotDirectory = Path.Combine( root.FullName, "screenshots" ) };
-            using var fixture = QuestionFixture( capture, moveToolbar );
+            var clock = ManualTimeProvider.Still( );
+            using var fixture = QuestionFixture( capture, moveToolbar, clock );
             var view = fixture.Controller.State.Viewport;
             var anchor = fixture.Controller.CanvasAnchor;
             var stop = TestContext.Current.CancellationToken;
             var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", Now: true ) ), stop );
 
+            // The clock stands still, so a fake that answers late on a busy machine does not reach the overlay's limits for its transparent
+            // frames, 1.5 s for the toolbar's monitor and 500 ms more for the others.
             fixture.Ask( question );
+            fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
             fixture.PumpUntil( ( ) => question.Reply.IsCompleted || fixture.Requests.Contains( "ext.capture" ) );
-            Assert.False( question.Reply.IsCompleted );
+            await AssertUnanswered( fixture, question );
             Assert.Equal( anchor, fixture.Controller.CanvasAnchor );
             Assert.Equal( view.SurfaceOffset, fixture.Controller.State.Viewport.SurfaceOffset );
 
@@ -44,7 +48,7 @@ public sealed partial class FreezeAcquisitionTests
             fixture.Server.MovePointer( 350, 300 );
             fixture.Server.LeftButton( false );
             fixture.PumpUntil( ( ) => fixture.Controller.State.Scene.Shapes.Length == 1 );
-            fixture.Controller.Handle( new KeyEvent( TimeProvider.System.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
+            fixture.Controller.Handle( new KeyEvent( clock.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
             fixture.PumpUntil( ( ) => question.Reply.IsCompletedSuccessfully );
 
             var reply = await question.Reply;
@@ -65,12 +69,22 @@ public sealed partial class FreezeAcquisitionTests
         }
     }
 
-    private static FreezeFixture QuestionFixture( CaptureConfig capture, bool moveToolbar )
+    /// <summary>Fails with the reply a question got before its capture; the notice says why the capture ended.</summary>
+    private static async Task AssertUnanswered( FreezeFixture fixture, RemoteAsked question )
+    {
+        if ( question.Reply.IsCompleted )
+        {
+            var reply = await question.Reply;
+            Assert.Fail( $"The question was answered early - {reply.Code}, message '{reply.Message}', notice '{fixture.Controller.State.Notices.Text}'" );
+        }
+    }
+
+    private static FreezeFixture QuestionFixture( CaptureConfig capture, bool moveToolbar, TimeProvider time )
     {
         var ext = new FakeCapture( FakeCaptureOutcome.Withheld, 800, 600 );
         if ( !moveToolbar )
         {
-            return new( capture, direct: true, wired: true, ext: ext );
+            return new( capture, direct: true, wired: true, ext: ext, time: time );
         }
 
         FakeGlobal[] outputs =
@@ -80,7 +94,7 @@ public sealed partial class FreezeAcquisitionTests
         ];
 
         var options = new WaylandRuntimeOptions { Arrange = _ => new( [new( 105, "primary" ), new( 108, "secondary" )] ) };
-        var fixture = new FreezeFixture( capture, direct: true, wired: true, ext: ext, globals: outputs, outputName: "TEST", options: options );
+        var fixture = new FreezeFixture( capture, direct: true, wired: true, ext: ext, globals: outputs, outputName: "TEST", options: options, time: time );
 
         try
         {
