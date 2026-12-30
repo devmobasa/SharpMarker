@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Wayscriber.Config;
+using Wayscriber.Services;
 using Wayscriber.TestSupport;
 
 namespace Wayscriber.App.Tests;
@@ -65,7 +66,9 @@ public sealed partial class CliMannersTests
     [InlineData( "--language=zh-CN", "启动选项无法更改运行中的实例。", "如果是活动叠层，请关闭它。如果后台实例占用此配置，请运行 wayscriber --stop。然后重试。" )]
     public async Task CompetingDaemonExplainsHowToReleaseTheProfileAndReturnsTheNonRestartableExitCode( string? option, string reason, string advice )
     {
-        using var holder = Wayscriber.Services.DaemonInstance.Acquire( _cli.Paths.StateDirectory );
+        // Keep the plain --daemon case on a bare lease so one CLI test still exercises the full 10 s startup budget.
+        using var holder = AcquireCompetingHolder( _cli.Paths.StateDirectory, bareLease: option is null );
+
         CommandLineTests.WriteConfig( _cli.Paths.Config,
             """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"},"session":{"save":false,"restoreOnStart":false}}""" );
 
@@ -81,7 +84,7 @@ public sealed partial class CliMannersTests
     [Fact]
     public async Task DaemonLeaseRefusalUsesTheLanguageFromTheEnvironment( )
     {
-        using var holder = Wayscriber.Services.DaemonInstance.Acquire( _cli.Paths.StateDirectory );
+        using var holder = AcquireCompetingHolder( _cli.Paths.StateDirectory, bareLease: false );
         _cli.InterfaceLanguage = UiLanguageNames.SimplifiedChinese;
 
         var result = await _cli.Run( "--daemon" );
@@ -90,6 +93,23 @@ public sealed partial class CliMannersTests
         Assert.Empty( result.Output );
         Assert.Equal( ["此状态配置中已有 Wayscriber 实例。", "如果是活动叠层，请关闭它。如果后台实例占用此配置，请运行 wayscriber --stop。然后重试。"],
             result.Error.Trim( ).Split( '\n' ) );
+    }
+
+    /// <summary>
+    /// Holds the profile as either a bare lease (exercising the real 10 s startup wait) or a live daemon that refuses Yield.
+    /// </summary>
+    private static DaemonInstance AcquireCompetingHolder( string stateDirectory, bool bareLease )
+    {
+        if ( bareLease )
+        {
+            return DaemonInstance.Acquire( stateDirectory );
+        }
+
+        var holder = DaemonInstance.TryAcquire( stateDirectory, daemon: true );
+        Assert.NotNull( holder );
+        holder.RegisterDispatch( static ( _, _ ) => Task.FromResult( false ), TimeProvider.System );
+
+        return holder;
     }
 
     [Fact]
