@@ -15,7 +15,7 @@ internal sealed partial class CommandPanelSurface
 
     private PresentationConfig HelpStyle => _app.HelpStyle;
 
-    private float HelpInset => HelpPadding( _bounds.Width, FreeArea.Height );
+    private float HelpInset => Id.Value != SurfaceNames.Help ? 0 : HelpPadding( _bounds.Width, FreeArea.Height );
 
     private Rect2 ContentBounds => new( _bounds.Left + HelpInset, _bounds.Top + HelpInset, _bounds.Right - HelpInset, _bounds.Bottom - HelpInset );
 
