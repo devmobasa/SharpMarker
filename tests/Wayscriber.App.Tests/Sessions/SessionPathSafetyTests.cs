@@ -141,13 +141,8 @@ public sealed class SessionPathSafetyTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, displayName: server.SocketPath );
 
             ShowingInternals.Install( app.Showing, overlay );
-            for ( var i = 0; i < 30; i++ )
-            {
-                overlay.Step( queue, handle, TimeSpan.Zero );
-                Thread.Sleep( 5 );
-            }
+            OverlayActivation.StepUntilActivated( overlay, queue, handle, server );
 
-            Assert.True( overlay.HasActivated );
             controller.Handle( new PointerButton( 0, new( 600, 500 ), MouseButton.Left, true, Modifiers.None ) );
             controller.Handle( new PointerMoved( 1, new( 700, 530 ), PointerButtons.Left, Modifiers.None ) );
             controller.Handle( new PointerButton( 2, new( 700, 530 ), MouseButton.Left, false, Modifiers.None ) );

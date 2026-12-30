@@ -175,13 +175,8 @@ public sealed partial class SessionFileWorkTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, displayName: server.SocketPath );
 
             ShowingInternals.Install( app.Showing, overlay );
-            for ( var i = 0; i < 30; i++ )
-            {
-                overlay.Step( queue, handle, TimeSpan.Zero );
-                Thread.Sleep( 5 );
-            }
+            OverlayActivation.StepUntilActivated( overlay, queue, handle, server );
 
-            Assert.True( overlay.HasActivated );
             controller.Execute( CommandNames.OpenSessionPanel );
             var outcome = controller.Handle( new KeyEvent( 0, KeyCode.ArrowDown, "", true, false, Modifiers.None ) );
             for ( var i = 0; i < 3; i++ )
