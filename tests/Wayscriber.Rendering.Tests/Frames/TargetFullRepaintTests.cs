@@ -14,6 +14,12 @@ public sealed class TargetFullRepaintTests
 {
     private const string DumpName = "target-full-repaint";
 
+    /// <summary>
+    /// A refresh rate that no paint keeps up with, so that a transient view never chooses to repaint the document sharp. That choice comes
+    /// from measured paint time, and on a fast machine it repaints the whole document, which is not what these steps check.
+    /// </summary>
+    private const double Unreachable = 1_000_000;
+
     private enum ActionKind
     {
         EraseAndForceTarget,
@@ -60,7 +66,7 @@ public sealed class TargetFullRepaintTests
             var initial = BuildFrame( shapes, chromeX, backdrop );
             foreach ( var target in targets )
             {
-                composer.Render( target, initial, viewport, scale );
+                composer.Render( target, initial, viewport, scale, refreshHz: Unreachable );
             }
 
             foreach ( var step in steps )
@@ -101,7 +107,7 @@ public sealed class TargetFullRepaintTests
                 }
 
                 var frame = BuildFrame( shapes, chromeX, backdrop );
-                var result = composer.Render( target, frame, viewport, scale, transientView: transient, forceFullTarget: forceTarget );
+                var result = composer.Render( target, frame, viewport, scale, transientView: transient, refreshHz: Unreachable, forceFullTarget: forceTarget );
                 RenderFresh( expected, frame, viewport, scale );
 
                 FramePixels.AssertSame( expected, target, $"Target-only full repaint at scale {scale} after {step}", DumpName );
