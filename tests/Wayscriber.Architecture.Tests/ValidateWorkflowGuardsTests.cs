@@ -4,7 +4,8 @@ namespace Wayscriber.Architecture.Tests;
 
 /// <summary>
 /// Guards cache-write isolation and readability shard wiring in <c>.github/workflows/validate.yml</c> so partial-restore jobs cannot
-/// poison the shared NuGet cache and <c>gates-readability</c> always covers every shard and runs its single-run checks once.
+/// poison the shared NuGet cache and <c>gates-readability</c> always covers every shard and runs its single-run checks once. Also guards
+/// that <c>main.yml</c> leaves out those checks only for files that a pull request has validated.
 /// </summary>
 public sealed class ValidateWorkflowGuardsTests
 {
@@ -82,6 +83,16 @@ public sealed class ValidateWorkflowGuardsTests
         AssertReadabilityStepWiredToMatrixShard( steps );
         AssertSingleRunStep( steps, LocalNames.InterfaceTextInventoryStep, LocalNames.I18nInventoryCommand, LocalNames.CheckFlag );
         AssertSingleRunStep( steps, LocalNames.WhitespaceStep, LocalNames.GitDiffCheckCommand );
+    }
+
+    [Fact]
+    public void APushToMainRunsValidateUnlessAPullRequestValidatedItsFiles( )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var main = File.ReadAllText( Path.Combine( root, ".github", "workflows", "main.yml" ) );
+
+        Assert.Contains( LocalNames.PushToMain, main, StringComparison.Ordinal );
+        Assert.Contains( LocalNames.ValidateUnlessReused, main, StringComparison.Ordinal );
     }
 
     private static void CheckJobNuGetCaches( string jobName, string[] jobLines, List<string> problems )
@@ -270,6 +281,8 @@ public sealed class ValidateWorkflowGuardsTests
 
         public const string NuGetPackagesSegment = ".nuget/packages";
 
+        public const string PushToMain = "\non:\n  push:\n    branches: [main]\n";
+
         public const string ReadabilityShardCommand = "smtool.dll validate readability --shard";
 
         public const string RunKnownNotTrueCondition = "matrix.run_known != true";
@@ -277,6 +290,10 @@ public sealed class ValidateWorkflowGuardsTests
         public const string RunKnownTrueCondition = "matrix.run_known == true";
 
         public const string ShardExpression = "${{ matrix.shard }}";
+
+        /// <summary>The run is empty when none was found and when the lookup failed, and Validate runs in both cases.</summary>
+        public const string ValidateUnlessReused =
+            "    if: ${{ !cancelled() && needs.reuse.outputs.run == '' }}\n    uses: ./.github/workflows/validate.yml\n";
 
         public const string WhitespaceStep = "Whitespace";
 

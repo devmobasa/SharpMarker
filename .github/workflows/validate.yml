@@ -1,7 +1,8 @@
 name: Validate
 
-# The repository is public, so GitHub-hosted runners cost nothing: every pull request and every push to main run every job, and
-# Run workflow in the Actions tab (workflow_dispatch) runs them on any branch. tools/check-ci.sh stays the local gate before a push.
+# The repository is public, so GitHub-hosted runners cost nothing: every pull request runs every job, main.yml runs them for a push to main
+# whose files no pull request has validated, and Run workflow in the Actions tab (workflow_dispatch) runs them on any branch.
+# tools/check-ci.sh stays the local gate before a push.
 # Before relying on it, check: the Chinese interface fonts (fonts-noto-cjk) if Measurement tests are ever run here, the time limits
 # against today's test count. Every job is required except the advisory compositor proofs. On macOS and Windows the tests that
 # tests/known-failures.md lists run in a step of their own, which decides nothing. Directory.Build.targets filters portable Linux builds
@@ -9,11 +10,9 @@ name: Validate
 # publishes keep the SDK's normal asset selection.
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
-  # The release workflow runs every job here on the commit it builds a draft from.
+  # main.yml calls this for a push to main, and the release workflow for the commit it builds a draft from.
   workflow_call:
 
 permissions:
