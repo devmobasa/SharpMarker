@@ -91,8 +91,8 @@ public sealed partial class SessionPersistence
     private string WriteRecovery( StoredSession captured, string destination, ImmutableDictionary<AssetId, byte[]> newAssets, SessionStorePolicy policy )
     {
         using var owned = captured;
-        FileOperations.Durable.CreatePrivateDirectory( _recoveryDirectory );
-        using var reservations = new SessionReservations( null );
+        Files.CreatePrivateDirectory( _recoveryDirectory );
+        using var reservations = new SessionReservations( null, Files );
         if ( !reservations.Reserve( destination ) )
         {
             throw new IOException( "Recovery destination is active in another Wayscriber instance." );
