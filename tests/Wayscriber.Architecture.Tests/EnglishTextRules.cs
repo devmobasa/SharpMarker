@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,40 +8,69 @@ namespace Wayscriber.Architecture.Tests;
 /// <summary>Display owners receive a selected snapshot; only the runtime constructor chooses the initial English language.</summary>
 internal static class EnglishTextRules
 {
-    internal static IReadOnlyList<string> Violations( Compilation compilation, SyntaxTree tree )
+    internal sealed class ScanCache
+    {
+        private readonly ConcurrentDictionary<ISymbol, SymbolVerdict> _symbols = new( SymbolEqualityComparer.IncludeNullability );
+
+        internal SymbolVerdict Symbol( ISymbol symbol ) => _symbols.GetOrAdd( symbol, EvaluateSymbol );
+
+        private static SymbolVerdict EvaluateSymbol( ISymbol symbol )
+        {
+            var catalogueReference = IsCatalogueReference( symbol );
+            var pattern = symbol is IPropertySymbol property && IsPattern( property );
+            var workerDiagnostic = IsWorkerDiagnostic( symbol );
+            var bindingDiagnostic = IsBindingDiagnostic( symbol );
+            var settingsDiagnostic = IsSettingsDiagnostic( symbol );
+
+            return new( catalogueReference, pattern, workerDiagnostic, bindingDiagnostic, settingsDiagnostic );
+        }
+    }
+
+    internal readonly record struct SymbolVerdict( bool CatalogueReference, bool Pattern, bool WorkerDiagnostic, bool BindingDiagnostic,
+        bool SettingsDiagnostic );
+
+    internal static IReadOnlyList<string> Violations( Compilation compilation, SyntaxTree tree ) => Violations( compilation, tree, new ScanCache( ) );
+
+    internal static IReadOnlyList<string> Violations( Compilation compilation, SyntaxTree tree, ScanCache cache )
     {
         var model = compilation.GetSemanticModel( tree );
         var errors = new HashSet<string>( );
+        var inConfigurator = tree.FilePath.Contains( "/Wayscriber.Configurator/", StringComparison.Ordinal );
+        var isCliOwner = IsCliOwner( tree.FilePath );
         foreach ( var node in tree
                      .GetRoot( )
                      .DescendantNodes( ) )
         {
             var symbol = model.GetSymbolInfo( node ).Symbol;
-            if ( IsCatalogueReference( symbol ) && !IsCatalogueDefinition( node, model ) &&
-                 !IsRuntimeDefault( node, symbol ) && !IsApplicationComposition( node, model ) && !IsReadableFontNotice( node, model, symbol ) )
+            if ( symbol is not null )
             {
-                errors.Add( $"{tree.FilePath}: Language catalogues belong in the selected snapshot" );
-            }
+                var verdict = cache.Symbol( symbol );
+                if ( verdict.CatalogueReference && !IsCatalogueDefinition( node, model ) &&
+                     !IsRuntimeDefault( node, symbol ) && !IsApplicationComposition( node, model ) && !IsReadableFontNotice( node, model, symbol ) )
+                {
+                    errors.Add( $"{tree.FilePath}: Language catalogues belong in the selected snapshot" );
+                }
 
-            if ( symbol is IPropertySymbol property && IsPattern( property ) && !IsInsideOwner( node, model, property ) )
-            {
-                errors.Add( $"{tree.FilePath}: only the methods of a text class may fill in its patterns" );
-            }
+                if ( verdict.Pattern && symbol is IPropertySymbol property && !IsInsideOwner( node, model, property ) )
+                {
+                    errors.Add( $"{tree.FilePath}: only the methods of a text class may fill in its patterns" );
+                }
 
-            if ( IsWorkerDiagnostic( symbol ) && !IsCliOwner( tree.FilePath ) && !IsLoggerArgument( node, model ) )
-            {
-                errors.Add( $"{tree.FilePath}: worker diagnostics are restricted to logs and CLI output" );
-            }
+                if ( verdict.WorkerDiagnostic && !isCliOwner && !IsLoggerArgument( node, model ) )
+                {
+                    errors.Add( $"{tree.FilePath}: worker diagnostics are restricted to logs and CLI output" );
+                }
 
-            if ( IsBindingDiagnostic( symbol ) && tree.FilePath.Contains( "/Wayscriber.Configurator/", StringComparison.Ordinal ) )
-            {
-                errors.Add( $"{tree.FilePath}: binding problems must use the selected snapshot" );
-            }
+                if ( verdict.BindingDiagnostic && inConfigurator )
+                {
+                    errors.Add( $"{tree.FilePath}: binding problems must use the selected snapshot" );
+                }
 
-            if ( IsSettingsDiagnostic( symbol ) && !IsCliOwner( tree.FilePath ) && !IsLoggerArgument( node, model ) &&
-                 !IsSetupExceptionInitializer( node, model ) && !IsSettingsDiagnosticDefinition( node, model ) )
-            {
-                errors.Add( $"{tree.FilePath}: invariant Settings diagnostics are restricted to logs, CLI and the typed setup exception" );
+                if ( verdict.SettingsDiagnostic && !isCliOwner && !IsLoggerArgument( node, model ) &&
+                     !IsSetupExceptionInitializer( node, model ) && !IsSettingsDiagnosticDefinition( node, model ) )
+                {
+                    errors.Add( $"{tree.FilePath}: invariant Settings diagnostics are restricted to logs, CLI and the typed setup exception" );
+                }
             }
 
             if ( node is ParameterSyntax { Default: not null } parameter &&
@@ -50,7 +80,9 @@ internal static class EnglishTextRules
             }
         }
 
-        return errors.ToArray( );
+        return errors
+            .Order( StringComparer.Ordinal )
+            .ToArray( );
     }
 
     private static bool IsCatalogueReference( ISymbol? symbol )

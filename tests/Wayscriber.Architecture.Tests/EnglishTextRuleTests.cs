@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -186,11 +187,26 @@ public sealed class EnglishTextRuleTests
         var root = ProjectModel.RepositoryRoot( );
         var directory = ProjectModel.ProjectDirectory( root, project );
         var compilation = ProjectModel.Load( root, project );
-        foreach ( var tree in compilation.SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) ) )
+        var trees = compilation.SyntaxTrees
+            .Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) )
+            .ToArray( );
+
+        var cache = new EnglishTextRules.ScanCache( );
+        var violations = new ConcurrentBag<string>( );
+        Parallel.ForEach( trees, tree =>
         {
-            var violations = EnglishTextRules.Violations( compilation, tree );
-            Assert.True( violations.Count == 0, string.Join( Environment.NewLine, violations ) );
-        }
+            foreach ( var violation in EnglishTextRules.Violations( compilation, tree, cache ) )
+            {
+                violations.Add( violation );
+            }
+        } );
+
+        var ordered = violations
+            .Distinct( StringComparer.Ordinal )
+            .Order( StringComparer.Ordinal )
+            .ToArray( );
+
+        Assert.True( ordered.Length == 0, string.Join( Environment.NewLine, ordered ) );
     }
 
     [Fact]

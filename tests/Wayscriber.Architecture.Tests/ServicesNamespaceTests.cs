@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -11,6 +12,9 @@ namespace Wayscriber.Architecture.Tests;
 public sealed class ServicesNamespaceTests
 {
     private const string Services = "Wayscriber.Services";
+
+    private static readonly Lazy<(string From, string To, string Type)[]> CachedConfiguratorUses = new(
+        ( ) => ProjectUses( "Configurator" ), LazyThreadSafetyMode.ExecutionAndPublication );
 
     /// <summary>
     /// The Services namespaces Settings may use: Settings shares persistence, capture, preview, shortcut, style, portal, integration,
@@ -42,14 +46,7 @@ public sealed class ServicesNamespaceTests
     [Fact]
     public void ServicesNamespacesFormNoCycle( )
     {
-        var root = ProjectModel.RepositoryRoot( );
-        var directory = ProjectModel.ProjectDirectory( root, "Services" );
-        var compilation = ProjectModel.Load( root, "Services" );
-        var uses = compilation
-            .SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) )
-            .SelectMany( tree => Uses( compilation, tree ) );
-
-        var cycles = Cycles( uses );
+        var cycles = Cycles( ProjectUses( "Services" ) );
 
         Assert.True( cycles.Length == 0, string.Join( Environment.NewLine, cycles ) );
     }
@@ -94,7 +91,11 @@ public sealed class ServicesNamespaceTests
     }
 
     /// <summary>Each use in the file of a Services type from a namespace other than the one using it: the user's namespace, the type's and the type.</summary>
-    internal static IEnumerable<(string From, string To, string Type)> Uses( Compilation compilation, SyntaxTree tree )
+    internal static IEnumerable<(string From, string To, string Type)> Uses( Compilation compilation, SyntaxTree tree ) =>
+        Uses( compilation, tree, namespaceNames: null );
+
+    private static IEnumerable<(string From, string To, string Type)> Uses( Compilation compilation, SyntaxTree tree,
+        ConcurrentDictionary<INamespaceSymbol, string>? namespaceNames )
     {
         var model = compilation.GetSemanticModel( tree );
         foreach ( var declaration in tree
@@ -107,7 +108,8 @@ public sealed class ServicesNamespaceTests
             {
                 var symbol = model.GetSymbolInfo( node ).Symbol;
                 var type = symbol as INamedTypeSymbol ?? symbol?.ContainingType;
-                var to = type?.ContainingNamespace?.ToDisplayString( );
+                var containingNamespace = type?.ContainingNamespace;
+                var to = containingNamespace is null ? null : NamespaceName( containingNamespace, namespaceNames );
                 if ( IsServices( to ) && to != from )
                 {
                     yield return (from, to!, type!.Name);
@@ -116,16 +118,37 @@ public sealed class ServicesNamespaceTests
         }
     }
 
+    private static string NamespaceName( INamespaceSymbol symbol, ConcurrentDictionary<INamespaceSymbol, string>? cache ) =>
+        cache is null ? symbol.ToDisplayString( ) : cache.GetOrAdd( symbol, static item => item.ToDisplayString( ) );
+
     /// <summary>Every use of a Services type in the Settings project's handwritten code.</summary>
-    private static IEnumerable<(string From, string To, string Type)> ConfiguratorUses( )
+    private static (string From, string To, string Type)[] ConfiguratorUses( ) => CachedConfiguratorUses.Value;
+
+    private static (string From, string To, string Type)[] ProjectUses( string project )
     {
         var root = ProjectModel.RepositoryRoot( );
-        var directory = ProjectModel.ProjectDirectory( root, "Configurator" );
-        var compilation = ProjectModel.Load( root, "Configurator" );
+        var directory = ProjectModel.ProjectDirectory( root, project );
+        var compilation = ProjectModel.Load( root, project );
+        var trees = compilation.SyntaxTrees
+            .Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) )
+            .ToArray( );
 
-        return compilation
-            .SyntaxTrees.Where( tree => ProjectModel.IsHandwritten( directory, tree.FilePath ) )
-            .SelectMany( tree => Uses( compilation, tree ) );
+        var namespaceNames = new ConcurrentDictionary<INamespaceSymbol, string>( SymbolEqualityComparer.IncludeNullability );
+        var uses = new ConcurrentBag<(string From, string To, string Type)>( );
+        Parallel.ForEach( trees, tree =>
+        {
+            foreach ( var use in Uses( compilation, tree, namespaceNames ) )
+            {
+                uses.Add( use );
+            }
+        } );
+
+        return uses
+            .Distinct( )
+            .OrderBy( use => use.From, StringComparer.Ordinal )
+            .ThenBy( use => use.To, StringComparer.Ordinal )
+            .ThenBy( use => use.Type, StringComparer.Ordinal )
+            .ToArray( );
     }
 
     /// <summary>Each Services type used from a namespace the list leaves out, once, by the namespace using it.</summary>
