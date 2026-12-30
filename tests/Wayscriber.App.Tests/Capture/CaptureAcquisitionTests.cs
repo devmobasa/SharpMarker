@@ -4,6 +4,7 @@ using SkiaSharp;
 using Wayscriber.App;
 using Wayscriber.Config;
 using Wayscriber.Domain;
+using Wayscriber.Foundation;
 using Wayscriber.Platform.Wayland;
 using Wayscriber.Services.Images;
 using Wayscriber.TestSupport;
@@ -108,6 +109,8 @@ public sealed class CaptureAcquisitionTests
             release.Set( );
             PumpUntil( ( ) => controller.State.Session.Document.Scenes.Any( scene => scene.Name == "selected" ) );
             Assert.Contains( controller.State.Session.Document.Scenes, scene => scene.Name == "selected" );
+
+            FinishSettingsWrites( app );
         }
         finally
         {
@@ -183,10 +186,19 @@ public sealed class CaptureAcquisitionTests
             Assert.True( app.Capture.TryHandle( request ) );
             PumpUntil( ( ) => !controller.State.Operations.IsBusy( OperationSlot.Capture ) );
             Assert.Equal( interactive, server.Requests.Contains( "wl_surface.attach null" ) );
+
+            FinishSettingsWrites( app );
         }
         finally
         {
             root.Delete( true );
         }
     }
+
+    /// <summary>
+    /// Finishes the settings writes that showing the overlay queued. These tests skip the loop shutdown that waits for them, and a write that
+    /// lands while the profile folder is deleted fails the cleanup with "Directory not empty".
+    /// </summary>
+    private static void FinishSettingsWrites( ActiveApplication app ) =>
+        ShutdownWait.For( app.Settings.Work, TimeSpan.FromSeconds( TestTimeouts.HandshakeGuardSeconds ) );
 }
