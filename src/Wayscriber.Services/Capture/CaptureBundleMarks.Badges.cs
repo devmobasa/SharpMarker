@@ -15,7 +15,7 @@ internal static partial class CaptureBundleMarks
             return png;
         }
 
-        using var bitmap = SKBitmap.Decode( png );
+        using var bitmap = ExportPixels.Decode( png, immutable: false );
         PaintBadges( bitmap, marks, scale, stop );
 
         using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
