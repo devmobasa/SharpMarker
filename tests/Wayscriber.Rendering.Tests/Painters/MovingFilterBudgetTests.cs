@@ -15,8 +15,8 @@ public sealed class MovingFilterBudgetTests
 
     private const int MeasuredDrags = 15;
 
-    // Measured 0.6 to 0.7; 1 and more when both filter at full scale.
-    private const double MostOfADrop = 0.85;
+    // Measured 0.67 to 0.90 after direct pixel reads cut drop time; 1 and more when both filter at full scale.
+    private const double MostOfADrop = 0.95;
 
     /// <summary>
     /// A frame of a drag beneath a blur over most of a 4K output takes less time than the frame that drops the shape, which repaints the same
