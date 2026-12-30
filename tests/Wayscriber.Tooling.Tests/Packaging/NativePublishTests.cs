@@ -21,6 +21,8 @@ public sealed class NativePublishTests
         Assert.All( publishes, publish => Assert.Equal( NativePublish.Arguments( Project, Runtime, Output ), publish ) );
         Assert.Contains( $"project_path=\"$script_dir/{NativePublish.AppProject}\"", script );
         Assert.Contains( $"\"$script_dir/{NativePublish.ConfiguratorProject}\"", script );
+        Assert.Contains( "'pid:[4026531836]' | '') ;;", script );
+        Assert.Contains( "*) sm_nodes=-m:1 ;;", script );
     }
 
     [Fact]
@@ -49,14 +51,15 @@ public sealed class NativePublishTests
     private static string[] Arguments( string command ) => command
         .Split( ' ', StringSplitOptions.RemoveEmptyEntries )
         .Skip( 1 )
-        .Select( Placeholder )
+        .SelectMany( Expand )
         .ToArray( );
 
-    private static string Placeholder( string token ) => token switch
+    private static IEnumerable<string> Expand( string token ) => token switch
     {
-        "\"$project_path\"" or "\"$script_dir/src/Wayscriber.Configurator/Wayscriber.Configurator.csproj\"" => Project,
-        "\"$runtime_id\"" => Runtime,
-        "\"$publish_dir\"" or "\"$companion_dir\"" => Output,
-        _ => token
+        "\"$project_path\"" or "\"$script_dir/src/Wayscriber.Configurator/Wayscriber.Configurator.csproj\"" => [Project],
+        "\"$runtime_id\"" => [Runtime],
+        "\"$publish_dir\"" or "\"$companion_dir\"" => [Output],
+        "$sm_nodes" => MsBuildNodes.Arguments,
+        _ => [token]
     };
 }

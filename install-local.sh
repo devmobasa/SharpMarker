@@ -31,8 +31,15 @@ if ! command -v dotnet >/dev/null 2>&1; then
     echo "dotnet was not found in PATH. Install the SDK pinned by global.json first." >&2
     exit 1
 fi
+# Sandboxed MSBuild worker nodes abort binding /tmp/MSBuild{namespace-pid}, so a build in any PID namespace but the initial one, whose
+# inode the kernel fixes at 4026531836, stays in one process. A sandbox that mounts its own /proc shows one number in NSpid there.
+sm_nodes=
+case "$(readlink /proc/self/ns/pid 2>/dev/null || true)" in
+    'pid:[4026531836]' | '') ;;
+    *) sm_nodes=-m:1 ;;
+esac
 dotnet build "$script_dir/tools/Wayscriber.Tool/Wayscriber.Tool.csproj" \
-    -c Release --disable-build-servers -m:1 -warnaserror
+    -c Release --disable-build-servers $sm_nodes -warnaserror
 
 if [ "$#" -eq 1 ] && { [ "$1" = "--prune" ] || [ "$1" = "--uninstall" ]; }; then
     maintenance=$1
@@ -109,7 +116,7 @@ echo "NuGet restore may access the network; use a populated package cache for of
 dotnet publish "$project_path" \
     --configuration Release \
     --disable-build-servers \
-    -m:1 \
+    $sm_nodes \
     --runtime "$runtime_id" \
     --self-contained true \
     -p:PublishAot=true \
@@ -120,7 +127,7 @@ dotnet publish "$project_path" \
 
 echo "Publishing the separate Configurator companion as Native AOT..."
 dotnet publish "$script_dir/src/Wayscriber.Configurator/Wayscriber.Configurator.csproj" \
-    --configuration Release --disable-build-servers -m:1 --runtime "$runtime_id" \
+    --configuration Release --disable-build-servers $sm_nodes --runtime "$runtime_id" \
     --self-contained true -p:PublishAot=true -warnaserror -p:DebugSymbols=false -p:DebugType=None \
     --output "$companion_dir"
 if [ ! -x "$companion_dir/Wayscriber.Configurator" ]; then

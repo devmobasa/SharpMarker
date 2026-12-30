@@ -49,8 +49,9 @@ public static class NativePublish
     /// <summary>The <c>dotnet</c> arguments of one publish, in the order <c>install-local.sh</c> passes them.</summary>
     public static IReadOnlyList<string> Arguments( string project, string runtime, string output ) =>
     [
-        "publish", project, "--configuration", "Release", "--disable-build-servers", "-m:1", "--runtime", runtime, "--self-contained", "true",
-        "-p:PublishAot=true", "-warnaserror", "-p:DebugSymbols=false", "-p:DebugType=None", "--output", output
+        "publish", project, "--configuration", "Release", "--disable-build-servers", .. MsBuildNodes.Arguments,
+        "--runtime", runtime, "--self-contained", "true", "-p:PublishAot=true", "-warnaserror",
+        "-p:DebugSymbols=false", "-p:DebugType=None", "--output", output
     ];
 
     /// <summary>
