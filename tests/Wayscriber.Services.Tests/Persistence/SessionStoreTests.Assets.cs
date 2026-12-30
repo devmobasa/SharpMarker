@@ -5,6 +5,7 @@ using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Domain.Kinds;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Services.Tests;
 
@@ -33,10 +34,10 @@ public sealed partial class SessionStoreTests
                 .AsTask( )
                 .WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken ) );
 
-            Assert.Equal( LoadError.Locked, new SessionStore( path ).Load( )
+            Assert.Equal( LoadError.Locked, new SessionStore( path, FastLocks.Operations ).Load( )
                 .Error );
 
-            Assert.Equal( SaveError.Locked, new SessionStore( path ).Save( session, 1 )
+            Assert.Equal( SaveError.Locked, new SessionStore( path, FastLocks.Operations ).Save( session, 1 )
                 .Error );
         }
         finally
