@@ -22,7 +22,7 @@ public static class ReviewCutPreparation
                 pixels = next;
             }
 
-            using var png = pixels.Encode( SKEncodedImageFormat.Png, LocalNames.PngQuality );
+            using var png = pixels.Encode( SKEncodedImageFormat.Png, ExportPixels.PngQuality );
             stop.ThrowIfCancellationRequested( );
             pixels.SetImmutable( );
 
@@ -83,9 +83,4 @@ public static class ReviewCutPreparation
             }
         }
     }
-}
-
-file static class LocalNames
-{
-    internal const int PngQuality = 100;
 }

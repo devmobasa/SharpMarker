@@ -11,8 +11,6 @@ namespace Wayscriber.Services.Capture;
 /// <summary>Two immutable versions of the same frozen crop; review never captures the desktop again.</summary>
 public static class RegionReviewPreparation
 {
-    private const int PngQuality = 100;
-
     public static ReviewImage Prepare( RasterPixels desktop, Session snapshot, Viewport viewport, Rect2 region, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         bool includeDrawings, CancellationToken stop, bool antialiasing = true, InkColors? colors = null, Func<AssetId, bool>? hasFrozenAsset = null )
     {
@@ -109,7 +107,7 @@ public static class RegionReviewPreparation
     private static ReviewImage PrepareCrop( RasterPixels source, PixelCrop crop, WorkerNotice label )
     {
         using var bitmap = ExportPixels.CropBitmap( source, crop );
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, PngQuality );
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, ExportPixels.PngQuality );
         if ( encoded is null )
         {
             throw new ArgumentException( "The crop could not be extracted" );

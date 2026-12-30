@@ -9,6 +9,9 @@ namespace Wayscriber.Services.Capture;
 /// <summary>Full PNG stays immutable; review carries a bounded preview and crops exact source pixels on a worker.</summary>
 public static class ExportPixels
 {
+    /// <summary>The quality given to every PNG encode here and in the captures that share it. Skia ignores it for PNG.</summary>
+    internal const int PngQuality = 100;
+
     /// <summary>The widest preview a review shows, in pixels.</summary>
     private const double PreviewWidth = 1600;
 
@@ -30,7 +33,7 @@ public static class ExportPixels
             canvas.DrawBitmap( layer, 0, 0, new SKSamplingOptions( SKFilterMode.Nearest ) );
         }
 
-        using var encoded = target.Encode( SKEncodedImageFormat.Png, 100 );
+        using var encoded = target.Encode( SKEncodedImageFormat.Png, PngQuality );
 
         return encoded.ToArray( );
     }
@@ -104,7 +107,7 @@ public static class ExportPixels
             canvas.DrawBitmap( source, SKRect.Create( width, height ), new SKSamplingOptions( SKFilterMode.Linear ) );
         }
 
-        using var encoded = preview.Encode( SKEncodedImageFormat.Png, 100 );
+        using var encoded = preview.Encode( SKEncodedImageFormat.Png, PngQuality );
 
         return encoded.ToArray( );
     }
@@ -133,7 +136,7 @@ public static class ExportPixels
         using var decoded = Decode( png );
         using var subset = Subset( decoded, crop );
 
-        using var encoded = subset.Encode( SKEncodedImageFormat.Png, 100 );
+        using var encoded = subset.Encode( SKEncodedImageFormat.Png, PngQuality );
 
         return encoded.ToArray( );
     }

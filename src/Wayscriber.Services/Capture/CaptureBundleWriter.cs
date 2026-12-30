@@ -46,8 +46,6 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private const string RefusalsName = "refusals.txt";
 
-    private const int PngQuality = 100;
-
     public CaptureBundle Save( string captures, string question, RasterPixels desktop, Session snapshot, Viewport view, Rect2? region,
         Func<AssetId, ReadOnlyMemory<byte>?> assets, CaptureText text, CancellationToken stop, bool antialiasing = true, InkColors? colors = null,
         ImmutableArray<ShapeId> drawingOrder = default, CaptureReportDetails? diagnostics = null, bool directoryResolved = false )
@@ -123,7 +121,7 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private static byte[] EncodeBitmap( SKBitmap bitmap )
     {
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, PngQuality );
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, ExportPixels.PngQuality );
         if ( encoded is null )
         {
             throw new ArgumentException( "The desktop pixels are invalid" );
