@@ -20,14 +20,8 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | --- | --- | --- | --- |
 | Config | BoundedReadTests | FailedDescriptorReadsReportTheNativeErrorAndOpenedPath | Assert.Contains() Failure: Sub-string not found |
 | Config | LateWatcherErrorTests | RepeatedLateErrorsReportOnceUntilASubscriptionRemainsQuiet | Assert.Equal() Failure: Values differ |
-| Configurator | ChineseCatalogueFontTests | SettingsControlsResolvePinnedCatalogueGlyphTypefacesInEverySection | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChineseCatalogueFontTests.SettingsControlsResolvePinnedCatalo |
-| Configurator | ChoiceCaptionTests | NoChoiceOnAnyPageShowsARawLowercaseValue | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChoiceCaptionTests.NoChoiceOnAnyPageShowsARawLowercaseValue)] |
-| Configurator | ChoiceClickTests | ClickingEveryChoiceOpensItsList | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChoiceClickTests.ClickingEveryChoiceOpensItsList(pseudo: null |
 | Configurator.Layout | FocusPassTests | EveryEnabledControlOnAPageIsReachableByTab | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator.Layout | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
-| Configurator.Layout | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
-| Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
-| Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
 | Rendering | AntialiasingTests | (whole class) | Assert.Equal() Failure: Collections differ |
 | Rendering | NestedRedactionSamplingTests | (whole class) | Assert.Empty() Failure: Collection was not empty |

@@ -14,7 +14,6 @@ public sealed class ChoiceClickTests
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( null )]
-    [Trait( "Category", "MacKnownFailure" )]
     public async Task ClickingEveryChoiceOpensItsList( bool? pseudo )
     {
         var failures = new List<string>( );

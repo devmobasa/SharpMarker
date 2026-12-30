@@ -13,7 +13,6 @@ namespace Wayscriber.Configurator.Tests;
 public sealed class ChineseCatalogueFontTests
 {
     [AvaloniaFact]
-    [Trait( "Category", "MacKnownFailure" )]
     public async Task SettingsControlsResolvePinnedCatalogueGlyphTypefacesInEverySection( )
     {
         await PresetsTestHost.Run( host =>
