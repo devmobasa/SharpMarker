@@ -71,12 +71,7 @@ public static class ExportPixels
     /// <summary>Copies a pixel crop directly from a desktop raster into an sRGB premultiplied bitmap.</summary>
     internal static SKBitmap CropBitmap( RasterPixels source, PixelCrop crop )
     {
-        if ( crop is { Left: < 0 } or { Top: < 0 } ||
-             crop.Right > source.Width ||
-             crop.Bottom > source.Height ||
-             crop.Width <= 0 ||
-             crop.Height <= 0 ||
-             source.Bgra.Length != ( long ) source.Width * source.Height * CapturePixels.BytesPerPixel )
+        if ( !IsInside( crop, source.Width, source.Height ) || source.Bgra.Length != ( long ) source.Width * source.Height * CapturePixels.BytesPerPixel )
         {
             throw new ArgumentException( "The crop could not be extracted" );
         }
@@ -114,24 +109,38 @@ public static class ExportPixels
         return encoded.ToArray( );
     }
 
-    public static byte[] Crop( ReadOnlyMemory<byte> png, PixelCrop crop )
+    /// <summary>The crop of a decoded image as a bitmap that shares its pixels, and may be painted on only when the image may.</summary>
+    internal static SKBitmap Subset( SKBitmap decoded, PixelCrop crop )
     {
-        using var decoded = Decode( png );
-        if ( crop is { Left: < 0 } or { Top: < 0 } || crop.Right > decoded.Width || crop.Bottom > decoded.Height || crop.Width <= 0 || crop.Height <= 0 )
+        if ( !IsInside( crop, decoded.Width, decoded.Height ) )
         {
             throw new ArgumentException( "The crop must contain at least one source pixel inside the image" );
         }
 
-        using var subset = new SKBitmap( );
+        var subset = new SKBitmap( );
         if ( !decoded.ExtractSubset( subset, new SKRectI( crop.Left, crop.Top, crop.Right, crop.Bottom ) ) )
         {
+            subset.Dispose( );
+
             throw new ArgumentException( "The crop could not be extracted" );
         }
+
+        return subset;
+    }
+
+    public static byte[] Crop( ReadOnlyMemory<byte> png, PixelCrop crop )
+    {
+        using var decoded = Decode( png );
+        using var subset = Subset( decoded, crop );
 
         using var encoded = subset.Encode( SKEncodedImageFormat.Png, 100 );
 
         return encoded.ToArray( );
     }
+
+    /// <summary>Whether the crop holds at least one pixel and lies inside an image of this size.</summary>
+    private static bool IsInside( PixelCrop crop, int width, int height ) =>
+        crop is { Left: >= 0, Top: >= 0, Width: > 0, Height: > 0 } && crop.Right <= width && crop.Bottom <= height;
 
     internal static SKBitmap Decode( ReadOnlyMemory<byte> png, bool immutable = true )
     {

@@ -37,20 +37,8 @@ public static class ReviewCutPreparation
     private static SKBitmap Crop( ReadOnlyMemory<byte> png, PixelCrop crop )
     {
         using var decoded = ExportPixels.Decode( png );
-        if ( crop is { Left: < 0 } or { Top: < 0 } || crop.Right > decoded.Width || crop.Bottom > decoded.Height || crop.Width <= 0 || crop.Height <= 0 )
-        {
-            throw new ArgumentException( "The crop must contain at least one source pixel inside the image" );
-        }
 
-        var subset = new SKBitmap( );
-        if ( !decoded.ExtractSubset( subset, new SKRectI( crop.Left, crop.Top, crop.Right, crop.Bottom ) ) )
-        {
-            subset.Dispose( );
-
-            throw new ArgumentException( "The crop could not be extracted" );
-        }
-
-        return subset;
+        return ExportPixels.Subset( decoded, crop );
     }
 
     private static SKBitmap Collapse( SKBitmap source, ReviewCut cut, CancellationToken stop )
