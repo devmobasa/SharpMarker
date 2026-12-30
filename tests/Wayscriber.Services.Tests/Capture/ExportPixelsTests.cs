@@ -35,4 +35,15 @@ public sealed class ExportPixelsTests
         Assert.Throws<ArgumentException>( ( ) => ExportPixels.Crop( png, new( 0, 0, 5, 3 ) ) );
         Assert.Throws<ArgumentException>( ( ) => ExportPixels.Crop( png[..^12], new( 0, 0, 1, 1 ) ) );
     }
+
+    [Fact]
+    public void PrepareReusesPngWhenWithinPreviewBoundsAndStillRefusesDamagedPng( )
+    {
+        var png = ScenePngBuilder.Image( 4, 3, PngColor.Rgba, ( _, _ ) => new( 20, 40, 60, 255 ) );
+
+        var prepared = ExportPixels.Prepare( png, new DiagnosticWorkerNotice( "Canvas" ) );
+
+        Assert.True( prepared.Preview.Span.SequenceEqual( prepared.Png.Span ) );
+        Assert.Throws<ArgumentException>( ( ) => ExportPixels.Prepare( png[..^12], new DiagnosticWorkerNotice( "Canvas" ) ) );
+    }
 }

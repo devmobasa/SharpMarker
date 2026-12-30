@@ -1,5 +1,7 @@
 using SkiaSharp;
+using Wayscriber.Config;
 using Wayscriber.Domain;
+using Wayscriber.Interaction.Canvas;
 using Wayscriber.Services.Capture;
 using Wayscriber.TestSupport;
 
@@ -343,6 +345,53 @@ public sealed class RegionReviewPreparationTests
         Assert.NotNull( bypassed.Region.Drawings );
         Assert.Equal( reference.Png.ToArray( ), bypassed.Png.ToArray( ) );
         Assert.Equal( reference.Region!.Drawings!.Png.ToArray( ), bypassed.Region.Drawings.Png.ToArray( ) );
+    }
+
+    [Fact]
+    public void EmptyLiveSceneWithoutCanvasColourProfileReusesRawCropWithDrawingsCaption( )
+    {
+        var desktop = PatternDesktop( 100, 80 );
+        var frozen = new AssetId( new string( 'e', 64 ) );
+        var viewport = new Viewport( new( 100, 80 ) ) { Frozen = new( frozen, true ) };
+
+        var image = RegionReviewPreparation.Prepare( desktop, Session.Create( ), viewport, new( 10, 10, 70, 60 ),
+            _ => throw new InvalidOperationException( "Frozen PNG must not be requested" ), true, TestContext.Current.CancellationToken,
+            hasFrozenAsset: _ => true );
+
+        Assert.NotNull( image.Region );
+        Assert.Null( image.Region.DrawingsFailure );
+        var drawings = Assert.IsType<ReviewImage>( image.Region.Drawings );
+        Assert.Equal( new FixedWorkerNotice( WorkerNoticeId.ReviewRegion ), image.Caption );
+        Assert.Equal( new FixedWorkerNotice( WorkerNoticeId.ReviewRegionDrawings ), drawings.Caption );
+        Assert.True( image.Png.Span.SequenceEqual( drawings.Png.Span ) );
+        Assert.True( image.Preview.Span.SequenceEqual( drawings.Preview.Span ) );
+    }
+
+    [Fact]
+    public void EmptyLiveSceneWithCanvasColourProfileStillRendersDrawingsVersion( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 100, 80, 255, 0, 0 );
+        var frozen = new AssetId( new string( 'f', 64 ) );
+        var viewport = new Viewport( new( 100, 80 ) ) { Frozen = new( frozen, true ) };
+        var profile = new RenderColorProfile( new( )
+        {
+            Id = "swap",
+            Name = "Swap",
+            Mappings = [new( ) { From = "#0000FF", To = "#00FF00" }]
+        } );
+
+        var colors = InkColors.Custom( profile, StrokeHalo.Off, canvas: true, ui: false );
+
+        var image = RegionReviewPreparation.Prepare( desktop, Session.Create( ), viewport, new( 10, 10, 70, 60 ), _ => null, true,
+            TestContext.Current.CancellationToken, colors: colors, hasFrozenAsset: _ => true );
+
+        using var raw = SKBitmap.Decode( image.Png.Span );
+        using var drawn = SKBitmap.Decode( Assert
+            .IsType<ReviewImage>( image.Region!.Drawings )
+            .Png.Span );
+
+        Assert.Equal( SKColors.Blue, raw.GetPixel( 10, 10 ) );
+        Assert.Equal( SKColors.Lime, drawn.GetPixel( 10, 10 ) );
     }
 
     private static RasterPixels PatternDesktop( int width, int height )

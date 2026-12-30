@@ -1,3 +1,4 @@
+using SkiaSharp;
 using Wayscriber.Domain;
 using Wayscriber.Interaction.Canvas;
 using Wayscriber.Interaction.Capture;
@@ -10,6 +11,8 @@ namespace Wayscriber.Services.Capture;
 /// <summary>Two immutable versions of the same frozen crop; review never captures the desktop again.</summary>
 public static class RegionReviewPreparation
 {
+    private const int PngQuality = 100;
+
     public static ReviewImage Prepare( RasterPixels desktop, Session snapshot, Viewport viewport, Rect2 region, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         bool includeDrawings, CancellationToken stop, bool antialiasing = true, InkColors? colors = null, Func<AssetId, bool>? hasFrozenAsset = null )
     {
@@ -44,12 +47,25 @@ public static class RegionReviewPreparation
         var original = backdrop.IsLive ? viewport.Reset( ) with { Frozen = viewport.Frozen } : viewport;
         var bounds = SceneBounds( new Rect2( crop.Left / sx, crop.Top / sy, crop.Right / sx, crop.Bottom / sy ), backdrop, viewport );
 
-        var (drawings, failure) = PrepareDrawings( desktop, snapshot, original, frozen.Asset, crop, assets, antialiasing, colors, stop );
+        ReviewImage? drawings;
+        WorkerNotice? failure;
+        if ( CanReuseRawCrop( scene, backdrop, colors ) )
+        {
+            drawings = image with { Caption = WorkerNoticeId.ReviewRegionDrawings };
+            failure = null;
+        }
+        else
+        {
+            (drawings, failure) = PrepareDrawings( desktop, snapshot, original, frozen.Asset, crop, assets, antialiasing, colors, stop );
+        }
 
         stop.ThrowIfCancellationRequested( );
 
         return image with { Region = new( drawings, scene.Id, bounds, includeDrawings && drawings is not null ) { DrawingsFailure = failure } };
     }
+
+    private static bool CanReuseRawCrop( Scene scene, Backdrop backdrop, InkColors? colors ) =>
+        backdrop.IsLive && scene.Shapes.IsEmpty && colors is null or { ApplyToCanvas: false };
 
     /// <summary>
     /// Where the crop stands in the scene: over its own monitor's desktop for the live desktop, and where the screen showed it on a board.
@@ -92,18 +108,15 @@ public static class RegionReviewPreparation
 
     private static ReviewImage PrepareCrop( RasterPixels source, PixelCrop crop, WorkerNotice label )
     {
-        var cropped = CapturePixels.Crop( source, crop );
-        if ( cropped is null )
+        using var bitmap = ExportPixels.CropBitmap( source, crop );
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, PngQuality );
+        if ( encoded is null )
         {
             throw new ArgumentException( "The crop could not be extracted" );
         }
 
-        var png = CapturePixels.Png( cropped.Value );
-        if ( png is null )
-        {
-            throw new ArgumentException( "The crop could not be extracted" );
-        }
+        bitmap.SetImmutable( );
 
-        return ExportPixels.Prepare( png, label );
+        return ExportPixels.Prepare( encoded.ToArray( ), bitmap, label );
     }
 }

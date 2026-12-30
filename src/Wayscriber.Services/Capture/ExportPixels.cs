@@ -55,9 +55,46 @@ public static class ExportPixels
 
     /// <summary>
     /// The review of <paramref name="png"/> from the premultiplied pixels it was encoded from. PNG keeps them exactly, so the preview is the one a
-    /// decode of <paramref name="png"/> gives, without the decode. The review card decodes the PNG before every delivery, which refuses a damaged one.
+    /// decode of <paramref name="png"/> gives, without the decode. An image that already fits the preview bounds keeps its PNG as the preview.
+    /// The review card decodes the PNG before every delivery, which refuses a damaged one.
     /// </summary>
-    internal static ReviewImage Prepare( byte[] png, SKBitmap pixels, WorkerNotice label ) => new( png, Preview( pixels ), pixels.Width, pixels.Height, label );
+    internal static ReviewImage Prepare( byte[] png, SKBitmap pixels, WorkerNotice label )
+    {
+        if ( pixels.Width <= PreviewWidth && pixels.Height <= PreviewHeight )
+        {
+            return new( png, png, pixels.Width, pixels.Height, label );
+        }
+
+        return new( png, Preview( pixels ), pixels.Width, pixels.Height, label );
+    }
+
+    /// <summary>Copies a pixel crop directly from a desktop raster into an sRGB premultiplied bitmap.</summary>
+    internal static SKBitmap CropBitmap( RasterPixels source, PixelCrop crop )
+    {
+        if ( crop is { Left: < 0 } or { Top: < 0 } ||
+             crop.Right > source.Width ||
+             crop.Bottom > source.Height ||
+             crop.Width <= 0 ||
+             crop.Height <= 0 ||
+             source.Bgra.Length != ( long ) source.Width * source.Height * CapturePixels.BytesPerPixel )
+        {
+            throw new ArgumentException( "The crop could not be extracted" );
+        }
+
+        using var space = SKColorSpace.CreateSrgb( );
+        var bitmap = new SKBitmap( new SKImageInfo( crop.Width, crop.Height, SKColorType.Bgra8888, SKAlphaType.Premul, space ) );
+        var input = source.Bgra.Span;
+        var output = bitmap.GetPixelSpan( );
+        var rowBytes = crop.Width * CapturePixels.BytesPerPixel;
+        for ( var row = 0; row < crop.Height; row++ )
+        {
+            input
+                .Slice( ((crop.Top + row) * source.Width + crop.Left) * CapturePixels.BytesPerPixel, rowBytes )
+                .CopyTo( output.Slice( row * bitmap.RowBytes, rowBytes ) );
+        }
+
+        return bitmap;
+    }
 
     /// <summary>The pixels scaled to fit the preview's bounds, never up, as a PNG.</summary>
     private static byte[] Preview( SKBitmap source )
