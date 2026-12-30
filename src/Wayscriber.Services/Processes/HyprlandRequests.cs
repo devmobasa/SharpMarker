@@ -79,7 +79,7 @@ internal static class HyprlandRequests
             {
                 return null;
             }
-            catch ( Exception error ) when ( error is SocketException or IOException )
+            catch ( Exception error ) when ( error is SocketException or IOException or ArgumentOutOfRangeException )
             {
                 // hyprctl asks below, and finds the instance in ways of its own.
             }

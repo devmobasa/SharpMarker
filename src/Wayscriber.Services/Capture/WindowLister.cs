@@ -12,7 +12,7 @@ public readonly record struct ListedWindow( Rect2 Visible, Size2 Size );
 /// when that output shows it: mapped, not hidden, and on the output's visible or special workspace, or pinned. Each is given relative to
 /// the output and clipped to it, topmost first. Other compositors offer none, and the picker selects regions only.
 /// </summary>
-public sealed class WindowLister( IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg" )
+public sealed class WindowLister( IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg", TimeProvider? time = null )
 {
     private readonly IProcessRunner _runner = runner ?? new ProcessRunner( );
 
@@ -49,12 +49,12 @@ public sealed class WindowLister( IProcessRunner? runner = null, string hyprctl 
 
     private Task<string?> AskHyprlandAsync( string request, CancellationToken stop )
     {
-        if ( runner is not null )
+        if ( runner is not null || time is null || hyprctl != "hyprctl" )
         {
             return RunAsync( hyprctl, [CliOptions.J, request], stop );
         }
 
-        return HyprlandRequests.AskJsonAsync( request, TimeProvider.System, token => RunAsync( hyprctl, [CliOptions.J, request], token ), stop );
+        return HyprlandRequests.AskJsonAsync( request, time, token => RunAsync( hyprctl, [CliOptions.J, request], token ), stop );
     }
 
     private async Task<string?> RunAsync( string executable, string[] arguments, CancellationToken stop )

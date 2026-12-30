@@ -235,7 +235,7 @@ public sealed class HyprlandWindowListingTests : IDisposable
         using var listener = Listen( );
         var compositor = AnswerSequenceAsync( listener, MonitorsJson, ClientsJson );
 
-        var windows = await new WindowLister( ).ListAsync( Output, TestContext.Current.CancellationToken );
+        var windows = await new WindowLister( time: TimeProvider.System ).ListAsync( Output, TestContext.Current.CancellationToken );
 
         var window = Assert.Single( windows );
         Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
@@ -246,7 +246,7 @@ public sealed class HyprlandWindowListingTests : IDisposable
     [Fact]
     public async Task AMissingSocketFallsBackToHyprctl( )
     {
-        var windows = await new WindowLister( ).ListAsync( Output, TestContext.Current.CancellationToken );
+        var windows = await new WindowLister( time: TimeProvider.System ).ListAsync( Output, TestContext.Current.CancellationToken );
 
         var window = Assert.Single( windows );
         Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
@@ -257,7 +257,7 @@ public sealed class HyprlandWindowListingTests : IDisposable
     public async Task ASilentCompositorIsNotAskedAgainThroughHyprctl( )
     {
         using var listener = Listen( );
-        var listing = new WindowLister( ).ListAsync( Output, TestContext.Current.CancellationToken );
+        var listing = new WindowLister( time: TimeProvider.System ).ListAsync( Output, TestContext.Current.CancellationToken );
         using var client = await AcceptAsync( listener );
 
         var windows = await listing.WaitAsync( Patience, TestContext.Current.CancellationToken );
@@ -286,13 +286,39 @@ public sealed class HyprlandWindowListingTests : IDisposable
         var compositor = AnswerSequenceAsync( listener, ActiveWindowJson );
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( 3840, 2160, 10, 20, 30 ), true, null ) );
 
-        var result = await new CaptureService( direct: direct ).CaptureAsync( Output, "window", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( direct: direct, time: TimeProvider.System ).CaptureAsync( Output, "window",
+            TestContext.Current.CancellationToken );
 
         Assert.True( result.Success );
         Assert.Equal( "editor", result.App );
         Assert.Equal( "Notes", result.Window );
         Assert.False( _hyprctl.Called( ) );
         Assert.Equal( ["j/activewindow"], await compositor );
+    }
+
+    [Fact]
+    public async Task ACustomHyprctlPathBypassesTheSocket( )
+    {
+        using var listener = Listen( );
+
+        var windows = await new WindowLister( hyprctl: _hyprctl.Path, time: TimeProvider.System ).ListAsync( Output,
+            TestContext.Current.CancellationToken );
+
+        var window = Assert.Single( windows );
+        Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
+        Assert.Equal( ["-j monitors", "-j clients"], _hyprctl.Calls( ) );
+    }
+
+    [Fact]
+    public async Task ALongHyprlandSocketPathFallsBackToHyprctl( )
+    {
+        Environment.SetEnvironmentVariable( "XDG_RUNTIME_DIR", "/" + new string( 'a', 120 ) );
+
+        var windows = await new WindowLister( time: TimeProvider.System ).ListAsync( Output, TestContext.Current.CancellationToken );
+
+        var window = Assert.Single( windows );
+        Assert.Equal( new ListedWindow( new( 80, 50, 480, 350 ), new( 400, 300 ) ), window );
+        Assert.Equal( ["-j monitors", "-j clients"], _hyprctl.Calls( ) );
     }
 
     private Socket Listen( )

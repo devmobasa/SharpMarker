@@ -25,7 +25,7 @@ public sealed record CaptureResult( byte[]? Png, WorkerNotice? Failure, bool Can
 /// </summary>
 /// <param name="drawings">Draws the overlay's drawing over every output read; without it, the outputs stay as they were read.</param>
 public sealed class CaptureService( IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg", IDesktopCapture? direct = null,
-    AnnotatedDesktopCapture? drawings = null )
+    AnnotatedDesktopCapture? drawings = null, TimeProvider? time = null )
 {
     /// <summary>How long one direct read may take.</summary>
     private static readonly TimeSpan DirectBudget = TimeSpan.FromSeconds( 1.5 );
@@ -290,12 +290,12 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
     private Task<string?> AskHyprlandWindowAsync( CancellationToken stop )
     {
-        if ( runner is not null )
+        if ( runner is not null || time is null || hyprctl != "hyprctl" )
         {
             return RunWindowQueryAsync( hyprctl, [ActiveWindow, CliOptions.J], stop );
         }
 
-        return HyprlandRequests.AskJsonAsync( ActiveWindow, TimeProvider.System,
+        return HyprlandRequests.AskJsonAsync( ActiveWindow, time,
             token => RunWindowQueryAsync( hyprctl, [ActiveWindow, CliOptions.J], token ), stop );
     }
 

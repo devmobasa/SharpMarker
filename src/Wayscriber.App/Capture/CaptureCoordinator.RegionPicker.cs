@@ -59,7 +59,7 @@ internal sealed partial class CaptureCoordinator
         {
             try
             {
-                var windows = await new WindowLister( )
+                var windows = await new WindowLister( time: _time )
                     .ListAsync( output, stop )
                     .ConfigureAwait( false );
 

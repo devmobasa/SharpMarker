@@ -62,8 +62,10 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
                 : new AnnotatedDesktopCapture( snapshot, viewport, geometry, SnapshotAssets.Reader( owned, frozenAsset, pending, stop ), antialiasing,
                     colors, coordinator.Acquisition( request.Operation ), views );
 
-            var delivery = new CaptureDeliveryService( context.Logger, context.Host.Clipboard, new CaptureService( direct: direct, drawings: drawings ),
+            var delivery = new CaptureDeliveryService( context.Logger, context.Host.Clipboard,
+                new CaptureService( direct: direct, drawings: drawings, time: context.Time ),
                 exitAfterCapture: context.Launch.ExitAfterCapture, recents: context.Captures, time: context.Time );
+
             var result = await delivery
                 .RunAsync( geometry, request.Area, request.Sink, deliveryConfig, name, stop,
                     annotate ? null : coordinator.Acquisition( request.Operation ), others, drawings: annotate )
