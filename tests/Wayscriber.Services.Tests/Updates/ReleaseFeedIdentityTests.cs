@@ -22,7 +22,6 @@ public sealed class ReleaseFeedIdentityTests
     private const string WayscriberFeed = "https://api.github.com/repos/devmobasa/wayscriber/releases/latest";
 
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public void TheDefaultFeedIsTheGitHubFeedOfTheIdentitysReleasePage( )
     {
         var releases = CommittedReleasePage( );

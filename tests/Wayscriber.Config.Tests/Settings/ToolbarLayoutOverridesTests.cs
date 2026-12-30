@@ -94,7 +94,6 @@ public sealed class ToolbarLayoutOverridesTests
     private static ToolbarConfig Read( string json ) => JsonSerializer.Deserialize( json, ConfigJson.Default.ToolbarConfig )!;
 
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public void WithoutOverridesTheToolbarKeepsItsFlatWireShape( )
     {
         Assert.Equal( DefaultToolbarJson, Json( new ToolbarConfig( ) ) );
@@ -125,7 +124,6 @@ public sealed class ToolbarLayoutOverridesTests
     }
 
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public void EmptyEntriesAndAnEmptyOverridesObjectAreNotWritten( )
     {
         var empty = new ToolbarConfig { LayoutOverrides = new( ) { Simple = new( ), Advanced = new( ) } };

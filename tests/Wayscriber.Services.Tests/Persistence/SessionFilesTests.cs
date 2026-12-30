@@ -19,7 +19,6 @@ public sealed class SessionFilesTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-files-" ).FullName;
 
     [Fact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public void TheNamesBesideARootAreTheStoredOnes( )
     {
         var session = Path.Combine( _root, "Lecture 4.wayscriber" );

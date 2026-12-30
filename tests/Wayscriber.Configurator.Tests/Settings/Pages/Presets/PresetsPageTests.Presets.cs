@@ -165,7 +165,6 @@ public sealed partial class PresetsPageTests
     }
 
     [AvaloniaFact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AnEmptyPaletteNameIsShownOnItsCardAndInTheSaveBarAndBlocksSave( )
     {
         await PresetsTestHost.Run( host =>

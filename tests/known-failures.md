@@ -96,20 +96,8 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Config | FontDiagnosticTests | SettingsDistinguishesFileLocationsFromTheEditableListAndRefreshesAfterSave | Assert.Contains() Failure: Sub-string not found |
 | Config | LateWatcherErrorTests | (whole class) | Assert.Equal() Failure: Values differ |
 | Config | PreferencesAndReloadTests | PathsExpandHomeAndEnvironmentWithoutCreatingCaptureDirectoriesOnConfigRead | Assert.Equal() Failure: Strings differ |
-| Config | ConfigPathsTests | AVariablesValueIsNotExpandedAgain | Assert.Equal() Failure: Strings differ (a Unix-style expected path) |
-| Config | ConfigPathsTests | VariablesAndALeadingTildeExpand | Assert.Equal() Failure: Strings differ (a Unix-style expected path) |
-| Config | ToolbarLayoutOverridesTests | EmptyEntriesAndAnEmptyOverridesObjectAreNotWritten | Assert.Equal() Failure: Strings differ |
-| Config | ToolbarLayoutOverridesTests | WithoutOverridesTheToolbarKeepsItsFlatWireShape | Assert.Equal() Failure: Strings differ |
 | Configurator | BoardsPageTests | AddTemplateAddsOneAndRemoveKeepsTheOtherCardsAsTheyAre | System.InvalidOperationException : Sequence contains more than one matching element |
-| Configurator | BoardsPageTests | APenColourWaitsForABoardColour | System.InvalidOperationException : Sequence contains more than one matching element |
-| Configurator | BoardsPageTests | ATemplateIsWrittenOnlyWhileItCanBeUsed | System.InvalidOperationException : Sequence contains more than one matching element |
 | Configurator | CaptureFilenameExampleTests | (whole class) | Assert.Equal() Failure: Strings differ |
-| Configurator | FontAndListControlsTests | AFontThatIsNotInstalledGetsANoteOnItsListRow | Assert.Single() Failure: The collection was empty |
-| Configurator | FontAndListControlsTests | TheFamilyBoxEditsResetsAndFlagsAMissingFamilyOnItsRow | Assert.False() Failure |
-| Configurator | KeybindingsPageTests | AnEditInTheSettingsWindowReachesTheSaveBarAndAFileConflictShowsInItsSummary | Assert.Contains() Failure: Filter not matched in collection |
-| Configurator | PresetsAndDocumentsLanguageTests | FontListPathAndSliderEditorsUseSelectedNamesAndReadouts | Assert.Equal() Failure: Strings differ |
-| Configurator | PresetsConflictTests | AStyleConflictIsNamedAndOffersBothResolutionsForThatDocumentOnly | Assert.StartsWith() Failure: String start does not match |
-| Configurator | PresetsPageTests | AnEmptyPaletteNameIsShownOnItsCardAndInTheSaveBarAndBlocksSave | Assert.Equal() Failure: Strings differ |
 | Configurator.Layout | SettingsPseudoLocaleTests | AboutAndBothPickerWindowsUseTheSelectedSnapshot | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | BindingRecorderConflictsFiltersAndResetPromptsUseTheSelectedSnapshot | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | ConflictOrPartialSaveKeepsTextAndRawDraftsUntilTheWholeBatchSucceeds | Untranslated visible text: |
@@ -120,7 +108,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator.Layout | SettingsPseudoLocaleTests | SuccessfulSaveRetextsTheWholeWindowAndKeepsNavigation | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | SuccessfulSwitchKeepsUnappliedKeybindingTextInItsTranslatedEditor | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | ToolbarLayoutsAndUnknownItemsUseTheSelectedSnapshot | Untranslated visible text: |
-| Configurator | SettingsWindowTests | FontCycleEditsKeepCommasAndReportUnknownFamiliesAsTypedIssues | Assert.Contains() Failure: Item not found in collection |
 | Configurator | ShortcutSettingsActionsTests | ApplyCompletesLanguageAndPaletteSaveBeforeTouchingTheDesktop | Installed fonts could not be loaded; generic fallbacks remain available |
 | Configurator | ShortcutSettingsActionsTests | ApplyGoesAheadAfterAFailedSaveWhoseEditWasUndoneByHand | Assert.True() Failure |
 | Configurator | ShortcutSettingsActionsTests | MalformedDraftShowsInlineErrorAndNeitherSavePathWritesTheSettings | Assert.True() Failure |
@@ -153,9 +140,7 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | FolderRevealTests | AFileManagerThatDoesNotForkIsLeftOpenAndTheFolderCountsAsOpened | Assert.Equal() Failure: Values differ |
 | Services | FolderRevealTests | AnUnavailablePortalFallsBackToTheHelperWithTheFoldersUri | Assert.Equal() Failure: Values differ |
 | Services | NamedSessionTests | DefaultPathsUseOnlyRewriteDirectoriesAndIgnoreRelativeXdgRoots | Assert.Equal() Failure: Strings differ |
-| Services | ReleaseFeedIdentityTests | TheDefaultFeedIsTheGitHubFeedOfTheIdentitysReleasePage | Assert.Equal() Failure: Strings differ |
 | Services | SessionCopyAdmissionCleanupTests | CleanupPathFailureDoesNotReplaceTheOriginalIoResult | System.UnauthorizedAccessException : Access to the path '<temp path>' is denied. |
-| Services | SessionFilesTests | TheNamesBesideARootAreTheStoredOnes | Assert.Equal() Failure: Strings differ |
 | Services | SessionStoreScaleTests | TheSavedSessionsListReadsEachRootsEnvelopeNotTheWholeRoot | 1053144 bytes to list 3898804 bytes of roots |
 | Services | SessionStoreTests | DanglingLockSymlinkDoesNotCreateItsTargetAndFifoDoesNotBlock | System.AggregateException : One or more errors occurred. (Assert.Equal() Failure: Values differ |
 | Services | SettingsDocumentMachineTests | (whole class) | Assert.Equal() Failure: Values differ |
