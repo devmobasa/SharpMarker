@@ -8,21 +8,6 @@ namespace Wayscriber.Services.Capture;
 
 internal static partial class CaptureBundleMarks
 {
-    internal static byte[] NumberedImage( byte[] png, CaptureBundleMark[] marks, float scale, CancellationToken stop )
-    {
-        if ( !HasNumberedMarks( marks ) )
-        {
-            return png;
-        }
-
-        using var bitmap = ExportPixels.Decode( png, immutable: false );
-        PaintBadges( bitmap, marks, scale, stop );
-
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
-
-        return encoded.ToArray( );
-    }
-
     internal static bool HasNumberedMarks( CaptureBundleMark[] marks ) => marks.Length > 0 && marks[0].Number is not null;
 
     internal static void PaintBadges( SKBitmap bitmap, CaptureBundleMark[] marks, float scale, CancellationToken stop )

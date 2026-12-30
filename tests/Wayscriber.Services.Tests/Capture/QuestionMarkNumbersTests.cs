@@ -164,9 +164,8 @@ public sealed partial class QuestionMarkNumbersTests : IDisposable
             TestContext.Current.CancellationToken, hideObscuredDetails: false, UiText.English.Capture.HiddenText );
 
         using var actual = Render( visual.View with { Frozen = null }, [node], 1, png );
-        using var transparent = new SKBitmap( Width, Height );
-        using var bytes = transparent.Encode( SKEncodedImageFormat.Png, 100 );
-        using var expected = SKBitmap.Decode( CaptureBundleMarks.NumberedImage( bytes.ToArray( ), marks, 1, TestContext.Current.CancellationToken ) );
+        using var expected = TransparentBgra( Width, Height );
+        CaptureBundleMarks.PaintBadges( expected, marks, 1, TestContext.Current.CancellationToken );
 
         Assert.Equal( [1, 2], marks.Select( mark => mark.Number ) );
         Assert.Equal( expected.Pixels, actual.Pixels );
@@ -265,13 +264,17 @@ public sealed partial class QuestionMarkNumbersTests : IDisposable
     {
         using var text = new SkiaTextLayoutEngine( );
         using var composer = new FrameComposer( text, _ => png );
-        // The overlay paints BGRA on every system, and so does the saved image. The default byte order is RGBA on macOS, where Skia rounds a
-        // blended edge one level differently.
-        var bitmap = new SKBitmap( ( int ) (Width * scale), ( int ) (Height * scale), SKColorType.Bgra8888, SKAlphaType.Premul );
+        var bitmap = TransparentBgra( ( int ) (Width * scale), ( int ) (Height * scale) );
         composer.Render( bitmap, nodes, view, scale, forceFull: true );
 
         return bitmap;
     }
+
+    /// <summary>
+    /// The overlay paints BGRA on every system, and so does the saved image. The default byte order is RGBA on macOS, where Skia rounds a
+    /// blended edge one level differently.
+    /// </summary>
+    private static SKBitmap TransparentBgra( int width, int height ) => new( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
 
     private static void SaveScreenshot( Scenario s, ImmutableArray<DisplayNode> nodes, float scale, byte[] png )
     {

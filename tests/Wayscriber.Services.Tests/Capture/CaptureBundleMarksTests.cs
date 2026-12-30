@@ -86,10 +86,14 @@ public sealed class CaptureBundleMarksTests
     private static byte[] Numbered( params CaptureBundleMark[] marks )
     {
         var desktop = FakeDesktopCapture.Solid( ImageWidth, ImageHeight, 93, 97, 103 );
-        var png = CapturePixels.Png( desktop );
-        Assert.NotNull( png );
 
-        return CaptureBundleMarks.NumberedImage( png, marks, 1, TestContext.Current.CancellationToken );
+        // The bundle writer paints on the same BGRA premultiplied crop.
+        using var bitmap = ExportPixels.CropBitmap( desktop, new( 0, 0, ImageWidth, ImageHeight ) );
+        CaptureBundleMarks.PaintBadges( bitmap, marks, 1, TestContext.Current.CancellationToken );
+
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
+
+        return encoded.ToArray( );
     }
 
     private static int YellowPixels( SKBitmap image ) => CountPixels( image, new( 0, 0, image.Width, image.Height ), Yellow );
