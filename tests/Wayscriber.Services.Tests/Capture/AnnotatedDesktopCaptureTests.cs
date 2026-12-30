@@ -24,7 +24,9 @@ public sealed class AnnotatedDesktopCaptureTests
         var drawings = new AnnotatedDesktopCapture( WithInk( ), new( new( 100, 80 ) ) { Zoom = 2, Frozen = new( frozen, verified ) }, Output,
             id => id == frozen && available ? ( ReadOnlyMemory<byte>? ) old : null );
 
-        var result = await new CaptureService( direct: direct, drawings: drawings ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+
         Assert.Null( result.Pixels );
         Assert.False( result.Success );
         Assert.Contains( "Frozen zoom image", result.Failure?.Format( UiText.English ), StringComparison.Ordinal );
@@ -44,7 +46,9 @@ public sealed class AnnotatedDesktopCaptureTests
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 ), true, null ) );
         var drawings = new AnnotatedDesktopCapture( WithInk( ), new( new( 100, 80 ) ), Output, _ => null, lifecycle: lifecycle );
 
-        var work = new CaptureService( direct: direct, drawings: drawings ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var work = new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+
         try
         {
             Assert.Same( acquired.Task, await Task
@@ -96,7 +100,10 @@ public sealed class AnnotatedDesktopCaptureTests
         var png = CapturePixels.Png( FakeDesktopCapture.Solid( 200, 160, 0, 255, 0 ) )!;
         var view = new Viewport( new( 100, 80 ) ) { Frozen = retained ? new( frozen, true ) : null };
         var drawings = new AnnotatedDesktopCapture( WithInk( ), view, Output, id => id == frozen ? ( ReadOnlyMemory<byte>? ) png : null );
-        var result = await new CaptureService( direct: direct, drawings: drawings ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+
+        var result = await new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+
         using var image = SKBitmap.Decode( CapturePixels.Png( result.Pixels!.Value ) );
         Assert.True( result.Success );
         Assert.Equal( SKColors.Red, image.GetPixel( 60, 60 ) );
@@ -117,7 +124,7 @@ public sealed class AnnotatedDesktopCaptureTests
         var view = new MonitorView( "RIGHT", new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null );
         var drawings = new AnnotatedDesktopCapture( WithInk( left: 120 ), new( new( 100, 80 ) ), Output, _ => null, others: [view] );
 
-        var result = await new CaptureService( direct: direct, drawings: drawings )
+        var result = await new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
             .CaptureAsync( Output, "monitors", TestContext.Current.CancellationToken, [right] );
 
         using var image = SKBitmap.Decode( CapturePixels.Png( result.Pixels!.Value ) );
@@ -155,7 +162,7 @@ public sealed class AnnotatedDesktopCaptureTests
             return png;
         }, lifecycle: lifecycle, others: [view] );
 
-        var result = await new CaptureService( direct: direct, drawings: drawings )
+        var result = await new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
             .CaptureAsync( Output, "monitors", TestContext.Current.CancellationToken, [right] );
 
         Assert.True( result.Success );
@@ -225,7 +232,7 @@ public sealed class AnnotatedDesktopCaptureTests
         var pixels = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
         var read = new DirectCaptureResult( pixels, false, new DiagnosticWorkerNotice( "Unverified" ) );
         var drawings = new AnnotatedDesktopCapture( WithInk( ), new( new( 100, 80 ) ), Output, _ => throw new InvalidOperationException( "Must not render" ) );
-        var capture = new CaptureService( direct: new FakeDesktopCapture( read ), drawings: drawings );
+        var capture = new CaptureService( TimeProvider.System, direct: new FakeDesktopCapture( read ), drawings: drawings );
 
         Assert.Same( read, drawings.Draw( read, Output, TestContext.Current.CancellationToken ) );
         Assert.Null( (await capture.CaptureAsync( Output, "full", TestContext.Current.CancellationToken )).Pixels );
@@ -253,7 +260,9 @@ public sealed class AnnotatedDesktopCaptureTests
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 ), true, null ) );
         var drawings = new AnnotatedDesktopCapture( session, new( new( 100, 80 ) ), Output, _ => null );
 
-        var result = await new CaptureService( direct: direct, drawings: drawings ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+
         using var image = SKBitmap.Decode( CapturePixels.Png( result.Pixels!.Value ) );
         Assert.Equal( new SKColor( alpha, alpha, 255 ), image.GetPixel( 10, 10 ) );
         Assert.Equal( SKColors.Red, image.GetPixel( 60, 60 ) );

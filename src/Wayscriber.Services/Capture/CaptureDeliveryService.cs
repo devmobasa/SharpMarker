@@ -20,7 +20,7 @@ public sealed class CaptureDeliveryService(
     CaptureFileSaver? files = null,
     bool? exitAfterCapture = null, CaptureRecents? recents = null, TimeProvider? time = null )
 {
-    private readonly CaptureService _capture = capture ?? new( );
+    private readonly CaptureService _capture = capture ?? new( time ?? TimeProvider.System );
 
     private readonly PortalCaptureService _portal = portal ?? new( logger );
 

@@ -51,7 +51,8 @@ public sealed class CaptureServiceTests
         var pixels = Gradient( 3840, 2160 );
         var direct = new FakeDesktopCapture( new( pixels, true, null ) );
 
-        var result = await new CaptureService( direct: direct ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( TimeProvider.System, direct: direct )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
 
         Assert.True( result.Success );
         Assert.Equal( pixels, result.Pixels );
@@ -193,7 +194,8 @@ public sealed class CaptureServiceTests
     {
         var direct = new FakeDesktopCapture( new( null, false, new DiagnosticWorkerNotice( "No protocol" ), true ) ) { Available = false };
 
-        var result = await new CaptureService( direct: direct ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( TimeProvider.System, direct: direct )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
 
         Assert.False( result.Success );
         Assert.Equal( 0, direct.Calls );
@@ -208,7 +210,8 @@ public sealed class CaptureServiceTests
     {
         var direct = new FakeDesktopCapture( new( Gradient( 3840, 2160 ), true, null ) );
 
-        var result = await new CaptureService( direct: direct ).CaptureAsync( Output, "region", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( TimeProvider.System, direct: direct )
+            .CaptureAsync( Output, "region", TestContext.Current.CancellationToken );
 
         Assert.False( result.Success );
         Assert.False( result.Canceled );
@@ -221,7 +224,8 @@ public sealed class CaptureServiceTests
     {
         var direct = new FakeDesktopCapture( new( Gradient( 3840, 2160 ), false, null ) );
 
-        var result = await new CaptureService( direct: direct ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( TimeProvider.System, direct: direct )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
 
         Assert.False( result.Success );
         Assert.Null( result.Pixels );

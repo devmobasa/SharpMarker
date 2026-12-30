@@ -78,8 +78,9 @@ public sealed class FindTextExportTests
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( Width, Height, 255, 255, 255 ), true, null, Output: Output ) );
         var annotated = new AnnotatedDesktopCapture( session, view, Output, _ => null );
 
-        var capture = await new CaptureService( direct: direct, drawings: annotated )
+        var capture = await new CaptureService( TimeProvider.System, direct: direct, drawings: annotated )
             .CaptureAsync( Output, "full", stop );
+
         Assert.True( capture.Success );
         var pdf = PdfExportService.Prepare( session, [new( scene.Id, view )], "Find", 1, _ => null, DateTimeOffset.UnixEpoch, stop );
         var bytes = Assert.IsType<byte[]>( pdf.Value );

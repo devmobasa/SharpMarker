@@ -64,7 +64,9 @@ public sealed partial class TextHaloExportTests
         var drawings = new AnnotatedDesktopCapture( session, view, Output, Assets, colors: Shown.OverScreen( view ) );
 
         using var screen = Screen( session, view );
-        var result = await new CaptureService( direct: direct, drawings: drawings ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+
+        var result = await new CaptureService( TimeProvider.System, direct: direct, drawings: drawings )
+            .CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
 
         using var shot = Bitmap( result.Pixels!.Value );
 

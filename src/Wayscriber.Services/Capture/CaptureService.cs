@@ -24,8 +24,8 @@ public sealed record CaptureResult( byte[]? Png, WorkerNotice? Failure, bool Can
 /// in the overlay over a frozen frame and cropped from it, so it never comes here unless the portal is to choose it instead.
 /// </summary>
 /// <param name="drawings">Draws the overlay's drawing over every output read; without it, the outputs stay as they were read.</param>
-public sealed class CaptureService( IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg", IDesktopCapture? direct = null,
-    AnnotatedDesktopCapture? drawings = null, TimeProvider? time = null )
+public sealed class CaptureService( TimeProvider time, IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg",
+    IDesktopCapture? direct = null, AnnotatedDesktopCapture? drawings = null )
 {
     /// <summary>How long one direct read may take.</summary>
     private static readonly TimeSpan DirectBudget = TimeSpan.FromSeconds( 1.5 );
@@ -290,7 +290,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
     private Task<string?> AskHyprlandWindowAsync( CancellationToken stop )
     {
-        if ( runner is not null || time is null || hyprctl != "hyprctl" )
+        if ( runner is not null )
         {
             return RunWindowQueryAsync( hyprctl, [ActiveWindow, CliOptions.J], stop );
         }

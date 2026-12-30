@@ -63,7 +63,7 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
                     colors, coordinator.Acquisition( request.Operation ), views );
 
             var delivery = new CaptureDeliveryService( context.Logger, context.Host.Clipboard,
-                new CaptureService( direct: direct, drawings: drawings, time: context.Time ),
+                new CaptureService( context.Time, direct: direct, drawings: drawings ),
                 exitAfterCapture: context.Launch.ExitAfterCapture, recents: context.Captures, time: context.Time );
 
             var result = await delivery

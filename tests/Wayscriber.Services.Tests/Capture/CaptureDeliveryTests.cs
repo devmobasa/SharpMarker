@@ -27,7 +27,7 @@ public sealed class CaptureDeliveryTests : IDisposable
     {
         using var copy = new StandInTool( "cat > \"$0.bytes\"\n" );
         var clipboard = new ClipboardService( TimeProvider.System, writer: copy.Path );
-        var delivery = new CaptureDeliveryService( NullLogger.Instance, clipboard, new( direct: Red( ) ), exitAfterCapture: requested );
+        var delivery = new CaptureDeliveryService( NullLogger.Instance, clipboard, new( TimeProvider.System, direct: Red( ) ), exitAfterCapture: requested );
 
         var result = await delivery.RunAsync( new( "TEST", 0, 0, 1, 1, 1,
                 1 ), "full", sink, new( ) { ScreenshotDirectory = _root, AllowPortalFallback = false, ExitAfterCapture = configured }, new( "Board" ),
@@ -176,7 +176,7 @@ public sealed class CaptureDeliveryTests : IDisposable
         }, _ => throw new InvalidOperationException( "No portal" ) );
 
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( 64, 32, 0, 0, 255 ), true, null ) );
-        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System ), new( direct: direct ) );
+        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System ), new( TimeProvider.System, direct: direct ) );
 
         var result = await delivery.RunAsync( new( "TEST", 0, 0, 32, 16, 64,
                 32 ), "full", "file", new( ) { AllowPortalFallback = false, ScreenshotDirectory = _root, Format = "jpg" }, new( "Scene" ),
@@ -200,7 +200,7 @@ public sealed class CaptureDeliveryTests : IDisposable
         var direct = Red( );
         using var copy = new StandInTool( "cat >/dev/null\nexit 2\n" );
         var clipboard = new ClipboardService( TimeProvider.System, writer: copy.Path );
-        var delivery = new CaptureDeliveryService( NullLogger.Instance, clipboard, new( direct: direct ), exitAfterCapture: requested );
+        var delivery = new CaptureDeliveryService( NullLogger.Instance, clipboard, new( TimeProvider.System, direct: direct ), exitAfterCapture: requested );
         var result = await delivery.RunAsync( new( "TEST", 0, 0, 1, 1, 1,
             1 ), "full", "default", new CaptureConfig
             {
@@ -223,7 +223,9 @@ public sealed class CaptureDeliveryTests : IDisposable
     {
         var direct = Red( );
         using var copy = new StandInTool( "cat > \"$0.bytes\"\n" );
-        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System, writer: copy.Path ), new( direct: direct ) );
+        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System, writer: copy.Path ),
+            new( TimeProvider.System, direct: direct ) );
+
         var result = await delivery.RunAsync( new( "TEST", 0, 0, 1, 1, 1,
             1 ), "full", "clipboard", new CaptureConfig { ScreenshotDirectory = _root }, new( "Board" ), TestContext.Current.CancellationToken );
 
@@ -246,7 +248,7 @@ public sealed class CaptureDeliveryTests : IDisposable
             await restored.Task.WaitAsync( stop );
         }, _ => throw new InvalidOperationException( "A full direct capture must keep keyboard ownership" ) );
 
-        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System ), new( direct: direct ) );
+        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System ), new( TimeProvider.System, direct: direct ) );
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
         deadline.CancelAfter( TimeSpan.FromSeconds( 5 ) );
         var run = delivery.RunAsync( new( "TEST", 0, 0, 1, 1, 1,
