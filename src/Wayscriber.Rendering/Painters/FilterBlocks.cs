@@ -160,8 +160,10 @@ internal sealed class FilterBlocks( CancellationToken stop )
     private static SKPixmap PeekPixels( SKImage source )
     {
         var pixmap = source.PeekPixels( );
-        if ( pixmap is null )
+        if ( pixmap is null || pixmap.ColorType != SKColorType.Bgra8888 )
         {
+            pixmap?.Dispose( );
+
             throw new InvalidOperationException( "Unable to access redaction sample pixels." );
         }
 

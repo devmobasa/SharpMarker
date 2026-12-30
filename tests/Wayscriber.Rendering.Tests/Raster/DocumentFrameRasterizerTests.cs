@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using CsCheck;
 using SkiaSharp;
+using Wayscriber.Config;
 using Wayscriber.Domain;
 using Wayscriber.Interaction.Canvas;
 using Wayscriber.Interaction.Runtime.Core;
@@ -44,15 +45,16 @@ public sealed class DocumentFrameRasterizerTests
     private readonly record struct Step( Change Change, int Value );
 
     [Theory]
-    [InlineData( 1f, false )]
-    [InlineData( 0.5f, false )]
-    [InlineData( 1.25f, true )]
-    public void GeneratedFrameSequencesMatchFreshRenderPixelsOnEveryFrame( float scale, bool antialiasing )
+    [InlineData( 1f, false, ColorProfile.Normal, StrokeHalo.Off )]
+    [InlineData( 0.5f, false, ColorProfile.Normal, StrokeHalo.Off )]
+    [InlineData( 1.25f, true, ColorProfile.Normal, StrokeHalo.Off )]
+    [InlineData( 1f, false, ColorProfile.Print, StrokeHalo.Auto )]
+    public void GeneratedFrameSequencesMatchFreshRenderPixelsOnEveryFrame( float scale, bool antialiasing, ColorProfile profile, StrokeHalo halo )
     {
         Gen
             .Select( Gen.Enum<Change>( ), Gen.Int[0, 30], ( change, value ) => new Step( change, value ) )
             .Array[4, 14]
-            .Sample( steps => Exercise( steps, scale, antialiasing ), iter: 20 );
+            .Sample( steps => Exercise( steps, scale, antialiasing, InkColors.For( profile, halo ) ), iter: 20 );
     }
 
     [Fact]
@@ -75,12 +77,12 @@ public sealed class DocumentFrameRasterizerTests
         Assert.Throws<ObjectDisposedException>( ( ) => rasterizer.RenderPixels( scene, Backdrop.Live, view, 80, 60, 1 ) );
     }
 
-    private static void Exercise( Step[] steps, float scale, bool antialiasing )
+    private static void Exercise( Step[] steps, float scale, bool antialiasing, InkColors colors )
     {
         var font = ComposerTests.Font( );
         var token = TestContext.Current.CancellationToken;
         using var rasterizer = DocumentRaster.CreateFrameRasterizer( Assets, id => Metadata.GetValueOrDefault( id ), primaryFont: font,
-            antialiasing: antialiasing, stop: token, colors: InkColors.AsDrawn );
+            antialiasing: antialiasing, stop: token, colors: colors );
 
         var sequence = new Sequence( );
         foreach ( var step in steps )
@@ -95,7 +97,7 @@ public sealed class DocumentFrameRasterizerTests
             rasterizer.RenderTo( scene, backdrop, view, width, height, scale, actual );
 
             var expected = DocumentRaster.RenderPixels( scene, backdrop, view, width, height, scale, Assets,
-                id => Metadata.GetValueOrDefault( id ), primaryFont: font, antialiasing: antialiasing, stop: token, colors: InkColors.AsDrawn );
+                id => Metadata.GetValueOrDefault( id ), primaryFont: font, antialiasing: antialiasing, stop: token, colors: colors );
 
             AssertMatchingRows( expected, actual, width, height, $"Frame mismatch at scale {scale} after {step}" );
         }

@@ -144,6 +144,79 @@ public sealed class LiveInkDamageTests
         }
     }
 
+    [Fact]
+    public void MiterJoinHaloStaysIntactUnderPartialClip( )
+    {
+        var stroke = new StrokeShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 20, 10 ), 0 ),
+            Kind = StrokeKind.Pen,
+            Points = [],
+            Style = new( new( 250, 250, 250 ), 0.5f, null, 1, LineCap.Square, LineJoin.Miter )
+        };
+
+        // Six sharp miter spikes (miter ratio 3.88 < Skia's limit 4) in Block 0: old padding is 4*0.5+2 = 4, while the halo tip reaches ~6.8.
+        var builder = ImmutableArray.CreateBuilder<Point2>( 40 );
+        for ( var spike = 0; spike < 6; spike++ )
+        {
+            var top = 6 + spike * 22;
+            builder.Add( new( 40, top ) );
+            builder.Add( new( 100, top + 16 ) );
+            builder.Add( new( 40, top + 32 ) );
+        }
+
+        while ( builder.Count < 32 )
+        {
+            builder.Add( new( 10 + builder.Count * 0.5f, 10 ) );
+        }
+
+        for ( var index = 32; index < 40; index++ )
+        {
+            builder.Add( new( 10, 140 + (index - 32) * 3 ) );
+        }
+
+        var points = builder.MoveToImmutable( );
+        var block = new InkBlock( points.Slice( 0, 32 ), null );
+        var visual = new InkVisual( stroke, block, points[32..] );
+        var inkNode = new DisplayNode( new( NodeLayer.Live, "live-miter", 0 ), new( 10, 0, 160, 180 ), NodeSpace.World, visual );
+        var board = new Rgba( 255, 255, 255 );
+        var viewport = new Viewport( new( 240, 190 ) );
+        var colors = ( ) => InkColors.For( ColorProfile.Normal, StrokeHalo.On );
+
+        // PaintedBounds inflates Bounds by 2 (Left = 125, local x = 105 > old padding 104), so Block 0 is culled without halo reach.
+        var coveredChip = new DisplayNode( new( NodeLayer.Chrome, "chip", 0 ), new( 127, 16, 155, 164 ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKind.Swatch, "" ) { Color = new( 30, 90, 210 ) } );
+
+        var movedChip = coveredChip with { Bounds = new( 185, 135, 215, 165 ) };
+        var frame1 = ComposerTests.Frame( [], inkNode, board: board ).Add( coveredChip );
+        var frame2 = ComposerTests.Frame( [], inkNode, board: board ).Add( movedChip );
+
+        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
+        using var composer = new FrameComposer( text, antialiasing: Aliased, colors: colors );
+        using var actual = new SKBitmap( 480, 380, SKColorType.Rgba8888, SKAlphaType.Premul );
+        using var expected = new SKBitmap( actual.Info );
+
+        composer.Render( actual, frame1, viewport, 2 );
+        composer.Render( actual, frame2, viewport, 2 );
+        RenderFresh( expected, frame2, viewport, 2, colors: colors );
+
+        var haloPixels = 0;
+        for ( var y = 32; y < 328; y++ )
+        {
+            for ( var x = 250; x < 276; x++ )
+            {
+                if ( expected.GetPixel( x, y ) != new SKColor( 255, 255, 255, 255 ) )
+                {
+                    haloPixels++;
+                }
+            }
+        }
+
+        Assert.True( haloPixels > 20, $"Expected visible miter halo pixels in uncovered strip, found {haloPixels}" );
+        FramePixels.AssertSame( expected, actual, "Miter-join halo tip under partial clip", DumpName, StrayPixels );
+    }
+
     /// <summary>The frame as a new composer paints it in full, sharing no live raster or index with the composer under test.</summary>
     private static void RenderFresh( SKBitmap target, ImmutableArray<DisplayNode> frame, Viewport viewport, float scale,
         Func<AssetId, ReadOnlyMemory<byte>?>? assets = null, Func<InkColors>? colors = null )

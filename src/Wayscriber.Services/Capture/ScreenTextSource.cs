@@ -14,8 +14,6 @@ namespace Wayscriber.Services.Capture;
 /// </summary>
 public sealed class ScreenTextSource
 {
-    private const long MaxPixels = 64L * 1024 * 1024;
-
     private readonly Cover? _cover;
 
     /// <param name="shown">The session on screen, whose active page lies over the desktop: during the tour, the practice drawing.</param>
@@ -53,7 +51,7 @@ public sealed class ScreenTextSource
 
         if ( desktop.Width <= 0 ||
              desktop.Height <= 0 ||
-             ( long ) desktop.Width * desktop.Height > MaxPixels ||
+             ( long ) desktop.Width * desktop.Height > DocumentRaster.MaxPixels ||
              desktop.Bgra.Length != ( long ) desktop.Width * desktop.Height * CapturePixels.BytesPerPixel )
         {
             return null;

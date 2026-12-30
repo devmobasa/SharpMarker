@@ -120,11 +120,6 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     internal SKPixmap? Pixels( HaloGround ground ) => ground.Image is { } asset && painter.BackgroundImage( asset ) is { } image ? image.PeekPixels( ) : null;
 
     /// <summary>
-    /// The stretches of a shape's path whose ink is hard to see over the picture beneath, as one path of segments, or none; a dot is whole or
-    /// none. The path is sampled every half stroke width, at least every 2 units and at most 4096 times a contour, where the shape is drawn;
-    /// each sample looks at the pixels on four sides of it, just beyond the stroke, and is faint when any of them is close to the ink.
-    /// </summary>
-    /// <summary>
     /// One pixmap's hoisted dimensions, row stride and pixel bytes, so per-sample lookups avoid repeated native queries and read opaque
     /// BGRA8888 pixels directly without unpremultiplying.
     /// </summary>
@@ -174,6 +169,11 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         internal SKColor GetPixelColor( int x, int y ) => _pixmap.GetPixelColor( x, y );
     }
 
+    /// <summary>
+    /// The stretches of a shape's path whose ink is hard to see over the picture beneath, as one path of segments, or none; a dot is whole or
+    /// none. The path is sampled every half stroke width, at least every 2 units and at most 4096 times a contour, where the shape is drawn;
+    /// each sample looks at the pixels on four sides of it, just beyond the stroke, and is faint when any of them is close to the ink.
+    /// </summary>
     private (bool Whole, SKPath? Stretches) Stretches( Shape shape, SKPath path, Rgba ink, HaloGround ground, SKPixmap pixels, InkVisual? livePressure )
     {
         if ( livePressure is not null )

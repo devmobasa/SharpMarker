@@ -13,7 +13,7 @@ namespace Wayscriber.Rendering;
 public static class DocumentRaster
 {
     /// <summary>The most pixels an export renders.</summary>
-    internal const long MaxPixels = 64L * 1024 * 1024;
+    public const long MaxPixels = 64L * 1024 * 1024;
 
     private const int BytesPerPixel = 4;
 

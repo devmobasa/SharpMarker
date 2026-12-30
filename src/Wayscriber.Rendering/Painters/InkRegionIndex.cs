@@ -44,12 +44,12 @@ internal sealed class InkRegionIndex
         _indexed = ink.Blocks?.Count ?? 0;
     }
 
-    internal SKPath Build( InkVisual ink, Rect2 sceneRegion )
+    internal SKPath Build( InkVisual ink, Rect2 sceneRegion, float reach = 0 )
     {
         Refresh( ink );
         var origin = ink.Prototype.Placement.Origin;
         var local = sceneRegion.Translate( new( -origin.X, -origin.Y ) );
-        var padding = ink.Prototype.Style.Width * 4 + 2;
+        var padding = Math.Max( ink.Prototype.Style.Width * 4 + 2, reach );
         using var path = new SKPathBuilder( );
         (int First, int Last)? range = null;
         foreach ( var bucket in _buckets )
