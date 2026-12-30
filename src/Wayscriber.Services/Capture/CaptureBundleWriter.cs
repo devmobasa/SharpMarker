@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using SkiaSharp;
 using Wayscriber.Config;
 using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
@@ -46,6 +46,8 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private const string RefusalsName = "refusals.txt";
 
+    private const int PngQuality = 100;
+
     public CaptureBundle Save( string captures, string question, RasterPixels desktop, Session snapshot, Viewport view, Rect2? region,
         Func<AssetId, ReadOnlyMemory<byte>?> assets, CaptureText text, CancellationToken stop, bool antialiasing = true, InkColors? colors = null,
         ImmutableArray<ShapeId> drawingOrder = default, CaptureReportDetails? diagnostics = null, bool directoryResolved = false )
@@ -58,29 +60,91 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
             throw new ArgumentException( "The region must lie inside the desktop" );
         }
 
-        var clean = CapturePixels.Png( desktop );
-        if ( clean is null )
+        if ( !IsValidDesktop( desktop ) )
         {
             throw new ArgumentException( "The desktop pixels are invalid" );
         }
 
         var scene = snapshot.Document.Active;
         var report = diagnostics is not null;
-        var (rendered, marksToPixels) = Render( desktop, clean, snapshot, view, toPixels, assets, antialiasing, colors, stop, report );
-        var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, marksToPixels, crop.Value, drawingOrder, stop, hideObscuredDetails: report,
+        var rendered = Render( desktop, snapshot, view, toPixels, assets, antialiasing, colors, stop, report );
+        var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, rendered.ToPixels, crop.Value, drawingOrder, stop, hideObscuredDetails: report,
             text.HiddenText );
-        var image = CaptureBundleMarks.NumberedImage( Crop( rendered, desktop, crop.Value ), marks, marksToPixels.M22, stop );
-        var cleanImage = report ? null : Crop( clean, desktop, crop.Value );
+
+        var image = FinishImage( rendered, desktop, crop.Value, marks, stop );
+        byte[]? cleanImage = null;
+        if ( !report )
+        {
+            cleanImage = rendered.IsCleanDesktop && !CaptureBundleMarks.HasNumberedMarks( marks ) ? image : EncodeCrop( desktop, crop.Value );
+        }
 
         return Publish( captures, question, image, cleanImage, marks, text, stop, diagnostics, directoryResolved );
     }
 
-    private static byte[] Crop( byte[] image, RasterPixels desktop, PixelCrop crop )
+    private static bool IsValidDesktop( RasterPixels desktop ) =>
+        desktop is { Width: > 0, Height: > 0 } && desktop.Bgra.Length == ( long ) desktop.Width * desktop.Height * CapturePixels.BytesPerPixel;
+
+    private static byte[] FinishImage( RenderedBundle rendered, RasterPixels desktop, PixelCrop crop, CaptureBundleMark[] marks, CancellationToken stop )
     {
-        return crop.Width == desktop.Width && crop.Height == desktop.Height ? image : ExportPixels.Crop( image, crop );
+        if ( rendered.Pixels is { } pixels )
+        {
+            using var cropped = ExportPixels.CropBitmap( pixels, crop );
+            CaptureBundleMarks.PaintBadges( cropped, marks, rendered.ToPixels.M22, stop );
+
+            return EncodeBitmap( cropped );
+        }
+
+        var png = rendered.Png!;
+        var full = crop.Width == desktop.Width && crop.Height == desktop.Height;
+        if ( full && !CaptureBundleMarks.HasNumberedMarks( marks ) )
+        {
+            return png;
+        }
+
+        using var bitmap = full ? ExportPixels.Decode( png ) : CropDecoded( png, crop );
+        CaptureBundleMarks.PaintBadges( bitmap, marks, rendered.ToPixels.M22, stop );
+
+        return EncodeBitmap( bitmap );
     }
 
-    private static (byte[] Image, Affine2 ToPixels) Render( RasterPixels desktop, byte[] clean, Session snapshot, Viewport view, Affine2 toPixels,
+    private static SKBitmap CropDecoded( byte[] png, PixelCrop crop )
+    {
+        using var decoded = ExportPixels.Decode( png );
+        if ( crop is { Left: < 0 } or { Top: < 0 } || crop.Right > decoded.Width || crop.Bottom > decoded.Height || crop.Width <= 0 || crop.Height <= 0 )
+        {
+            throw new ArgumentException( "The crop must contain at least one source pixel inside the image" );
+        }
+
+        var subset = new SKBitmap( );
+        if ( !decoded.ExtractSubset( subset, new SKRectI( crop.Left, crop.Top, crop.Right, crop.Bottom ) ) )
+        {
+            subset.Dispose( );
+
+            throw new ArgumentException( "The crop could not be extracted" );
+        }
+
+        return subset;
+    }
+
+    private static byte[] EncodeCrop( RasterPixels source, PixelCrop crop )
+    {
+        using var bitmap = ExportPixels.CropBitmap( source, crop );
+
+        return EncodeBitmap( bitmap );
+    }
+
+    private static byte[] EncodeBitmap( SKBitmap bitmap )
+    {
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, PngQuality );
+        if ( encoded is null )
+        {
+            throw new ArgumentException( "The desktop pixels are invalid" );
+        }
+
+        return encoded.ToArray( );
+    }
+
+    private static RenderedBundle Render( RasterPixels desktop, Session snapshot, Viewport view, Affine2 toPixels,
         Func<AssetId, ReadOnlyMemory<byte>?> assets, bool antialiasing, InkColors? colors, CancellationToken stop, bool report )
     {
         var scene = snapshot.Document.Active;
@@ -93,7 +157,7 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
         var useFrozen = report && backdrop.IsLive && view is { Zoom: > 1 } or { Frozen: not null };
         if ( backdrop.IsLive && !useFrozen && scene.Shapes.IsEmpty )
         {
-            return (clean, toPixels);
+            return new( desktop, null, toPixels, IsCleanDesktop: true );
         }
 
         var missingFrozen = useFrozen && (view.Frozen is not { Verified: true } frozenScreen || assets( frozenScreen.Asset ) is not { IsEmpty: false });
@@ -112,26 +176,35 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
             // Match the compositor's scale when positioning report marks.
             var scale = TargetPixelSize.ScaleFor( shown.Size, desktop.Width, desktop.Height );
 
-            return (reportImage, Affine2.Scale( scale, scale ));
+            return new( null, reportImage, Affine2.Scale( scale, scale ), IsCleanDesktop: false );
         }
 
-        var background = view.Frozen;
-        if ( background is not { Verified: true } )
-        {
-            var asset = new AssetId( Convert.ToHexStringLower( SHA256.HashData( clean ) ) );
-            background = new( asset, true );
-        }
-
+        var background = view.Frozen is { Verified: true } ? view.Frozen : new( CapturePixels.Desktop, true );
         var id = background.Asset;
         var frozen = view with { Frozen = background };
+        if ( view.Zoom == 1 && view.Pan == default )
+        {
+            var pixels = DocumentRaster.RenderOverDesktop( scene, frozen, toPixels, id, desktop, assets,
+                asset => snapshot.Document.Assets.GetValueOrDefault( asset ), antialiasing, stop, colors?.OverScreen( frozen ) );
+
+            return new( pixels, null, toPixels, IsCleanDesktop: false );
+        }
+
+        var clean = CapturePixels.Png( desktop );
+        if ( clean is null )
+        {
+            throw new ArgumentException( "The desktop pixels are invalid" );
+        }
 
         ReadOnlyMemory<byte>? Read( AssetId asset ) => asset == id ? clean : assets( asset );
 
         var image = DocumentRaster.RenderOverDesktop( scene, frozen, desktop.Width, desktop.Height, toPixels, id, Read,
             asset => snapshot.Document.Assets.GetValueOrDefault( asset ), antialiasing, stop, colors?.OverScreen( frozen ) );
 
-        return (image, toPixels);
+        return new( null, image, toPixels, IsCleanDesktop: false );
     }
+
+    private readonly record struct RenderedBundle( RasterPixels? Pixels, byte[]? Png, Affine2 ToPixels, bool IsCleanDesktop );
 
     private CaptureBundle Publish( string captures, string question, byte[] image, byte[]? clean, CaptureBundleMark[] marks, CaptureText text,
         CancellationToken stop, CaptureReportDetails? diagnostics, bool directoryResolved )

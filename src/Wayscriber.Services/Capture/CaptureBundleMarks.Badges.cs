@@ -10,12 +10,28 @@ internal static partial class CaptureBundleMarks
 {
     internal static byte[] NumberedImage( byte[] png, CaptureBundleMark[] marks, float scale, CancellationToken stop )
     {
-        if ( marks.Length == 0 || marks[0].Number is null )
+        if ( !HasNumberedMarks( marks ) )
         {
             return png;
         }
 
         using var bitmap = SKBitmap.Decode( png );
+        PaintBadges( bitmap, marks, scale, stop );
+
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
+
+        return encoded.ToArray( );
+    }
+
+    internal static bool HasNumberedMarks( CaptureBundleMark[] marks ) => marks.Length > 0 && marks[0].Number is not null;
+
+    internal static void PaintBadges( SKBitmap bitmap, CaptureBundleMark[] marks, float scale, CancellationToken stop )
+    {
+        if ( !HasNumberedMarks( marks ) )
+        {
+            return;
+        }
+
         using var canvas = new SKCanvas( bitmap );
         var sources = marks
             .TakeWhile( static mark => mark.Number.HasValue )
@@ -24,10 +40,6 @@ internal static partial class CaptureBundleMarks
         var badges = MarkBadges.Prepare( layout );
 
         MarkBadges.Paint( canvas, badges, stop );
-
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
-
-        return encoded.ToArray( );
     }
 
     private static CaptureBadgeSource BadgeSource( CaptureBundleMark mark )

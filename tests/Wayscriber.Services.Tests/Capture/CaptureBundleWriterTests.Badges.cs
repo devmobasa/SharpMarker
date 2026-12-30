@@ -4,6 +4,7 @@ using Wayscriber.Domain;
 using Wayscriber.Interaction.Canvas;
 using Wayscriber.Interaction.Localization;
 using Wayscriber.Services.Capture;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Services.Tests;
 
@@ -41,6 +42,57 @@ public sealed partial class CaptureBundleWriterTests
         {
             Assert.Equal( CapturePixels.Png( desktop ), File.ReadAllBytes( clean ) );
         }
+    }
+
+    [Fact]
+    public void LiveBundleWithoutVerifiedFrozenDesktopStillResolvesDrawingImages( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 120, 90, 255, 0, 0 );
+        var picturePng = ScenePngBuilder.Image( 20, 20, PngColor.Rgba, ( _, _ ) => SKColors.Lime );
+        var pictureId = new AssetId( new string( 'a', 64 ) );
+        var session = Session.Create( );
+        var picture = new ImageShape
+        {
+            Id = ShapeId.New( ),
+            Asset = pictureId,
+            Placement = new( new( 30, 20 ), 0 ),
+            Size = new( 20, 20 ),
+            Style = session.Tools.StyleFor( Tool.Image )
+        };
+
+        session = session with
+        {
+            Document = session.Document with
+            {
+                Assets = session.Document.Assets.Add( pictureId, new( pictureId, "image/png", 20, 20, picturePng.Length ) ),
+                Scenes = [session.Document.Active with { Shapes = [picture] }]
+            }
+        };
+
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which image?", desktop, session, new( new( 120, 90 ) ),
+            new( 10, 10, 100, 80 ), id => id == pictureId ? picturePng : null, UiText.English.Capture, TestContext.Current.CancellationToken );
+
+        using var image = SKBitmap.Decode( bundle.Image );
+        using var clean = SKBitmap.Decode( Path.Combine( bundle.Bundle, "image-clean.png" ) );
+
+        Assert.Equal( SKColors.Lime, image.GetPixel( 30, 20 ) );
+        Assert.Equal( SKColors.Blue, image.GetPixel( 0, 0 ) );
+        Assert.Equal( SKColors.Blue, clean.GetPixel( 30, 20 ) );
+    }
+
+    [Fact]
+    public void EmptyLiveBundleWritesIdenticalMarkedAndCleanCropPngs( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 100, 80, 10, 140, 220 );
+
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Anything here?", desktop, Session.Create( ), new( new( 100, 80 ) ),
+            new( 10, 10, 70, 60 ), _ => null, UiText.English.Capture, TestContext.Current.CancellationToken );
+
+        var imageBytes = File.ReadAllBytes( bundle.Image );
+        var cleanBytes = File.ReadAllBytes( Path.Combine( bundle.Bundle, "image-clean.png" ) );
+
+        Assert.Equal( 0, bundle.MarkCount );
+        Assert.Equal( imageBytes, cleanBytes );
     }
 
     private static int FirstMarkedRow( SKBitmap image )
