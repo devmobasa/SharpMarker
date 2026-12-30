@@ -4,15 +4,26 @@ namespace Wayscriber.Architecture.Tests;
 
 /// <summary>
 /// Guards cache-write isolation and readability shard wiring in <c>.github/workflows/validate.yml</c> so partial-restore jobs cannot
-/// poison the shared NuGet cache and <c>gates-readability</c> always covers every shard and runs its single-run checks once.
+/// poison the shared NuGet cache and <c>gates-readability</c> always covers every shard and runs its single-run checks once. Also guards
+/// that <c>main.yml</c> leaves out those checks only for files that a pull request has validated.
 /// </summary>
 public sealed class ValidateWorkflowGuardsTests
 {
     private static readonly HashSet<string> FullSolutionNuGetSavers = new( StringComparer.Ordinal )
     {
-        "release-build",
-        "windows-lane"
+        "release-build"
     };
+
+    /// <summary>The lines of <c>main.yml</c> that keep a run from standing in for files it did not test.</summary>
+    private static readonly string[] ReuseRules =
+    [
+        """answer=$(gh api "repos/$REPOSITORY/$1" --jq "($2) // empty") || return 0""",
+        """tree=$(ask "commits/$PUSHED" .commit.tree.sha)""",
+        """for head in $(ask "commits/$PUSHED/pulls" '.[] | select(.base.ref == "main") | .head.sha'); do""",
+        """if [ -z "$tree" ] || [ "$(ask "commits/$head" .commit.tree.sha)" != "$tree" ]; then""",
+        """if [ "$(ask "compare/$BEFORE...$head" .behind_by)" != 0 ]; then""",
+        """run=$(ask "actions/workflows/validate.yml/runs?event=pull_request&status=success&head_sha=$head" '.workflow_runs[0].html_url')"""
+    ];
 
     [Fact]
     public void OnlyFullSolutionRestoreJobsSaveTheSharedNuGetCache( )
@@ -38,38 +49,6 @@ public sealed class ValidateWorkflowGuardsTests
     }
 
     [Fact]
-    public void WindowsLaneGatesNuGetCacheWritesToFullSolutionLeg( )
-    {
-        var workflowLines = ValidateWorkflowCoverageTests.WorkflowLines( ProjectModel.RepositoryRoot( ) );
-        var jobLines = ValidateWorkflowCoverageTests.JobLines( workflowLines, LocalNames.WindowsLaneJob );
-        var steps = ValidateWorkflowParser.ParseSteps( jobLines );
-        var nuGetSteps = steps
-            .Where( IsNuGetCacheStep )
-            .ToArray( );
-
-        Assert.NotEmpty( nuGetSteps );
-
-        var writableSteps = nuGetSteps
-            .Where( step => IsWritableCacheAction( step.Uses ) )
-            .ToArray( );
-
-        var restoreSteps = nuGetSteps
-            .Where( step => step.Uses.StartsWith( LocalNames.CacheRestorePrefix, StringComparison.Ordinal ) )
-            .ToArray( );
-
-        var writableStep = Assert.Single( writableSteps );
-
-        Assert.Equal( LocalNames.RunKnownTrueCondition, NormalizeExpression( writableStep.If ) );
-        Assert.NotEmpty( restoreSteps );
-        Assert.Equal( nuGetSteps.Length, writableSteps.Length + restoreSteps.Length );
-
-        foreach ( var restoreStep in restoreSteps )
-        {
-            Assert.Equal( LocalNames.RunKnownNotTrueCondition, NormalizeExpression( restoreStep.If ) );
-        }
-    }
-
-    [Fact]
     public void ReadabilityGateShardsCoverEverySliceAndGateExtrasOnFirstJobIndex( )
     {
         var workflowLines = ValidateWorkflowCoverageTests.WorkflowLines( ProjectModel.RepositoryRoot( ) );
@@ -82,6 +61,23 @@ public sealed class ValidateWorkflowGuardsTests
         AssertReadabilityStepWiredToMatrixShard( steps );
         AssertSingleRunStep( steps, LocalNames.InterfaceTextInventoryStep, LocalNames.I18nInventoryCommand, LocalNames.CheckFlag );
         AssertSingleRunStep( steps, LocalNames.WhitespaceStep, LocalNames.GitDiffCheckCommand );
+    }
+
+    [Fact]
+    public void APushToMainRunsValidateUnlessAPullRequestValidatedItsFiles( )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var main = File.ReadAllText( Path.Combine( root, ".github", "workflows", "main.yml" ) );
+
+        Assert.Contains( LocalNames.PushToMain, main, StringComparison.Ordinal );
+        Assert.Contains( LocalNames.ValidateUnlessReused, main, StringComparison.Ordinal );
+
+        var lines = main
+            .Split( '\n' )
+            .Select( line => line.Trim( ) )
+            .ToHashSet( StringComparer.Ordinal );
+
+        Assert.All( ReuseRules, rule => Assert.Contains( rule, lines ) );
     }
 
     private static void CheckJobNuGetCaches( string jobName, string[] jobLines, List<string> problems )
@@ -168,17 +164,6 @@ public sealed class ValidateWorkflowGuardsTests
     }
 
     private static bool IsWritableCacheAction( string uses ) => uses.StartsWith( LocalNames.CacheWritePrefix, StringComparison.Ordinal );
-
-    private static string NormalizeExpression( string condition )
-    {
-        var normalized = condition.Trim( );
-        if ( normalized.StartsWith( "${{", StringComparison.Ordinal ) && normalized.EndsWith( "}}", StringComparison.Ordinal ) )
-        {
-            return normalized[3..^2].Trim( );
-        }
-
-        return normalized;
-    }
 
     private static void AssertShardCoverage( string[] shards )
     {
@@ -270,16 +255,16 @@ public sealed class ValidateWorkflowGuardsTests
 
         public const string NuGetPackagesSegment = ".nuget/packages";
 
+        public const string PushToMain = "\non:\n  push:\n    branches: [main]\n";
+
         public const string ReadabilityShardCommand = "smtool.dll validate readability --shard";
-
-        public const string RunKnownNotTrueCondition = "matrix.run_known != true";
-
-        public const string RunKnownTrueCondition = "matrix.run_known == true";
 
         public const string ShardExpression = "${{ matrix.shard }}";
 
-        public const string WhitespaceStep = "Whitespace";
+        /// <summary>The run is empty when none was found and when the lookup failed, and Validate runs in both cases.</summary>
+        public const string ValidateUnlessReused =
+            "    if: ${{ !cancelled() && needs.reuse.outputs.run == '' }}\n    uses: ./.github/workflows/validate.yml\n";
 
-        public const string WindowsLaneJob = "windows-lane";
+        public const string WhitespaceStep = "Whitespace";
     }
 }

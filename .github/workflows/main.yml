@@ -1,0 +1,88 @@
+name: Main
+
+# Every push to main runs all of Validate, unless the pull request that brought the push already passed it with the same files. A squash or
+# rebase merge gives the commit a new id but leaves its files alone, so a second run could only repeat the first. Any doubt ends in the full
+# run: a push without a pull request into main, files that differ, a pull request that was behind main, no green run, or a lookup that
+# failed or took too long.
+# A release never takes this shortcut; release.yml calls Validate itself.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reuse:
+    name: Look for the pull request's run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - name: Find a green run of the same files
+        id: find
+        # A lookup that fails or hangs leaves the output empty, and must not turn a green push red.
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUSHED: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          # gh prints the error body of a failed call and "null" for a missing field. Both answer with nothing here, which never counts as
+          # a match.
+          ask( ) {
+            local answer
+            answer=$(gh api "repos/$REPOSITORY/$1" --jq "($2) // empty") || return 0
+            printf '%s\n' "$answer"
+          }
+
+          run=''
+          tree=$(ask "commits/$PUSHED" .commit.tree.sha)
+          # A run for another base branch tested the head together with that branch's files.
+          for head in $(ask "commits/$PUSHED/pulls" '.[] | select(.base.ref == "main") | .head.sha'); do
+            if [ -z "$tree" ] || [ "$(ask "commits/$head" .commit.tree.sha)" != "$tree" ]; then
+              echo "$head has other files than $PUSHED."
+              continue
+            fi
+
+            # A pull request's run tests its head merged into main. That merge changes no file only when the head already holds all of main.
+            if [ "$(ask "compare/$BEFORE...$head" .behind_by)" != 0 ]; then
+              echo "$head was behind main."
+              continue
+            fi
+
+            run=$(ask "actions/workflows/validate.yml/runs?event=pull_request&status=success&head_sha=$head" '.workflow_runs[0].html_url')
+            if [ -n "$run" ]; then
+              break
+            fi
+
+            echo "$head has no green Validate run."
+          done
+
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ -n "$run" ]; then
+            echo "These files already passed Validate in $run" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No green run of these files, so Validate runs in full." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  validate:
+    name: Validate
+    needs: reuse
+    # Also after a failed lookup, which leaves the output empty.
+    if: ${{ !cancelled() && needs.reuse.outputs.run == '' }}
+    uses: ./.github/workflows/validate.yml

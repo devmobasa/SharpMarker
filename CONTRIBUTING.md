@@ -34,6 +34,7 @@ tools/check-ci.sh             # full local CI lane; add --native for the Native 
 ```
 
 CI runs the same lane on every pull request, and the macOS and Windows jobs build and test the solution there. All of them must pass.
+A push to `main` runs it too, unless the pull request it came from already passed with the same files.
 [tests/known-failures.md](tests/known-failures.md) lists the tests that still fail on macOS or Windows; those run in a step that does not
 decide the job. Tests that need Linux by design carry the `Linux` category.
 

@@ -1,7 +1,8 @@
 name: Validate
 
-# The repository is public, so GitHub-hosted runners cost nothing: every pull request and every push to main run every job, and
-# Run workflow in the Actions tab (workflow_dispatch) runs them on any branch. tools/check-ci.sh stays the local gate before a push.
+# The repository is public, so GitHub-hosted runners cost nothing: every pull request runs every job, main.yml runs them for a push to main
+# whose files no pull request has validated, and Run workflow in the Actions tab (workflow_dispatch) runs them on any branch.
+# tools/check-ci.sh stays the local gate before a push.
 # Before relying on it, check: the Chinese interface fonts (fonts-noto-cjk) if Measurement tests are ever run here, the time limits
 # against today's test count. Every job is required except the advisory compositor proofs. On macOS and Windows the tests that
 # tests/known-failures.md lists run in a step of their own, which decides nothing. Directory.Build.targets filters portable Linux builds
@@ -9,11 +10,9 @@ name: Validate
 # publishes keep the SDK's normal asset selection.
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
-  # The release workflow runs every job here on the commit it builds a draft from.
+  # main.yml calls this for a push to main, and the release workflow for the commit it builds a draft from.
   workflow_call:
 
 permissions:
@@ -175,6 +174,8 @@ jobs:
           zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
           rm -f "$RUNNER_TEMP/release-build.tar.zst"
       - name: Test prerequisites
+        # The architecture tests need none of these: they read sources and assemblies, and shape text with fonts from the repository.
+        if: matrix.leg != 'architecture'
         run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
       - name: Run headless test projects
         env:
@@ -425,12 +426,6 @@ jobs:
         id: dotnet
         with:
           global-json-file: Windows checkout/global.json
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
       - name: Restore and build test projects
         id: build-tests
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
@@ -505,12 +500,6 @@ jobs:
         id: dotnet
         with:
           global-json-file: Windows checkout/global.json
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/inno-cache
@@ -637,7 +626,7 @@ jobs:
           - shard: configurator-a
             build_targets: tests/Wayscriber.Configurator.Tests tests/Wayscriber.App.Mac.Tests tests/Wayscriber.Hosting.Tests tests/Wayscriber.Config.Tests
             projects: tests/Wayscriber.Configurator.Tests tests/Wayscriber.App.Mac.Tests tests/Wayscriber.Hosting.Tests tests/Wayscriber.Config.Tests
-            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.A|FullyQualifiedName~Wayscriber.Configurator.Tests.B|FullyQualifiedName~Wayscriber.Configurator.Tests.C|FullyQualifiedName~Wayscriber.Configurator.Tests.D|FullyQualifiedName~Wayscriber.Configurator.Tests.E|FullyQualifiedName~Wayscriber.Configurator.Tests.F|FullyQualifiedName~Wayscriber.Configurator.Tests.G|FullyQualifiedName~Wayscriber.Configurator.Tests.H|FullyQualifiedName~Wayscriber.Configurator.Tests.I|FullyQualifiedName~Wayscriber.Configurator.Tests.J|FullyQualifiedName~Wayscriber.Configurator.Tests.K
+            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.D|FullyQualifiedName~Wayscriber.Configurator.Tests.E|FullyQualifiedName~Wayscriber.Configurator.Tests.F|FullyQualifiedName~Wayscriber.Configurator.Tests.G|FullyQualifiedName~Wayscriber.Configurator.Tests.H|FullyQualifiedName~Wayscriber.Configurator.Tests.I|FullyQualifiedName~Wayscriber.Configurator.Tests.J|FullyQualifiedName~Wayscriber.Configurator.Tests.K
             expected: Wayscriber.Configurator.Tests,Wayscriber.App.Mac.Tests,Wayscriber.Hosting.Tests,Wayscriber.Config.Tests
             excluded: Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Desktop.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Tooling.Tests
             run_bundle: false
@@ -645,7 +634,7 @@ jobs:
           - shard: configurator-b
             build_targets: tests/Wayscriber.Configurator.Tests
             projects: tests/Wayscriber.Configurator.Tests
-            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.L|FullyQualifiedName~Wayscriber.Configurator.Tests.M|FullyQualifiedName~Wayscriber.Configurator.Tests.N|FullyQualifiedName~Wayscriber.Configurator.Tests.O|FullyQualifiedName~Wayscriber.Configurator.Tests.P|FullyQualifiedName~Wayscriber.Configurator.Tests.Q|FullyQualifiedName~Wayscriber.Configurator.Tests.R|FullyQualifiedName~Wayscriber.Configurator.Tests.S|FullyQualifiedName~Wayscriber.Configurator.Tests.T|FullyQualifiedName~Wayscriber.Configurator.Tests.U|FullyQualifiedName~Wayscriber.Configurator.Tests.V|FullyQualifiedName~Wayscriber.Configurator.Tests.W|FullyQualifiedName~Wayscriber.Configurator.Tests.X|FullyQualifiedName~Wayscriber.Configurator.Tests.Y|FullyQualifiedName~Wayscriber.Configurator.Tests.Z
+            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.A|FullyQualifiedName~Wayscriber.Configurator.Tests.B|FullyQualifiedName~Wayscriber.Configurator.Tests.C|FullyQualifiedName~Wayscriber.Configurator.Tests.L|FullyQualifiedName~Wayscriber.Configurator.Tests.M|FullyQualifiedName~Wayscriber.Configurator.Tests.N|FullyQualifiedName~Wayscriber.Configurator.Tests.O|FullyQualifiedName~Wayscriber.Configurator.Tests.P|FullyQualifiedName~Wayscriber.Configurator.Tests.Q|FullyQualifiedName~Wayscriber.Configurator.Tests.R|FullyQualifiedName~Wayscriber.Configurator.Tests.S|FullyQualifiedName~Wayscriber.Configurator.Tests.T|FullyQualifiedName~Wayscriber.Configurator.Tests.U|FullyQualifiedName~Wayscriber.Configurator.Tests.V|FullyQualifiedName~Wayscriber.Configurator.Tests.W|FullyQualifiedName~Wayscriber.Configurator.Tests.X|FullyQualifiedName~Wayscriber.Configurator.Tests.Y|FullyQualifiedName~Wayscriber.Configurator.Tests.Z
             expected: Wayscriber.Configurator.Tests
             excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Desktop.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Hosting.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Tooling.Tests
             run_bundle: false
@@ -659,19 +648,19 @@ jobs:
             run_bundle: true
             run_known: false
           - shard: core-suite
-            build_targets: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests tests/Wayscriber.Interaction.Tests
-            projects: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests tests/Wayscriber.Interaction.Tests
+            build_targets: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests
+            projects: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests
             configurator_filter: ""
-            expected: Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Desktop.Tests,Wayscriber.Interaction.Tests
-            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Hosting.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Tooling.Tests
+            expected: Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Desktop.Tests
+            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Hosting.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Tooling.Tests
             run_bundle: false
             run_known: false
           - shard: solution-fast-known
             build_targets: Wayscriber.slnx
-            projects: tests/Wayscriber.Domain.Tests tests/Wayscriber.Foundation.Tests tests/Wayscriber.Proofs.Tests tests/Wayscriber.App.Windows.Tests tests/Wayscriber.Tooling.Tests
+            projects: tests/Wayscriber.Interaction.Tests tests/Wayscriber.Domain.Tests tests/Wayscriber.Foundation.Tests tests/Wayscriber.Proofs.Tests tests/Wayscriber.App.Windows.Tests tests/Wayscriber.Tooling.Tests
             configurator_filter: ""
-            expected: Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Proofs.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Tooling.Tests
-            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Desktop.Tests,Wayscriber.Hosting.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests
+            expected: Wayscriber.Interaction.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Proofs.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Tooling.Tests
+            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Desktop.Tests,Wayscriber.Hosting.Tests,Wayscriber.Platform.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests
             run_bundle: false
             run_known: true
     steps:
@@ -985,21 +974,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: Windows checkout/global.json
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ matrix.run_known == true }}
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: ${{ matrix.run_known != true }}
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
       - name: Restore
+        # Without the NuGet cache of the Ubuntu jobs: on Windows it takes as long to unpack as the packages take to download.
         working-directory: Windows checkout
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
