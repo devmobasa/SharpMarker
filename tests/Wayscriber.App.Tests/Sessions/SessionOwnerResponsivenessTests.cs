@@ -1,5 +1,6 @@
 using Wayscriber.App;
 using Wayscriber.Config;
+using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Platform.Wayland;
 using Wayscriber.Services.Persistence;
@@ -10,6 +11,14 @@ namespace Wayscriber.App.Tests;
 [Collection( "Native overlay" )]
 public sealed class SessionOwnerResponsivenessTests
 {
+    private const int OwnerLoopLimitMilliseconds = 250;
+
+    /// <summary>Twice the owner loop's limit, so a loop that waited for the lock would still fail, without the default wait of 2 s.</summary>
+    private const int LockRetryMilliseconds = 2 * OwnerLoopLimitMilliseconds;
+
+    private static readonly FileOperations ContendedLocks =
+        FileOperations.Durable with { LockRetryBudget = TimeSpan.FromMilliseconds( LockRetryMilliseconds ) };
+
     [Theory]
     [InlineData( "save" )]
     [InlineData( "new" )]
@@ -37,7 +46,7 @@ public sealed class SessionOwnerResponsivenessTests
                 .Success );
 
             var launch = LaunchOptions.Parse( ["--daemon", "--active", "--session", source] );
-            using var app = TestApplication.Create( launch, paths, configuration, configuration.Load( ) );
+            using var app = TestApplication.Create( launch, paths, configuration, configuration.Load( ), files: ContendedLocks );
 
             var controller = app.Controller;
             var persistence = app.Persistence;
@@ -96,7 +105,8 @@ public sealed class SessionOwnerResponsivenessTests
             queue.Post( new StopRequested( ) );
             overlay.Step( queue, handle, TimeSpan.Zero );
             Assert.True( app.Showing.Stopped );
-            Assert.True( elapsed.Elapsed < TimeSpan.FromMilliseconds( 250 ), "Owner loop waited for session ownership: " + elapsed.Elapsed );
+            var limit = TimeSpan.FromMilliseconds( OwnerLoopLimitMilliseconds );
+            Assert.True( elapsed.Elapsed < limit, "Owner loop waited for session ownership: " + elapsed.Elapsed );
             persistence.Wait( );
             Assert.True( SpinWait.SpinUntil( ( ) =>
             {
