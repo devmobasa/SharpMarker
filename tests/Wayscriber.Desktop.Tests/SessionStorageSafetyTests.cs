@@ -1,5 +1,6 @@
 using Wayscriber.Domain;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Desktop.Tests;
 
@@ -55,7 +56,7 @@ public sealed class SessionStorageSafetyTests
         Assert.Equal( SessionOperationError.DestinationExists, refused.Result.Error );
         Assert.Equal( SessionStore.ResolvePath( first ), files.ActivePath );
         Assert.Equal( before, File.ReadAllBytes( second ) );
-        Assert.Null( SessionStore.TryAcquireOwnershipOnce( first ) );
+        Assert.Null( SessionStore.TryAcquireOwnership( first, FastLocks.Operations ) );
     }
 
     [Fact]

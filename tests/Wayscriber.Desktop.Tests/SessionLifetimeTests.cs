@@ -4,6 +4,7 @@ using Wayscriber.Config;
 using Wayscriber.Domain;
 using Wayscriber.Interaction;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Desktop.Tests;
 
@@ -48,11 +49,11 @@ public sealed class SessionLifetimeTests
         var delivery = files.Save( snapshot, path, SessionStorePolicy.Default, TestContext.Current.CancellationToken );
         Assert.True( delivery.Result.Success );
         Assert.NotEqual( SessionStore.ResolvePath( path ), files.ActivePath );
-        Assert.Null( SessionStore.TryAcquireOwnershipOnce( path ) );
+        Assert.Null( SessionStore.TryAcquireOwnership( path, FastLocks.Operations ) );
 
         delivery.Dispose( );
 
-        using var released = SessionStore.TryAcquireOwnershipOnce( path );
+        using var released = SessionStore.TryAcquireOwnership( path );
         Assert.NotNull( released );
         Assert.NotEqual( SessionStore.ResolvePath( path ), files.ActivePath );
     }

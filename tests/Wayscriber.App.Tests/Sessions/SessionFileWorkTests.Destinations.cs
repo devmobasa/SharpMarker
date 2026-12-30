@@ -140,7 +140,7 @@ public sealed partial class SessionFileWorkTests
             Assert.Equal( "Edited after adoption", restored.Session.Info.Name );
             Assert.Single( restored.Session.Document.Active.Shapes );
             Assert.Equal( destination.Path, persistence.ActivePath );
-            Assert.Null( destination.TryAcquireOwnershipOnce( ) );
+            Assert.Null( SessionStore.TryAcquireOwnership( destination.Path, FastLocks.Operations ) );
         }
         finally
         {
@@ -309,11 +309,11 @@ public sealed partial class SessionFileWorkTests
 
             Assert.Equal( active.Session.Info.Id, reloaded!.Session.Info.Id );
             Assert.True( NativeFiles.IsLocked( path + ".active.lock" ) );
-            Assert.Null( reloadedStore.TryAcquireOwnershipOnce( ) );
+            Assert.Null( SessionStore.TryAcquireOwnership( reloadedStore.Path, FastLocks.Operations ) );
             using var completion = OperationCompletion.Of( delivered );
             completion.Dispose( );
             Assert.False( NativeFiles.IsLocked( path + ".active.lock" ) );
-            using var released = reloadedStore.TryAcquireOwnershipOnce( );
+            using var released = reloadedStore.TryAcquireOwnership( );
             Assert.NotNull( released );
         }
         finally

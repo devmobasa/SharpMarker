@@ -45,7 +45,7 @@ public sealed partial class SessionPersistenceTests
             {
                 var saved = Assert.IsType<SaveCompleted>( result );
                 Assert.Equal( !held, saved.Result.Success );
-                Assert.Null( candidate.TryAcquireOwnershipOnce( ) );
+                Assert.Null( SessionStore.TryAcquireOwnership( candidate.Path, FastLocks.Operations ) );
                 Assert.NotNull( owner.Accept( saved ) );
                 completed = true;
             }
@@ -60,9 +60,9 @@ public sealed partial class SessionPersistenceTests
         if ( !held )
         {
             Assert.Equal( destination, owner.ActivePath );
-            Assert.Null( candidate.TryAcquireOwnershipOnce( ) );
+            Assert.Null( SessionStore.TryAcquireOwnership( candidate.Path, FastLocks.Operations ) );
             owner.Dispose( );
-            using var released = candidate.TryAcquireOwnershipOnce( );
+            using var released = candidate.TryAcquireOwnership( );
             Assert.NotNull( released );
         }
     }
@@ -157,13 +157,13 @@ public sealed partial class SessionPersistenceTests
         using var destination = new SessionStore( second.Path );
         using var stored = destination.Save( Session.Create( ), 0 ).Value!;
 
-        Assert.Null( initial.TryAcquireOwnershipOnce( ) );
+        Assert.Null( SessionStore.TryAcquireOwnership( initial.Path, FastLocks.Operations ) );
         using var reservations = new SessionReservations( owner.OwnedPath );
         Assert.True( reservations.Reserve( destination.Path ) );
         owner.PrepareAdoption( destination.Path, reservations.Take( destination.Path ) );
-        Assert.Null( destination.TryAcquireOwnershipOnce( ) );
+        Assert.Null( SessionStore.TryAcquireOwnership( destination.Path, FastLocks.Operations ) );
         owner.CancelAdoption( );
-        using ( var released = destination.TryAcquireOwnershipOnce( ) )
+        using ( var released = destination.TryAcquireOwnership( ) )
         {
             Assert.NotNull( released );
         }
@@ -171,11 +171,11 @@ public sealed partial class SessionPersistenceTests
         Assert.True( reservations.Reserve( destination.Path ) );
         owner.PrepareAdoption( destination.Path, reservations.Take( destination.Path ) );
         owner.Adopt( new( destination.Path, stored ) );
-        Assert.Null( destination.TryAcquireOwnershipOnce( ) );
-        using var old = initial.TryAcquireOwnershipOnce( );
+        Assert.Null( SessionStore.TryAcquireOwnership( destination.Path, FastLocks.Operations ) );
+        using var old = initial.TryAcquireOwnership( );
         Assert.NotNull( old );
         owner.Dispose( );
-        using var ended = destination.TryAcquireOwnershipOnce( );
+        using var ended = destination.TryAcquireOwnership( );
         Assert.NotNull( ended );
     }
 
