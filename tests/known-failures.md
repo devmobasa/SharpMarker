@@ -41,7 +41,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | RecordingFactsTests | TheTimestampFileOwnsTheFactsAndTheRecoveredFileDate | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | ReplayExportTests | ACancelledSaveLeavesNothing | Assert.ThrowsAny() Failure: Exception type was not compatible |
 | Services | ReplayExportTests | AMissingEncoderSaysSoAndLeavesNothing | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
-| Services | SanitizedCopyTests | NativeExportMatchesTheScreenDocumentWithProcessedAndAboveObjects | Assert.Equal() Failure: Collections differ |
 | App.Windows | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
 | App.Windows | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
 | App.Windows | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
