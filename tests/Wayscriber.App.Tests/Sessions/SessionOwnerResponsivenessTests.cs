@@ -64,13 +64,8 @@ public sealed class SessionOwnerResponsivenessTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, displayName: server.SocketPath );
 
             ShowingInternals.Install( app.Showing, overlay );
-            for ( var i = 0; i < 30; i++ )
-            {
-                overlay.Step( queue, handle, TimeSpan.Zero );
-                Thread.Sleep( 5 );
-            }
+            OverlayActivation.StepUntilActivated( overlay, queue, handle, server );
 
-            Assert.True( overlay.HasActivated );
             if ( action == "save" )
             {
                 Assert.True( configuration.Save( initial with { Session = initial.Session with { Save = true } } )
