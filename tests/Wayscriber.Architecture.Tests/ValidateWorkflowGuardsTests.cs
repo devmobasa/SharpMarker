@@ -11,8 +11,7 @@ public sealed class ValidateWorkflowGuardsTests
 {
     private static readonly HashSet<string> FullSolutionNuGetSavers = new( StringComparer.Ordinal )
     {
-        "release-build",
-        "windows-lane"
+        "release-build"
     };
 
     [Fact]
@@ -36,38 +35,6 @@ public sealed class ValidateWorkflowGuardsTests
         }
 
         Assert.True( problems.Count == 0, string.Join( Environment.NewLine, problems ) );
-    }
-
-    [Fact]
-    public void WindowsLaneGatesNuGetCacheWritesToFullSolutionLeg( )
-    {
-        var workflowLines = ValidateWorkflowCoverageTests.WorkflowLines( ProjectModel.RepositoryRoot( ) );
-        var jobLines = ValidateWorkflowCoverageTests.JobLines( workflowLines, LocalNames.WindowsLaneJob );
-        var steps = ValidateWorkflowParser.ParseSteps( jobLines );
-        var nuGetSteps = steps
-            .Where( IsNuGetCacheStep )
-            .ToArray( );
-
-        Assert.NotEmpty( nuGetSteps );
-
-        var writableSteps = nuGetSteps
-            .Where( step => IsWritableCacheAction( step.Uses ) )
-            .ToArray( );
-
-        var restoreSteps = nuGetSteps
-            .Where( step => step.Uses.StartsWith( LocalNames.CacheRestorePrefix, StringComparison.Ordinal ) )
-            .ToArray( );
-
-        var writableStep = Assert.Single( writableSteps );
-
-        Assert.Equal( LocalNames.RunKnownTrueCondition, NormalizeExpression( writableStep.If ) );
-        Assert.NotEmpty( restoreSteps );
-        Assert.Equal( nuGetSteps.Length, writableSteps.Length + restoreSteps.Length );
-
-        foreach ( var restoreStep in restoreSteps )
-        {
-            Assert.Equal( LocalNames.RunKnownNotTrueCondition, NormalizeExpression( restoreStep.If ) );
-        }
     }
 
     [Fact]
@@ -180,17 +147,6 @@ public sealed class ValidateWorkflowGuardsTests
 
     private static bool IsWritableCacheAction( string uses ) => uses.StartsWith( LocalNames.CacheWritePrefix, StringComparison.Ordinal );
 
-    private static string NormalizeExpression( string condition )
-    {
-        var normalized = condition.Trim( );
-        if ( normalized.StartsWith( "${{", StringComparison.Ordinal ) && normalized.EndsWith( "}}", StringComparison.Ordinal ) )
-        {
-            return normalized[3..^2].Trim( );
-        }
-
-        return normalized;
-    }
-
     private static void AssertShardCoverage( string[] shards )
     {
         Assert.NotEmpty( shards );
@@ -285,10 +241,6 @@ public sealed class ValidateWorkflowGuardsTests
 
         public const string ReadabilityShardCommand = "smtool.dll validate readability --shard";
 
-        public const string RunKnownNotTrueCondition = "matrix.run_known != true";
-
-        public const string RunKnownTrueCondition = "matrix.run_known == true";
-
         public const string ShardExpression = "${{ matrix.shard }}";
 
         /// <summary>The run is empty when none was found and when the lookup failed, and Validate runs in both cases.</summary>
@@ -296,7 +248,5 @@ public sealed class ValidateWorkflowGuardsTests
             "    if: ${{ !cancelled() && needs.reuse.outputs.run == '' }}\n    uses: ./.github/workflows/validate.yml\n";
 
         public const string WhitespaceStep = "Whitespace";
-
-        public const string WindowsLaneJob = "windows-lane";
     }
 }
