@@ -24,16 +24,19 @@ public sealed partial class FreezeAcquisitionTests
             var mode = changedLayout ? FakeMode.RespondWhenReleased : FakeMode.RespondBeforeReply;
             await using var portal = await FakePortal.StartAsync( bus.Address, new( mode, Uri: new Uri( file ).AbsoluteUri ) );
             Environment.SetEnvironmentVariable( "DBUS_SESSION_BUS_ADDRESS", bus.Address );
+            var clock = ManualTimeProvider.Still( );
             using var fixture = new FreezeFixture( new( ) { AllowPortalFallback = true }, globals:
             [
                 new( 108, "zxdg_output_manager_v1", 3 ),
                 new( 150, "wl_output", 4, new( "OTHER", 800, 600, 800, 0, 800, 600 ) )
-            ], outputName: "TEST" );
+            ], outputName: "TEST", time: clock );
             Assert.Equal( 800, Assert.Single( fixture.Overlay.OtherCaptureOutputs ).X );
 
             var outcome = fixture.Controller.Execute( ocr ? "copy_text_from_screen" : "zoom_in" );
             var request = Assert.Single( outcome.Effects.OfType<CaptureBackground>( ) );
             fixture.StartCapture( request );
+            fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
+            fixture.AdvanceTimer( clock, PurposeReadingTime );
             if ( changedLayout )
             {
                 fixture.PumpUntil( ( ) => portal.Call.IsCompleted );

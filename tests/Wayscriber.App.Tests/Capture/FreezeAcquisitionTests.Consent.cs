@@ -11,7 +11,8 @@ public sealed partial class FreezeAcquisitionTests
     [InlineData( true )]
     public void ConsentLiftsTheOwnerDeadlineAndStillEndsOnEscapeOrHide( bool hide )
     {
-        using var fixture = new FreezeFixture( );
+        var clock = ManualTimeProvider.Still( );
+        using var fixture = new FreezeFixture( time: clock );
         var request = fixture.Request( "zoom" );
         var choosing = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         using var stopped = new ManualResetEventSlim( );
@@ -33,12 +34,14 @@ public sealed partial class FreezeAcquisitionTests
         }
 
         fixture.Begin( request, Work );
+        fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
         var purpose = fixture.Controller.UiText.Capture.PortalPurpose;
-        fixture.PumpUntil( ( ) => fixture.Controller.State.Notices.Text == purpose );
+        fixture.PumpUntil( ( ) => fixture.Controller.State.Notices.Text == purpose && clock.ArmedTimers( ).Contains( PurposeReadingTime ) );
         Assert.False( choosing.Task.IsCompleted );
 
+        clock.Advance( PurposeReadingTime );
         fixture.PumpUntil( ( ) => choosing.Task.IsCompleted );
-        var later = TimeProvider.System.GetTimestamp( ) + TimeProvider.System.TimestampFrequency * 8;
+        var later = clock.GetTimestamp( ) + clock.TimestampFrequency * 8;
         fixture.Controller.Handle( new Tick( later ) );
         Assert.True( fixture.Controller.State.Operations.IsBusy( OperationSlot.ZoomFreeze ) );
         if ( hide )

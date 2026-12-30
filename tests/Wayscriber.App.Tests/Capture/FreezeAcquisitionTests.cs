@@ -13,11 +13,17 @@ namespace Wayscriber.App.Tests;
 [Collection( "Native overlay" )]
 public sealed partial class FreezeAcquisitionTests
 {
+    private static readonly TimeSpan PurposeReadingTime = TimeSpan.FromSeconds( 2 );
+
+    private static readonly TimeSpan RemapReplacementWait = TimeSpan.FromMilliseconds( 500 );
+
     private sealed class FreezeFixture : IDisposable
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
         private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-freeze-frame-" );
+
+        private readonly TimeProvider _time;
 
         private readonly ActiveApplication _app;
 
@@ -49,8 +55,10 @@ public sealed partial class FreezeAcquisitionTests
         /// </param>
         internal FreezeFixture( CaptureConfig? capture = null, bool direct = false, bool wired = false, bool openFrozen = false, string? mode = null,
             Action<FreezeFixture>? unseen = null, bool failedFrozenShow = false, FakeCapture? ext = null, bool frameCallbacks = true,
-            FakeGlobal[]? globals = null, string? outputName = null, FakeOutput? output = null, WaylandRuntimeOptions? options = null )
+            FakeGlobal[]? globals = null, string? outputName = null, FakeOutput? output = null, WaylandRuntimeOptions? options = null,
+            TimeProvider? time = null )
         {
+            _time = time ?? TimeProvider.System;
             try
             {
                 var paths = new AppPaths( _root.FullName, _root.FullName, _root.FullName, _root.FullName );
@@ -70,7 +78,7 @@ public sealed partial class FreezeAcquisitionTests
                 Assert.True( store.Save( configuration ).Success );
 
                 string[] arguments = mode is null ? ["--daemon", "--active"] : ["--daemon", "--active", "--mode", mode];
-                _app = TestApplication.Create( LaunchOptions.Parse( arguments ), paths, store, store.Load( ) );
+                _app = TestApplication.Create( LaunchOptions.Parse( arguments ), paths, store, store.Load( ), time: _time );
 
                 Controller = _app.Controller;
                 _queue = _app.Completions;
@@ -107,7 +115,7 @@ public sealed partial class FreezeAcquisitionTests
                     var effects = wired ? new Action<Effect>( _app.Effects ) : _ => { };
 
                     var runtimeOptions = (options ?? new( )) with { FrameCallbacks = frameCallbacks };
-                    Overlay = new( Controller, effects, readAsset, TimeProvider.System, NullLogger.Instance, runtimeOptions,
+                    Overlay = new( Controller, effects, readAsset, _time, NullLogger.Instance, runtimeOptions,
                         outputName: outputName, displayName: _server.SocketPath, decodedAssets: decodes.ReadPixels, backgroundPending: decodes.IsPending,
                         pixelsConsumed: decodes.PixelsConsumed );
 
@@ -207,7 +215,7 @@ public sealed partial class FreezeAcquisitionTests
 
             Controller.Execute( CommandNames.EnterRedactionMode );
             Controller.Execute( CommandNames.RedactionPixelate );
-            var now = TimeProvider.System.GetTimestamp( );
+            var now = _time.GetTimestamp( );
             Controller.Handle( new PointerButton( now, new( 200, 300 ), MouseButton.Left, true, Modifiers.None ) );
             Controller.Handle( new PointerMoved( now, new( 300, 380 ), PointerButtons.Left, Modifiers.None ) );
 
@@ -261,7 +269,7 @@ public sealed partial class FreezeAcquisitionTests
         internal void Cancel( string source )
         {
             var outcome = source == "redaction"
-                ? Controller.Handle( new KeyEvent( TimeProvider.System.GetTimestamp( ), KeyCode.Escape, "", true, false, Modifiers.None ) )
+                ? Controller.Handle( new KeyEvent( _time.GetTimestamp( ), KeyCode.Escape, "", true, false, Modifiers.None ) )
                 : Controller.Execute( source == "freeze" ? "return_to_transparent" : "reset_zoom" );
 
             var apply = new Action<Effect>( _app.Effects );
@@ -275,6 +283,13 @@ public sealed partial class FreezeAcquisitionTests
             _app.BeginAcquisition( request, work );
 
         internal void StartCapture( CaptureBackground request ) => Assert.True( _app.Capture.TryHandle( request ) );
+
+        /// <summary>Pumps until <paramref name="delay"/> is armed on <paramref name="clock"/>, then advances past it.</summary>
+        internal void AdvanceTimer( ManualTimeProvider clock, TimeSpan delay )
+        {
+            PumpUntil( ( ) => clock.ArmedTimers( ).Contains( delay ) );
+            clock.Advance( delay );
+        }
 
         internal void PumpUntil( Func<bool> ready )
         {

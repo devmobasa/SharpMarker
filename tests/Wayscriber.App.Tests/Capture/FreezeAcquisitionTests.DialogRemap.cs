@@ -15,7 +15,8 @@ public sealed partial class FreezeAcquisitionTests
     [InlineData( "late" )]
     public void EveryInteractiveOutcomeRestoresEvenWithoutARemapConfigure( string outcome )
     {
-        using var f = new FreezeFixture( );
+        var clock = ManualTimeProvider.Still( );
+        using var f = new FreezeFixture( time: clock );
         f.Server.WithholdRemapConfigure = true;
         var request = f.Request( "zoom" );
         var choosing = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
@@ -49,7 +50,11 @@ public sealed partial class FreezeAcquisitionTests
         }
 
         f.Begin( request, Work );
+        f.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
+        f.AdvanceTimer( clock, PurposeReadingTime );
         f.PumpUntil( ( ) => choosing.Task.IsCompleted );
+        f.Sync( );
+        var commitsBeforeRemap = f.Requests.Count( line => line == "wl_surface.commit" );
         Assert.Null( f.Overlay.ShownPixel( FreezeFixture.Probe ) );
         if ( outcome is "cancel" or "late" )
         {
@@ -58,7 +63,11 @@ public sealed partial class FreezeAcquisitionTests
 
         deliver.SetResult( );
         f.PumpUntil( ( ) => !f.Controller.State.Operations.IsBusy( OperationSlot.ZoomFreeze ) &&
-                            f.Overlay.ShownPixel( FreezeFixture.Probe ) is not null );
+                            f.Requests.Count( line => line == "wl_surface.commit" ) > commitsBeforeRemap );
+
+        Assert.Null( f.Overlay.ShownPixel( FreezeFixture.Probe ) );
+        clock.Advance( RemapReplacementWait );
+        f.PumpUntil( ( ) => f.Overlay.ShownPixel( FreezeFixture.Probe ) is not null );
         Assert.Equal( roles + 1, f.Requests.Count( line => line.StartsWith( "layer output ", StringComparison.Ordinal ) ) );
         if ( outcome == "success" )
         {

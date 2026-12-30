@@ -31,17 +31,20 @@ public sealed partial class FreezeAcquisitionTests
             await using var portal = await FakePortal.StartAsync( bus.Address, FakeBehavior.RespondBeforeReply( 0, new Uri( file ).AbsoluteUri ) );
             Environment.SetEnvironmentVariable( "DBUS_SESSION_BUS_ADDRESS", bus.Address );
             Environment.SetEnvironmentVariable( "XDG_CURRENT_DESKTOP", "COSMIC" );
+            var clock = ManualTimeProvider.Still( );
             using var fixture = new FreezeFixture( new( ) { AllowPortalFallback = true }, globals:
             [
                 new( 108, "zxdg_output_manager_v1", 3 ),
                 new( 150, "wl_output", 4, new( "OTHER", 800, 600, 400, 0, 400, 300 ) )
-            ], outputName: "TEST", output: new( "TEST", 400 * nativeScale, 300 * nativeScale, 0, 0, 400, 300 ) );
+            ], outputName: "TEST", output: new( "TEST", 400 * nativeScale, 300 * nativeScale, 0, 0, 400, 300 ), time: clock );
 
             Assert.Equal( 400 * nativeScale, fixture.Overlay.CaptureGeometry.NativeWidth );
             var outcome = fixture.Controller.Execute( ocr ? "copy_text_from_screen" : "zoom_in" );
             var request = Assert.Single( outcome.Effects.OfType<CaptureBackground>( ) );
 
             fixture.StartCapture( request );
+            fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
+            fixture.AdvanceTimer( clock, PurposeReadingTime );
             fixture.PumpUntil( ( ) => !fixture.Controller.State.Operations.IsBusy( OperationSlot.ZoomFreeze ) );
             Assert.False( fixture.Controller.State.Viewport.Frozen?.Verified );
             var png = Assert.NotNull( fixture.FrozenPng( ) );
@@ -50,7 +53,7 @@ public sealed partial class FreezeAcquisitionTests
             if ( notice )
             {
                 Assert.Equal( LowerResolutionNotice, fixture.Controller.State.Notices.Text );
-                var afterNotice = TimeProvider.System.GetTimestamp( ) + TimeProvider.System.TimestampFrequency * 7;
+                var afterNotice = clock.GetTimestamp( ) + clock.TimestampFrequency * 7;
                 fixture.Controller.Handle( new Tick( afterNotice ) );
                 Assert.NotEqual( LowerResolutionNotice, fixture.Controller.State.Notices.Text );
             }
