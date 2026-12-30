@@ -133,7 +133,7 @@ public static class ExportPixels
         return encoded.ToArray( );
     }
 
-    internal static SKBitmap Decode( ReadOnlyMemory<byte> png )
+    internal static SKBitmap Decode( ReadOnlyMemory<byte> png, bool immutable = true )
     {
         ReadOnlySpan<byte> end = [0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
         if ( png.Length < 33 ||
@@ -164,7 +164,10 @@ public static class ExportPixels
             throw new ArgumentException( "Export PNG did not decode completely" );
         }
 
-        bitmap.SetImmutable( );
+        if ( immutable )
+        {
+            bitmap.SetImmutable( );
+        }
 
         return bitmap;
     }

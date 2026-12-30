@@ -95,6 +95,41 @@ public sealed partial class CaptureBundleWriterTests
         Assert.Equal( imageBytes, cleanBytes );
     }
 
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void PngBackedMarkedBundlePaintsBadgesOnMutableBitmap( bool cropped )
+    {
+        var desktop = FakeDesktopCapture.Solid( 200, 140, 255, 0, 0 );
+        var original = Sample( );
+        var box = Assert.IsType<RectangleShape>( original.Document.Active.Shapes[0] ) with { Placement = new( new( 50, 40 ), 0 ) };
+        var scene = original.Document.Active with { Shapes = [box] };
+        var snapshot = original with { Document = original.Document with { Scenes = [scene] } };
+        var zoomed = new Viewport( new( 200, 140 ) ) { Zoom = 2 };
+        Rect2? region = cropped ? new( 10, 10, 190, 130 ) : null;
+
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, snapshot, zoomed, region,
+            _ => null, UiText.English.Capture, TestContext.Current.CancellationToken );
+
+        using var image = SKBitmap.Decode( bundle.Image );
+
+        Assert.Equal( 1, bundle.MarkCount );
+        Assert.Equal( cropped ? 180 : 200, image.Width );
+        Assert.Equal( cropped ? 120 : 140, image.Height );
+        Assert.True( FirstMarkedRow( image ) < image.Height );
+    }
+
+    [Fact]
+    public void PaintBadgesRefusesImmutableBitmap( )
+    {
+        var png = ScenePngBuilder.Image( 60, 40, PngColor.Rgba, ( _, _ ) => SKColors.Blue );
+        using var readOnly = ExportPixels.Decode( png );
+        var mark = new CaptureBundleMark( 1, "rectangle", new( 0.1f, 0.1f, 0.5f, 0.5f ), new( 10, 10, 30, 25 ), "#ff0000", null, null, null, null, null );
+
+        Assert.Throws<InvalidOperationException>( ( ) =>
+            CaptureBundleMarks.PaintBadges( readOnly, [mark], 1, TestContext.Current.CancellationToken ) );
+    }
+
     private static int FirstMarkedRow( SKBitmap image )
     {
         for ( var y = 0; y < image.Height; y++ )

@@ -101,7 +101,7 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
             return png;
         }
 
-        using var bitmap = full ? ExportPixels.Decode( png ) : CropDecoded( png, crop );
+        using var bitmap = full ? ExportPixels.Decode( png, immutable: false ) : CropDecoded( png, crop );
         CaptureBundleMarks.PaintBadges( bitmap, marks, rendered.ToPixels.M22, stop );
 
         return EncodeBitmap( bitmap );
@@ -109,7 +109,7 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private static SKBitmap CropDecoded( byte[] png, PixelCrop crop )
     {
-        using var decoded = ExportPixels.Decode( png );
+        using var decoded = ExportPixels.Decode( png, immutable: false );
         if ( crop is { Left: < 0 } or { Top: < 0 } || crop.Right > decoded.Width || crop.Bottom > decoded.Height || crop.Width <= 0 || crop.Height <= 0 )
         {
             throw new ArgumentException( "The crop must contain at least one source pixel inside the image" );

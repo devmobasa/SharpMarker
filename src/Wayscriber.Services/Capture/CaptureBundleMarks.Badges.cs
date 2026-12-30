@@ -32,6 +32,11 @@ internal static partial class CaptureBundleMarks
             return;
         }
 
+        if ( bitmap.IsImmutable )
+        {
+            throw new InvalidOperationException( "Cannot paint badges onto an immutable bitmap" );
+        }
+
         using var canvas = new SKCanvas( bitmap );
         var sources = marks
             .TakeWhile( static mark => mark.Number.HasValue )

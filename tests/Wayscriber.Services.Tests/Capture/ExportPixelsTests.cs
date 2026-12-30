@@ -46,4 +46,19 @@ public sealed class ExportPixelsTests
         Assert.True( prepared.Preview.Span.SequenceEqual( prepared.Png.Span ) );
         Assert.Throws<ArgumentException>( ( ) => ExportPixels.Prepare( png[..^12], new DiagnosticWorkerNotice( "Canvas" ) ) );
     }
+
+    [Fact]
+    public void DecodeReturnsImmutableByDefaultAndMutableWhenRequested( )
+    {
+        var png = ScenePngBuilder.Image( 8, 6, PngColor.Rgba, ( _, _ ) => new( 20, 40, 60, 255 ) );
+
+        using var readOnly = ExportPixels.Decode( png );
+        using var mutable = ExportPixels.Decode( png, immutable: false );
+        using var subset = new SKBitmap( );
+
+        Assert.True( readOnly.IsImmutable );
+        Assert.False( mutable.IsImmutable );
+        Assert.True( mutable.ExtractSubset( subset, new SKRectI( 1, 1, 6, 5 ) ) );
+        Assert.False( subset.IsImmutable );
+    }
 }
