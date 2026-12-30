@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Avalonia.Threading;
+using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Hosting;
 using Wayscriber.Interaction;
@@ -56,7 +57,7 @@ internal sealed partial class PreviewSessionSaver : IDisposable
 
     private bool _disposed;
 
-    internal PreviewSessionSaver( PreviewSession session, IPreviewSessionSaverHost host )
+    internal PreviewSessionSaver( PreviewSession session, IPreviewSessionSaverHost host, FileOperations? files = null )
     {
         ArgumentNullException.ThrowIfNull( session );
         ArgumentNullException.ThrowIfNull( host );
@@ -64,7 +65,10 @@ internal sealed partial class PreviewSessionSaver : IDisposable
         _session = session;
         _host = host;
         _time = session.Time;
+        Files = files ?? FileOperations.Durable;
     }
+
+    internal FileOperations Files { get; }
 
     internal SessionPersistence? Persistence => _persistence;
 

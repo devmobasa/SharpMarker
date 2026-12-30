@@ -65,7 +65,7 @@ public sealed record SessionLibraryResult( ImmutableArray<SavedSessionItem> Item
 /// </summary>
 public sealed partial class SessionLibrary( string cataloguePath, TimeProvider? time = null, FileOperations? files = null )
 {
-    private readonly SessionCatalogue _catalogue = new( cataloguePath );
+    private readonly SessionCatalogue _catalogue = new( cataloguePath, files );
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 

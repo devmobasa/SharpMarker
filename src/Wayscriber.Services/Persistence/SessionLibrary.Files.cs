@@ -29,7 +29,7 @@ public sealed partial class SessionLibrary
 
         try
         {
-            using var leases = new SessionLeases( );
+            using var leases = new SessionLeases( files: _files );
             if ( !leases.Reserve( path ) )
             {
                 return Refuse( SessionLibraryError.InUse );
@@ -98,7 +98,7 @@ public sealed partial class SessionLibrary
 
     private SessionLibraryResult TransferOwned( CatalogueEntry entry, string destination, bool move, SessionStorePolicy policy )
     {
-        using var leases = new SessionLeases( );
+        using var leases = new SessionLeases( files: _files );
         if ( !leases.Reserve( entry.Path ) || !leases.Reserve( destination ) )
         {
             return Refuse( SessionLibraryError.InUse );

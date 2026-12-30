@@ -48,11 +48,11 @@ public sealed class SessionLifetimeTests
         var delivery = files.Save( snapshot, path, SessionStorePolicy.Default, TestContext.Current.CancellationToken );
         Assert.True( delivery.Result.Success );
         Assert.NotEqual( SessionStore.ResolvePath( path ), files.ActivePath );
-        Assert.Null( SessionStore.TryAcquireOwnership( path ) );
+        Assert.Null( SessionStore.TryAcquireOwnershipOnce( path ) );
 
         delivery.Dispose( );
 
-        using var released = SessionStore.TryAcquireOwnership( path );
+        using var released = SessionStore.TryAcquireOwnershipOnce( path );
         Assert.NotNull( released );
         Assert.NotEqual( SessionStore.ResolvePath( path ), files.ActivePath );
     }

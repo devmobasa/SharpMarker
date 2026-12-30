@@ -290,11 +290,11 @@ public sealed partial class SessionOperations
         }
     }
 
-    private static (SourceSnapshot? Snapshot, SessionOperationResult? Error) CaptureSource( SessionStore source, StoredSession state, bool rename,
+    private (SourceSnapshot? Snapshot, SessionOperationResult? Error) CaptureSource( SessionStore source, StoredSession state, bool rename,
         IReadOnlyDictionary<AssetId, byte[]>? newAssets )
     {
         using var admission = rename ? source.EnterTransfer( ) : null;
-        using var lease = rename ? NativeFiles.TryLock( source.Files.WriterLock ) : null;
+        using var lease = rename ? _files.TryLock( source.Files.WriterLock ) : null;
         if ( rename && lease is null )
         {
             return (null, new( null, SessionOperationError.Locked ));

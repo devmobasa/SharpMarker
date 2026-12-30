@@ -15,7 +15,7 @@ internal static class PendingCopy
     internal static Guid? Begin( string destination, string source, Guid sourceId, Guid? requested, FileOperations files )
     {
         var names = new SessionFiles( destination );
-        using var lease = NativeFiles.TryLock( names.WriterLock );
+        using var lease = files.TryLock( names.WriterLock );
         if ( lease is null )
         {
             return null;

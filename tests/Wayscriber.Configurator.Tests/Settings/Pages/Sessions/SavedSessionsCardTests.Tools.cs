@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Wayscriber.Config;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Configurator.Tests;
 
@@ -66,7 +67,7 @@ public sealed partial class SavedSessionsCardTests
             Assert.Equal( 3, loaded.Session.Tools.SmoothingPasses );
             Assert.Equal( original.Session.Document.Boards.Length, loaded.Session.Document.Boards.Length );
             Assert.Equal( original.Session.Document.Scenes.Length, loaded.Session.Document.Scenes.Length );
-        }, config, text: text );
+        }, config, files: FastLocks.Operations, text: text );
     }
 
     /// <summary>An action on one session builds the rows again, and what was typed for another session stays.</summary>
@@ -121,7 +122,7 @@ public sealed partial class SavedSessionsCardTests
             }
 
             Assert.Equal( "elsewhere", host.Find<TextBox>( path, SavedSessionsNames.MoveTarget ).Text );
-        } );
+        }, files: FastLocks.Operations );
     }
 
     /// <summary>The focus stays on the pressed button; a question takes it to Cancel and gives it back; Refresh has it after a Forget.</summary>

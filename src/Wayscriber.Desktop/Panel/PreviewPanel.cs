@@ -57,7 +57,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         MaxHeight = PanelMaximumHeight;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
-        _saver = new( _session, this );
+        _saver = new( _session, this, services?.Files );
         _gate = new( ( ) => _saver.Observe( ) );
         _status = new( _session );
         _canvas = new( _session, services?.Clipboard, composition ) { Focusable = true };

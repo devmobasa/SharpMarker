@@ -4,6 +4,7 @@ using Wayscriber.Interaction.Input;
 using Wayscriber.Interaction.Operations;
 using Wayscriber.Interaction.Sessions;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.App.Tests;
 
@@ -72,7 +73,8 @@ public sealed class UnopenedSessionTests
         {
             Assert.Throws<InvalidOperationException>( ( ) =>
             {
-                using var app = new Daemon( save: true, prepare: ( paths, _ ) => held = SessionStore.TryAcquireOwnership( paths.DefaultSession ) );
+                using var app = new Daemon( save: true, prepare: ( paths, _ ) => held = SessionStore.TryAcquireOwnership( paths.DefaultSession ),
+                    files: FastLocks.Operations );
             } );
         }
         finally

@@ -3,6 +3,7 @@ using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Domain.Kinds;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Services.Tests;
 
@@ -48,7 +49,7 @@ public sealed partial class SessionLibraryTests
     public void ClearToolStateRefusesOwnedOrDamagedSessionsWithoutChangingTheirFiles( )
     {
         var path = Saved( "Lecture", "Lecture 4" );
-        var library = new SessionLibrary( Catalogue );
+        var library = new SessionLibrary( Catalogue, files: FastLocks.Operations );
         var before = File.ReadAllBytes( path );
         using ( SessionStore.TryAcquireOwnership( path ) )
         {

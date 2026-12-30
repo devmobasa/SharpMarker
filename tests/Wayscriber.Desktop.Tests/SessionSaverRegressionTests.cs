@@ -5,6 +5,7 @@ using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Interaction;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Desktop.Tests;
 
@@ -170,7 +171,7 @@ public sealed class SessionSaverRegressionTests
         using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = path, Decision = UnsavedDecision.Save };
         var quits = 0;
-        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, directory.File( "settings.json" ) );
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, directory.File( "settings.json" ), files: FastLocks.Operations );
         try
         {
             panel.Show( );
@@ -350,7 +351,8 @@ public sealed class SessionSaverRegressionTests
         Assert.NotNull( lockHeld );
 
         using var session = new PreviewSession( );
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false,
+            files: FastLocks.Operations );
         try
         {
             await panel.InitializeRecoveryAsync( );

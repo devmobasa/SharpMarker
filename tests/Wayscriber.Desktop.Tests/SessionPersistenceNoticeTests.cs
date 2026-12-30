@@ -159,7 +159,8 @@ public sealed class SessionPersistenceNoticeTests
         var time = new ReadinessTestTime( );
         var quits = 0;
         using var session = new PreviewSession( new PreviewSessionServices { Time = time } );
-        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, dialogs, directory.File( "settings.json" ), windowedSample: false,
+            files: FastLocks.Operations );
         await panel.InitializeRecoveryAsync( );
         session.AddTestScene( );
         await panel.SaveDrawingAsync( );

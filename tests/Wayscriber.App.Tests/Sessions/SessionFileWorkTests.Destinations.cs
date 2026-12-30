@@ -63,7 +63,10 @@ public sealed partial class SessionFileWorkTests
 
             using var snapshot = new StoredSession( session, 0, "Current.assets", DateTimeOffset.UtcNow );
             var input = new SessionFileInput( new( new( 1 ), action, action == SessionFileAction.Open ? destination : "Destination", session ), path, snapshot,
-                new Dictionary<AssetId, byte[]>( ), root.FullName, new( Path.Combine( root.FullName, "catalogue.json" ) ) );
+                new Dictionary<AssetId, byte[]>( ), root.FullName, new( Path.Combine( root.FullName, "catalogue.json" ) ) )
+            {
+                Files = FastLocks.Operations
+            };
 
             using var delivered = SessionFileWork.Run( input, TestContext.Current.CancellationToken );
             var result = delivered.Result;
@@ -137,7 +140,7 @@ public sealed partial class SessionFileWorkTests
             Assert.Equal( "Edited after adoption", restored.Session.Info.Name );
             Assert.Single( restored.Session.Document.Active.Shapes );
             Assert.Equal( destination.Path, persistence.ActivePath );
-            Assert.Null( destination.TryAcquireOwnership( ) );
+            Assert.Null( destination.TryAcquireOwnershipOnce( ) );
         }
         finally
         {
@@ -306,11 +309,11 @@ public sealed partial class SessionFileWorkTests
 
             Assert.Equal( active.Session.Info.Id, reloaded!.Session.Info.Id );
             Assert.True( NativeFiles.IsLocked( path + ".active.lock" ) );
-            Assert.Null( reloadedStore.TryAcquireOwnership( ) );
+            Assert.Null( reloadedStore.TryAcquireOwnershipOnce( ) );
             using var completion = OperationCompletion.Of( delivered );
             completion.Dispose( );
             Assert.False( NativeFiles.IsLocked( path + ".active.lock" ) );
-            using var released = reloadedStore.TryAcquireOwnership( );
+            using var released = reloadedStore.TryAcquireOwnershipOnce( );
             Assert.NotNull( released );
         }
         finally

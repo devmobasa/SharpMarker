@@ -5,10 +5,24 @@ namespace Wayscriber.Services.Persistence;
 public sealed partial class SessionStore
 {
     /// <summary>Lifetime admission for a live session or offline mutation, separate from short writer transactions.</summary>
-    public IDisposable? TryAcquireOwnership( ) => TryAcquireOwnership( Path );
+    public IDisposable? TryAcquireOwnership( ) => _operations.TryLock( Files.LiveLock );
+
+    /// <summary>Attempts live ownership once without waiting.</summary>
+    public IDisposable? TryAcquireOwnershipOnce( ) => NativeFiles.TryLockOnce( Files.LiveLock );
 
     /// <summary>Lifetime admission does not enter a session's read/write gate.</summary>
     public static IDisposable? TryAcquireOwnership( string path ) => NativeFiles.TryLock( new SessionFiles( ResolvePath( path ) ).LiveLock );
+
+    /// <summary>Lifetime admission using <paramref name="files"/>' lock retry budget.</summary>
+    public static IDisposable? TryAcquireOwnership( string path, FileOperations files )
+    {
+        ArgumentNullException.ThrowIfNull( files );
+
+        return files.TryLock( new SessionFiles( ResolvePath( path ) ).LiveLock );
+    }
+
+    /// <summary>Attempts live ownership of <paramref name="path"/> once without waiting.</summary>
+    public static IDisposable? TryAcquireOwnershipOnce( string path ) => NativeFiles.TryLockOnce( new SessionFiles( ResolvePath( path ) ).LiveLock );
 
     public static string ResolvePath( string path )
     {

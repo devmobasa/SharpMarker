@@ -3,6 +3,7 @@ using Wayscriber.Config;
 using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Interaction;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Desktop.Tests;
 
@@ -52,7 +53,7 @@ public sealed class SessionVisibilityTests
     public async Task FailedOpenRestoresTheOriginalDrawing( bool locked )
     {
         var dialogs = new SessionFeatureTests.SessionDialogs( );
-        using var host = new DisplayTestHost( dialogs: dialogs );
+        using var host = new DisplayTestHost( dialogs: dialogs, files: FastLocks.Operations );
         await StartDrawingAsync( host, dialogs );
         if ( !locked )
         {

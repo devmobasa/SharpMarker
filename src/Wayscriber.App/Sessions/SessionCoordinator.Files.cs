@@ -171,12 +171,13 @@ internal sealed partial class SessionCoordinator
     {
         var snapshot = _persistence.RetainSnapshot( request.Snapshot );
         var input = new SessionFileInput( request, _persistence.ActivePath, snapshot, _persistence.PendingAssets, _paths.SessionsDirectory,
-            new SessionCatalogue( _paths.Catalogue ), InitialSession( request ), _persistence.OwnedPath )
+            new SessionCatalogue( _paths.Catalogue, _persistence.Files ), InitialSession( request ), _persistence.OwnedPath )
         {
             Home = _home,
             StartsNew = _persistence.StartsNew,
             Unused = _persistence.IsUnused( request.Snapshot ),
-            Policy = SessionStorePolicy.From( _host.Config )
+            Policy = SessionStorePolicy.From( _host.Config ),
+            Files = _persistence.Files
         };
 
         var helper = _sessionPicker( );

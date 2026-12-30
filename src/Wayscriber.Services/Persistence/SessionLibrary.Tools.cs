@@ -15,7 +15,7 @@ public sealed partial class SessionLibrary
 
         try
         {
-            using var leases = new SessionLeases( );
+            using var leases = new SessionLeases( files: _files );
             if ( !leases.Reserve( path ) )
             {
                 return Refuse( SessionLibraryError.InUse );

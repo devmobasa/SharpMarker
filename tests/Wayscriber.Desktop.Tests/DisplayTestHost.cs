@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Wayscriber.Config.Storage;
 
 namespace Wayscriber.Desktop.Tests;
 
@@ -8,7 +9,7 @@ internal sealed class DisplayTestHost : IDisposable
 {
     internal PreviewTemporaryDirectory Profile { get; } = new( );
 
-    internal DisplayTestHost( bool windowed = false, IPreviewDialogs? dialogs = null )
+    internal DisplayTestHost( bool windowed = false, IPreviewDialogs? dialogs = null, FileOperations? files = null )
     {
         Panel = new( new PreviewPanelOptions( windowed ) { SettingsPath = Profile.File( "settings.json" ) }, ( ) => { }, Session,
             new PreviewPanelServices
@@ -16,7 +17,8 @@ internal sealed class DisplayTestHost : IDisposable
                 Dialogs = dialogs,
                 Displays = Displays,
                 Composition = Composition,
-                Time = Time
+                Time = Time,
+                Files = files
             } );
 
         Panel.Show( );

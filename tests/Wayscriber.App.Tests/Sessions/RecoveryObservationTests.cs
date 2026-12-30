@@ -7,6 +7,7 @@ using Wayscriber.Domain;
 using Wayscriber.Interaction.Chrome;
 using Wayscriber.Interaction.Input;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.App.Tests;
 
@@ -106,7 +107,7 @@ public sealed class RecoveryObservationTests
             var second = new SessionOperations( ).SaveRecovery( snapshot, other );
             using var secondSaved = second.Active?.Value;
             Assert.True( second.Success );
-        } );
+        }, files: FastLocks.Operations );
         daemon.DrainUntil( ( ) => daemon.Sessions.Recoveries.Entries.Count == 2 );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );

@@ -1,3 +1,5 @@
+using Wayscriber.Config.Storage;
+
 namespace Wayscriber.Desktop;
 
 internal sealed record PreviewPanelOptions( bool Windowed )
@@ -26,4 +28,6 @@ internal sealed record PreviewPanelServices
     internal PreviewTemporaryShortcutRegister? TemporaryF6 { get; init; }
 
     internal TimeProvider? Time { get; init; }
+
+    internal FileOperations? Files { get; init; }
 }

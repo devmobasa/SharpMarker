@@ -15,7 +15,7 @@ public sealed partial class SessionOperations
     {
         try
         {
-            using var lease = NativeFiles.TryLock( source.Files.WriterLock );
+            using var lease = _files.TryLock( source.Files.WriterLock );
             if ( lease is null )
             {
                 return false;
@@ -85,7 +85,7 @@ public sealed partial class SessionOperations
     {
         try
         {
-            using var lease = NativeFiles.TryLock( store.Files.WriterLock );
+            using var lease = _files.TryLock( store.Files.WriterLock );
             if ( lease is null || store.Files.RootOrBackupExists( ) )
             {
                 return;

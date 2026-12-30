@@ -4,6 +4,7 @@ using Wayscriber.Domain;
 using Wayscriber.Interaction.Operations;
 using Wayscriber.Services;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.App.Tests;
 
@@ -19,7 +20,7 @@ public sealed class SessionFileReplyTests
         {
             Directory.CreateDirectory( paths.SessionsDirectory );
             path = Path.Combine( paths.SessionsDirectory, $"{name}.wayscriber" );
-        } );
+        }, files: FastLocks.Operations );
         using var store = new SessionStore( path );
         Assert.True( store.Save( Session.Create( ), 0 ).Success );
         using var held = store.TryAcquireOwnership( );

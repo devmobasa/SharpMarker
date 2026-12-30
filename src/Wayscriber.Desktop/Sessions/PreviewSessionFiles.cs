@@ -96,20 +96,22 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
 
 /// <summary>Session files and their ownership for an explicit preview profile.</summary>
 internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDictionary<AssetId, byte[]>>? pending = null,
-    bool deferredDefault = false ) : IDisposable
+    bool deferredDefault = false, FileOperations? files = null ) : IDisposable
 {
+    private readonly FileOperations _files = files ?? FileOperations.Durable;
+
     internal AppPaths Paths { get; } = AppPaths.ForProfile( NativeFiles.ResolvePath( root ) );
 
     /// <summary>A panel's session files, made on first use. While its Windows profile is unavailable, every access is refused.</summary>
     internal static PreviewSessionFiles RequireProfile( bool profileAvailable, ref PreviewSessionFiles? files, string root,
-        Func<ImmutableDictionary<AssetId, byte[]>> pending )
+        Func<ImmutableDictionary<AssetId, byte[]>> pending, FileOperations? fileOperations = null )
     {
         if ( !profileAvailable )
         {
             throw new IOException( "The Windows profile is unavailable for session files." );
         }
 
-        return files ??= new( root, pending, deferredDefault: OperatingSystem.IsWindows( ) );
+        return files ??= new( root, pending, deferredDefault: OperatingSystem.IsWindows( ), files: fileOperations );
     }
 
     private ActiveSession? _active;
@@ -308,7 +310,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         stop.ThrowIfCancellationRequested( );
         Directory.CreateDirectory( Paths.StateDirectory );
         var activePath = source.Path;
-        var catalogue = new SessionCatalogue( Paths.Catalogue );
+        var catalogue = new SessionCatalogue( Paths.Catalogue, _files );
         var leases = new Dictionary<string, IDisposable>( SessionStore.PathComparer );
 
         bool Reserve( string path )
@@ -324,7 +326,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
                 return true;
             }
 
-            var lease = SessionStore.TryAcquireOwnership( canonical );
+            var lease = SessionStore.TryAcquireOwnership( canonical, _files );
             if ( lease is null )
             {
                 return false;
@@ -340,7 +342,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             var destination = Destination( action, target, activePath, source.DefaultPath );
             var quiet = SessionStore.PathComparer.Equals( destination, source.DefaultPath ) &&
                 action is null or SessionFileAction.Open or SessionFileAction.Home or SessionFileAction.RemoveDamagedCopies;
-            var operations = new SessionOperations( catalogue: quiet ? null : catalogue, reserveDestination: Reserve, policy: policy );
+            var operations = new SessionOperations( _files, catalogue: quiet ? null : catalogue, reserveDestination: Reserve, policy: policy );
             var result = RunCore( operations, snapshot, source, action, target, destination, initial, policy, Reserve, stop, canvas );
             if ( source.DeferredDefault && quiet && result.ConflictCopy && result.Active is { } conflict )
             {
@@ -375,7 +377,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
     {
         if ( action == SessionFileAction.ForgetRecent )
         {
-            var forgotten = new SessionCatalogue( Paths.Catalogue ).Remove( target! );
+            var forgotten = new SessionCatalogue( Paths.Catalogue, _files ).Remove( target! );
 
             return new( null, forgotten.Success ? null : SessionOperationError.Io );
         }
@@ -396,7 +398,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             return new( null, SessionOperationError.Locked );
         }
 
-        using var source = sourceRequired ? new SessionStore( activePath, policy: policy ) : null;
+        using var source = sourceRequired ? new SessionStore( activePath, _files, policy: policy ) : null;
         if ( action == SessionFileAction.RemoveDamagedCopies )
         {
             return operations.RemoveDamagedCopies( source!, snapshot, fileSource.DamagedCopies, fileSource.Assets );

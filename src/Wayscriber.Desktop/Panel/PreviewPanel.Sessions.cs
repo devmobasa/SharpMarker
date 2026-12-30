@@ -17,7 +17,7 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
     private SessionFileFlight? _sessionFlight;
 
     private PreviewSessionFiles SessionFiles =>
-        PreviewSessionFiles.RequireProfile( _profileAvailable, ref _sessionFiles, StateDirectory, ( ) => _session.ImageAssets );
+        PreviewSessionFiles.RequireProfile( _profileAvailable, ref _sessionFiles, StateDirectory, ( ) => _session.ImageAssets, _saver.Files );
 
     internal Task SessionWork => _saver.SessionWork;
 

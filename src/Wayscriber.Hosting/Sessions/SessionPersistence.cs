@@ -165,16 +165,17 @@ public sealed partial class SessionPersistence : IDisposable
         var path = ActivePath;
         var ownedPath = OwnedPath;
         var policy = Policy;
+        var files = Files;
         var initialized = Task
             .Run( ( ) =>
             {
-                using var reservations = new SessionReservations( ownedPath );
+                using var reservations = new SessionReservations( ownedPath, files );
                 if ( !reservations.Reserve( path ) )
                 {
                     throw new InvalidOperationException( "The session is active in another Wayscriber instance." );
                 }
 
-                using var store = new SessionStore( path, time: _time, policy: policy );
+                using var store = new SessionStore( path, files, time: _time, policy: policy );
                 var result = load ? store.Load( allowMissingImages: true ) : new LoadResult( null, LoadError.NotFound );
                 using var guard = new FailureGuard<StoredSession>( result.Value );
                 if ( result.Value is { } restored )
@@ -270,7 +271,7 @@ public sealed partial class SessionPersistence : IDisposable
         return Task.Run( ( ) =>
         {
             using var owned = captured;
-            var reservations = new SessionReservations( ownedPath );
+            var reservations = new SessionReservations( ownedPath, files );
             SessionOperationResult result;
             try
             {

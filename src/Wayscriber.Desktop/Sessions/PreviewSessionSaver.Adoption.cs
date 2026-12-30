@@ -231,7 +231,7 @@ internal sealed partial class PreviewSessionSaver
     }
 
     private SessionOperationResult SaveUnownedRecovery( StoredSession captured, string destination, SessionStorePolicy policy ) =>
-        new SessionOperations( files: FileOperations.Durable, time: _time, policy: policy )
+        new SessionOperations( files: Files, time: _time, policy: policy )
             .SaveRecovery( captured, destination, _session.ImageAssets );
 
     internal void WaitForShutdown( )
@@ -384,7 +384,7 @@ internal sealed partial class PreviewSessionSaver
 
     private void ReplacePersistence( string canonicalPath, Session baseline, SessionOwnership? ownership, bool seedFromFiles = true )
     {
-        var catalogue = new SessionCatalogue( _host.SessionFiles.Paths.Catalogue );
+        var catalogue = new SessionCatalogue( _host.SessionFiles.Paths.Catalogue, Files );
         var quiet = _host.CurrentSessionFiles is { } files &&
             files.ResolvedDefaultPath is { } defaultPath &&
             SessionStore.PathComparer.Equals( canonicalPath, defaultPath );
@@ -392,6 +392,7 @@ internal sealed partial class PreviewSessionSaver
         var next = new SessionPersistence( canonicalPath, _time, Post, catalogue: quiet ? null : catalogue,
             recoveryDirectory: _host.StateDirectory )
         {
+            Files = Files,
             Recent = catalogue
         };
 

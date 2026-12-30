@@ -80,10 +80,10 @@ public sealed class SessionAdoptionTests
             persistence.Adopt( new( path, saved ) );
 
             Assert.Equal( path, persistence.ActivePath );
-            using var held = SessionStore.TryAcquireOwnership( Path.Combine( moved, "Copy.wayscriber" ) );
+            using var held = SessionStore.TryAcquireOwnershipOnce( Path.Combine( moved, "Copy.wayscriber" ) );
             Assert.Null( held );
             persistence.Dispose( );
-            using var released = SessionStore.TryAcquireOwnership( Path.Combine( moved, "Copy.wayscriber" ) );
+            using var released = SessionStore.TryAcquireOwnershipOnce( Path.Combine( moved, "Copy.wayscriber" ) );
             Assert.NotNull( released );
         }
         finally

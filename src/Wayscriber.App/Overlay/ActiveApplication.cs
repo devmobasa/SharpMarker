@@ -111,7 +111,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
     /// <param name="debugInfo">Builds the report Copy debug info copies; tests stand in for it. The doctor report when omitted.</param>
     public ActiveApplication( LaunchOptions options, AppPaths paths, ConfigurationStore configStore, ConfigLoadResult loaded,
         ApplicationLanguages languages, Func<HelperCommand, CancellationToken, Task<CompanionResult>> runConfigurator, string companionDirectory,
-        DesktopTools? tools = null, TimeProvider? time = null, Func<CancellationToken, Task<DoctorReport>>? debugInfo = null )
+        DesktopTools? tools = null, TimeProvider? time = null, Func<CancellationToken, Task<DoctorReport>>? debugInfo = null,
+        Wayscriber.Config.Storage.FileOperations? files = null )
     {
         var desktopTools = tools ?? DesktopTools.ForThisProcess( );
 
@@ -155,11 +156,13 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             Action<OwnerResult> post = result => _completions.Post( result );
             _workers = new( post, _logger );
             _jobs = new( _logger );
-            Wayscriber.Config.Storage.FileOperations.Durable.CreatePrivateDirectory( _paths.StateDirectory );
-            var recentList = new SessionCatalogue( _paths.Catalogue );
+            var fileOps = files ?? Wayscriber.Config.Storage.FileOperations.Durable;
+            fileOps.CreatePrivateDirectory( _paths.StateDirectory );
+            var recentList = new SessionCatalogue( _paths.Catalogue, fileOps );
             _persistence = new SessionPersistence( SessionCli.SessionTarget( options.Session, config.Session, _paths ), _time,
                 post, options.NamedSession ? recentList : null, recoveryDirectory: _paths.StateDirectory )
             {
+                Files = fileOps,
                 Recent = recentList,
                 DescribeFailure = SessionDiagnosticText.Describe,
                 SaveFailureNotice = static result => new SessionFailureText.SaveFailureNotice( SessionFailureReason.Of( result ) )
@@ -196,7 +199,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                     }
                 }
 
-                var catalogue = new SessionCatalogue( cataloguePath );
+                var catalogue = new SessionCatalogue( cataloguePath, fileOps );
                 if ( sessionStorage )
                 {
                     startup.ListHome( catalogue );

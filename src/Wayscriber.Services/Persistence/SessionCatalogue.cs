@@ -191,7 +191,7 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
         try
         {
             Directory.CreateDirectory( System.IO.Path.GetDirectoryName( _path )! );
-            using var lease = NativeFiles.TryLock( _path + ConfigTokens.PathNames.Lock );
+            using var lease = _files.TryLock( _path + ConfigTokens.PathNames.Lock );
             if ( lease is null )
             {
                 return new( [], CatalogueError.Locked );

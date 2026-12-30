@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Wayscriber.Config;
+using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Foundation;
 using Wayscriber.Platform.Wayland;
@@ -36,7 +37,8 @@ internal sealed class Daemon : IDisposable
         string? companionDirectory = null, string[]? launch = null, Session? saved = null,
         Action<AppPaths, ConfigurationStore>? prepare = null,
         Func<CancellationToken, Task<Wayscriber.Services.Integration.SetupResult>>? backgroundSetup = null, DesktopTools? tools = null, int outputs = 1,
-        Func<CancellationToken, Task<Wayscriber.Services.Diagnostics.DoctorReport>>? debugInfo = null, TimeProvider? time = null )
+        Func<CancellationToken, Task<Wayscriber.Services.Diagnostics.DoctorReport>>? debugInfo = null, TimeProvider? time = null,
+        FileOperations? files = null )
     {
         _outputs = outputs;
         var paths = new AppPaths( _root.FullName, _root.FullName, _root.FullName, _root.FullName );
@@ -62,7 +64,7 @@ internal sealed class Daemon : IDisposable
         string[] arguments = launch ?? (mode is null ? ["--daemon"] : ["--daemon", "--mode", mode]);
         _app = new( LaunchOptions.Parse( arguments ), paths, store, store.Load( ), languages ?? ApplicationLanguages.Shipped,
             launcher ?? new ConfiguratorRunner( ).RunAsync, companionDirectory ?? _root.FullName, tools ?? TestDesktopTools.Create( ),
-            time: time, debugInfo: debugInfo );
+            time: time, debugInfo: debugInfo, files: files );
 
         _app.Desktop.BackgroundSetup = backgroundSetup;
         ShowingInternals.Field( _app.Showing, "_daemonPolicy", new DaemonPolicy( TimeSpan.FromSeconds( 0.3 ), TimeProvider.System.TimestampFrequency ) );

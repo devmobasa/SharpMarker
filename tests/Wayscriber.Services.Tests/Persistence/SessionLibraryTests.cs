@@ -1,5 +1,6 @@
 using Wayscriber.Domain;
 using Wayscriber.Services.Persistence;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Services.Tests;
 
@@ -144,7 +145,7 @@ public sealed partial class SessionLibraryTests : IDisposable
     {
         var path = Saved( "Lecture", "Lecture 4" );
         var bytes = File.ReadAllBytes( path );
-        var library = new SessionLibrary( Catalogue );
+        var library = new SessionLibrary( Catalogue, files: FastLocks.Operations );
         using var live = SessionStore.TryAcquireOwnership( path );
 
         Assert.NotNull( live );

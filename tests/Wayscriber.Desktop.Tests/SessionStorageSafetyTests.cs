@@ -55,7 +55,7 @@ public sealed class SessionStorageSafetyTests
         Assert.Equal( SessionOperationError.DestinationExists, refused.Result.Error );
         Assert.Equal( SessionStore.ResolvePath( first ), files.ActivePath );
         Assert.Equal( before, File.ReadAllBytes( second ) );
-        Assert.Null( SessionStore.TryAcquireOwnership( first ) );
+        Assert.Null( SessionStore.TryAcquireOwnershipOnce( first ) );
     }
 
     [Fact]

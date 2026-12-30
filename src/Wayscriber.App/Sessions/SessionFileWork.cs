@@ -51,7 +51,7 @@ internal static partial class SessionFileWork
             return EditRecent( input );
         }
 
-        SessionReservations? reservations = new( IsIndependentCopy( input.Request ) ? null : input.OwnedPath );
+        SessionReservations? reservations = new( IsIndependentCopy( input.Request ) ? null : input.OwnedPath, input.Files );
         SessionOperationResult? result = null;
         try
         {

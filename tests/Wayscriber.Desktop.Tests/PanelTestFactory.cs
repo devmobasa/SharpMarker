@@ -1,6 +1,7 @@
 using System.Reflection;
 using Avalonia.Controls;
 using Wayscriber.Config;
+using Wayscriber.Config.Storage;
 
 namespace Wayscriber.Desktop.Tests;
 
@@ -11,7 +12,8 @@ internal static class PanelTestFactory
 
     internal static PreviewPanel Create( bool windowed, Action quit, PreviewSession? session = null, IPreviewDialogs? dialogs = null,
         string? settingsPath = null, IPreviewLifecycleSource? lifecycleSource = null, IPreviewComposition? composition = null,
-        bool windowedSample = true, PreviewShortcutRegister? shortcutRegister = null, TimeProvider? readinessTime = null, bool seedOnboarding = true )
+        bool windowedSample = true, PreviewShortcutRegister? shortcutRegister = null, TimeProvider? readinessTime = null, bool seedOnboarding = true,
+        FileOperations? files = null )
     {
         var temporary = settingsPath is null ? new PreviewTemporaryDirectory( ) : null;
         var path = settingsPath ?? temporary!.File( "settings.json" );
@@ -31,7 +33,8 @@ internal static class PanelTestFactory
                 Displays = new WindowedDisplays( ),
                 Composition = composition ?? new ImmediateComposition( ),
                 ShortcutRegister = shortcutRegister,
-                Time = readinessTime ?? new ReadinessTestTime( )
+                Time = readinessTime ?? new ReadinessTestTime( ),
+                Files = files
             } );
 
         panel.Closed += ( _, _ ) => temporary?.Dispose( );

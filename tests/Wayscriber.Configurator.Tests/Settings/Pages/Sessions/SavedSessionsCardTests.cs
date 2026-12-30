@@ -7,6 +7,7 @@ using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
 using Wayscriber.Services.Persistence;
 using Wayscriber.Services.Portals;
+using Wayscriber.TestSupport;
 
 namespace Wayscriber.Configurator.Tests;
 
@@ -292,6 +293,6 @@ public sealed partial class SavedSessionsCardTests
             Assert.False( File.Exists( moved ) );
             Assert.Single( Directory.GetFiles( host.Paths.SessionsDirectory, "Lecture moved.recovery-*.wayscriber" ) );
             Assert.True( File.Exists( copy ) );
-        } );
+        }, files: FastLocks.Operations );
     }
 }

@@ -313,7 +313,7 @@ internal sealed partial class SessionCoordinator(
         }
 
         var directory = Path.GetDirectoryName( _persistence.ActivePath )!;
-        Recoveries.Refresh( new SessionCatalogue( _paths.Catalogue ), directory, _paths.StateDirectory, found => _post( found ) );
+        Recoveries.Refresh( new SessionCatalogue( _paths.Catalogue, _persistence.Files ), directory, _paths.StateDirectory, found => _post( found ) );
     }
 
     private void ShowRecoveries( RecoveriesFound found )
