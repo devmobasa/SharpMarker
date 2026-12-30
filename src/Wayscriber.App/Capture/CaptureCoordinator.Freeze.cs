@@ -54,7 +54,7 @@ internal sealed partial class CaptureCoordinator
         async Task<OperationCompletion<FrozenCaptured>> Work( CancellationToken stop )
         {
             // Redaction can use only verified pixels, so it never asks the portal, whose answer it would have to throw away.
-            var captured = await new ZoomCaptureService( direct: direct, portalLayout: portalLayout, logger: _logger )
+            var captured = await new ZoomCaptureService( _time, direct: direct, portalLayout: portalLayout, logger: _logger )
                 .CaptureAsync( stop, config.AllowPortalFallback, Acquisition( request.Operation ), request is { RequireVerified: true } or { Redaction: true },
                     tiles )
                 .ConfigureAwait( false );

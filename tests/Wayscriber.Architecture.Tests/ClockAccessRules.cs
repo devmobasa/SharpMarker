@@ -36,7 +36,6 @@ internal static class ClockAccessRules
         "src/Wayscriber.Services/Capture/CaptureDeliveryService.cs",
         "src/Wayscriber.Services/Capture/PortalCaptureService.cs",
         "src/Wayscriber.Services/Capture/ReplayExportService.cs",
-        "src/Wayscriber.Services/Capture/ZoomCaptureService.cs",
         "src/Wayscriber.Services/Diagnostics/DoctorReadings.cs",
         "src/Wayscriber.Services/Diagnostics/DoctorSystem.cs",
         "src/Wayscriber.Services/Images/PortalFileChooser.cs",

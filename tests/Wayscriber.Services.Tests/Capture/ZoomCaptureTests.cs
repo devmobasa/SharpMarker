@@ -170,7 +170,7 @@ public sealed partial class ZoomCaptureTests
         var lifecycle = new AcquisitionLifecycle( _ => throw new InvalidOperationException( "No pixels were acquired" ),
             _ => throw new InvalidOperationException( "A verified freeze must not ask for portal approval" ) );
 
-        var result = await new ZoomCaptureService( direct: direct )
+        var result = await new ZoomCaptureService( TimeProvider.System, direct: direct )
             .CaptureAsync( TestContext.Current.CancellationToken, lifecycle: lifecycle, requireVerified: true )
             .WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
 
@@ -200,7 +200,7 @@ public sealed partial class ZoomCaptureTests
             return Task.CompletedTask;
         }, _ => throw new InvalidOperationException( "No portal" ) );
 
-        var result = await new ZoomCaptureService( direct: direct )
+        var result = await new ZoomCaptureService( TimeProvider.System, direct: direct )
             .CaptureAsync( TestContext.Current.CancellationToken, allowPortal: false, lifecycle: lifecycle )
             .WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
 
@@ -215,8 +215,9 @@ public sealed partial class ZoomCaptureTests
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( 64, 32, 255, 0, 0 ), true, null ) );
         using var stop = new CancellationTokenSource( );
         await stop.CancelAsync( );
+        var service = new ZoomCaptureService( TimeProvider.System, direct: direct );
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>( ( ) => new ZoomCaptureService( direct: direct ).CaptureAsync( stop.Token ) );
+        await Assert.ThrowsAnyAsync<OperationCanceledException>( ( ) => service.CaptureAsync( stop.Token ) );
 
         Assert.Equal( 0, direct.Calls );
     }
@@ -235,7 +236,7 @@ public sealed partial class ZoomCaptureTests
             return Task.CompletedTask;
         }, _ => throw new InvalidOperationException( "No portal" ) );
 
-        var result = await new ZoomCaptureService( direct: direct )
+        var result = await new ZoomCaptureService( TimeProvider.System, direct: direct )
             .CaptureAsync( TestContext.Current.CancellationToken, allowPortal: false, lifecycle: lifecycle, requireVerified: true, tiles: ["DP-2", "DP-3"] )
             .WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
 
@@ -251,7 +252,7 @@ public sealed partial class ZoomCaptureTests
         var lifecycle = new AcquisitionLifecycle( _ => throw new InvalidOperationException( "No pixels were acquired" ),
             _ => throw new InvalidOperationException( "No portal" ) );
 
-        var result = await new ZoomCaptureService( direct: direct )
+        var result = await new ZoomCaptureService( TimeProvider.System, direct: direct )
             .CaptureAsync( TestContext.Current.CancellationToken, allowPortal: false, lifecycle: lifecycle )
             .WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
 

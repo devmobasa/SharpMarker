@@ -30,10 +30,10 @@ public sealed record ZoomCaptureResult( byte[]? Png, bool Verified, WorkerNotice
 /// A hidden-overlay capture with a bounded direct phase; only an exact native raster is safe for annotated export. Where direct capture
 /// fails, the unverified portal waits for the person's answer and maps the image to the active output.
 /// </summary>
-public sealed partial class ZoomCaptureService( TimeProvider? time = null, ZoomCaptureTiming? timing = null, IDesktopCapture? direct = null,
+public sealed partial class ZoomCaptureService( TimeProvider time, ZoomCaptureTiming? timing = null, IDesktopCapture? direct = null,
     Func<CancellationToken, Task<PortalCaptureLayout?>>? portalLayout = null, ILogger? logger = null )
 {
-    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly TimeProvider _time = time;
 
     private readonly ILogger _logger = logger ?? NullLogger.Instance;
 

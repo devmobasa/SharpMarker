@@ -152,7 +152,7 @@ public sealed partial class ZoomCaptureTests
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
         var direct = new FailingAsTheCallerCancels( stop.Token );
-        var work = new ZoomCaptureService( direct: direct ).CaptureAsync( stop.Token, allowPortal: false, requireVerified: true );
+        var work = new ZoomCaptureService( TimeProvider.System, direct: direct ).CaptureAsync( stop.Token, allowPortal: false, requireVerified: true );
         await direct.Started.Task.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
 
         await stop.CancelAsync( );

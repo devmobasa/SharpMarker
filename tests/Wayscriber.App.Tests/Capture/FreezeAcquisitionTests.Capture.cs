@@ -357,7 +357,7 @@ public sealed partial class FreezeAcquisitionTests
 
             // Positive control: the private portal works, and the ordinary zoom service still permits its fallback.
             var layout = new PortalCaptureLayout( new( "TEST", 0, 0, 800, 600, 800, 600 ), [], null );
-            var zoom = await new ZoomCaptureService( portalLayout: _ => Task.FromResult<PortalCaptureLayout?>( layout ) )
+            var zoom = await new ZoomCaptureService( TimeProvider.System, portalLayout: _ => Task.FromResult<PortalCaptureLayout?>( layout ) )
                 .CaptureAsync( TestContext.Current.CancellationToken );
             Assert.True( portal.Call.IsCompletedSuccessfully );
             Assert.NotNull( zoom.Png );
