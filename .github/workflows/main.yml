@@ -2,7 +2,8 @@ name: Main
 
 # Every push to main runs all of Validate, unless the pull request that brought the push already passed it with the same files. A squash or
 # rebase merge gives the commit a new id but leaves its files alone, so a second run could only repeat the first. Any doubt ends in the full
-# run: a push without a pull request, files that differ, a pull request that was behind main, no green run, or a lookup that failed.
+# run: a push without a pull request into main, files that differ, a pull request that was behind main, no green run, or a lookup that
+# failed or took too long.
 # A release never takes this shortcut; release.yml calls Validate itself.
 
 on:
@@ -30,6 +31,9 @@ jobs:
     steps:
       - name: Find a green run of the same files
         id: find
+        # A lookup that fails or hangs leaves the output empty, and must not turn a green push red.
+        timeout-minutes: 2
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -38,16 +42,18 @@ jobs:
         run: |
           set -euo pipefail
 
-          # gh prints the error body of a failed call, so a failed call answers with nothing instead, and nothing never counts as a match.
+          # gh prints the error body of a failed call and "null" for a missing field. Both answer with nothing here, which never counts as
+          # a match.
           ask( ) {
             local answer
-            answer=$(gh api "repos/$REPOSITORY/$1" --jq "$2") || return 0
+            answer=$(gh api "repos/$REPOSITORY/$1" --jq "($2) // empty") || return 0
             printf '%s\n' "$answer"
           }
 
           run=''
           tree=$(ask "commits/$PUSHED" .commit.tree.sha)
-          for head in $(ask "commits/$PUSHED/pulls" '.[].head.sha'); do
+          # A run for another base branch tested the head together with that branch's files.
+          for head in $(ask "commits/$PUSHED/pulls" '.[] | select(.base.ref == "main") | .head.sha'); do
             if [ -z "$tree" ] || [ "$(ask "commits/$head" .commit.tree.sha)" != "$tree" ]; then
               echo "$head has other files than $PUSHED."
               continue
@@ -59,7 +65,7 @@ jobs:
               continue
             fi
 
-            run=$(ask "actions/workflows/validate.yml/runs?event=pull_request&status=success&head_sha=$head" '.workflow_runs[0].html_url // empty')
+            run=$(ask "actions/workflows/validate.yml/runs?event=pull_request&status=success&head_sha=$head" '.workflow_runs[0].html_url')
             if [ -n "$run" ]; then
               break
             fi

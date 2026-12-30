@@ -14,6 +14,17 @@ public sealed class ValidateWorkflowGuardsTests
         "release-build"
     };
 
+    /// <summary>The lines of <c>main.yml</c> that keep a run from standing in for files it did not test.</summary>
+    private static readonly string[] ReuseRules =
+    [
+        """answer=$(gh api "repos/$REPOSITORY/$1" --jq "($2) // empty") || return 0""",
+        """tree=$(ask "commits/$PUSHED" .commit.tree.sha)""",
+        """for head in $(ask "commits/$PUSHED/pulls" '.[] | select(.base.ref == "main") | .head.sha'); do""",
+        """if [ -z "$tree" ] || [ "$(ask "commits/$head" .commit.tree.sha)" != "$tree" ]; then""",
+        """if [ "$(ask "compare/$BEFORE...$head" .behind_by)" != 0 ]; then""",
+        """run=$(ask "actions/workflows/validate.yml/runs?event=pull_request&status=success&head_sha=$head" '.workflow_runs[0].html_url')"""
+    ];
+
     [Fact]
     public void OnlyFullSolutionRestoreJobsSaveTheSharedNuGetCache( )
     {
@@ -60,6 +71,13 @@ public sealed class ValidateWorkflowGuardsTests
 
         Assert.Contains( LocalNames.PushToMain, main, StringComparison.Ordinal );
         Assert.Contains( LocalNames.ValidateUnlessReused, main, StringComparison.Ordinal );
+
+        var lines = main
+            .Split( '\n' )
+            .Select( line => line.Trim( ) )
+            .ToHashSet( StringComparer.Ordinal );
+
+        Assert.All( ReuseRules, rule => Assert.Contains( rule, lines ) );
     }
 
     private static void CheckJobNuGetCaches( string jobName, string[] jobLines, List<string> problems )
