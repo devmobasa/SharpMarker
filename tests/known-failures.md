@@ -24,7 +24,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator.Layout | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
 | Rendering | AntialiasingTests | (whole class) | Assert.Equal() Failure: Collections differ |
-| Rendering | NestedRedactionSamplingTests | (whole class) | Assert.Empty() Failure: Collection was not empty |
 | Rendering | PaperPaintingTests | OpaquePaperMatchesPaperCompositedOverTheBoardsColour | Assert.Equal() Failure: Collections differ |
 | Rendering | RenderProfilePaintingTests | MovingChromeAndAlternatingBuffersMatchFreshPixels | Assert.True() Failure |
 | Services | ClipboardServiceTests | NegotiationAndPayloadShareOneFiveSecondBudget | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |

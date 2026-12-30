@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using SkiaSharp;
 using Wayscriber.Domain;
 
@@ -7,11 +8,14 @@ namespace Wayscriber.Rendering.Tests;
 /// <summary>
 /// A redaction samples the redactions below it as replaced into its sample, so its own pixels stay what they were when every redaction
 /// replaced, even though a pixelated one on screen is drawn over the frame a faster way. The fixture is that frame from before the change.
+/// Skia rounds a blur and a pixelation differently on ARM64, by up to two levels, so ARM64 has a fixture of its own. The comparison is
+/// exact on both, because a redaction sampled the faster way differs by a single level.
 /// </summary>
-[Trait( "Category", "MacKnownFailure" )]
 public sealed class NestedRedactionSamplingTests
 {
-    private const string Fixture = "redaction-nested-sample.png";
+    private const string X64Fixture = "redaction-nested-sample.png";
+
+    private const string Arm64Fixture = "redaction-nested-sample-arm64.png";
 
     private const float Scale = 1;
 
@@ -25,6 +29,8 @@ public sealed class NestedRedactionSamplingTests
     private static readonly Rect2 UpperBlur = new( 120, 90, 270, 200 );
 
     private static readonly Rect2 UpperPixelate = new( 230, 150, 350, 250 );
+
+    private static string Fixture => RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? Arm64Fixture : X64Fixture;
 
     [Fact]
     public void AnUpperRedactionSamplesTheRedactionsBelowItAsReplaced( )
