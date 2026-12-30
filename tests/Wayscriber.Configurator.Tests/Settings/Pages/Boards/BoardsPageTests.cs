@@ -96,7 +96,6 @@ public sealed class BoardsPageTests
     /// them, and the focus goes to the next card.
     /// </summary>
     [AvaloniaFact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AddTemplateAddsOneAndRemoveKeepsTheOtherCardsAsTheyAre( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>

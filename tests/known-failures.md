@@ -96,7 +96,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Config | FontDiagnosticTests | SettingsDistinguishesFileLocationsFromTheEditableListAndRefreshesAfterSave | Assert.Contains() Failure: Sub-string not found |
 | Config | LateWatcherErrorTests | (whole class) | Assert.Equal() Failure: Values differ |
 | Config | PreferencesAndReloadTests | PathsExpandHomeAndEnvironmentWithoutCreatingCaptureDirectoriesOnConfigRead | Assert.Equal() Failure: Strings differ |
-| Configurator | BoardsPageTests | AddTemplateAddsOneAndRemoveKeepsTheOtherCardsAsTheyAre | System.InvalidOperationException : Sequence contains more than one matching element |
 | Configurator | CaptureFilenameExampleTests | (whole class) | Assert.Equal() Failure: Strings differ |
 | Configurator.Layout | SettingsPseudoLocaleTests | AboutAndBothPickerWindowsUseTheSelectedSnapshot | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | BindingRecorderConflictsFiltersAndResetPromptsUseTheSelectedSnapshot | Untranslated visible text: |
@@ -120,9 +119,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Desktop | PassThroughModeTests | AnInvalidSettingsValueKeepsTheOtherFilesAndACopyOfTheDamagedOne | Assert.True() Failure |
 | Desktop | PassThroughModeTests | AnUnreadableFileThatCannotBeCopiedAsideIsNeverReplaced | Assert.Contains() Failure: Filter not matched in collection |
 | Desktop | ProfileStoreTests | ProfileUsesSharedUiFingerprintAndPreservesDamagedBytesBeforeRepair | System.IO.FileNotFoundException : Could not find file '<temp path> |
-| Desktop | SessionAutosaveTests | ADueSaveHeldBackByAGestureRunsOnItsOwnOnceTheGestureEndsWithoutAnEdit | Assert.False() Failure |
-| Rendering | InlinePenFeelPaintingTests | (whole class) | pen-feel-inline-Meter-True.png: 1044 pixels outside channel tolerance 3; expected/actual/diff: <temp path> |
-| Rendering | InterfaceLanguageMeasurements | TenFurtherLanguagePairsRetainTheSameCacheEntriesAndAccountedBytes | Assert.True() Failure |
 | Rendering | MotionLookGoldenTests | AMovingSnapshotHasStablePixelsAndLeavesNoPixelsInTheRetainedDrawing | page-slide-zh-CN-1.png: 855 pixels outside channel tolerance 3; expected/actual/diff: <temp path> |
 | Rendering | StatusBarGoldenTests | (whole class) | status-styled.png: 323 pixels outside channel tolerance 3; expected/actual/diff: <temp path> ch |
 | Rendering | ZoomPillGoldenTests | (whole class) | chrome-styled-1.png: 542 pixels outside channel tolerance 3; expected/actual/diff: <temp path>  |

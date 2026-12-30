@@ -57,7 +57,6 @@ public sealed class SessionAutosaveTests
     }
 
     [AvaloniaFact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ADueSaveHeldBackByAGestureRunsOnItsOwnOnceTheGestureEndsWithoutAnEdit( )
     {
         using var host = new AutosaveHost( );

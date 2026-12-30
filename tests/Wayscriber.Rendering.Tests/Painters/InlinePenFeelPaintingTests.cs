@@ -6,7 +6,6 @@ using Wayscriber.TestSupport;
 
 namespace Wayscriber.Rendering.Tests;
 
-[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class InlinePenFeelPaintingTests
 {
     private const int WarmupPaints = 100;
