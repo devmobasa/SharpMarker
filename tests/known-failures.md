@@ -25,10 +25,7 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | ChoiceClickTests | ClickingEveryChoiceOpensItsList | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.ChoiceClickTests.ClickingEveryChoiceOpensItsList(pseudo: null |
 | Configurator.Layout | FocusPassTests | EveryEnabledControlOnAPageIsReachableByTab | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator.Layout | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
-| Configurator | SavedSessionsCardTests | ActionsWriteFilesAsTheSavedSessionSettingsAsk | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
-| Configurator | SavedSessionsCardTests | DuplicateMoveAndATwoStepClearChangeFilesAndRefuseASessionInUse | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
 | Configurator.Layout | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
-| Configurator | SavedSessionsCardTests | AnUnflushedPublicationNamesTheDestinationAndShowsItInTheList | Assert.Equal() Failure: Strings differ |
 | Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (Wayscriber.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
 | Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
