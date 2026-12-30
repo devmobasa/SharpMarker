@@ -624,7 +624,7 @@ jobs:
           - shard: configurator-a
             build_targets: tests/Wayscriber.Configurator.Tests tests/Wayscriber.App.Mac.Tests tests/Wayscriber.Hosting.Tests tests/Wayscriber.Config.Tests
             projects: tests/Wayscriber.Configurator.Tests tests/Wayscriber.App.Mac.Tests tests/Wayscriber.Hosting.Tests tests/Wayscriber.Config.Tests
-            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.A|FullyQualifiedName~Wayscriber.Configurator.Tests.B|FullyQualifiedName~Wayscriber.Configurator.Tests.C|FullyQualifiedName~Wayscriber.Configurator.Tests.D|FullyQualifiedName~Wayscriber.Configurator.Tests.E|FullyQualifiedName~Wayscriber.Configurator.Tests.F|FullyQualifiedName~Wayscriber.Configurator.Tests.G|FullyQualifiedName~Wayscriber.Configurator.Tests.H|FullyQualifiedName~Wayscriber.Configurator.Tests.I|FullyQualifiedName~Wayscriber.Configurator.Tests.J|FullyQualifiedName~Wayscriber.Configurator.Tests.K
+            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.D|FullyQualifiedName~Wayscriber.Configurator.Tests.E|FullyQualifiedName~Wayscriber.Configurator.Tests.F|FullyQualifiedName~Wayscriber.Configurator.Tests.G|FullyQualifiedName~Wayscriber.Configurator.Tests.H|FullyQualifiedName~Wayscriber.Configurator.Tests.I|FullyQualifiedName~Wayscriber.Configurator.Tests.J|FullyQualifiedName~Wayscriber.Configurator.Tests.K
             expected: Wayscriber.Configurator.Tests,Wayscriber.App.Mac.Tests,Wayscriber.Hosting.Tests,Wayscriber.Config.Tests
             excluded: Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Desktop.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Tooling.Tests
             run_bundle: false
@@ -632,7 +632,7 @@ jobs:
           - shard: configurator-b
             build_targets: tests/Wayscriber.Configurator.Tests
             projects: tests/Wayscriber.Configurator.Tests
-            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.L|FullyQualifiedName~Wayscriber.Configurator.Tests.M|FullyQualifiedName~Wayscriber.Configurator.Tests.N|FullyQualifiedName~Wayscriber.Configurator.Tests.O|FullyQualifiedName~Wayscriber.Configurator.Tests.P|FullyQualifiedName~Wayscriber.Configurator.Tests.Q|FullyQualifiedName~Wayscriber.Configurator.Tests.R|FullyQualifiedName~Wayscriber.Configurator.Tests.S|FullyQualifiedName~Wayscriber.Configurator.Tests.T|FullyQualifiedName~Wayscriber.Configurator.Tests.U|FullyQualifiedName~Wayscriber.Configurator.Tests.V|FullyQualifiedName~Wayscriber.Configurator.Tests.W|FullyQualifiedName~Wayscriber.Configurator.Tests.X|FullyQualifiedName~Wayscriber.Configurator.Tests.Y|FullyQualifiedName~Wayscriber.Configurator.Tests.Z
+            configurator_filter: FullyQualifiedName~Wayscriber.Configurator.Tests.A|FullyQualifiedName~Wayscriber.Configurator.Tests.B|FullyQualifiedName~Wayscriber.Configurator.Tests.C|FullyQualifiedName~Wayscriber.Configurator.Tests.L|FullyQualifiedName~Wayscriber.Configurator.Tests.M|FullyQualifiedName~Wayscriber.Configurator.Tests.N|FullyQualifiedName~Wayscriber.Configurator.Tests.O|FullyQualifiedName~Wayscriber.Configurator.Tests.P|FullyQualifiedName~Wayscriber.Configurator.Tests.Q|FullyQualifiedName~Wayscriber.Configurator.Tests.R|FullyQualifiedName~Wayscriber.Configurator.Tests.S|FullyQualifiedName~Wayscriber.Configurator.Tests.T|FullyQualifiedName~Wayscriber.Configurator.Tests.U|FullyQualifiedName~Wayscriber.Configurator.Tests.V|FullyQualifiedName~Wayscriber.Configurator.Tests.W|FullyQualifiedName~Wayscriber.Configurator.Tests.X|FullyQualifiedName~Wayscriber.Configurator.Tests.Y|FullyQualifiedName~Wayscriber.Configurator.Tests.Z
             expected: Wayscriber.Configurator.Tests
             excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Desktop.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Hosting.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Tooling.Tests
             run_bundle: false
@@ -646,19 +646,19 @@ jobs:
             run_bundle: true
             run_known: false
           - shard: core-suite
-            build_targets: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests tests/Wayscriber.Interaction.Tests
-            projects: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests tests/Wayscriber.Interaction.Tests
+            build_targets: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests
+            projects: tests/Wayscriber.Rendering.Tests tests/Wayscriber.Services.Tests tests/Wayscriber.Desktop.Tests
             configurator_filter: ""
-            expected: Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Desktop.Tests,Wayscriber.Interaction.Tests
-            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Hosting.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Tooling.Tests
+            expected: Wayscriber.Rendering.Tests,Wayscriber.Services.Tests,Wayscriber.Desktop.Tests
+            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Hosting.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Proofs.Tests,Wayscriber.Tooling.Tests
             run_bundle: false
             run_known: false
           - shard: solution-fast-known
             build_targets: Wayscriber.slnx
-            projects: tests/Wayscriber.Domain.Tests tests/Wayscriber.Foundation.Tests tests/Wayscriber.Proofs.Tests tests/Wayscriber.App.Windows.Tests tests/Wayscriber.Tooling.Tests
+            projects: tests/Wayscriber.Interaction.Tests tests/Wayscriber.Domain.Tests tests/Wayscriber.Foundation.Tests tests/Wayscriber.Proofs.Tests tests/Wayscriber.App.Windows.Tests tests/Wayscriber.Tooling.Tests
             configurator_filter: ""
-            expected: Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Proofs.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Tooling.Tests
-            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Desktop.Tests,Wayscriber.Hosting.Tests,Wayscriber.Interaction.Tests,Wayscriber.Platform.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests
+            expected: Wayscriber.Interaction.Tests,Wayscriber.Domain.Tests,Wayscriber.Foundation.Tests,Wayscriber.Proofs.Tests,Wayscriber.App.Windows.Tests,Wayscriber.Tooling.Tests
+            excluded: Wayscriber.App.Mac.Tests,Wayscriber.App.Tests,Wayscriber.Architecture.Tests,Wayscriber.Config.Tests,Wayscriber.Configurator.Layout.Tests,Wayscriber.Configurator.Tests,Wayscriber.Desktop.Tests,Wayscriber.Hosting.Tests,Wayscriber.Platform.Tests,Wayscriber.Rendering.Tests,Wayscriber.Services.Tests
             run_bundle: false
             run_known: true
     steps:
