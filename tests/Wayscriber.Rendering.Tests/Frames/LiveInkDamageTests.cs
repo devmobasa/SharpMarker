@@ -23,10 +23,13 @@ public sealed class LiveInkDamageTests
     private const string InkNodeName = "ink";
 
     /// <summary>
-    /// Single edge pixels that Skia rounds the other way when the same ink is painted under another clip. Over about 25,000 generated frames
-    /// no frame had more than 2; ink missing from a repaint, or left behind by one, changes hundreds.
+    /// Single edge pixels that Skia rounds the other way when the same ink is painted under another clip. Each has its centre within 0.2 device
+    /// pixels of the ink's edge, and the whole path painted by Skia alone under the same clips differs at the same pixels. Strays outside a
+    /// later repaint stay, so a frame counts those of every growth since its last full paint, and a steep straight edge can add one every few
+    /// rows. The most measured in one frame is 7, at scale 2 (seed bvCt-HJgFiE5, before <see cref="Change.ChromeMoves"/> joined the changes);
+    /// over about 500,000 random frames no frame had more than 4. Damage half a unit short of the ink's edge still fails at every scale.
     /// </summary>
-    private const int StrayPixels = 4;
+    private const int StrayPixels = 7;
 
     /// <summary>
     /// Freehand runs with a halo stroke two aliased paths (halo and ink) under multi-rect damage clips, where Skia's region rasterizer can
@@ -214,7 +217,7 @@ public sealed class LiveInkDamageTests
         }
 
         Assert.True( haloPixels > 20, $"Expected visible miter halo pixels in uncovered strip, found {haloPixels}" );
-        FramePixels.AssertSame( expected, actual, "Miter-join halo tip under partial clip", DumpName, StrayPixels );
+        FramePixels.AssertSame( expected, actual, "Miter-join halo tip under partial clip", DumpName );
     }
 
     /// <summary>The frame as a new composer paints it in full, sharing no live raster or index with the composer under test.</summary>
