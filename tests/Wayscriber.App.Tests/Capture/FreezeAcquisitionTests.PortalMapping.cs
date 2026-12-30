@@ -36,7 +36,8 @@ public sealed partial class FreezeAcquisitionTests
             var request = Assert.Single( outcome.Effects.OfType<CaptureBackground>( ) );
             fixture.StartCapture( request );
             fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
-            fixture.AdvanceTimer( clock, PurposeReadingTime );
+            fixture.PumpUntilPortalNotice( clock );
+            clock.Advance( PurposeReadingTime );
             if ( changedLayout )
             {
                 fixture.PumpUntil( ( ) => portal.Call.IsCompleted );

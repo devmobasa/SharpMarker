@@ -35,8 +35,7 @@ public sealed partial class FreezeAcquisitionTests
 
         fixture.Begin( request, Work );
         fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
-        var purpose = fixture.Controller.UiText.Capture.PortalPurpose;
-        fixture.PumpUntil( ( ) => fixture.Controller.State.Notices.Text == purpose && clock.ArmedTimers( ).Contains( PurposeReadingTime ) );
+        fixture.PumpUntilPortalNotice( clock );
         Assert.False( choosing.Task.IsCompleted );
 
         clock.Advance( PurposeReadingTime );

@@ -291,6 +291,16 @@ public sealed partial class FreezeAcquisitionTests
             clock.Advance( delay );
         }
 
+        /// <summary>
+        /// Pumps until the portal notice shows and its reading time runs on <paramref name="clock"/>. The direct reads' budget is as long as the
+        /// reading time, so a wait for the timer alone could find that budget; the notice comes only once the direct reads have ended.
+        /// </summary>
+        internal void PumpUntilPortalNotice( ManualTimeProvider clock )
+        {
+            var purpose = Controller.UiText.Capture.PortalPurpose;
+            PumpUntil( ( ) => Controller.State.Notices.Text == purpose && clock.ArmedTimers( ).Contains( PurposeReadingTime ) );
+        }
+
         internal void PumpUntil( Func<bool> ready )
         {
             var deadline = DateTime.UtcNow + TimeSpan.FromSeconds( 5 );

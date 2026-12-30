@@ -44,7 +44,8 @@ public sealed partial class FreezeAcquisitionTests
 
             fixture.StartCapture( request );
             fixture.AdvanceTimer( clock, CaptureCoordinator.FallbackSettle );
-            fixture.AdvanceTimer( clock, PurposeReadingTime );
+            fixture.PumpUntilPortalNotice( clock );
+            clock.Advance( PurposeReadingTime );
             fixture.PumpUntil( ( ) => !fixture.Controller.State.Operations.IsBusy( OperationSlot.ZoomFreeze ) );
             Assert.False( fixture.Controller.State.Viewport.Frozen?.Verified );
             var png = Assert.NotNull( fixture.FrozenPng( ) );
