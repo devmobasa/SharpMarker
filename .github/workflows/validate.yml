@@ -174,7 +174,7 @@ jobs:
           zstd -d --long=27 -c "$RUNNER_TEMP/release-build.tar.zst" | tar -xf -
           rm -f "$RUNNER_TEMP/release-build.tar.zst"
       - name: Test prerequisites
-        # The architecture tests only read sources and compiled assemblies.
+        # The architecture tests need none of these: they read sources and assemblies, and shape text with fonts from the repository.
         if: matrix.leg != 'architecture'
         run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
       - name: Run headless test projects
