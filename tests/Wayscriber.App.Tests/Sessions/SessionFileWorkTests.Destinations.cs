@@ -2,6 +2,7 @@ using Wayscriber.App;
 using Wayscriber.Config;
 using Wayscriber.Config.Storage;
 using Wayscriber.Domain;
+using Wayscriber.Foundation;
 using Wayscriber.Platform.Wayland;
 using Wayscriber.Services.Persistence;
 using Wayscriber.TestSupport;
@@ -228,6 +229,9 @@ public sealed partial class SessionFileWorkTests
             using var saved = restored.Load( ).Value;
 
             Assert.Equal( "Renamed", saved!.Session.Info.Name );
+
+            // Hiding saves the onboarding state on the settings worker, and this test skips the loop shutdown that waits for it before the profile is deleted.
+            ShutdownWait.For( app.Settings.Work, TimeSpan.FromSeconds( TestTimeouts.HandshakeGuardSeconds ) );
         }
         finally
         {
