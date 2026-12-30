@@ -265,7 +265,9 @@ public sealed partial class QuestionMarkNumbersTests : IDisposable
     {
         using var text = new SkiaTextLayoutEngine( );
         using var composer = new FrameComposer( text, _ => png );
-        var bitmap = new SKBitmap( ( int ) (Width * scale), ( int ) (Height * scale) );
+        // The overlay paints BGRA on every system, and so does the saved image. The default byte order is RGBA on macOS, where Skia rounds a
+        // blended edge one level differently.
+        var bitmap = new SKBitmap( ( int ) (Width * scale), ( int ) (Height * scale), SKColorType.Bgra8888, SKAlphaType.Premul );
         composer.Render( bitmap, nodes, view, scale, forceFull: true );
 
         return bitmap;
