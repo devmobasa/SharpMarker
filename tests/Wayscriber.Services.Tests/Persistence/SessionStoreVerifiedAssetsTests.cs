@@ -14,8 +14,7 @@ public sealed class SessionStoreVerifiedAssetsTests : IDisposable
 
     private const int PngBytes = 128;
 
-    private readonly string _root = Directory.CreateTempSubdirectory( "sm-verified-assets-" )
-        .FullName;
+    private readonly string _root = ResolvedFolder.Create( "sm-verified-assets-" );
 
     private string Source => Path.Combine( _root, "Lecture.wayscriber" );
 
@@ -72,7 +71,6 @@ public sealed class SessionStoreVerifiedAssetsTests : IDisposable
     [InlineData( SessionLibraryTests.LibraryAction.Duplicate )]
     [InlineData( SessionLibraryTests.LibraryAction.Move )]
     [InlineData( SessionLibraryTests.LibraryAction.Clear )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache( SessionLibraryTests.LibraryAction action )
     {
         var expected = SaveLayeredImages( );

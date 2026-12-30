@@ -7,8 +7,7 @@ namespace Wayscriber.Services.Tests;
 /// <summary>Settings' saved-session actions, as Wayscriber's session page offers them, over temporary files only.</summary>
 public sealed partial class SessionLibraryTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-library-" )
-        .FullName;
+    private readonly string _root = ResolvedFolder.Create( "sharp-next-library-" );
 
     private string Catalogue => Path.Combine( _root, "state", "sessions.json" );
 
@@ -59,7 +58,6 @@ public sealed partial class SessionLibraryTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void DuplicateCopiesTheSessionWithItsImagesUnderTheSourcesLabelAndANewIdentity( )
     {
         var path = Saved( "Lecture", "Lecture 4" );
@@ -89,7 +87,6 @@ public sealed partial class SessionLibraryTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void MoveTakesTheFilesAndImagesToTheTargetKeepingTheIdentityAndLabel( )
     {
         var path = Saved( "Lecture", "Lecture 4" );
@@ -122,7 +119,6 @@ public sealed partial class SessionLibraryTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ClearKeepsARecoveryCopyAndLeavesTheEntryShowingNoSavedFiles( )
     {
         var path = Saved( "Lecture", "Lecture 4" );

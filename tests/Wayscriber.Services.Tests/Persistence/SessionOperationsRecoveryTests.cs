@@ -7,7 +7,7 @@ namespace Wayscriber.Services.Tests;
 
 public sealed class SessionOperationsRecoveryTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sharp-review-" ).FullName;
+    private readonly string _root = ResolvedFolder.Create( "sharp-review-" );
 
     private string PathFor( string name ) => Path.Combine( _root, name + ".wayscriber" );
 
@@ -57,7 +57,6 @@ public sealed class SessionOperationsRecoveryTests : IDisposable
 
     // the next save then forks a spurious conflict copy and moves the active path.
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void FlushFailureReportsPublishedRevisionAndRetryStaysAtSamePath( )
     {
         var path = PathFor( "Flush" );
@@ -211,7 +210,6 @@ public sealed class SessionOperationsRecoveryTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void InterruptedCopyCanRetryOwnedOrphanFolder( )
     {
         var (session, id, bytes) = SessionStoreTests.ImageSession( );

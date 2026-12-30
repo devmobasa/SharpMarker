@@ -7,7 +7,7 @@ namespace Wayscriber.Services.Tests;
 
 public sealed class DamagedSessionCopiesTests : IDisposable
 {
-    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-damaged-copies-" );
+    private readonly DirectoryInfo _root = new( ResolvedFolder.Create( "sm-damaged-copies-" ) );
 
     private string PathForSession => Path.Combine( _root.FullName, "drawing.wayscriber" );
 
@@ -56,7 +56,6 @@ public sealed class DamagedSessionCopiesTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void InspectionAndDeletionKeepUserNamedLookAlikesAndNewUnconfirmedCopies( )
     {
         using var store = new SessionStore( PathForSession );
@@ -123,7 +122,6 @@ public sealed class DamagedSessionCopiesTests : IDisposable
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void DeletionAndPostDeletionFlushFailuresAreNotReportedAsSuccess( bool afterDeletion )
     {
         using var ordinary = new SessionStore( PathForSession );
@@ -166,7 +164,6 @@ public sealed class DamagedSessionCopiesTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ACopyChangedWhileAnotherIsDeletedIsKept( )
     {
         using var ordinary = new SessionStore( PathForSession );

@@ -29,38 +29,19 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Rendering | RenderProfilePaintingTests | MovingChromeAndAlternatingBuffersMatchFreshPixels | Assert.True() Failure |
 | Services | ClipboardServiceTests | NegotiationAndPayloadShareOneFiveSecondBudget | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | ClipboardServiceTests | PngReadKillsAProducerAt32MiB | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
-| Services | DamagedSessionCopiesTests | ACopyChangedWhileAnotherIsDeletedIsKept | Assert.Equal() Failure: Values differ |
-| Services | DamagedSessionCopiesTests | DeletionAndPostDeletionFlushFailuresAreNotReportedAsSuccess | Assert.False() Failure |
-| Services | DamagedSessionCopiesTests | InspectionAndDeletionKeepUserNamedLookAlikesAndNewUnconfirmedCopies | Assert.Equal() Failure: Strings differ |
 | Services | DoctorReportReaderTests | AFailingExecutableGivesNoReport | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | InstalledLauncherTests | AScriptWithoutTheWrappedLinkIsNotTakenForAPackagesWrapper | Assert.Equal() Failure: Strings differ |
 | Services | MissingClipboardHelperTests | MissingReaderKeepsItsTypedFailureThroughPasteNegotiation | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | MissingClipboardHelperTests | SavedFilesPreserveTheMissingHelperOutcome | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | MissingNotificationHelperTests | MissingNotifierNamesItsPurpose | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | MissingNotificationHelperTests | ReplacingNotificationsReportTheMissingHelperToTheirOwner | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
-| Services | NamedSessionTests | ConcurrentlyChangedSourceIsKeptAfterRenamePublication | Assert.True() Failure |
-| Services | NamedSessionTests | CreatingAndOpeningUpdatesCatalogueWithoutLosingOpenedTimeOnSave | Assert.Equal() Failure: Strings differ |
-| Services | NamedSessionTests | RenameFaultLosesNoDrawing | Assert.True() Failure |
-| Services | NamedSessionTests | SaveAsCreatesIndependentPairAndNewIdAndRefusesExistingDestination | Assert.Equal() Failure: Strings differ |
 | Services | PdfImportServiceTests | AMissingPopplerSaysSo | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | PickerHelperTests | InvalidOrOversizedAnswersCannotSelectAFile | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | ProcessLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
-| Services | ProcessRecoveryTests | (whole class) | Assert.Equal() Failure: Strings differ |
 | Services | RecordingFactsTests | TheTimestampFileOwnsTheFactsAndTheRecoveredFileDate | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Services | ReplayExportTests | ACancelledSaveLeavesNothing | Assert.ThrowsAny() Failure: Exception type was not compatible |
 | Services | ReplayExportTests | AMissingEncoderSaysSoAndLeavesNothing | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
-| Services | SanitizedCopyTests | InterruptedSanitizedPublicationPreservesTheSourceAndCanBeRetried | Assert.False() Failure |
 | Services | SanitizedCopyTests | NativeExportMatchesTheScreenDocumentWithProcessedAndAboveObjects | Assert.Equal() Failure: Collections differ |
-| Services | SessionLibraryTests | ClearKeepsARecoveryCopyAndLeavesTheEntryShowingNoSavedFiles | Assert.StartsWith() Failure: String start does not match |
-| Services | SessionLibraryTests | ClearToolStateReportsAnUnflushedSaveAsAnUnconfirmedPartialPublication | Assert.False() Failure |
-| Services | SessionLibraryTests | ClearToolStateUsesConfiguredDefaultsAndPolicyAndKeepsBoardsPagesHistoryAndImages | Assert.Single() Failure: The collection contained 2 items |
-| Services | SessionLibraryTests | DuplicateCopiesTheSessionWithItsImagesUnderTheSourcesLabelAndANewIdentity | Assert.Equal() Failure: Strings differ |
-| Services | SessionLibraryTests | MoveTakesTheFilesAndImagesToTheTargetKeepingTheIdentityAndLabel | Assert.Equal() Failure: Strings differ |
-| Services | SessionOperationsRecoveryTests | FlushFailureReportsPublishedRevisionAndRetryStaysAtSamePath | Assert.Equal() Failure: Values differ |
-| Services | SessionOperationsRecoveryTests | InterruptedCopyCanRetryOwnedOrphanFolder | Assert.False() Failure |
-| Services | SessionStoreScaleTests | AnInterruptedLinkedBackupLeavesACompleteRevision | rows backup and publish only, skipped at run time on macOS; Assert.Equal() Failure: Values differ |
-| Services | SessionStoreTests | InterruptedSaveAlwaysLeavesACompleteRecoverableRevision | rows publish and directory only, skipped at run time on macOS; Assert.False() Failure |
-| Services | SessionStoreVerifiedAssetsTests | LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache | Assert.Equal() Failure: Strings differ |
 | App.Windows | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
 | App.Windows | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
 | App.Windows | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (Wayscriber.App.Windows.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |

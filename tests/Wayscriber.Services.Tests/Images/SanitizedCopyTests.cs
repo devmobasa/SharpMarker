@@ -9,7 +9,7 @@ namespace Wayscriber.Services.Tests;
 
 public sealed class SanitizedCopyTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-sanitized-" ).FullName;
+    private readonly string _root = ResolvedFolder.Create( "sharp-next-sanitized-" );
 
     [Fact]
     public void CancellationDuringAssetAcquisitionStopsFlatteningBeforeAnyPixelsArePublished( )
@@ -329,7 +329,6 @@ public sealed class SanitizedCopyTests : IDisposable
     [Theory]
     [InlineData( "asset" )]
     [InlineData( "document" )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void InterruptedSanitizedPublicationPreservesTheSourceAndCanBeRetried( string stage )
     {
         var source = Session.Create( );

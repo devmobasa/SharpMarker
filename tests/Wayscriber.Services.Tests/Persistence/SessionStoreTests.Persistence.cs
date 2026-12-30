@@ -268,8 +268,6 @@ public sealed partial class SessionStoreTests
     [InlineData( "directory" )]
     public void InterruptedSaveAlwaysLeavesACompleteRecoverableRevision( string stage )
     {
-        Assert.SkipWhen( IsKnownMacInterruption( stage ), "A known macOS failure, listed in tests/known-failures.md." );
-
         var session = Session.Create( );
         var path = PathFor( );
         Assert.True( new SessionStore( path ).Save( session, 0 )
@@ -422,7 +420,4 @@ public sealed partial class SessionStoreTests
         Assert.Equal( LoadError.MissingAsset, store.Load( )
             .Error );
     }
-
-    /// <summary>The interrupted-save rows that fail on the hosted macOS runner, listed in tests/known-failures.md.</summary>
-    private static bool IsKnownMacInterruption( string stage ) => OperatingSystem.IsMacOS( ) && stage is "publish" or "directory";
 }

@@ -10,8 +10,7 @@ namespace Wayscriber.Services.Tests;
 /// </summary>
 public sealed class SessionForeignFolderTests : IDisposable
 {
-    /// <summary>Without links, as the store names its files; the temporary folder of macOS is below one.</summary>
-    private readonly string _root = NativeFiles.ResolvePath( Directory.CreateTempSubdirectory( "sm-foreign-folder-" ).FullName );
+    private readonly string _root = ResolvedFolder.Create( "sm-foreign-folder-" );
 
     private string PathFor( string name ) => Path.Combine( _root, name + ".wayscriber" );
 
