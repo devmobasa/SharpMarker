@@ -694,7 +694,7 @@ command pulled is removed again. Fedora 45's `openssl-libs` is OpenSSL 4, whose 
 
 **AUR.** The `-bin` package installs the archive's `/usr` tree as published: both executables and their links, native libraries,
 desktop entries, icons, user service, licences and notes. It provides and conflicts only with the identity's package and Configurator
-names. Its `depends` come from the published files: `readelf -d` shows glibc for both executables and libstdc++ (`gcc-libs`) and
+names. Its `depends` come from the published files: `readelf -d` shows glibc for both executables and `libgcc`, `libstdc++` and
 fontconfig for the bundled `libSkiaSharp.so` (FreeType is built into it). The rest is loaded with dlopen or run as a program:
 `wayland` and `libxkbcommon` for the overlay, `openssl` for the HTTPS update check, `icu` and Avalonia's X11 libraries for the
 Configurator, which runs under Xwayland, and `wl-clipboard` for every clipboard action. OCR, replay export, recording, PDF import,
