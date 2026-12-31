@@ -38,18 +38,19 @@ public sealed partial record AurRecipe( PackageIdentity Identity, string Version
 
     /// <summary>
     /// The ELF needs of the published files are glibc for both executables and, for the bundled libSkiaSharp.so and
-    /// libHarfBuzzSharp.so, libstdc++ and fontconfig; FreeType is built into libSkiaSharp.so. Everything else is loaded with dlopen
+    /// libHarfBuzzSharp.so, libgcc, libstdc++ and fontconfig; FreeType is built into libSkiaSharp.so. Everything else is loaded with dlopen
     /// or run as a program, so `readelf -d` cannot show it.
     /// </summary>
     private static readonly string[] Depends =
     [
         "fontconfig", // libfontconfig.so.1: libSkiaSharp.so and the font catalogue
-        "gcc-libs", // libstdc++.so.6: libSkiaSharp.so and libHarfBuzzSharp.so
         "glibc",
         "hicolor-icon-theme", // owns the icon folders the archive installs into
         "icu", // libicuuc: the Configurator's globalization; the overlay is built with invariant globalization
+        "libgcc", // libgcc_s.so.1: libSkiaSharp.so and libHarfBuzzSharp.so
         "libice", // libICE.so.6 to libXrandr.so.2: Avalonia's X11 backend in the Configurator, which runs under Xwayland
         "libsm",
+        "libstdc++", // libstdc++.so.6: libSkiaSharp.so and libHarfBuzzSharp.so
         "libx11",
         "libxcursor",
         "libxext",
