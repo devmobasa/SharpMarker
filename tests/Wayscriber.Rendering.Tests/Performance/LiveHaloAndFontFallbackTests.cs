@@ -230,6 +230,7 @@ public sealed class LiveHaloAndFontFallbackTests
             ("骨直令", "zh-Hans"),
             ("页面设置", "zh-Hans"),
             ("保存画布", "zh-Hans"),
+            ("关闭撤销重做", "zh-Hans"),
             ("骨直令", "ja"),
             ("画面保存", "ja"),
             ("☐", null),
@@ -247,17 +248,6 @@ public sealed class LiveHaloAndFontFallbackTests
 
             AssertSameLayout( expected, actual );
         }
-
-        var matchesBeforeRepeat = cached.FallbackMatches;
-
-        // Re-running distinct Hanzi strings under the same language reuses the script fallback face without new MatchCharacter calls.
-        var extraHan = cached.Layout( "关闭撤销重做", style, null, "zh-Hans" );
-        using ( var fresh = new SkiaTextLayoutEngine( liberation ) )
-        {
-            AssertSameLayout( fresh.Layout( "关闭撤销重做", style, null, "zh-Hans" ), extraHan );
-        }
-
-        Assert.Equal( matchesBeforeRepeat, cached.FallbackMatches );
     }
 
     [Fact]

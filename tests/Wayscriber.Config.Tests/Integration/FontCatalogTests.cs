@@ -120,11 +120,14 @@ public sealed class FontCatalogTests
             Directory.CreateDirectory( Path.GetDirectoryName( store.WritePath )! );
             File.WriteAllText( store.WritePath, "{\"drawing\":{\"fontFamily\":\"Wayscriber missing nonblocking face\"}}" );
 
+            var fonts = SystemFontCatalog.Ready;
             var loaded = await store.LoadAsync( waitForFonts: false );
             Assert.Equal( "Wayscriber missing nonblocking face", loaded.Config.Drawing.FontFamily );
-            if ( SystemFontCatalog.Ready is not null )
+            if ( fonts is not null )
             {
-                Assert.Contains( loaded.Issues, issue => issue.Key == "drawing.fontFamily" && issue.Error == SettingsError.UnknownFont );
+                // A test process on Windows registers no font loader, so its catalogue is ready but holds an error.
+                var expected = fonts.Error is null ? SettingsError.UnknownFont : SettingsError.FontCatalogUnavailable;
+                Assert.Contains( loaded.Issues, issue => issue.Key == "drawing.fontFamily" && issue.Error == expected );
             }
 
             var document = new ConfigurationDocument( store );
