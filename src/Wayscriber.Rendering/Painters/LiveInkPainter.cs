@@ -184,7 +184,7 @@ internal sealed partial class LiveInkPainter( ShapePainter painter, HaloSampler 
         canvas.DrawPath( path, _paint );
     }
 
-    /// <summary>Lays the halo, if any, under pressure ink being drawn, from its outline grown by the halo's reach for this frame.</summary>
+    /// <summary>Lays the halo, if any, under pressure ink being drawn, building the grown outline only when the whole halo is needed.</summary>
     private void PaintPressureHalo( SKCanvas canvas, InkVisual ink, SKPath outline )
     {
         var shape = ink.Prototype;
@@ -193,9 +193,17 @@ internal sealed partial class LiveInkPainter( ShapePainter painter, HaloSampler 
             return;
         }
 
-        _pressureHalo ??= new( );
-        using var grown = _pressureHalo.Frame( ink, ShapePainter.HaloReach( shape.Style ) );
-        painter.DrawPressureHalo( canvas, _paint, ink, outline, grown, live: true );
+        var (whole, stretches) = sampler.PressureHalo( shape, painter.Ink( shape.Style.Stroke ), ink );
+        if ( whole )
+        {
+            _pressureHalo ??= new( );
+            using var grown = _pressureHalo.Frame( ink, ShapePainter.HaloReach( shape.Style ) );
+            painter.DrawPressureHalo( canvas, _paint, shape, grown, outline );
+        }
+        else if ( stretches is not null )
+        {
+            painter.DrawPressureHalo( canvas, _paint, shape, stretches, outline );
+        }
     }
 
     public void Dispose( )

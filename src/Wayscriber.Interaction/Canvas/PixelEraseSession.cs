@@ -30,6 +30,8 @@ internal static class EraserBrush
 /// </summary>
 internal sealed class PixelEraseSession : SceneGesture<IPixelEraseContext>
 {
+    private const float ClipEpsilon = 0.01f;
+
     private readonly float _radius;
 
     private readonly EraserShape _shape;
@@ -76,7 +78,13 @@ internal sealed class PixelEraseSession : SceneGesture<IPixelEraseContext>
 
         for ( var candidate = 0; candidate < candidates.Count; candidate++ )
         {
-            var original = Before.Shapes[candidates[candidate]];
+            var shapeIndex = candidates[candidate];
+            if ( !_index.TryClipSegment( shapeIndex, _previous, point, _radius + ClipEpsilon, out _, out _ ) )
+            {
+                continue;
+            }
+
+            var original = Before.Shapes[shapeIndex];
             if ( Cut( pieces, original, sweep ) is not { } remaining )
             {
                 continue;
@@ -85,7 +93,7 @@ internal sealed class PixelEraseSession : SceneGesture<IPixelEraseContext>
             pieces = pieces.SetItem( original.Id, remaining );
             if ( remaining.IsEmpty )
             {
-                _index.Remove( candidates[candidate] );
+                _index.Remove( shapeIndex );
             }
         }
 

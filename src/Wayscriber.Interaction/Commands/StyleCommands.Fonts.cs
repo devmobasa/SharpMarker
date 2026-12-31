@@ -22,8 +22,8 @@ internal sealed partial class StyleCommands
     private Outcome OpenFontPicker( ) => _owner.Chrome.TogglePanel( "fonts" );
 
     internal string CurrentFontFamily => _owner.Text.Active?.Controls.TextStyle.Family ??
-                                         State
-                                             .Scene.Shapes.Where( shape => State.Selection.Contains( shape.Id ) )
+                                         SelectionLookup
+                                             .Ordered( State.Index, State.Selection )
                                              .Select( shape => FontWarnings.Family( State, shape ) )
                                              .FirstOrDefault( family => family is not null ) ??
                                          State.Session.Tools.Text.Family;
@@ -99,7 +99,9 @@ internal sealed partial class StyleCommands
         var notice = missing ? _owner.UiText.StyleNotices.FontIsUnavailableUsingSans( requested ) : _owner.UiText.StyleNotices.FontSelected( family );
         State.Notices.Tell( notice );
         var revision = State.Notices.Revision;
-        var selectedText = State.Scene.Shapes.Any( shape => State.Selection.Contains( shape.Id ) && FontWarnings.Family( State, shape ) is not null );
+        var selectedText = SelectionLookup
+            .Shapes( State.Index, State.Selection )
+            .Any( shape => FontWarnings.Family( State, shape ) is not null );
         if ( _owner.Text.Active is null && selectedText )
         {
             outcome = outcome.Combine( ApplyProperty( DomainTokens.DrawingPropertyNames.FontFamily, value ) );
@@ -299,12 +301,14 @@ internal sealed class TextFormattingCommands( InteractionRuntime owner, StyleCom
 
     private TextStyle? SelectedStyle( )
     {
-        var selected = owner.State.Scene.Shapes.FirstOrDefault( IsSelectedText );
+        var selected = SelectionLookup
+            .Ordered( owner.State.Index, owner.State.Selection )
+            .FirstOrDefault( IsEditableText );
 
         return selected is null ? null : TextKind.Content( selected ).TextStyle;
     }
 
-    private bool IsSelectedText( Shape shape ) => owner.State.Selection.Contains( shape.Id ) && styles.IsEditableShape( shape ) &&
+    private bool IsEditableText( Shape shape ) => styles.IsEditableShape( shape ) &&
         owner.State.Kinds.For( shape ).Capabilities.HasFlag( ShapeCapabilities.Text );
 
     internal static bool IsCommand( string name ) => name is CommandNames.SetTextWeight or CommandNames.ToggleTextBold or

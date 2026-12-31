@@ -1,4 +1,5 @@
 using Wayscriber.Domain;
+using Wayscriber.Interaction.Commands;
 
 namespace Wayscriber.Interaction.Runtime.Host;
 
@@ -12,7 +13,7 @@ internal sealed partial class InteractionRuntime
             return input.CursorRect;
         }
 
-        var bounds = State.Kinds.SelectionBounds( State.Scene.Shapes.Where( shape => State.Selection.Contains( shape.Id ) ), State.ShapeContext );
+        var bounds = State.Kinds.SelectionBounds( SelectionLookup.Shapes( State.Index, State.Selection ), State.ShapeContext );
 
         return bounds is { } selection ? State.Viewport.ToScreen( selection ) : opener;
     }

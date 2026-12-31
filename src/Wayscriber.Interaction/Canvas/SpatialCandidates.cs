@@ -34,7 +34,7 @@ internal sealed class SpatialCandidates
             var bounds = kinds.WorldBounds( source.Shapes[index], context );
             if ( painted )
             {
-                bounds = bounds.Inflate( source.Shapes[index].Style.Width / 2 );
+                bounds = bounds.Inflate( PaintedPadding( source.Shapes[index] ) );
             }
 
             _bounds[index] = bounds;
@@ -108,6 +108,20 @@ internal sealed class SpatialCandidates
         return _hits;
     }
 
+    /// <summary>
+    /// Clips the segment from <paramref name="start"/> to <paramref name="end"/> against the stored bounds of <paramref name="index"/> inflated
+    /// by <paramref name="inflate"/>, returning the overlapping parameter interval <c>[tMin, tMax]</c> within <c>[0, 1]</c>.
+    /// </summary>
+    internal bool TryClipSegment( int index, Point2 start, Point2 end, float inflate, out float tMin, out float tMax )
+    {
+        var box = _bounds[index];
+        tMin = 0;
+        tMax = 1;
+
+        return ClipAxis( start.X, end.X, box.Left - inflate, box.Right + inflate, ref tMin, ref tMax ) &&
+               ClipAxis( start.Y, end.Y, box.Top - inflate, box.Bottom + inflate, ref tMin, ref tMax );
+    }
+
     internal void Remove( int index )
     {
         if ( _large.Remove( index ) )
@@ -140,6 +154,51 @@ internal sealed class SpatialCandidates
                 _hits.Add( index );
             }
         }
+    }
+
+    private static bool ClipAxis( float start, float end, float min, float max, ref float tMin, ref float tMax )
+    {
+        var delta = end - start;
+        if ( delta == 0 )
+        {
+            return start >= min && start <= max;
+        }
+
+        var inv = 1.0 / delta;
+        var first = (min - start) * inv;
+        var second = (max - start) * inv;
+        if ( first > second )
+        {
+            (first, second) = (second, first);
+        }
+
+        var enter = ( float ) first;
+        var exit = ( float ) second;
+        if ( enter > tMin )
+        {
+            tMin = enter;
+        }
+
+        if ( exit < tMax )
+        {
+            tMax = exit;
+        }
+
+        return tMin <= tMax;
+    }
+
+    private static float PaintedPadding( Shape shape )
+    {
+        var half = shape.Style.Width / 2;
+        var rotation = shape.Placement.Rotation;
+        if ( rotation == 0 )
+        {
+            return half;
+        }
+
+        var (sin, cos) = MathF.SinCos( rotation );
+
+        return half * (MathF.Abs( cos ) + MathF.Abs( sin ));
     }
 
     private static int Cell( float value ) => ( int ) MathF.Floor( value / CellSize );

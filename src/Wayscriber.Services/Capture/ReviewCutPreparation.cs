@@ -22,11 +22,11 @@ public static class ReviewCutPreparation
                 pixels = next;
             }
 
-            using var png = pixels.Encode( SKEncodedImageFormat.Png, ExportPixels.PngQuality );
+            var png = ExportPixels.EncodePng( pixels );
             stop.ThrowIfCancellationRequested( );
             pixels.SetImmutable( );
 
-            return ExportPixels.Prepare( png.ToArray( ), pixels, request.Source.Caption );
+            return ExportPixels.Prepare( png, pixels, request.Source.Caption );
         }
         finally
         {

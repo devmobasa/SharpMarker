@@ -32,6 +32,8 @@ internal sealed class OklchWheel : Control
 
     private readonly List<(int Step, int Side, WriteableBitmap Image)> _images = [];
 
+    private byte[] _pixels = [];
+
     private Oklch _shade;
 
     private Rgba _shown;
@@ -120,18 +122,30 @@ internal sealed class OklchWheel : Control
         var index = IndexOf( step, side );
         if ( index >= 0 )
         {
-            return _images[index].Image;
+            var found = _images[index];
+            _images.RemoveAt( index );
+            _images.Add( found );
+
+            return found.Image;
         }
 
-        var image = Paint( step, side );
-        _images.Add( (step, side, image) );
-        if ( _images.Count > KeptImages )
+        WriteableBitmap? reusable = null;
+        if ( _images.Count >= KeptImages )
         {
-            _images[0]
-                .Image.Dispose( );
-
+            var oldest = _images[0];
             _images.RemoveAt( 0 );
+            if ( oldest.Side == side )
+            {
+                reusable = oldest.Image;
+            }
+            else
+            {
+                oldest.Image.Dispose( );
+            }
         }
+
+        var image = Paint( step, side, reusable );
+        _images.Add( (step, side, image) );
 
         return image;
     }
@@ -149,16 +163,23 @@ internal sealed class OklchWheel : Control
         return -1;
     }
 
-    private static WriteableBitmap Paint( int step, int side )
+    private WriteableBitmap Paint( int step, int side, WriteableBitmap? reusable )
     {
-        var pixels = new byte[side * side * ChromaWheel.BytesPerPixel];
-        ChromaWheel.Paint( pixels, side, ChromaWheel.StepLightness( step ) );
-        var image = new WriteableBitmap( new PixelSize( side, side ), new Vector( Dpi, Dpi ), PixelFormat.Bgra8888, AlphaFormat.Premul );
-        using var target = image.Lock( );
         var row = side * ChromaWheel.BytesPerPixel;
-        for ( var y = 0; y < side; y++ )
+        var length = side * row;
+        if ( _pixels.Length < length )
         {
-            Marshal.Copy( pixels, y * row, target.Address + y * target.RowBytes, row );
+            _pixels = new byte[length];
+        }
+
+        ChromaWheel.Paint( _pixels.AsSpan( 0, length ), side, ChromaWheel.StepLightness( step ) );
+        var image = reusable ?? new WriteableBitmap( new PixelSize( side, side ), new Vector( Dpi, Dpi ), PixelFormat.Bgra8888, AlphaFormat.Premul );
+        using var target = image.Lock( );
+        var rows = target.RowBytes == row ? 1 : side;
+        var copyLength = target.RowBytes == row ? length : row;
+        for ( var y = 0; y < rows; y++ )
+        {
+            Marshal.Copy( _pixels, y * row, target.Address + y * target.RowBytes, copyLength );
         }
 
         return image;

@@ -102,54 +102,98 @@ file static class SourceLayoutFormatter
             var indentation = content.Length - trimmed.Length;
             if ( trimmed.StartsWith( "//", StringComparison.Ordinal ) )
             {
-                AddCommentWrapChange( changes, line.Start, content, trimmed, indentation );
+                AddCommentWrapChanges( changes, line.Start, content, trimmed, indentation );
 
                 continue;
             }
 
-            var token = FindWrapToken( syntax, line.Start, indentation );
-            if ( token.RawKind != 0 )
-            {
-                var nextIndent = Math.Min( LayoutLimits.MaxWrapIndent, indentation + LayoutLimits.WrapIndentStep );
-                changes.Add( new( new TextSpan( token.Span.End, 0 ), "\n" + new string( ' ', nextIndent ) ) );
-            }
+            AddCodeWrapChanges( changes, syntax, line.Start, line.End, indentation );
         }
 
         return changes;
     }
 
-    private static void AddCommentWrapChange( List<TextChange> changes, int lineStart, string content, string trimmed, int indentation )
+    private static void AddCommentWrapChanges( List<TextChange> changes, int lineStart, string content, string trimmed, int indentation )
     {
-        var cut = content.LastIndexOf( ' ', LayoutLimits.CommentWrapColumn );
-        if ( cut <= indentation + LayoutLimits.CommentMinCutOffset )
-        {
-            return;
-        }
-
         var prefix = trimmed.StartsWith( "///", StringComparison.Ordinal ) ? "/// " : "// ";
+        var indentText = new string( ' ', indentation );
+        var segmentStart = 0;
+        while ( content.Length - segmentStart > LayoutLimits.MaxLineLength )
+        {
+            var maxLength = segmentStart == 0 ? LayoutLimits.CommentWrapColumn : LayoutLimits.CommentWrapColumn - indentation - prefix.Length;
+            var minOffset = segmentStart == 0 ? indentation + LayoutLimits.CommentMinCutOffset : LayoutLimits.CommentMinCutOffset;
+            var limit = Math.Min( content.Length - 1, segmentStart + maxLength );
+            var minCut = segmentStart + minOffset;
+            if ( limit <= minCut )
+            {
+                return;
+            }
 
-        changes.Add( new( new TextSpan( lineStart + cut, 1 ), "\n" + new string( ' ', indentation ) + prefix ) );
+            var cut = content.LastIndexOf( ' ', limit, limit - minCut );
+            if ( cut <= minCut )
+            {
+                return;
+            }
+
+            changes.Add( new( new TextSpan( lineStart + cut, 1 ), "\n" + indentText + prefix ) );
+            segmentStart = cut + 1;
+        }
     }
 
-    private static SyntaxToken FindWrapToken( SyntaxNode syntax, int lineStart, int indentation )
+    private static void AddCodeWrapChanges( List<TextChange> changes, SyntaxNode syntax, int lineStart, int lineEnd, int indentation )
     {
-        var searchSpan = new TextSpan( lineStart, LayoutLimits.TokenWrapEndOffset );
-        var minEnd = lineStart + indentation + LayoutLimits.TokenWrapMinOffset;
-        var maxEnd = lineStart + LayoutLimits.TokenWrapEndOffset;
-        SyntaxToken match = default;
+        var searchSpan = new TextSpan( lineStart, lineEnd - lineStart );
+        var segmentStart = lineStart;
+        var segmentIndent = indentation;
+        var nextIndent = Math.Min( LayoutLimits.MaxWrapIndent, indentation + LayoutLimits.WrapIndentStep );
+        SyntaxToken lastGood = default;
+
         foreach ( var token in syntax.DescendantTokens( searchSpan ) )
         {
-            if ( token.SpanStart >= lineStart &&
-                 token.Span.End < maxEnd &&
-                 token.Span.End > minEnd &&
-                 IsWrapTokenKind( token.Kind( ) ) )
+            if ( token.SpanStart < segmentStart || !IsWrapTokenKind( token.Kind( ) ) )
             {
-                match = token;
+                continue;
+            }
+
+            var prefixWidth = segmentStart == lineStart ? 0 : segmentIndent;
+            var tokenEndColumn = prefixWidth + (token.Span.End - segmentStart);
+            if ( tokenEndColumn >= LayoutLimits.TokenWrapEndOffset )
+            {
+                if ( lastGood.RawKind == 0 )
+                {
+                    break;
+                }
+
+                EmitCodeWrap( changes, lastGood.Span.End, nextIndent );
+                segmentStart = lastGood.Span.End;
+                segmentIndent = nextIndent;
+                nextIndent = Math.Min( LayoutLimits.MaxWrapIndent, nextIndent + LayoutLimits.WrapIndentStep );
+                lastGood = default;
+
+                if ( segmentIndent + (lineEnd - segmentStart) <= LayoutLimits.MaxLineLength )
+                {
+                    return;
+                }
+
+                prefixWidth = segmentIndent;
+                tokenEndColumn = prefixWidth + (token.Span.End - segmentStart);
+            }
+
+            var minColumn = segmentIndent + LayoutLimits.TokenWrapMinOffset;
+            if ( tokenEndColumn > minColumn && tokenEndColumn < LayoutLimits.TokenWrapEndOffset )
+            {
+                lastGood = token;
             }
         }
 
-        return match;
+        if ( lastGood.RawKind != 0 )
+        {
+            EmitCodeWrap( changes, lastGood.Span.End, nextIndent );
+        }
     }
+
+    private static void EmitCodeWrap( List<TextChange> changes, int position, int nextIndent ) =>
+        changes.Add( new( new TextSpan( position, 0 ), "\n" + new string( ' ', nextIndent ) ) );
 
     private static bool IsWrapTokenKind( SyntaxKind kind ) => kind is SyntaxKind.CommaToken
         or SyntaxKind.EqualsGreaterThanToken

@@ -71,22 +71,21 @@ public sealed partial class ShapePainter
             return image;
         }
 
-        var found = _source.Decoded( asset );
-        if ( found is null && _source.Encoded( asset ) is { } bytes )
+        if ( _source.Decoded( asset ) is { } upright )
         {
-            found = RasterDecoder.Decode( bytes, _stop );
+            using var decoded = new SKBitmap( upright.Width, upright.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
+            upright.Bgra.Span.CopyTo( decoded.GetPixelSpan( ) );
+            decoded.SetImmutable( );
+
+            return SKImage.FromBitmap( decoded );
         }
 
-        if ( found is not { } upright )
+        if ( _source.Encoded( asset ) is { } bytes )
         {
-            return null;
+            return RasterDecoder.DecodeImage( bytes, _stop );
         }
 
-        using var decoded = new SKBitmap( upright.Width, upright.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
-        upright.Bgra.Span.CopyTo( decoded.GetPixelSpan( ) );
-        decoded.SetImmutable( );
-
-        return SKImage.FromBitmap( decoded );
+        return null;
     }
 
     private void MissingImage( SKCanvas canvas, SKRect rectangle )

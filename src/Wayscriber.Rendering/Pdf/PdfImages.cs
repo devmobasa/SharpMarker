@@ -41,25 +41,13 @@ internal sealed class PdfImages( Func<AssetId, ReadOnlyMemory<byte>?> assets, Ca
         }
 
         image = null;
-        if ( assets( asset ) is { } bytes && RasterDecoder.Measure( bytes ) is { } size )
+        if ( assets( asset ) is { } bytes )
         {
-            // Decoding holds up to three copies at once, the codec's, a turned one and the one handed over, and converting two of them: the
-            // budget admits them before any is made, and only the image kept stays charged.
-            var kept = ( long ) size.Width * size.Height * 4;
-            using ( Reserve( kept * DecodeCopies ) )
-            {
-                if ( RasterDecoder.Decode( bytes, stop ) is { } upright )
-                {
-                    using var pixels = new SKBitmap( upright.Width, upright.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
-                    upright.Bgra.Span.CopyTo( pixels.GetPixelSpan( ) );
-                    pixels.SetImmutable( );
-                    image = SKImage.FromBitmap( pixels );
-                }
-            }
-
+            // Decoding holds up to three copies at once in the budget contract: admit the peak before allocating pixels and keep only the image charged.
+            image = RasterDecoder.DecodeImage( bytes, stop, size => Reserve( ( long ) size.Width * size.Height * 4 * DecodeCopies ) );
             if ( image is not null )
             {
-                Charge( kept );
+                Charge( ( long ) image.Width * image.Height * 4 );
             }
         }
 

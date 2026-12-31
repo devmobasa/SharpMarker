@@ -51,7 +51,7 @@ internal sealed partial class StyleCommands
     private (Shape Shape, ArrowStyle Style)[] SelectedArrowStyles( )
     {
         var arrows = new List<(Shape Shape, ArrowStyle Style)>( );
-        foreach ( var shape in State.Scene.Shapes.Where( shape => State.Selection.Contains( shape.Id ) ) )
+        foreach ( var shape in SelectionLookup.Ordered( State.Index, State.Selection ) )
         {
             var value = State
                 .Kinds.For( shape )

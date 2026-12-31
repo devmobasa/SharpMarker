@@ -153,7 +153,7 @@ public static partial class SessionCodec
             throw new ArgumentException( "Invalid session publication." );
         }
 
-        var pool = new Dictionary<string, GeometryDto>( StringComparer.Ordinal );
+        var geometryBytes = new Dictionary<string, byte[]>( StringComparer.Ordinal );
         var geometryKeys = new Dictionary<GeometryDto, string>( );
 
         ShapeDto Pack( Shape shape )
@@ -167,42 +167,25 @@ public static partial class SessionCodec
             var bytes = WireHash.GeometryBytes( geometry );
             var hash = WireHash.Of( bytes );
             geometryKeys.Add( geometry, hash );
-            if ( pool.TryGetValue( hash, out var existing ) &&
-                 !WireHash.GeometryBytes( existing )
-                     .AsSpan( )
-                     .SequenceEqual( bytes ) )
+            if ( geometryBytes.TryGetValue( hash, out var existing ) && !existing.AsSpan( ).SequenceEqual( bytes ) )
             {
                 throw new GeometryException( );
             }
 
-            pool.TryAdd( hash, geometry );
+            geometryBytes.TryAdd( hash, bytes );
 
             return ShapeWire.Pack( shape, hash );
         }
 
         var document = Document( session.Document, Pack );
-        var currentGeometry = pool.Keys.ToHashSet( StringComparer.Ordinal );
-        var history = HistoryCodec.Capture( session, Pack, pool, maximumHistorySteps );
-        foreach ( var version in history.ShapePool.Values )
-        {
-            currentGeometry.Add( JsonSerializer.Deserialize( version, SessionJson.Default.ShapeDto )!.Geometry );
-        }
+        var currentGeometry = geometryBytes.Keys.ToHashSet( StringComparer.Ordinal );
+        var history = HistoryCodec.Capture( session, Pack, geometryBytes, maximumHistorySteps );
+        currentGeometry.UnionWith( history.ReferencedGeometry );
 
-        var geometry = pool
-            .Where( pair => currentGeometry.Contains( pair.Key ) )
-            .ToDictionary( pair => pair.Key, pair => JsonSerializer.SerializeToElement( pair.Value, SessionJson.Default.GeometryDto ) );
-
-        var offsets = session.PageOffsets.ToDictionary( pair => pair.Key.Value, pair => new PointDto( pair.Value.X, pair.Value.Y ) );
-        var anchor = session.CanvasAnchor is { } point ? new PointDto( point.X, point.Y ) : null;
-        var views = session.ViewPages.IsEmpty ? null : session.ViewPages.ToDictionary( pair => pair.Key, pair => pair.Value.Value, StringComparer.Ordinal );
-        var schema = anchor is null && views is null ? 2 : AnchoredSchema;
+        var schema = session.CanvasAnchor is null && session.ViewPages.IsEmpty ? 2 : AnchoredSchema;
         var info = new InfoDto( session.Info.Id, session.Info.Name, session.Info.CreatedUtc );
-        var dto = new SessionV2Dto( StorageNames.WayscriberSession, schema, revision, savedAtUtc, info, assetsDir, geometry, document,
-            JsonSerializer.SerializeToElement( history, SessionJson.Default.HistoryDto ), Tools( session.Tools ), session
-                .RecentColors.Select( color => color.ToHex( ) )
-                .ToArray( ), offsets, anchor, views );
 
-        return JsonSerializer.SerializeToUtf8Bytes( dto, SessionJson.Default.SessionV2Dto );
+        return WriteEncodedSession( session, schema, revision, savedAtUtc, info, assetsDir, geometryBytes, currentGeometry, document, history );
     }
 
     public static LoadResult Decode( ReadOnlySpan<byte> bytes )
@@ -396,6 +379,15 @@ public static partial class SessionCodec
             Required( shape.Style );
             Required( shape.Placement );
             var versionKey = WireHash.Of( JsonSerializer.SerializeToUtf8Bytes( shape, SessionJson.Default.ShapeDto ) );
+
+            return UnpackVerified( shape, versionKey );
+        }
+
+        internal Shape UnpackVerified( ShapeDto shape, string versionKey )
+        {
+            Required( shape );
+            Required( shape.Style );
+            Required( shape.Placement );
             if ( _versions.TryGetValue( versionKey, out var existing ) )
             {
                 return existing;

@@ -84,4 +84,17 @@ public sealed class FrozenTilesTests
         Assert.Null( FrozenTiles.Failure( captured with { Tiles = [] }, asked: 0 ) );
         Assert.NotNull( FrozenTiles.Failure( captured with { Tiles = [] }, asked: 1 ) );
     }
+
+    [Fact]
+    public void RawFreezePreservesPortalLowerResolutionFlag( )
+    {
+        var captured = new ZoomCaptureResult( null, false, null, Pixels ) { LowerResolution = true };
+
+        var frozen = FrozenTiles.Raw( Scene, Pixels, captured );
+
+        Assert.True( frozen.LowerResolution );
+        Assert.False( frozen.Background.Verified );
+        Assert.True( frozen.Png.IsEmpty );
+        Assert.Equal( Pixels, frozen.Pixels );
+    }
 }

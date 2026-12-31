@@ -79,7 +79,7 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
     /// <summary>A redaction at one scale: itself on the screen, and once more in the sample of a redaction above it.</summary>
     private readonly record struct RedactionSlot( ShapeId Shape, float Scale );
 
-    private sealed record FilteredImage( RedactionKey Key, SKImage Image ) : IDisposable
+    private sealed record FilteredImage( RedactionKey Key, SKImage Image, SKRect Area ) : IDisposable
     {
         public void Dispose( ) => Image.Dispose( );
     }
@@ -157,7 +157,7 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
             var filtered = RedactionImage( shape, local, scale / _reduction );
             replace.BlendMode = ImageBlend( shape.Mode );
             var sampling = new SKSamplingOptions( shape.Mode == RedactionMode.Pixelate ? SKFilterMode.Nearest : SKFilterMode.Linear );
-            canvas.DrawImage( filtered, bounds, sampling, replace );
+            canvas.DrawImage( filtered.Image, MappedArea( bounds, filtered.Area ), sampling, replace );
         }
 
         replace.BlendMode = SKBlendMode.SrcOver;
@@ -212,7 +212,7 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
     }
 
     /// <param name="scale">Device pixels for each unit of the scene when nothing is reduced.</param>
-    private SKImage RedactionImage( RedactionShape shape, Rect2 local, float scale )
+    private FilteredImage RedactionImage( RedactionShape shape, Rect2 local, float scale )
     {
         var document = Document;
         shape = FilterMotion.Placed( shape, document?.Preview );
@@ -226,14 +226,21 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
         var slot = new RedactionSlot( shape.Id, scale );
         if ( _redactions.TryGet( slot, out var kept ) && kept.Key == key )
         {
-            return kept.Image;
+            return kept;
         }
 
-        var image = ProcessRedaction( key, local, scale );
-        _redactions.Put( slot, new( key, image ), ( long ) image.Width * image.Height * 4 );
+        var blocks = ProcessRedaction( key, local, scale );
+        var filtered = new FilteredImage( key, blocks.Image, blocks.Area );
+        _redactions.Put( slot, filtered, ( long ) blocks.Image.Width * blocks.Image.Height * 4 );
 
-        return image;
+        return filtered;
     }
+
+    private static SKRect MappedArea( SKRect bounds, SKRect area ) => new(
+        bounds.Left + area.Left * bounds.Width,
+        bounds.Top + area.Top * bounds.Height,
+        bounds.Left + area.Right * bounds.Width,
+        bounds.Top + area.Bottom * bounds.Height );
 
     /// <summary>
     /// The part of the scale a filter works at while something beneath it moves. A pixelation's blocks stay whole pixels of its sample, so they
@@ -251,22 +258,16 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
         return MathF.Ceiling( block / MotionDivisor ) / block;
     }
 
-    private SKImage ProcessRedaction( RedactionKey key, Rect2 local, float scale )
+    private BlockImage ProcessRedaction( RedactionKey key, Rect2 local, float scale )
     {
         var shape = key.Shape;
         var plan = Plan( shape, local.Width, local.Height, scale );
-        using var output = FilterBlocks.CreateSurface( plan.Width, plan.Height );
         using var source = RenderBelow( key, local, plan );
         var average = shape.Mode == RedactionMode.Blur
             ? _blocks.Average( source, Sampled( plan, key.Reduction ) )
             : SKColors.Black;
 
-        output.Canvas.Clear( SKColors.Black );
-        _blocks.Paint( output.Canvas, source, plan.Blocks, key.Reduction, plan.Normalized, plan.Pad, average );
-
-        stop.ThrowIfCancellationRequested( );
-
-        return output.Snapshot( );
+        return _blocks.Build( source, plan.Blocks, key.Reduction, plan.Normalized, plan.Width, plan.Height, plan.Pad, average );
     }
 
     /// <summary>The pixels of a sample that lie on the redaction itself rather than on the margin around it.</summary>
@@ -307,8 +308,8 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
 
     /// <summary>
     /// The most bytes a blur or pixelate redaction's filter holds at once at <paramref name="scale"/>, for a caller that budgets them: the
-    /// output and the snapshot kept of it, the sampling surface, its snapshot and the copy averaged or cut into blocks; zero for a redaction
-    /// that filters nothing.
+    /// sampling bitmap and either the compact block bitmap (for pixelation) or the block reductions and output bitmap (for blur); zero for a
+    /// redaction that filters nothing.
     /// </summary>
     internal static long FilterBytes( Shape shape, float scale )
     {
@@ -318,8 +319,26 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
         }
 
         var plan = Plan( redaction, redaction.Area.Size.Width, redaction.Area.Size.Height, scale );
+        var sample = ( long ) (plan.Width + 2 * plan.Pad) * (plan.Height + 2 * plan.Pad) * 4;
 
-        return 2L * plan.Width * plan.Height * 4 + 3L * (plan.Width + 2 * plan.Pad) * (plan.Height + 2 * plan.Pad) * 4;
+        return BlockBytes( plan ) + sample;
+    }
+
+    private static long BlockBytes( FilterPlan plan )
+    {
+        if ( plan.Blocks.Side > 0 )
+        {
+            var width = Math.Max( 1, (plan.Width + plan.Blocks.Side - 1) / plan.Blocks.Side );
+            var height = Math.Max( 1, (plan.Height + plan.Blocks.Side - 1) / plan.Blocks.Side );
+
+            return ( long ) width * height * 4;
+        }
+
+        var first = ( long ) plan.Blocks.First.Width * plan.Blocks.First.Height * 4;
+        var second = ( long ) plan.Blocks.Second.Width * plan.Blocks.Second.Height * 4;
+        var output = ( long ) plan.Width * plan.Height * 4;
+
+        return first + second + output;
     }
 
     /// <summary>
@@ -330,44 +349,46 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
     {
         var width = ( int ) MathF.Ceiling( (plan.Width + 2 * plan.Pad) * key.Reduction );
         var height = ( int ) MathF.Ceiling( (plan.Height + 2 * plan.Pad) * key.Reduction );
-        using var scratch = FilterBlocks.CreateSurface( width, height );
-        var canvas = scratch.Canvas;
-        canvas.Clear( SKColors.Transparent );
-        canvas.Scale( key.Reduction );
-        canvas.Translate( plan.Pad, plan.Pad );
-        canvas.Scale( plan.Factor );
-        var placement = key.Shape.Placement.Transform( local );
-        placement.TryInverse( out var inverse );
-
-        var matrix = new SKMatrix( inverse.M11, inverse.M21, inverse.Dx, inverse.M12, inverse.M22, inverse.Dy,
-            0, 0, 1 );
-
-        canvas.Concat( matrix );
-        var sample = placement.Transform( local.Inflate( plan.Pad / plan.Factor ) );
-
-        PaintPrefixBackground( canvas, sample );
-        var document = Document;
-        var limit = Below;
-        var enclosing = _reduction;
-        _reduction = key.Reduction;
-        _samplesInProgress++;
-        try
+        using var scratch = FilterBlocks.CreateBitmap( width, height );
+        using ( var canvas = new SKCanvas( scratch ) )
         {
-            if ( document is not null )
+            canvas.Clear( SKColors.Transparent );
+            canvas.Scale( key.Reduction );
+            canvas.Translate( plan.Pad, plan.Pad );
+            canvas.Scale( plan.Factor );
+            var placement = key.Shape.Placement.Transform( local );
+            placement.TryInverse( out var inverse );
+
+            var matrix = new SKMatrix( inverse.M11, inverse.M21, inverse.Dx, inverse.M12, inverse.M22, inverse.Dy,
+                0, 0, 1 );
+
+            canvas.Concat( matrix );
+            var sample = placement.Transform( local.Inflate( plan.Pad / plan.Factor ) );
+
+            PaintPrefixBackground( canvas, sample );
+            var document = Document;
+            var limit = Below;
+            var enclosing = _reduction;
+            _reduction = key.Reduction;
+            _samplesInProgress++;
+            try
             {
-                PaintBelow( canvas, document, limit, sample );
+                if ( document is not null )
+                {
+                    PaintBelow( canvas, document, limit, sample );
+                }
+
+                Below = limit;
+                painter.Covers.FillAbove( canvas, MarginAt( plan.Factor * key.Reduction ) );
             }
-
-            Below = limit;
-            painter.Covers.FillAbove( canvas, MarginAt( plan.Factor * key.Reduction ) );
-        }
-        finally
-        {
-            _reduction = enclosing;
-            _samplesInProgress--;
+            finally
+            {
+                _reduction = enclosing;
+                _samplesInProgress--;
+            }
         }
 
-        return scratch.Snapshot( );
+        return FilterBlocks.ToImage( scratch );
     }
 
     /// <summary>Paints the first <paramref name="limit"/> shapes of the document that reach into <paramref name="sample"/>.</summary>

@@ -85,40 +85,51 @@ public static class ReplayFrames
     }
 
     /// <summary>
-    /// The drawing <paramref name="share"/> of the way through a step: the shapes that were there, and the new ones grown that far along their paths. It
-    /// keeps the order of <paramref name="after"/>, so in a file a stroke growing under a redaction stays under it. With nothing to grow it is
-    /// <paramref name="before"/> itself, and so it is for a step that also brings a shape out from under a redaction.
+    /// Prepares a step once so every intermediate frame along it is produced by <see cref="ReplayStep.At"/> without rebuilding
+    /// shape maps or re-checking redaction order.
     /// </summary>
-    public static Scene Between( Scene before, Scene after, float share )
+    public static ReplayStep Prepare( Scene before, Scene after )
     {
         if ( before.Id != after.Id || IsAnyUncovered( before.Shapes, after.Shapes ) )
         {
-            return before;
+            return new( before, [], [] );
         }
 
-        var known = new Dictionary<ShapeId, Shape>( );
+        var known = new Dictionary<ShapeId, Shape>( before.Shapes.Length );
         foreach ( var shape in before.Shapes )
         {
             known[shape.Id] = shape;
         }
 
-        var growing = false;
-        var shown = ImmutableArray.CreateBuilder<Shape>( after.Shapes.Length );
+        var template = ImmutableArray.CreateBuilder<Shape>( after.Shapes.Length );
+        var growing = ImmutableArray.CreateBuilder<(int Index, Shape Added)>( );
         foreach ( var shape in after.Shapes )
         {
             if ( known.TryGetValue( shape.Id, out var kept ) )
             {
-                shown.Add( kept );
+                template.Add( kept );
             }
-            else if ( ShapeReveal.Part( shape, share ) is { } part )
+            else if ( ShapeReveal.Part( shape, 1 ) is { } )
             {
-                shown.Add( part );
-                growing = true;
+                growing.Add( (template.Count, shape) );
+                template.Add( shape );
             }
         }
 
-        return growing ? before with { Shapes = shown.ToImmutable( ) } : before;
+        if ( growing.Count == 0 )
+        {
+            return new( before, [], [] );
+        }
+
+        return new( before, template.ToImmutable( ), growing.ToImmutable( ) );
     }
+
+    /// <summary>
+    /// The drawing <paramref name="share"/> of the way through a step: the shapes that were there, and the new ones grown that far along their paths. It
+    /// keeps the order of <paramref name="after"/>, so in a file a stroke growing under a redaction stays under it. With nothing to grow it is
+    /// <paramref name="before"/> itself, and so it is for a step that also brings a shape out from under a redaction.
+    /// </summary>
+    public static Scene Between( Scene before, Scene after, float share ) => Prepare( before, after ).At( share );
 
     /// <summary>
     /// Whether a shape below a redaction before the step stands above it after: in the later order, the shape as it was would show over the
@@ -192,4 +203,44 @@ public static class ReplayFrames
         before
             .Zip( after )
             .All( pair => SceneEquality.ShapeEquals( pair.First, pair.Second, kinds ) );
+}
+
+/// <summary>
+/// A replay step prepared once by <see cref="ReplayFrames.Prepare"/>: <see cref="At"/> produces any intermediate frame along the step without
+/// rebuilding shape dictionaries or re-scanning redaction order.
+/// </summary>
+public sealed class ReplayStep
+{
+    private readonly Scene _before;
+
+    private readonly ImmutableArray<Shape> _template;
+
+    private readonly ImmutableArray<(int Index, Shape Added)> _growing;
+
+    internal ReplayStep( Scene before, ImmutableArray<Shape> template, ImmutableArray<(int Index, Shape Added)> growing )
+    {
+        _before = before;
+        _template = template;
+        _growing = growing;
+    }
+
+    /// <summary>Whether the step has at least one new stroke or line that grows across it.</summary>
+    public bool Grows => !_growing.IsEmpty;
+
+    /// <summary>The drawing <paramref name="share"/> of the way through the step, or the starting scene when nothing grows.</summary>
+    public Scene At( float share )
+    {
+        if ( _growing.IsEmpty )
+        {
+            return _before;
+        }
+
+        var shapes = _template.ToBuilder( );
+        foreach ( var (index, added) in _growing )
+        {
+            shapes[index] = ShapeReveal.Part( added, share )!;
+        }
+
+        return _before with { Shapes = shapes.MoveToImmutable( ) };
+    }
 }

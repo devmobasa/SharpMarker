@@ -28,6 +28,7 @@ internal sealed partial class InteractionRuntime
         {
             UiText = text,
             Kinds = State.Kinds,
+            SelectionCache = State.SelectionCache,
             HasLastPage = PaletteHistory.HasRecentPage,
             Recording = State.Recording,
             UnfinishedRecording = State.UnfinishedRecording,

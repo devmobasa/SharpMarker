@@ -1,10 +1,13 @@
 using Wayscriber.Config;
 using Wayscriber.Config.Storage;
+using Wayscriber.Domain;
 
 namespace Wayscriber.Services.Persistence;
 
 public sealed partial class SessionStore
 {
+    private const int RetainedRegistryCapacity = 512;
+
     /// <summary>
     /// Reads the root <see cref="Load"/> would open, after verifying the JSON of the root and its backup and every image either references,
     /// with no recovery at all: a damaged or newer-schema root or backup, a missing or altered image, or history that would be cut short is
@@ -57,38 +60,84 @@ public sealed partial class SessionStore
         }
 
         var preferBackup = backup.Success && (!primary.Success || backup.Value!.Revision > primary.Value!.Revision);
-        if ( VerifiedRefusal( preferBackup ? primary : backup ) is { } other )
+        var otherRoot = preferBackup ? primary : backup;
+        var chosenRoot = preferBackup ? backup : primary;
+        var keepOther = CanKeepOtherWarm( otherRoot, chosenRoot );
+        var (otherRefusal, otherVerified) = VerifyOther( otherRoot, keepOther );
+        try
         {
-            return new( null, other );
+            if ( otherRefusal is { } other )
+            {
+                return new( null, other );
+            }
+
+            // Keep the other root's leases alive across Admit so shared images hit RetainedAsset's registry.
+            // Assets.Forget already cleared the store cache, so Admit still verifies folder ownership and retains only chosen images.
+            var chosen = AdmitChosen( chosenRoot, ref otherVerified );
+            using var chosenOwner = chosen.Value;
+            if ( Incomplete( chosen ) is { } refused )
+            {
+                return new( null, refused );
+            }
+
+            return chosen with { Value = chosen.Value!.Retain( ) };
+        }
+        finally
+        {
+            otherVerified?.Dispose( );
+        }
+    }
+
+    private LoadResult AdmitChosen( LoadResult chosenRoot, ref StoredSession? otherVerified )
+    {
+        try
+        {
+            return Assets.Admit( chosenRoot, complete: true );
+        }
+        catch ( AssetCapacityException ) when ( otherVerified is not null )
+        {
+            otherVerified.Dispose( );
+            otherVerified = null;
+
+            return Assets.Admit( chosenRoot, complete: true );
+        }
+    }
+
+    private static bool CanKeepOtherWarm( LoadResult other, LoadResult chosen )
+    {
+        if ( !other.Success || !chosen.Success )
+        {
+            return false;
         }
 
-        // The other root's images were released once checked; the chosen root is admitted only whole, history and all.
-        var chosen = Assets.Admit( preferBackup ? backup : primary, complete: true );
-        using var chosenOwner = chosen.Value;
-        if ( Incomplete( chosen ) is { } refused )
-        {
-            return new( null, refused );
-        }
+        var distinct = new HashSet<AssetId>( other.Value!.Session.Document.Assets.Keys );
+        distinct.UnionWith( chosen.Value!.Session.Document.Assets.Keys );
 
-        return chosen with { Value = chosen.Value!.Retain( ) };
+        return distinct.Count <= RetainedRegistryCapacity;
     }
 
     /// <summary>
     /// Why the root already <paramref name="decoded"/> cannot be relied on once its images are read too; null when it is absent or every
-    /// image is intact. It is not the root being opened, so the images verified for it are released again.
+    /// image is intact. The store cache is always cleared afterward; leases stay open only when the caller asks to warm the chosen read.
     /// </summary>
-    private LoadError? VerifiedRefusal( LoadResult decoded )
+    private (LoadError? Refusal, StoredSession? Verified) VerifyOther( LoadResult decoded, bool keepWarm )
     {
         if ( !decoded.Success )
         {
-            return null;
+            return (null, null);
         }
 
         var read = Assets.Verify( decoded );
-        using var owner = read.Value;
         Assets.Forget( );
+        var refusal = Incomplete( read );
+        if ( refusal is not null || !keepWarm )
+        {
+            read.Value?.Dispose( );
 
-        return Incomplete( read );
+            return (refusal, null);
+        }
+
+        return (null, read.Value);
     }
 
     /// <summary>A root that is present but cannot be decoded or is of a newer version; a missing root is not damage.</summary>

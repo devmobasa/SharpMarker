@@ -31,6 +31,8 @@ internal sealed class RedactionCovers( ShapePainter painter )
 
     internal static bool IsRedaction( DisplayNode node ) => node.Payload is RedactionShape;
 
+    internal static bool IsRedaction( Shape shape ) => shape is RedactionShape;
+
     /// <summary>Takes the redactions of a document about to be painted, and says whether they differ from those of the one before.</summary>
     internal bool Show( DocumentVisual document )
     {

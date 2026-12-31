@@ -19,6 +19,9 @@ public readonly record struct CommandContext( Session Session, ImmutableArray<Sh
 
     public ShapeKindRegistry Kinds { get; init; } = BuiltInKinds;
 
+    /// <summary>Optional per-page selection cache shared with <c>AppState</c> so repeated availability checks stay O(1).</summary>
+    internal SelectionSummaryCache? SelectionCache { get; init; }
+
     /// <summary>What the command acts on when it acts on one of several things, such as the board a menu row names.</summary>
     public object? Value { get; init; }
 

@@ -206,7 +206,7 @@ public sealed partial class ZoomCaptureService( TimeProvider time, ZoomCaptureTi
                 .ConfigureAwait( false );
 
             var canceled = result.Failure is FixedWorkerNotice { Kind: WorkerNoticeId.CaptureCanceled };
-            _logger.LogInformation( PortalOutcomeLog, result.Png is not null, canceled );
+            _logger.LogInformation( PortalOutcomeLog, result.Pixels is not null || result.Png is not null, canceled );
 
             return result;
         }
@@ -246,7 +246,7 @@ public sealed partial class ZoomCaptureService( TimeProvider time, ZoomCaptureTi
         }
 
         var mapped = MapPortalImage( portal.Png!, layout );
-        if ( mapped.Png is not null && lifecycle is not null )
+        if ( (mapped.Pixels is not null || mapped.Png is not null) && lifecycle is not null )
         {
             await lifecycle
                 .PixelsAcquired( stop )

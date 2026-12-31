@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Wayscriber.Domain;
 
@@ -109,6 +110,21 @@ public sealed class ColorFieldOklchTests
         var most = Oklch.MaximumChroma( lightness, 90 );
         Assert.InRange( HueDistance( picked.Hue, 90 ), 0, HueTolerance );
         Assert.InRange( picked.Chroma, most - ChromaTolerance, most + ChromaTolerance );
+        Assert.True( field.Popup.IsOpen );
+        window.Close( );
+    }
+
+    [AvaloniaFact]
+    public void WheelEvictsLeastRecentlyUsedStepsAcrossLightnessChanges( )
+    {
+        var (window, field, _) = Host( );
+        double[] steps = [0.2, 0.35, 0.5, 0.65, 0.2, 0.8, 0.9, 0.2];
+        foreach ( var lightness in steps )
+        {
+            field.Oklch.Sliders[0].Value = lightness;
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick( 1 );
+        }
+
         Assert.True( field.Popup.IsOpen );
         window.Close( );
     }

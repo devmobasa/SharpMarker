@@ -121,13 +121,13 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private static byte[] EncodeBitmap( SKBitmap bitmap )
     {
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, ExportPixels.PngQuality );
+        var encoded = ExportPixels.TryEncodePng( bitmap );
         if ( encoded is null )
         {
             throw new ArgumentException( "The desktop pixels are invalid" );
         }
 
-        return encoded.ToArray( );
+        return encoded;
     }
 
     private static RenderedBundle Render( RasterPixels desktop, Session snapshot, Viewport view, Affine2 toPixels,
@@ -168,26 +168,10 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
         var background = view.Frozen is { Verified: true } ? view.Frozen : new( CapturePixels.Desktop, true );
         var id = background.Asset;
         var frozen = view with { Frozen = background };
-        if ( view.Zoom == 1 && view.Pan == default )
-        {
-            var pixels = DocumentRaster.RenderOverDesktop( scene, frozen, toPixels, id, desktop, assets,
-                asset => snapshot.Document.Assets.GetValueOrDefault( asset ), antialiasing, stop, colors?.OverScreen( frozen ) );
-
-            return new( pixels, null, toPixels, IsCleanDesktop: false );
-        }
-
-        var clean = CapturePixels.Png( desktop );
-        if ( clean is null )
-        {
-            throw new ArgumentException( "The desktop pixels are invalid" );
-        }
-
-        ReadOnlyMemory<byte>? Read( AssetId asset ) => asset == id ? clean : assets( asset );
-
-        var image = DocumentRaster.RenderOverDesktop( scene, frozen, desktop.Width, desktop.Height, toPixels, id, Read,
+        var pixels = DocumentRaster.RenderOverDesktop( scene, frozen, toPixels, id, desktop, assets,
             asset => snapshot.Document.Assets.GetValueOrDefault( asset ), antialiasing, stop, colors?.OverScreen( frozen ) );
 
-        return new( null, image, toPixels, IsCleanDesktop: false );
+        return new( pixels, null, toPixels, IsCleanDesktop: false );
     }
 
     private readonly record struct RenderedBundle( RasterPixels? Pixels, byte[]? Png, Affine2 ToPixels, bool IsCleanDesktop );

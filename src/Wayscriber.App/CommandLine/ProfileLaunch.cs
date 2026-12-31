@@ -36,6 +36,18 @@ internal static class ProfileLaunch
     {
         if ( !options.HasRuntimeOverrides && options.Language is null )
         {
+            if ( options.Daemon && !options.Active )
+            {
+                var probe = DaemonInstance.TryAcquireLeaseOnce( stateDirectory );
+                if ( probe is not null )
+                {
+                    return probe;
+                }
+
+                // Hand control straight to TakeOver instead of sleeping for the lock retry budget before sending Yield.
+                throw new DaemonAlreadyRunningException( "A Wayscriber instance is already running in this state profile." );
+            }
+
             return DaemonInstance.AcquireLeaseOrActivate( stateDirectory, options.Active, waiting );
         }
 

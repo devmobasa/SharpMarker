@@ -146,10 +146,10 @@ internal sealed partial class SessionCapture
     {
         if ( config.IncludeDrawings && assets.Pixels( frozen, stop ) is { } desktop )
         {
-            var image = RegionReviewPreparation.Prepare( desktop, snapshot, viewport, region, id => assets.Read( id, stop ), true,
+            var (drawn, _) = RegionReviewPreparation.RenderDrawingsCrop( desktop, snapshot, viewport, region, id => assets.Read( id, stop ),
                 stop, antialiasing, colors, hasFrozenAsset: id => id == frozen );
 
-            return image.Region?.Drawings is { } drawings ? CapturePixels.Encode( drawings.Png.ToArray( ), config.Format ) : null;
+            return drawn is { } cropped ? CapturePixels.Encode( cropped, config.Format ) : null;
         }
 
         var pixels = CropFrozenRegion( assets, frozen, viewport.Size, region, stop );

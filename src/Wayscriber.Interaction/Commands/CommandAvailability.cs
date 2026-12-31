@@ -204,7 +204,7 @@ internal static partial class CommandAvailability
                 return new( RefusalReason.NoSelection, context.UiText.Refusals.SelectObjectsToCopy );
             }
 
-            if ( name == CommandNames.CutShapes && !HasUnlockedSelected( context.Scene, context.Selection ) )
+            if ( name == CommandNames.CutShapes && !Summary( context ).HasUnlockedSelected )
             {
                 return new( RefusalReason.Locked, context.UiText.Refusals.TheSelectionIsLocked );
             }
@@ -220,64 +220,25 @@ internal static partial class CommandAvailability
         return null;
     }
 
-    /// <summary>Whether a shape of the scene is selected and unlocked; a loop, since every check of Cut asks.</summary>
-    private static bool HasUnlockedSelected( Scene scene, ImmutableArray<ShapeId> selection )
-    {
-        foreach ( var shape in scene.Shapes )
-        {
-            if ( !shape.Locked && selection.Contains( shape.Id ) )
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private static SelectionSummary Summary( CommandContext context ) => context.SelectionCache is { } cache
+        ? cache.Get( context.Scene, context.Selection, context.Kinds )
+        : SelectionSummary.Compute( SceneIndex.For( context.Scene ), context.Selection, context.Kinds );
 
     /// <summary>What stops an image command: anything but one selected image, or a locked image or group for the crops.</summary>
     private static Availability? ImageAvailability( string name, CommandContext context )
     {
-        var target = context.Selection.Length == 1 ? Find( context.Scene, context.Selection[0] ) : null;
-        if ( target is null ||
-             !context
-                 .Kinds.For( target )
-                 .Capabilities.HasFlag( ShapeCapabilities.Image ) )
+        var summary = Summary( context );
+        if ( !summary.HasSingleImage )
         {
             return new( RefusalReason.NoSelection, context.UiText.Refusals.SelectOneImage );
         }
 
-        if ( name != CommandNames.RetryImageObject && (target.Locked || target.Group is { } group && HasLockedMember( context.Scene, group )) )
+        if ( name != CommandNames.RetryImageObject && summary.EditableCount == 0 )
         {
             return new( RefusalReason.Locked, context.UiText.Refusals.TheImageIsLocked );
         }
 
         return null;
-    }
-
-    private static Shape? Find( Scene scene, ShapeId id )
-    {
-        foreach ( var shape in scene.Shapes )
-        {
-            if ( shape.Id == id )
-            {
-                return shape;
-            }
-        }
-
-        return null;
-    }
-
-    private static bool HasLockedMember( Scene scene, GroupId group )
-    {
-        foreach ( var shape in scene.Shapes )
-        {
-            if ( shape.Locked && shape.Group == group )
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static Availability HistoryAndSelection( CommandDef command, CommandContext context )
@@ -418,43 +379,29 @@ internal static partial class CommandAvailability
 
     private static Availability SelectedAvailability( CommandDef command, CommandContext context )
     {
-        var selected = context
-            .Scene.Shapes.Where( shape => context.Selection.Contains( shape.Id ) )
-            .ToArray( );
-
-        if ( selected.Length == 0 )
+        var summary = Summary( context );
+        if ( summary.SelectedCount == 0 )
         {
             return new( RefusalReason.NoSelection, context.UiText.Refusals.SelectAnObjectFirst );
         }
 
-        if ( command.Name is not (CommandNames.UnlockSelection or CommandNames.LockSelection) &&
-             !selected.Any( shape =>
-                 !shape.Locked && (shape.Group is null || !context.Scene.Shapes.Any( member => member.Group == shape.Group && member.Locked )) ) )
+        if ( command.Name is not (CommandNames.UnlockSelection or CommandNames.LockSelection) && summary.EditableCount == 0 )
         {
             return new( RefusalReason.Locked, context.UiText.Refusals.TheSelectionIsLocked );
         }
 
-        var editable = selected
-            .Where( shape => !shape.Locked && (shape.Group is null || !context.Scene.Shapes.Any( member => member.Group == shape.Group && member.Locked )) )
-            .ToArray( );
-
-        if ( ArrangeRefusal( command.Name, selected, context ) is { } refused )
+        if ( ArrangeRefusal( command.Name, summary.ArrangeItemCount, context ) is { } refused )
         {
             return refused;
         }
 
         return command.Name switch
         {
-            CommandNames.GroupSelection when editable.Any( shape => shape.Group is not null ) => new( RefusalReason.AlreadyGrouped,
+            CommandNames.GroupSelection when summary.HasEditableGroup => new( RefusalReason.AlreadyGrouped,
                 context.UiText.Refusals.TheSelectionIsAlreadyGrouped ),
-            CommandNames.GroupSelection when editable.Length < 2 => new( RefusalReason.NeedTwoObjects, context.UiText.Refusals.SelectAtLeastTwoObjects ),
-            CommandNames.UngroupSelection when selected.All( shape => shape.Group is null ) => new( RefusalReason.NoGroup,
-                context.UiText.Refusals.SelectAGroupFirst ),
-            CommandNames.EditSelectionText when selected.Length != 1 ||
-                                                !context
-                                                    .Kinds.For( selected[0] )
-                                                    .Capabilities.HasFlag( ShapeCapabilities.Text ) => new( RefusalReason.NeedText,
-                context.UiText.Refusals.SelectOneTextObject ),
+            CommandNames.GroupSelection when summary.EditableCount < 2 => new( RefusalReason.NeedTwoObjects, context.UiText.Refusals.SelectAtLeastTwoObjects ),
+            CommandNames.UngroupSelection when !summary.HasAnyGroup => new( RefusalReason.NoGroup, context.UiText.Refusals.SelectAGroupFirst ),
+            CommandNames.EditSelectionText when !summary.HasSingleText => new( RefusalReason.NeedText, context.UiText.Refusals.SelectOneTextObject ),
             CommandNames.RepeatLastObjectAction when !context.RepeatAvailable => new( RefusalReason.NoRepeat,
                 context.UiText.Refusals.ThereIsNoRepeatableObjectActionForThisSelection ),
             CommandNames.ApplyStylePreset when !context.PresetSelected => new( RefusalReason.NoPreset, context.UiText.Refusals.ChooseAStylePresetFirst ),

@@ -7,6 +7,7 @@ using SkiaSharp;
 using SkiaSharp.HarfBuzz;
 using Wayscriber.Domain;
 using Wayscriber.Foundation;
+using UnicodeScript = Avalonia.Media.TextFormatting.Unicode.Script;
 
 namespace Wayscriber.Rendering;
 
@@ -45,9 +46,13 @@ public sealed partial class SkiaTextLayoutEngine : ITextLayoutEngine, IDisposabl
 
     private readonly record struct FaceKey( string Family, int Weight, bool Italic, int Codepoint, string? Language );
 
+    private readonly record struct ScriptFaceKey( string Family, int Weight, bool Italic, UnicodeScript Script, string? Language );
+
     private sealed class FaceEntry( SKTypeface face, bool owned, Action retired ) : IDisposable
     {
         internal SKTypeface Face { get; } = face;
+
+        internal SKFont GlyphProbe { get; } = new( face );
 
         internal SKShaper? Shaper { get; } = face.GlyphCount == 0 ? null : new( face );
 
@@ -55,6 +60,7 @@ public sealed partial class SkiaTextLayoutEngine : ITextLayoutEngine, IDisposabl
         {
             retired( );
             Shaper?.Dispose( );
+            GlyphProbe.Dispose( );
             if ( owned )
             {
                 Face.Dispose( );
@@ -74,6 +80,8 @@ public sealed partial class SkiaTextLayoutEngine : ITextLayoutEngine, IDisposabl
     private readonly NativeCache<nint, FaceEntry> _faces = new( 256 * 1024 );
 
     private readonly Dictionary<FaceKey, nint> _faceLookup = [];
+
+    private readonly Dictionary<ScriptFaceKey, nint> _scriptFaceLookup = [];
 
     public CacheUsage FaceUsage => _faces.Usage;
 

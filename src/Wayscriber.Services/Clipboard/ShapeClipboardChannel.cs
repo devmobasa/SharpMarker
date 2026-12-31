@@ -142,6 +142,15 @@ public sealed class ShapeClipboardChannel(
         var local = _local;
         if ( read is not null && ShapeClipboardCodec.IsShapesMime( read.Mime ) )
         {
+            if ( decode is null &&
+                 local is { Published: true } &&
+                 ShapeClipboardCodec.TryReadIdentity( read.Bytes, out var instance, out var generation ) &&
+                 local.Content.Instance == instance &&
+                 local.Content.Generation == generation )
+            {
+                return new( local.Content, null, null );
+            }
+
             var decoded = decode is null ? ShapeClipboardCodec.Decode( read.Bytes, stop ) : decode( read.Bytes, stop );
             if ( decoded.Value is { } shapes &&
                  local is not null &&

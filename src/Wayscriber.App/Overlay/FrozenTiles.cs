@@ -74,7 +74,11 @@ internal static class FrozenTiles
 
         var background = new FrozenBackground( asset, IsEveryReadExact( captured ) ) { Tiles = [.. tiles.Select( tile => tile.Tile )] };
 
-        return new( scene, background, ReadOnlyMemory<byte>.Empty, own ) { TilePixels = [.. tiles.Select( tile => tile.Pixels )] };
+        return new( scene, background, ReadOnlyMemory<byte>.Empty, own )
+        {
+            TilePixels = [.. tiles.Select( tile => tile.Pixels )],
+            LowerResolution = captured.LowerResolution
+        };
     }
 
     /// <summary>One monitor's read as a tile: its pixels under <paramref name="asset"/>, and its output's name and place as it was read.</summary>

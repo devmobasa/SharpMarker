@@ -19,6 +19,9 @@ internal sealed partial class HaloSampler
 
     private int _pressureAutoPoints;
 
+    /// <summary>The active stretches path drawn for live pressure ink, kept outside the committed halo cache so it never evicts committed shapes.</summary>
+    private SKPath? _liveHalo;
+
     private readonly ref struct PressureSampling( Affine2 transform, Style style, Rgba ink, HaloGround ground, PixelView pixels )
     {
         internal readonly Affine2 Transform = transform;
@@ -32,14 +35,84 @@ internal sealed partial class HaloSampler
         internal readonly PixelView Pixels = pixels;
     }
 
+    private ref struct StretchSink
+    {
+        private readonly PressureOutline? _outline;
+
+        private SKPath? _prefix;
+
+        private SKPathBuilder? _builder;
+
+        private (Point2 Point, float Radius)? _last;
+
+        internal StretchSink( PressureOutline outline ) => _outline = outline;
+
+        internal StretchSink( SKPath? prefix ) => _prefix = prefix;
+
+        internal void Add( TaperedSegment segment )
+        {
+            if ( _outline is not null )
+            {
+                _outline.Add( segment );
+
+                return;
+            }
+
+            _builder ??= _prefix is null ? new SKPathBuilder( ) : new SKPathBuilder( _prefix );
+            PressureInk.AddSegment( _builder, segment, _last != (segment.Start, segment.StartRadius) );
+            _last = (segment.End, segment.EndRadius);
+        }
+
+        internal SKPath? Detach( )
+        {
+            if ( _builder is null )
+            {
+                var result = _prefix;
+                _prefix = null;
+
+                return result;
+            }
+
+            _prefix?.Dispose( );
+            _prefix = null;
+            var combined = _builder.Detach( );
+            _builder.Dispose( );
+            _builder = null;
+
+            return combined;
+        }
+
+        public void Dispose( )
+        {
+            _builder?.Dispose( );
+            _builder = null;
+            _prefix?.Dispose( );
+            _prefix = null;
+        }
+    }
+
     /// <summary>The stretches kept for the stroke being drawn, which the painter counts in its path usage.</summary>
     internal PressureOutline? LiveStretches => _pressureAuto;
+
+    /// <summary>
+    /// Whether pressure ink needs its whole grown outline or only faint stretches, without building the grown outline when stretches alone
+    /// are needed.
+    /// </summary>
+    internal (bool Whole, SKPath? Stretches) PressureHalo( Shape shape, Rgba ink, InkVisual? livePressure = null ) =>
+        ResolveHalo( shape, null, ink, livePressure );
 
     internal void ForgetLiveStretches( )
     {
         _pressureAuto?.Dispose( );
         _pressureAuto = null;
         _pressureAutoPoints = 0;
+        ReplaceLiveHalo( null );
+    }
+
+    private void ReplaceLiveHalo( SKPath? stretches )
+    {
+        _liveHalo?.Dispose( );
+        _liveHalo = stretches;
     }
 
     /// <summary>Interpolated subsegment hulls lie inside the grown outline; no second raster clip is needed.</summary>
@@ -65,27 +138,41 @@ internal sealed partial class HaloSampler
         using var builder = new PressureOutline( );
         AppendPressureStretches( builder, ink, 0, ink.Count, in sampling );
 
-        return (false, builder.Snapshot( ));
+        return (false, builder.IsEmpty ? null : builder.Snapshot( ));
     }
 
-    private SKPath LivePressureStretches( InkVisual ink, in PressureSampling sampling )
+    private SKPath? LivePressureStretches( InkVisual ink, in PressureSampling sampling )
     {
         _pressureAuto ??= new( );
-        AppendPressureStretches( _pressureAuto, ink, _pressureAutoPoints, ink.Count - 1, in sampling );
-        _pressureAutoPoints = ink.Count - 1;
-        using var prefix = _pressureAuto.Snapshot( );
-        using var tail = new PressureOutline( );
-        AppendPressureStretches( tail, ink, ink.Count - 1, ink.Count, in sampling );
-        using var end = tail.Snapshot( );
-        using var builder = new SKPathBuilder( );
-        builder.AddPath( prefix, SKPathAddMode.Append );
-        builder.AddPath( end, SKPathAddMode.Append );
+        if ( _pressureAutoPoints < ink.Count - 1 )
+        {
+            AppendPressureStretches( _pressureAuto, ink, _pressureAutoPoints, ink.Count - 1, in sampling );
+            _pressureAutoPoints = ink.Count - 1;
+        }
 
-        return builder.Detach( );
+        var prefix = _pressureAuto.IsEmpty ? null : _pressureAuto.Snapshot( );
+        var sink = new StretchSink( prefix );
+        try
+        {
+            var segment = PressureInk.LastSegment( ink, ShapePainter.HaloReach( sampling.Style ) );
+            AddPressureStretch( ref sink, segment, in sampling );
+
+            return sink.Detach( );
+        }
+        finally
+        {
+            sink.Dispose( );
+        }
     }
 
     private void AppendPressureStretches( PressureOutline builder, InkVisual ink, int first, int end, in PressureSampling sampling )
     {
+        if ( first >= end )
+        {
+            return;
+        }
+
+        var sink = new StretchSink( builder );
         var index = Math.Max( 0, first - 1 );
         (Point2 Point, float Radius)? previous = null;
         var halfWidth = sampling.Style.Width / 2;
@@ -95,14 +182,14 @@ internal sealed partial class HaloSampler
             var radius = halfWidth * pressure + reach;
             if ( index++ >= first && previous is { } before )
             {
-                AddPressureStretch( builder, new( before.Point, point, before.Radius, radius ), in sampling );
+                AddPressureStretch( ref sink, new( before.Point, point, before.Radius, radius ), in sampling );
             }
 
             previous = (point, radius);
         }
     }
 
-    private void AddPressureStretch( PressureOutline builder, TaperedSegment segment, in PressureSampling sampling )
+    private void AddPressureStretch( ref StretchSink builder, TaperedSegment segment, in PressureSampling sampling )
     {
         var delta = segment.End - segment.Start;
         var change = segment.EndRadius - segment.StartRadius;

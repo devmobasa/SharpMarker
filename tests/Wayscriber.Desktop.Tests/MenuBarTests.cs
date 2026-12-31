@@ -285,6 +285,36 @@ public sealed class MenuBarTests
         Assert.Equal( oldest, Assert.IsType<NativeMenuItem>( Assert.Single( recent.Menu.Items ) ).Header );
     }
 
+    [AvaloniaFact]
+    public void ApplyMarksIsApplyingOnlyDuringApplyAndLeavesOtherDrawingChangesOutside( )
+    {
+        using var session = new PreviewSession( );
+        var seenApplying = new List<bool>( );
+        session.DrawingChanged += ( ) => seenApplying.Add( session.IsApplying );
+
+        session.Execute( CommandNames.EnterPenMode );
+        session.Handle( new PointerButton( session.Now, new( 10, 10 ), MouseButton.Left, true, Modifiers.None ) );
+        session.Handle( new PointerMoved( session.Now, new( 40, 40 ), PointerButtons.Left, Modifiers.None ) );
+        session.Handle( new PointerButton( session.Now, new( 40, 40 ), MouseButton.Left, false, Modifiers.None ) );
+
+        Assert.NotEmpty( seenApplying );
+        Assert.All( seenApplying, Assert.True );
+
+        seenApplying.Clear( );
+        session.MarkSaved( session.Snapshot );
+        Assert.Equal( [false], seenApplying );
+
+        seenApplying.Clear( );
+        session.Restore( session.Snapshot );
+        Assert.NotEmpty( seenApplying );
+        Assert.False( seenApplying[^1] );
+
+        seenApplying.Clear( );
+        session.ApplyPreferences( session.Preferences );
+        Assert.NotEmpty( seenApplying );
+        Assert.False( seenApplying[^1] );
+    }
+
     private static async Task WaitForItemAsync( NativeMenuItem parent, string label )
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );

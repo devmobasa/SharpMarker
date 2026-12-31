@@ -17,6 +17,10 @@ public static class DocumentRaster
 
     private const int BytesPerPixel = 4;
 
+    private const int PngCompressionLevel = 1;
+
+    private static readonly SKPngEncoderOptions FastPng = new( SKPngEncoderFilterFlags.Sub, PngCompressionLevel );
+
     /// <summary>An export paints each pressure stroke once, so it fills them directly instead of keeping images of them.</summary>
     internal static readonly RenderBudgets ExportBudgets = new( PressureRasters: 0 );
 
@@ -67,7 +71,8 @@ public static class DocumentRaster
 
     /// <summary>Paints a captured desktop and its marks at the raster's exact scale on each axis.</summary>
     public static byte[] RenderOverDesktop( Scene scene, Viewport viewport, int width, int height, Affine2 toPixels, AssetId desktop,
-        Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata, bool antialiasing, CancellationToken stop, InkColors? colors )
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata, bool antialiasing, CancellationToken stop, InkColors? colors,
+        Func<AssetId, RasterPixels?>? lent = null )
     {
         stop.ThrowIfCancellationRequested( );
         ValidateSize( width, height );
@@ -75,8 +80,9 @@ public static class DocumentRaster
         using var text = new SkiaTextLayoutEngine( );
         var document = BuildDocument( scene, metadata, text, stop );
         using var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        var images = new ImageSource( assets, lent: lent );
         using var canvas = new SKCanvas( bitmap );
-        using var painter = new ShapePainter( text, assets, ExportBudgets, stop: stop );
+        using var painter = new ShapePainter( text, images, ExportBudgets, stop: stop );
         painter.Antialiasing = antialiasing;
         painter.Colors = colors ?? InkColors.AsDrawn;
         painter.PaintOver( Backdrop.Live, viewport );
@@ -105,7 +111,11 @@ public static class DocumentRaster
         using var text = new SkiaTextLayoutEngine( );
         var document = BuildDocument( scene, metadata, text, stop );
         using var bitmap = new SKBitmap( pixels.Width, pixels.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
-        pixels.Bgra.Span.CopyTo( bitmap.GetPixelSpan( ) );
+        var identity = viewport.Zoom == 1 && viewport.Pan == default;
+        if ( identity )
+        {
+            pixels.Bgra.Span.CopyTo( bitmap.GetPixelSpan( ) );
+        }
 
         var images = new ImageSource( assets, lent: asset => asset == desktop ? pixels : null );
         using var canvas = new SKCanvas( bitmap );
@@ -115,7 +125,17 @@ public static class DocumentRaster
         painter.PaintOver( Backdrop.Live, viewport );
 
         text.BeginFrame( );
+        if ( !identity )
+        {
+            canvas.Clear( SKColors.Black );
+        }
+
         canvas.Concat( new SKMatrix( toPixels.M11, toPixels.M21, toPixels.Dx, toPixels.M12, toPixels.M22, toPixels.Dy, 0, 0, 1 ) );
+        if ( !identity )
+        {
+            painter.PaintBackgroundImage( canvas, desktop, RenderPrimitives.Rect( viewport.ToScreen( viewport.DesktopArea ) ) );
+        }
+
         painter.PaintDocument( canvas, document, viewport );
         canvas.Flush( );
 
@@ -201,7 +221,17 @@ public static class DocumentRaster
 
     private static byte[] Png( SKBitmap bitmap, CancellationToken stop )
     {
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
+        using var pixmap = bitmap.PeekPixels( );
+        if ( pixmap is null )
+        {
+            throw new InvalidOperationException( "The rendered bitmap has no pixels" );
+        }
+
+        using var encoded = pixmap.Encode( FastPng );
+        if ( encoded is null )
+        {
+            throw new InvalidOperationException( "The rendered bitmap could not be encoded" );
+        }
 
         stop.ThrowIfCancellationRequested( );
 

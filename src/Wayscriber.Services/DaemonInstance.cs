@@ -105,6 +105,15 @@ public sealed class DaemonInstance : IDisposable
         return lease is null ? null : new( stateDirectory, lease );
     }
 
+    public static DaemonInstance? TryAcquireLeaseOnce( string stateDirectory )
+    {
+        FileOperations.Durable.CreatePrivateDirectory( stateDirectory );
+
+        var lease = NativeFiles.TryLockOnce( Path.Combine( stateDirectory, LockFileName ) );
+
+        return lease is null ? null : new( stateDirectory, lease );
+    }
+
     public static DaemonInstance? TryAcquire( string stateDirectory, bool daemon ) => Publish( TryAcquireLease( stateDirectory ), daemon );
 
     private static DaemonInstance? Publish( DaemonInstance? instance, bool daemon )
@@ -155,7 +164,7 @@ public sealed class DaemonInstance : IDisposable
 
     public static DaemonInstance? AcquireLeaseOrActivate( string stateDirectory, bool active, Action? waiting = null )
     {
-        var instance = TryAcquireLease( stateDirectory );
+        var instance = active ? TryAcquireLeaseOnce( stateDirectory ) : TryAcquireLease( stateDirectory );
         if ( instance is not null )
         {
             return instance;

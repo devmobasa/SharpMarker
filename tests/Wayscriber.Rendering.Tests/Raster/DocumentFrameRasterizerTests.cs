@@ -39,7 +39,8 @@ public sealed class DocumentFrameRasterizerTests
 
     private enum Change
     {
-        Backdrop, GrowStroke, ShrinkStroke, MoveBox, ToggleImage, CycleRedaction, MoveRedaction, SwitchView
+        Backdrop, GrowStroke, ShrinkStroke, GrowPressureStroke, ShrinkPressureStroke, AppendStroke, DropAppendedStroke, MoveBox, ToggleImage,
+        CycleRedaction, MoveRedaction, SwitchView
     }
 
     private readonly record struct Step( Change Change, int Value );
@@ -138,7 +139,23 @@ public sealed class DocumentFrameRasterizerTests
                 .Select( i => new Point2( 20 + i * 8, 50 + MathF.Sin( i * 0.45f ) * 30 ) )
         ];
 
+        private static readonly ImmutableArray<Point2> FullPressureStroke =
+        [
+            .. Enumerable
+                .Range( 0, 20 )
+                .Select( i => new Point2( 18 + i * 9, 105 + MathF.Cos( i * 0.4f ) * 22 ) )
+        ];
+
+        private static readonly ImmutableArray<float> FullPressure =
+        [
+            .. Enumerable
+                .Range( 0, 20 )
+                .Select( i => 0.25f + 0.75f * MathF.Abs( MathF.Sin( i * 0.35f ) ) )
+        ];
+
         private readonly ShapeId _strokeId = ShapeId.New( );
+
+        private readonly ShapeId _pressureId = ShapeId.New( );
 
         private readonly ShapeId _boxId = ShapeId.New( );
 
@@ -152,6 +169,14 @@ public sealed class DocumentFrameRasterizerTests
         {
             Stroke = new( 220, 45, 35 ),
             Width = 5
+        };
+
+        private readonly Style _pressureStyle = ToolSettings
+            .Create( )
+            .StyleFor( Tool.Pen ) with
+        {
+            Stroke = new( 30, 140, 75 ),
+            Width = 7
         };
 
         private readonly Style _boxStyle = ToolSettings
@@ -170,9 +195,13 @@ public sealed class DocumentFrameRasterizerTests
             .Create( )
             .StyleFor( Tool.Redaction );
 
+        private readonly List<Shape> _appended = [];
+
         private int _backdropKind;
 
         private int _strokePoints = 4;
+
+        private int _pressurePoints = 4;
 
         private Point2 _boxOrigin = new( 40, 35 );
 
@@ -186,6 +215,25 @@ public sealed class DocumentFrameRasterizerTests
 
         private bool _alternateView;
 
+        private ImageShape _imageShape;
+
+        private RectangleShape _boxShape;
+
+        private StrokeShape _strokeShape;
+
+        private StrokeShape _pressureShape;
+
+        private RedactionShape? _redactionShape;
+
+        internal Sequence( )
+        {
+            _imageShape = BuildImage( );
+            _boxShape = BuildBox( );
+            _strokeShape = BuildStroke( );
+            _pressureShape = BuildPressureStroke( );
+            _redactionShape = BuildRedaction( );
+        }
+
         internal void Apply( Step step )
         {
             switch ( step.Change )
@@ -196,19 +244,47 @@ public sealed class DocumentFrameRasterizerTests
                     break;
                 case Change.GrowStroke:
                     _strokePoints = Math.Min( FullStroke.Length, _strokePoints + 1 + step.Value % 6 );
+                    _strokeShape = BuildStroke( );
 
                     break;
                 case Change.ShrinkStroke:
                     _strokePoints = Math.Max( 2, _strokePoints - (1 + step.Value % 5) );
+                    _strokeShape = BuildStroke( );
+
+                    break;
+                case Change.GrowPressureStroke:
+                    _pressurePoints = Math.Min( FullPressureStroke.Length, _pressurePoints + 1 + step.Value % 5 );
+                    _pressureShape = BuildPressureStroke( );
+
+                    break;
+                case Change.ShrinkPressureStroke:
+                    _pressurePoints = Math.Max( 2, _pressurePoints - (1 + step.Value % 4) );
+                    _pressureShape = BuildPressureStroke( );
+
+                    break;
+                case Change.AppendStroke:
+                    if ( _appended.Count < 6 )
+                    {
+                        _appended.Add( BuildAppendedStroke( step.Value ) );
+                    }
+
+                    break;
+                case Change.DropAppendedStroke:
+                    if ( _appended.Count > 0 )
+                    {
+                        _appended.RemoveAt( _appended.Count - 1 );
+                    }
 
                     break;
                 case Change.MoveBox:
                     _boxOrigin = new( 15 + step.Value * 4, 20 + step.Value % 10 * 6 );
+                    _boxShape = BuildBox( );
 
                     break;
                 case Change.ToggleImage:
                     _showImage = step.Value % 3 != 0;
                     _useSecondImage = step.Value % 2 == 1;
+                    _imageShape = BuildImage( );
 
                     break;
                 case Change.CycleRedaction:
@@ -221,9 +297,12 @@ public sealed class DocumentFrameRasterizerTests
                         _ => RedactionMode.BlackOut
                     };
 
+                    _redactionShape = BuildRedaction( );
+
                     break;
                 case Change.MoveRedaction:
                     _redactionOrigin = new( 25 + step.Value * 3, 25 + step.Value % 8 * 7 );
+                    _redactionShape = BuildRedaction( );
 
                     break;
                 case Change.SwitchView:
@@ -254,48 +333,88 @@ public sealed class DocumentFrameRasterizerTests
             var shapes = ImmutableArray.CreateBuilder<Shape>( );
             if ( _showImage )
             {
-                shapes.Add( new ImageShape
-                {
-                    Id = _imageId,
-                    Asset = _useSecondImage ? PictureB : PictureA,
-                    Placement = new( new( 30, 25 ), 0 ),
-                    Size = new( 80, 60 ),
-                    Style = _imageStyle
-                } );
+                shapes.Add( _imageShape );
             }
 
-            shapes.Add( new RectangleShape
+            shapes.Add( _boxShape );
+            shapes.Add( _strokeShape );
+            if ( _redactionShape is { } redaction )
             {
-                Id = _boxId,
-                Placement = new( _boxOrigin, 0 ),
-                Size = new( 64, 48 ),
-                Style = _boxStyle
-            } );
-
-            shapes.Add( new StrokeShape
-            {
-                Id = _strokeId,
-                Placement = default,
-                Style = _strokeStyle,
-                Points = [.. FullStroke.Take( _strokePoints )],
-                Kind = StrokeKind.Pen
-            } );
-
-            if ( _redactionMode is { } mode )
-            {
-                shapes.Add( new RedactionShape
-                {
-                    Id = _redactionId,
-                    Placement = new( _redactionOrigin, 0 ),
-                    Style = _redactionStyle,
-                    Area = new( RedactionAreaKind.Rectangle, new( 72, 46 ) ),
-                    Mode = mode
-                } );
+                shapes.Add( redaction );
             }
 
+            foreach ( var appended in _appended )
+            {
+                shapes.Add( appended );
+            }
+
+            shapes.Add( _pressureShape );
             var scene = baseScene with { Background = background, Shapes = shapes.ToImmutable( ) };
 
             return (scene, backdrop, view);
         }
+
+        private ImageShape BuildImage( ) => new( )
+        {
+            Id = _imageId,
+            Asset = _useSecondImage ? PictureB : PictureA,
+            Placement = new( new( 30, 25 ), 0 ),
+            Size = new( 80, 60 ),
+            Style = _imageStyle
+        };
+
+        private RectangleShape BuildBox( ) => new( )
+        {
+            Id = _boxId,
+            Placement = new( _boxOrigin, 0 ),
+            Size = new( 64, 48 ),
+            Style = _boxStyle
+        };
+
+        private StrokeShape BuildStroke( ) => new( )
+        {
+            Id = _strokeId,
+            Placement = default,
+            Style = _strokeStyle,
+            Points = [.. FullStroke.Take( _strokePoints )],
+            Kind = StrokeKind.Pen
+        };
+
+        private StrokeShape BuildPressureStroke( ) => new( )
+        {
+            Id = _pressureId,
+            Placement = default,
+            Style = _pressureStyle,
+            Points = [.. FullPressureStroke.Take( _pressurePoints )],
+            Pressure = [.. FullPressure.Take( _pressurePoints )],
+            Kind = StrokeKind.Pen
+        };
+
+        private StrokeShape BuildAppendedStroke( int value )
+        {
+            var y = 25 + value % 10 * 11;
+            var points = ImmutableArray.Create( new Point2( 20 + value * 2, y ), new Point2( 95 + value * 2, y + 18 ), new Point2( 165, y - 6 ) );
+
+            return new( )
+            {
+                Id = ShapeId.New( ),
+                Placement = default,
+                Style = value % 2 == 0 ? _pressureStyle : _strokeStyle,
+                Points = points,
+                Pressure = value % 2 == 0 ? [0.35f, 0.9f, 0.5f] : null,
+                Kind = StrokeKind.Pen
+            };
+        }
+
+        private RedactionShape? BuildRedaction( ) => _redactionMode is { } mode
+            ? new RedactionShape
+            {
+                Id = _redactionId,
+                Placement = new( _redactionOrigin, 0 ),
+                Style = _redactionStyle,
+                Area = new( RedactionAreaKind.Rectangle, new( 72, 46 ) ),
+                Mode = mode
+            }
+            : null;
     }
 }

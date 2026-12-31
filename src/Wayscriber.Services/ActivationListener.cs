@@ -214,7 +214,7 @@ internal sealed partial class ActivationListener
 
         if ( first[0] == CommandHistoryProtocol.Request )
         {
-            await ServeDiagnostics( client, daemon, reading.Token, deadline.Token )
+            await ServeDiagnostics( client, ownership, daemon, reading.Token )
                 .ConfigureAwait( false );
 
             return;

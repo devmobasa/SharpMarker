@@ -108,4 +108,34 @@ public sealed class FontCatalogTests
             Directory.Delete( root, recursive: true );
         }
     }
+
+    [Fact]
+    public async Task NonBlockingLoadReturnsConfigAndValidatesWhenFontsAreReady( )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-font-nonblocking-" );
+        try
+        {
+            var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
+            var store = new ConfigurationStore( paths );
+            Directory.CreateDirectory( Path.GetDirectoryName( store.WritePath )! );
+            File.WriteAllText( store.WritePath, "{\"drawing\":{\"fontFamily\":\"Wayscriber missing nonblocking face\"}}" );
+
+            var loaded = await store.LoadAsync( waitForFonts: false );
+            Assert.Equal( "Wayscriber missing nonblocking face", loaded.Config.Drawing.FontFamily );
+            if ( SystemFontCatalog.Ready is not null )
+            {
+                Assert.Contains( loaded.Issues, issue => issue.Key == "drawing.fontFamily" && issue.Error == SettingsError.UnknownFont );
+            }
+
+            var document = new ConfigurationDocument( store );
+            await document.LoadAsync( waitForFonts: false );
+            Assert.Equal( "Wayscriber missing nonblocking face", document.Config.Drawing.FontFamily );
+            await document.LoadAsync( waitForFonts: true );
+            Assert.Equal( "Wayscriber missing nonblocking face", document.Config.Drawing.FontFamily );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
 }

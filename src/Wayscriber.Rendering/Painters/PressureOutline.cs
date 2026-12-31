@@ -10,11 +10,23 @@ namespace Wayscriber.Rendering.Painters;
 /// </summary>
 internal sealed class PressureOutline : IDisposable
 {
+    private const int CirclePoints = 9;
+
+    private const int BridgePoints = 4;
+
+    private const int EstimatedBytesPerPathPoint = 16;
+
+    private const int EstimatedPathHeaderBytes = 128;
+
     private readonly SKPathBuilder _sealed = new( );
 
     private int _points;
 
+    private int _pathPoints;
+
     private (Point2 Point, float Radius)? _last;
+
+    internal bool IsEmpty => _pathPoints == 0;
 
     /// <summary>
     /// Extends the union by the segments sealed since the last frame and returns it with the newest segment. Its owner makes a new outline
@@ -30,31 +42,57 @@ internal sealed class PressureOutline : IDisposable
 
     internal void Add( TaperedSegment segment )
     {
-        PressureInk.AddSegment( _sealed, segment, _last != (segment.Start, segment.StartRadius) );
+        var includeStart = _last != (segment.Start, segment.StartRadius);
+        PressureInk.AddSegment( _sealed, segment, includeStart );
+        _pathPoints += SegmentPoints( segment, includeStart );
         _last = (segment.End, segment.EndRadius);
     }
 
     internal SKPath Snapshot( TaperedSegment? tail = null )
     {
-        using var builder = new SKPathBuilder( );
-        using var prefix = _sealed.Snapshot( );
-        builder.AddPath( prefix, SKPathAddMode.Append );
-        if ( tail is { } segment )
+        if ( tail is not { } segment )
         {
-            PressureInk.AddSegment( builder, segment, _points == 0 );
+            return _sealed.Snapshot( );
         }
+
+        using var prefix = _sealed.Snapshot( );
+        using var builder = new SKPathBuilder( prefix );
+        PressureInk.AddSegment( builder, segment, _points == 0 );
 
         return builder.Detach( );
     }
 
-    internal long Bytes
-    {
-        get
-        {
-            using var path = Snapshot( );
+    internal long Bytes => _pathPoints * ( long ) EstimatedBytesPerPathPoint + EstimatedPathHeaderBytes;
 
-            return PressureInk.Charge( path );
+    private static int SegmentPoints( TaperedSegment segment, bool includeStart )
+    {
+        var points = 0;
+        if ( includeStart && segment.StartRadius >= 0 )
+        {
+            points += CirclePoints;
         }
+
+        if ( (segment.End != segment.Start || segment.EndRadius != segment.StartRadius) && segment.EndRadius >= 0 )
+        {
+            points += CirclePoints;
+        }
+
+        if ( HasBridge( segment ) )
+        {
+            points += BridgePoints;
+        }
+
+        return points;
+    }
+
+    private static bool HasBridge( TaperedSegment segment )
+    {
+        var dx = ( double ) segment.End.X - segment.Start.X;
+        var dy = ( double ) segment.End.Y - segment.Start.Y;
+        var length = Math.Sqrt( dx * dx + dy * dy );
+        var difference = ( double ) segment.StartRadius - segment.EndRadius;
+
+        return length > 0 && Math.Abs( difference ) < length;
     }
 
     public void Dispose( ) => _sealed.Dispose( );

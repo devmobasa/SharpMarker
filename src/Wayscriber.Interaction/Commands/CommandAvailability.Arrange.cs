@@ -7,9 +7,8 @@ namespace Wayscriber.Interaction.Commands;
 internal static partial class CommandAvailability
 {
     /// <summary>Aligning takes two items and distributing three, a group being one.</summary>
-    private static Availability? ArrangeRefusal( string name, Shape[] selected, CommandContext context )
+    private static Availability? ArrangeRefusal( string name, int items, CommandContext context )
     {
-        var items = SceneEdits.ArrangeItemCount( selected );
         if ( name is CommandNames.DistributeHorizontally or CommandNames.DistributeVertically )
         {
             if ( items >= SceneEdits.MinimumDistributeItems )

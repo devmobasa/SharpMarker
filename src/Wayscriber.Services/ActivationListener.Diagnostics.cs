@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text.Json;
 using Wayscriber.Config.Storage;
+using Wayscriber.Foundation;
 
 namespace Wayscriber.Services;
 
@@ -9,7 +10,7 @@ internal sealed partial class ActivationListener
 {
     private Action<CommandHistoryRequest>? _diagnostics;
 
-    private async Task ServeDiagnostics( Socket client, bool daemon, CancellationToken reading, CancellationToken stop )
+    private async Task ServeDiagnostics( Socket client, FailureGuard<Socket> ownership, bool daemon, CancellationToken reading )
     {
         var header = new byte[CommandHistoryProtocol.HeaderBytes];
         if ( !await ReceiveAll( client, header, reading )
@@ -21,25 +22,48 @@ internal sealed partial class ActivationListener
         _stop.Token.ThrowIfCancellationRequested( );
         reading.ThrowIfCancellationRequested( );
 
-        var response = new ReceivedCommandsReport( daemon ? ReceivedCommandsState.Unsupported : ReceivedCommandsState.DaemonNotRunning, [] );
-        if ( daemon && header[0] == CommandHistoryProtocol.Version && header[1] <= CommandHistoryProtocol.Shortcut && _diagnostics is { } ask )
-        {
-            var request = new CommandHistoryRequest( header[1] == CommandHistoryProtocol.Clear,
-                header[1] == CommandHistoryProtocol.Performance, header[1] == CommandHistoryProtocol.Shortcut );
-            ask( request );
-            response = await AnswerOrTimeout( request, stop ).ConfigureAwait( false );
-        }
-
-        var payload = JsonSerializer.SerializeToUtf8Bytes( response, DaemonJson.Default.ReceivedCommandsReport );
-        if ( payload.Length > CommandHistoryProtocol.MaximumReplyBytes )
+        _remoteReplies.RemoveAll( static reply => reply.IsCompleted );
+        if ( _remoteReplies.Count >= RemoteFrame.MaximumClients )
         {
             return;
         }
 
-        var size = new byte[CommandHistoryProtocol.LengthBytes];
-        BinaryPrimitives.WriteInt32LittleEndian( size, payload.Length );
-        await SendAll( client, size, stop ).ConfigureAwait( false );
-        await SendAll( client, payload, stop ).ConfigureAwait( false );
+        // Wait for the owner off the accept loop so slow diagnostics never delay hotkey control requests.
+        _remoteReplies.Add( ReplyToDiagnostics( client, daemon, header[0], header[1], _dispatchClock, _stop.Token ) );
+        ownership.Keep( );
+    }
+
+    private async Task ReplyToDiagnostics( Socket client, bool daemon, byte version, byte operation, TimeProvider? clock, CancellationToken stop )
+    {
+        using var connection = client;
+        using var budget = clock is null ? new CancellationTokenSource( ClientBudget ) : new CancellationTokenSource( ClientBudget, clock );
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource( stop, budget.Token );
+        try
+        {
+            var response = new ReceivedCommandsReport( daemon ? ReceivedCommandsState.Unsupported : ReceivedCommandsState.DaemonNotRunning, [] );
+            if ( daemon && version == CommandHistoryProtocol.Version && operation <= CommandHistoryProtocol.Shortcut && _diagnostics is { } ask )
+            {
+                var request = new CommandHistoryRequest( operation == CommandHistoryProtocol.Clear,
+                    operation == CommandHistoryProtocol.Performance, operation == CommandHistoryProtocol.Shortcut );
+                ask( request );
+                response = await AnswerOrTimeout( request, deadline.Token ).ConfigureAwait( false );
+            }
+
+            var payload = JsonSerializer.SerializeToUtf8Bytes( response, DaemonJson.Default.ReceivedCommandsReport );
+            if ( payload.Length > CommandHistoryProtocol.MaximumReplyBytes )
+            {
+                return;
+            }
+
+            var size = new byte[CommandHistoryProtocol.LengthBytes];
+            BinaryPrimitives.WriteInt32LittleEndian( size, payload.Length );
+            await SendAll( client, size, deadline.Token ).ConfigureAwait( false );
+            await SendAll( client, payload, deadline.Token ).ConfigureAwait( false );
+        }
+        catch ( Exception error ) when ( error is OperationCanceledException or IOException or SocketException or ObjectDisposedException )
+        {
+            // A disconnected or cancelled diagnostics client no longer needs its reply.
+        }
     }
 
     /// <summary>The owner's answer, or a timeout after the client's own deadline, so a busy owner never leaves handlers waiting.</summary>

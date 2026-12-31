@@ -10,12 +10,15 @@ using Wayscriber.Rendering.Painters;
 namespace Wayscriber.Rendering;
 
 /// <summary>
-/// Renders a sequence of frames using one painter, backdrop painter, text engine and target bitmap across frames instead of recreating them for
-/// each frame. Every frame paints in full and trims caches at the end of the frame.
+/// Renders a sequence of frames using one painter, backdrop painter, text engine, unmapped prefix bitmap and target bitmap across frames
+/// instead of recreating them for each frame. Stable leading prefixes are reused without repainting them and caches are trimmed at the end of
+/// each frame.
 /// </summary>
 public sealed class DocumentFrameRasterizer : IDisposable
 {
     private const int BytesPerPixel = 4;
+
+    private sealed record PrefixKey( Backdrop Shown, Viewport Viewport, float PixelScale, int Width, int Height );
 
     private readonly SkiaTextLayoutEngine? _ownedText;
 
@@ -35,9 +38,21 @@ public sealed class DocumentFrameRasterizer : IDisposable
 
     private readonly CancellationToken _stop;
 
+    private readonly List<(Shape Shape, DisplayNode Node)> _cachedNodes = [];
+
     private SKBitmap? _bitmap;
 
     private SKCanvas? _canvas;
+
+    private SKBitmap? _prefixBitmap;
+
+    private SKCanvas? _prefixCanvas;
+
+    private PrefixKey? _prefixKey;
+
+    private int _prefixCount;
+
+    private bool _prefixValid;
 
     private bool _disposed;
 
@@ -119,6 +134,8 @@ public sealed class DocumentFrameRasterizer : IDisposable
         }
 
         _disposed = true;
+        _prefixCanvas?.Dispose( );
+        _prefixBitmap?.Dispose( );
         _canvas?.Dispose( );
         _bitmap?.Dispose( );
         _painter.Dispose( );
@@ -141,38 +158,144 @@ public sealed class DocumentFrameRasterizer : IDisposable
     {
         _stop.ThrowIfCancellationRequested( );
         DocumentRaster.ValidateSize( targetWidth, targetHeight );
-        var document = BuildDocument( scene );
         EnsureTarget( targetWidth, targetHeight );
         FrameComposer.ValidateTarget( _bitmap!, viewport, pixelScale );
 
         _text.BeginFrame( );
         var shown = _painter.Colors.Shown( backdrop );
-        _full.Clear( );
-        _full.Add( new Rect2( 0, 0, _bitmap!.Width, _bitmap.Height ) );
+        var key = new PrefixKey( shown, viewport, pixelScale, _bitmap!.Width, _bitmap.Height );
+        var sameContext = _prefixValid && key == _prefixKey;
+        var common = CommonPrefix( scene.Shapes );
+        var document = BuildDocument( scene.Shapes, common );
+        var prefix = sameContext && !HasRedactionInSuffixes( scene.Shapes, common ) ? common : 0;
 
-        PaintBackdrop( _bitmap, _canvas!, shown, viewport, pixelScale );
+        _full.Clear( );
+        _full.Add( new Rect2( 0, 0, _bitmap.Width, _bitmap.Height ) );
         using ( var clip = new DamageClip( _full ) )
         {
             _painter.PaintOver( shown, viewport );
-            _painter.PaintDamagedDocument( _canvas!, document, viewport, pixelScale, _bitmap.Info, clip );
+            PaintWithPrefix( document, shown, viewport, pixelScale, key, sameContext, prefix, clip );
         }
 
         _canvas!.Flush( );
         MapColors( _canvas, _bitmap, _full );
         _painter.EndFrame( );
         _stop.ThrowIfCancellationRequested( );
+        RememberNodes( document.Nodes );
     }
 
-    private DocumentVisual BuildDocument( Scene scene )
+    private void PaintWithPrefix( DocumentVisual document, Backdrop shown, Viewport viewport, float pixelScale, PrefixKey key, bool sameContext,
+        int prefix, DamageClip clip )
     {
-        var shapes = ImmutableArray.CreateBuilder<DisplayNode>( scene.Shapes.Length );
-        foreach ( var shape in scene.Shapes )
+        if ( !sameContext || prefix < _prefixCount )
         {
-            _stop.ThrowIfCancellationRequested( );
-            shapes.Add( DocumentNodes.Node( shape, _kinds, _context ) );
+            ResetPrefix( shown, viewport, pixelScale, key );
+            prefix = 0;
+        }
+        else if ( prefix > _prefixCount )
+        {
+            AdvancePrefix( document, viewport, pixelScale, prefix, clip );
         }
 
-        return new( shapes.MoveToImmutable( ), null );
+        _prefixBitmap!
+            .GetPixelSpan( )
+            .CopyTo( _bitmap!.GetPixelSpan( ) );
+
+        _painter.PaintDamagedDocument( _canvas!, document, viewport, pixelScale, _bitmap.Info, clip, first: prefix );
+    }
+
+    private void ResetPrefix( Backdrop shown, Viewport viewport, float pixelScale, PrefixKey key )
+    {
+        _prefixValid = false;
+        _prefixCount = 0;
+        _prefixKey = null;
+
+        PaintBackdrop( _prefixBitmap!, _prefixCanvas!, shown, viewport, pixelScale );
+        _prefixKey = key;
+        _prefixValid = true;
+    }
+
+    private void AdvancePrefix( DocumentVisual document, Viewport viewport, float pixelScale, int prefix, DamageClip clip )
+    {
+        var start = _prefixCount;
+        _prefixValid = false;
+        _prefixCount = 0;
+
+        var prefixDocument = prefix == document.Nodes.Length ? document : SliceDocument( document, prefix );
+        _painter.PaintDamagedDocument( _prefixCanvas!, prefixDocument, viewport, pixelScale, _prefixBitmap!.Info, clip, first: start );
+        _prefixCanvas!.Flush( );
+        _prefixCount = prefix;
+        _prefixValid = true;
+    }
+
+    private static DocumentVisual SliceDocument( DocumentVisual document, int count )
+    {
+        var nodes = ImmutableArray.CreateBuilder<DisplayNode>( count );
+        for ( var index = 0; index < count; index++ )
+        {
+            nodes.Add( document.Nodes[index] );
+        }
+
+        return new( nodes.MoveToImmutable( ), null );
+    }
+
+    private int CommonPrefix( ImmutableArray<Shape> shapes )
+    {
+        var limit = Math.Min( _cachedNodes.Count, shapes.Length );
+        var index = 0;
+        while ( index < limit && ReferenceEquals( _cachedNodes[index].Shape, shapes[index] ) )
+        {
+            index++;
+        }
+
+        return index;
+    }
+
+    private bool HasRedactionInSuffixes( ImmutableArray<Shape> shapes, int common )
+    {
+        for ( var index = common; index < _cachedNodes.Count; index++ )
+        {
+            if ( RedactionCovers.IsRedaction( _cachedNodes[index].Shape ) )
+            {
+                return true;
+            }
+        }
+
+        for ( var index = common; index < shapes.Length; index++ )
+        {
+            if ( RedactionCovers.IsRedaction( shapes[index] ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private DocumentVisual BuildDocument( ImmutableArray<Shape> shapes, int common )
+    {
+        var nodes = ImmutableArray.CreateBuilder<DisplayNode>( shapes.Length );
+        for ( var index = 0; index < common; index++ )
+        {
+            nodes.Add( _cachedNodes[index].Node );
+        }
+
+        for ( var index = common; index < shapes.Length; index++ )
+        {
+            _stop.ThrowIfCancellationRequested( );
+            nodes.Add( DocumentNodes.Node( shapes[index], _kinds, _context ) );
+        }
+
+        return new( nodes.MoveToImmutable( ), null );
+    }
+
+    private void RememberNodes( ImmutableArray<DisplayNode> nodes )
+    {
+        _cachedNodes.Clear( );
+        foreach ( var node in nodes )
+        {
+            _cachedNodes.Add( (( Shape ) node.Payload, node) );
+        }
     }
 
     private void EnsureTarget( int width, int height )
@@ -182,17 +305,34 @@ public sealed class DocumentFrameRasterizer : IDisposable
             return;
         }
 
+        _prefixValid = false;
+        _prefixCount = 0;
+        _prefixKey = null;
+
+        _prefixCanvas?.Dispose( );
+        _prefixCanvas = null;
+        _prefixBitmap?.Dispose( );
+        _prefixBitmap = null;
         _canvas?.Dispose( );
         _canvas = null;
         _bitmap?.Dispose( );
         _bitmap = null;
 
         var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
-        using var guard = new FailureGuard<SKBitmap>( bitmap );
+        using var bitmapGuard = new FailureGuard<SKBitmap>( bitmap );
         var canvas = new SKCanvas( bitmap );
-        guard.Keep( );
+        using var canvasGuard = new FailureGuard<SKCanvas>( canvas );
+        var prefixBitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        using var prefixBitmapGuard = new FailureGuard<SKBitmap>( prefixBitmap );
+        var prefixCanvas = new SKCanvas( prefixBitmap );
+
+        bitmapGuard.Keep( );
+        canvasGuard.Keep( );
+        prefixBitmapGuard.Keep( );
         _bitmap = bitmap;
         _canvas = canvas;
+        _prefixBitmap = prefixBitmap;
+        _prefixCanvas = prefixCanvas;
     }
 
     private void PaintBackdrop( SKBitmap target, SKCanvas canvas, Backdrop shown, Viewport viewport, float scale )

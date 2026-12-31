@@ -133,12 +133,8 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
     /// <summary>Tells how many selected objects a change left alone because they are locked, and returns what it told; null when none.</summary>
     internal string? WarnSkippedLocks( )
     {
-        var protectedGroups = State
-            .Scene.Shapes.Where( shape => shape is { Locked: true, Group: not null } )
-            .Select( shape => shape.Group )
-            .ToHashSet( );
-
-        var skipped = State.Scene.Shapes.Count( shape => State.Selection.Contains( shape.Id ) && (shape.Locked || protectedGroups.Contains( shape.Group )) );
+        var summary = State.SelectionSummary;
+        var skipped = summary.SelectedCount - summary.EditableCount;
         if ( skipped == 0 )
         {
             return null;

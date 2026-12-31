@@ -28,15 +28,9 @@ public sealed partial class ZoomCaptureService
         }
 
         var cropped = CropPortalPixels( pixels.Value, crop.Value );
-        var encoded = CapturePixels.Encode( cropped, FormatNames.Png );
-        if ( encoded is null )
-        {
-            return new( null, false, WorkerNoticeId.DesktopBackgroundUnavailable );
-        }
-
         var lowerResolution = cropped.Width < layout.Active.NativeWidth || cropped.Height < layout.Active.NativeHeight;
 
-        return new( encoded, false, null ) { LowerResolution = lowerResolution };
+        return new( null, false, null, cropped ) { LowerResolution = lowerResolution };
     }
 
     private static RasterPixels CropPortalPixels( RasterPixels pixels, PortalOutputCrop crop )

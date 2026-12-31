@@ -174,14 +174,18 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         for ( var index = 0; index < plan.Steps.Length; index++ )
         {
             stop.ThrowIfCancellationRequested( );
+            var at = plan.Steps[index];
+            var drawing = request.Frames[at];
+            var lead = index == 0 ? plan.LeadFrames : 0;
+            var step = PreparedStep( request, at );
             Scene? painted = null;
             for ( var copy = 0; copy < plan.Copies[index]; copy++ )
             {
-                var drawing = Staged( request, plan, index, copy );
-                if ( !ReferenceEquals( drawing, painted ) )
+                var staged = Staged( drawing, step, plan.Copies[index], lead, copy );
+                if ( !ReferenceEquals( staged, painted ) )
                 {
-                    Paint( drawing );
-                    painted = drawing;
+                    Paint( staged );
+                    painted = staged;
                 }
 
                 var amount = FadeAt( video, cuts, plan.FramesPerSecond );
@@ -193,18 +197,28 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         }
     }
 
-    /// <summary>What a video frame of a drawing shows: the drawing, with its next step's strokes grown as far as that frame has come.</summary>
-    private static Scene Staged( SaveReplay request, ReplayPlan plan, int index, int copy )
+    /// <summary>The prepared growing step after <paramref name="at"/>, or null when strokes do not grow across it.</summary>
+    private static ReplayStep? PreparedStep( SaveReplay request, int at )
     {
-        var at = plan.Steps[index];
-        var drawing = request.Frames[at];
-        var lead = index == 0 ? plan.LeadFrames : 0;
-        if ( !request.Options.AnimateStrokes || copy <= lead || at + 1 >= request.Frames.Length || request.Jumps.Contains( at ) )
+        if ( !request.Options.AnimateStrokes || at + 1 >= request.Frames.Length || request.Jumps.Contains( at ) )
+        {
+            return null;
+        }
+
+        var step = ReplayFrames.Prepare( request.Frames[at], request.Frames[at + 1] );
+
+        return step.Grows ? step : null;
+    }
+
+    /// <summary>What a video frame of a drawing shows: the drawing, with its next step's strokes grown as far as that frame has come.</summary>
+    private static Scene Staged( Scene drawing, ReplayStep? step, int copies, int lead, int copy )
+    {
+        if ( step is null || copy <= lead )
         {
             return drawing;
         }
 
-        return ReplayFrames.Between( drawing, request.Frames[at + 1], (copy - lead) / ( float ) (plan.Copies[index] - lead) );
+        return step.At( (copy - lead) / ( float ) (copies - lead) );
     }
 
     /// <summary>The video frames where a new page starts, when the options ask for a fade.</summary>

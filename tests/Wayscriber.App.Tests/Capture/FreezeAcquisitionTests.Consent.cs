@@ -89,7 +89,8 @@ public sealed partial class FreezeAcquisitionTests
             var logger = new RecordingLogger( );
             var result = await new ZoomCaptureService( time: time, portalLayout: _ => Task.FromResult<PortalCaptureLayout?>( layout ), logger: logger )
                 .CaptureAsync( TestContext.Current.CancellationToken, lifecycle: lifecycle );
-            Assert.Equal( code == 0, result.Png is not null );
+            Assert.Equal( code == 0, result.Pixels is not null );
+            Assert.Null( result.Png );
             Assert.Equal( code != 0, result.Failure is not null );
             var outcome = Assert.Single( logger.Entries, entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Information );
             Assert.Equal( $"Zoom capture path=portal success={code == 0} canceled={code == 1}", outcome.Message );

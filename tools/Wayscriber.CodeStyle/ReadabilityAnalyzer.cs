@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -39,20 +40,48 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis( GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics );
         context.EnableConcurrentExecution( );
-        context.RegisterSyntaxTreeAction( Analyze );
-        context.RegisterSyntaxNodeAction( RejectSuppression, SyntaxKind.Attribute );
+        context.RegisterCompilationStartAction( RegisterCompilation );
     }
 
-    private static void RejectSuppression( SyntaxNodeAnalysisContext context )
+    private static void RegisterCompilation( CompilationStartAnalysisContext compilationContext )
+    {
+        var state = CreateState( compilationContext.Options, compilationContext.Compilation );
+        compilationContext.RegisterSyntaxTreeAction( context => Analyze( context, state ) );
+        compilationContext.RegisterSyntaxNodeAction( context => RejectSuppression( context, state ), SyntaxKind.Attribute );
+    }
+
+    private static CompilationState CreateState( AnalyzerOptions options, Compilation compilation )
+    {
+        var globalOptions = options.AnalyzerConfigOptionsProvider.GlobalOptions;
+        globalOptions.TryGetValue( LocalNames.BuildPropertyWayscriberRepositoryRoot, out var repositoryRoot );
+        globalOptions.TryGetValue( LocalNames.BuildPropertyWayscriberGenerationPass, out var generation );
+        var isGenerationPass = generation == LocalNames.True;
+        HashSet<string>? generatorAssemblies = null;
+        if ( isGenerationPass &&
+             globalOptions.TryGetValue( LocalNames.BuildPropertyWayscriberFormattedGeneratorAssemblies, out var rawAssemblies ) &&
+             !string.IsNullOrEmpty( rawAssemblies ) )
+        {
+            generatorAssemblies = new( rawAssemblies.Split( LocalNames.GeneratorAssemblySeparator ), System.StringComparer.Ordinal );
+        }
+
+        var additionalFiles = new HashSet<string>( System.StringComparer.Ordinal );
+        foreach ( var file in options.AdditionalFiles )
+        {
+            additionalFiles.Add( file.Path.Replace( '\\', '/' ) );
+        }
+
+        return new( repositoryRoot ?? "", isGenerationPass, generatorAssemblies, additionalFiles, compilation );
+    }
+
+    private static void RejectSuppression( SyntaxNodeAnalysisContext context, CompilationState state )
     {
         var attribute = ( AttributeSyntax ) context.Node;
-        if ( attribute.ArgumentList is null )
+        if ( attribute.ArgumentList is null || !CanBeSuppressionAttribute( attribute, state ) )
         {
             return;
         }
 
-        context.Options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue( LocalNames.BuildPropertyWayscriberRepositoryRoot, out var repo );
-        if ( IsVendorSource( context.Node.SyntaxTree.FilePath, repo ?? "" ) )
+        if ( IsVendorSource( context.Node.SyntaxTree.FilePath, state.RepositoryRoot ) )
         {
             return;
         }
@@ -95,46 +124,112 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static bool IsCompilerEmission( string path, string? generatorAssemblies )
+    private static bool CanBeSuppressionAttribute( AttributeSyntax attribute, CompilationState state )
     {
-        if ( generatorAssemblies is null )
+        if ( IsSuppressionName( RightmostName( attribute.Name ) ) )
+        {
+            return true;
+        }
+
+        var first = LeftmostName( attribute.Name );
+        if ( first.Length == 0 || first == LocalNames.Global )
+        {
+            return false;
+        }
+
+        return HasMatchingLocalAlias( attribute, first ) || state.HasGlobalAlias( first );
+    }
+
+    private static bool IsSuppressionName( string name ) => name is LocalNames.SuppressMessage
+        or LocalNames.SuppressMessageAttribute
+        or LocalNames.UnconditionalSuppressMessage
+        or LocalNames.UnconditionalSuppressMessageAttribute;
+
+    private static string RightmostName( NameSyntax name ) => name switch
+    {
+        QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
+        AliasQualifiedNameSyntax aliasQualified => aliasQualified.Name.Identifier.ValueText,
+        SimpleNameSyntax simple => simple.Identifier.ValueText,
+        _ => ""
+    };
+
+    private static string LeftmostName( NameSyntax name )
+    {
+        var current = name;
+        while ( current is QualifiedNameSyntax qualified )
+        {
+            current = qualified.Left;
+        }
+
+        return current switch
+        {
+            AliasQualifiedNameSyntax aliasQualified => aliasQualified.Alias.Identifier.ValueText,
+            SimpleNameSyntax simple => simple.Identifier.ValueText,
+            _ => ""
+        };
+    }
+
+    private static bool HasMatchingLocalAlias( AttributeSyntax attribute, string aliasName )
+    {
+        for ( var node = attribute.Parent; node is not null; node = node.Parent )
+        {
+            var usings = node switch
+            {
+                BaseNamespaceDeclarationSyntax ns => ns.Usings,
+                CompilationUnitSyntax unit => unit.Usings,
+                _ => default
+            };
+
+            foreach ( var directive in usings )
+            {
+                if ( directive.Alias is { } alias && alias.Name.Identifier.ValueText == aliasName )
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsCompilerEmission( string path, HashSet<string>? generatorAssemblies )
+    {
+        if ( generatorAssemblies is null || generatorAssemblies.Count == 0 )
         {
             return false;
         }
 
         // With emitted files enabled, Roslyn reports absolute paths under the compiler output directory.
-        var segments = path.Split( '/' );
+        foreach ( var segment in path.Split( '/' ) )
+        {
+            if ( generatorAssemblies.Contains( segment ) )
+            {
+                return true;
+            }
+        }
 
-        return generatorAssemblies
-            .Split( LocalNames.GeneratorAssemblySeparator )
-            .Any( assembly => segments.Contains( assembly, System.StringComparer.Ordinal ) );
+        return false;
     }
 
-    private static bool ShouldDeferLayout( SyntaxTreeAnalysisContext context, string path )
+    private static bool ShouldDeferLayout( CompilationState state, string path )
     {
-        var options = context.Options.AnalyzerConfigOptionsProvider.GlobalOptions;
-        options.TryGetValue( LocalNames.BuildPropertyWayscriberGenerationPass, out var generation );
-        if ( generation != LocalNames.True )
+        if ( !state.IsGenerationPass )
         {
             return false;
         }
 
-        options.TryGetValue( LocalNames.BuildPropertyWayscriberFormattedGeneratorAssemblies, out var generatorAssemblies );
-
-        return IsCompilerEmission( path, generatorAssemblies ) &&
-               !context.Options.AdditionalFiles.Any( file => file.Path.Replace( '\\', '/' ) == path );
+        return IsCompilerEmission( path, state.GeneratorAssemblies ) && !state.AdditionalFiles.Contains( path );
     }
 
-    private static void Analyze( SyntaxTreeAnalysisContext context )
+    private static void Analyze( SyntaxTreeAnalysisContext context, CompilationState state )
     {
         var path = context.Tree.FilePath.Replace( '\\', '/' );
-        context.Options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue( LocalNames.BuildPropertyWayscriberRepositoryRoot, out var repo );
-        if ( IsVendorSource( path, repo ?? "" ) )
+        if ( IsVendorSource( path, state.RepositoryRoot ) )
         {
             return;
         }
 
-        if ( ShouldDeferLayout( context, path ) )
+        if ( ShouldDeferLayout( state, path ) )
         {
             // Only raw in-memory compiler emissions defer layout checks to the formatted final compilation.
             // Handwritten sources and every physical emitted source remain analyzed in both passes.
@@ -299,6 +394,54 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
         FixedStatementSyntax statement => statement.Statement,
         _ => null
     };
+
+    private sealed class CompilationState
+    {
+        private readonly System.Lazy<HashSet<string>?> _globalAliases;
+
+        internal string RepositoryRoot { get; }
+
+        internal bool IsGenerationPass { get; }
+
+        internal HashSet<string>? GeneratorAssemblies { get; }
+
+        internal HashSet<string> AdditionalFiles { get; }
+
+        internal CompilationState( string repositoryRoot, bool isGenerationPass, HashSet<string>? generatorAssemblies,
+            HashSet<string> additionalFiles, Compilation compilation )
+        {
+            RepositoryRoot = repositoryRoot;
+            IsGenerationPass = isGenerationPass;
+            GeneratorAssemblies = generatorAssemblies;
+            AdditionalFiles = additionalFiles;
+            _globalAliases = new( ( ) => CollectGlobalAliases( compilation ) );
+        }
+
+        internal bool HasGlobalAlias( string name ) => _globalAliases.Value?.Contains( name ) == true;
+
+        private static HashSet<string>? CollectGlobalAliases( Compilation compilation )
+        {
+            HashSet<string>? aliases = null;
+            foreach ( var tree in compilation.SyntaxTrees )
+            {
+                if ( tree.GetRoot( ) is not CompilationUnitSyntax unit )
+                {
+                    continue;
+                }
+
+                foreach ( var directive in unit.Usings )
+                {
+                    if ( !directive.GlobalKeyword.IsKind( SyntaxKind.None ) && directive.Alias is { } alias )
+                    {
+                        aliases ??= new( System.StringComparer.Ordinal );
+                        aliases.Add( alias.Name.Identifier.ValueText );
+                    }
+                }
+            }
+
+            return aliases;
+        }
+    }
 }
 
 file static class LocalNames
@@ -310,6 +453,8 @@ file static class LocalNames
     internal const string BuildPropertyWayscriberRepositoryRoot = "build_property.WayscriberRepositoryRoot";
 
     internal const char GeneratorAssemblySeparator = ',';
+
+    internal const string Global = "global";
 
     internal const string Readability = "Readability";
 
@@ -323,6 +468,8 @@ file static class LocalNames
 
     internal const string SMSTYLE005 = "SMSTYLE005";
 
+    internal const string SuppressMessage = "SuppressMessage";
+
     internal const string SuppressMessageAttribute = "SuppressMessageAttribute";
 
     internal const string SystemDiagnosticsCodeAnalysisSuppressMessageAttribute = "System.Diagnostics.CodeAnalysis.SuppressMessageAttribute";
@@ -333,6 +480,8 @@ file static class LocalNames
     internal const string ToolsWaylandSourceGenerator = "tools/Wayland.SourceGenerator/";
 
     internal const string True = "true";
+
+    internal const string UnconditionalSuppressMessage = "UnconditionalSuppressMessage";
 
     internal const string UnconditionalSuppressMessageAttribute = "UnconditionalSuppressMessageAttribute";
 

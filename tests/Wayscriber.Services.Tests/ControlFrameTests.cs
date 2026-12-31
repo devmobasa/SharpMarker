@@ -233,6 +233,60 @@ public sealed partial class ControlFrameTests : IDisposable
         }
     }
 
+    [Fact]
+    public void ActiveActivationAgainstALiveHolderDoesNotWaitForTheLockRetryBudget( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        Assert.NotNull( holder );
+        var requests = new ConcurrentQueue<ControlRequest>( );
+        holder.RegisterRequests( requests.Enqueue );
+
+        var elapsed = System.Diagnostics.Stopwatch.StartNew( );
+        var next = DaemonInstance.AcquireLeaseOrActivate( _root.FullName, active: true );
+        elapsed.Stop( );
+
+        Assert.Null( next );
+        Assert.Equal( DaemonControl.Show, Assert.Single( requests ).Control );
+        Assert.True( elapsed.Elapsed < TimeSpan.FromMilliseconds( 500 ), $"Expected fast activation, took {elapsed.Elapsed}." );
+    }
+
+    [Fact]
+    public void TryAcquireLeaseOnceReturnsNullImmediatelyWhenHeld( )
+    {
+        using var holder = DaemonInstance.Acquire( _root.FullName );
+
+        var elapsed = System.Diagnostics.Stopwatch.StartNew( );
+        var second = DaemonInstance.TryAcquireLeaseOnce( _root.FullName );
+        elapsed.Stop( );
+
+        Assert.Null( second );
+        Assert.True( elapsed.Elapsed < TimeSpan.FromMilliseconds( 250 ), $"Expected immediate lock probe, took {elapsed.Elapsed}." );
+    }
+
+    [Fact]
+    public async Task UnansweredDiagnosticsRequestDoesNotBlockHotkeyControlRequests( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        Assert.NotNull( holder );
+        var controls = new ConcurrentQueue<ControlRequest>( );
+        var diagnosticsEntered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder.RegisterRequests( controls.Enqueue, diagnostics: _ => diagnosticsEntered.TrySetResult( ) );
+        var cancel = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds( 5 );
+
+        var history = DaemonCommandHistory.ReadAsync( _root.FullName, clear: false, cancel );
+        await diagnosticsEntered.Task.WaitAsync( timeout, cancel );
+        var elapsed = System.Diagnostics.Stopwatch.StartNew( );
+        var delivered = DaemonInstance.RequestControl( _root.FullName, DaemonControl.Toggle );
+        elapsed.Stop( );
+
+        Assert.True( delivered );
+        Assert.False( history.IsCompleted );
+        Assert.Equal( DaemonControl.Toggle, Assert.Single( controls ).Control );
+        Assert.True( elapsed.Elapsed < TimeSpan.FromMilliseconds( 500 ), $"Control request was blocked for {elapsed.Elapsed}." );
+        Assert.Equal( ReceivedCommandsState.Timeout, (await history.WaitAsync( timeout, cancel )).State );
+    }
+
     public void Dispose( ) => _root.Delete( true );
 
     private Socket Connect( )

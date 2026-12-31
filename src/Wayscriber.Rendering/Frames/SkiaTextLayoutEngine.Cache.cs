@@ -106,8 +106,18 @@ public sealed partial class SkiaTextLayoutEngine
     private static long DirectionalBytes( TextLayout layout ) => layout.Lines.Sum( line =>
         ( long ) line.Spans.Length * SpanBytes + ( long ) line.AlternateCarets.Length * AlternateCaretBytes );
 
+    private const int MaximumFaceLookupEntries = 4096;
+
     private FaceEntry Face( TextStyle style, string? language, int codepoint = 0 )
     {
+        var script = codepoint == 0 ? UnicodeScript.Common : new Codepoint( ( uint ) codepoint ).Script;
+        var concreteScript = codepoint != 0 && IsConcreteScript( script );
+        var scriptKey = concreteScript ? new ScriptFaceKey( style.Family, style.Weight, style.Italic, script, language ) : default;
+        if ( concreteScript && TryGetScriptFace( scriptKey, codepoint, out var scriptCached ) )
+        {
+            return scriptCached;
+        }
+
         var key = new FaceKey( style.Family, style.Weight, style.Italic, codepoint, language );
         if ( _faceLookup.TryGetValue( key, out var id ) && _faces.TryGet( id, out var cached ) )
         {
@@ -127,27 +137,65 @@ public sealed partial class SkiaTextLayoutEngine
                 face.Dispose( );
             }
 
-            CacheResolution( key, resolved );
+            CacheResolution( key, scriptKey, concreteScript, codepoint, shared, resolved );
 
             return shared;
         }
 
-        var entry = new FaceEntry( face, ownsFace, _faceLookup.Clear );
+        var entry = new FaceEntry( face, ownsFace, ClearFaceLookups );
         _faces.Put( resolved, entry, 1024 );
-        CacheResolution( key, resolved );
+        CacheResolution( key, scriptKey, concreteScript, codepoint, entry, resolved );
 
         return entry;
     }
 
-    private void CacheResolution( FaceKey key, nint resolved )
+    private bool TryGetScriptFace( ScriptFaceKey key, int codepoint, out FaceEntry entry )
     {
-        if ( _faceLookup.Count >= 4096 )
+        if ( _scriptFaceLookup.TryGetValue( key, out var id ) && _faces.TryGet( id, out var cached ) && cached.GlyphProbe.GetGlyph( codepoint ) != 0 )
+        {
+            entry = cached;
+
+            return true;
+        }
+
+        entry = null!;
+
+        return false;
+    }
+
+    private void CacheResolution( FaceKey key, ScriptFaceKey scriptKey, bool concreteScript, int codepoint, FaceEntry entry, nint resolved )
+    {
+        if ( concreteScript && entry.GlyphProbe.GetGlyph( codepoint ) != 0 && !HasLiveScriptFace( scriptKey ) )
+        {
+            if ( _scriptFaceLookup.Count >= MaximumFaceLookupEntries )
+            {
+                _scriptFaceLookup.Clear( );
+            }
+
+            _scriptFaceLookup[scriptKey] = resolved;
+
+            return;
+        }
+
+        if ( _faceLookup.Count >= MaximumFaceLookupEntries )
         {
             _faceLookup.Clear( );
         }
 
         _faceLookup[key] = resolved;
     }
+
+    private bool HasLiveScriptFace( ScriptFaceKey key ) =>
+        _scriptFaceLookup.TryGetValue( key, out var id ) && _faces.TryGet( id, out _ );
+
+    private void ClearFaceLookups( )
+    {
+        _faceLookup.Clear( );
+        _scriptFaceLookup.Clear( );
+    }
+
+    private static bool IsConcreteScript( UnicodeScript script ) =>
+        script is not (UnicodeScript.Common or UnicodeScript.Inherited or UnicodeScript.Unknown);
 
     private SKTypeface Primary( TextStyle style, string? language ) => Face( style, language ).Face;
 

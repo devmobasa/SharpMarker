@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Wayscriber.Domain;
 using Wayscriber.Domain.Kinds;
@@ -30,8 +31,7 @@ public static class ShapeClipboardCodec
     /// <summary>Recognizes the JSON envelope without constructing shape DTOs or decoding geometry and image assets.</summary>
     public static bool IsShapesPayload( ReadOnlySpan<byte> bytes )
     {
-        bytes = bytes.TrimStart( " \t\r\n"u8 );
-        if ( !bytes.StartsWith( "{"u8 ) )
+        if ( !TryTrimEnvelope( ref bytes ) )
         {
             return false;
         }
@@ -46,6 +46,169 @@ public static class ShapeClipboardCodec
         {
             return false;
         }
+    }
+
+    /// <summary>Reads the instance and generation of a shapes envelope without decoding shapes, geometry or image assets.</summary>
+    public static bool TryReadIdentity( ReadOnlySpan<byte> bytes, out Guid instance, out long generation )
+    {
+        instance = default;
+        generation = 0;
+        if ( bytes.IsEmpty || bytes.Length > MaximumBytes || !TryTrimEnvelope( ref bytes ) )
+        {
+            return false;
+        }
+
+        try
+        {
+            var reader = new Utf8JsonReader( bytes );
+            if ( TryReadIdentity( ref reader, out instance, out generation ) )
+            {
+                return true;
+            }
+        }
+        catch ( JsonException )
+        {
+        }
+
+        instance = default;
+        generation = 0;
+
+        return false;
+    }
+
+    private static bool TryTrimEnvelope( ref ReadOnlySpan<byte> bytes )
+    {
+        bytes = bytes.TrimStart( " \t\r\n"u8 );
+
+        return bytes.StartsWith( "{"u8 );
+    }
+
+    private static bool TryReadIdentity( ref Utf8JsonReader reader, out Guid instance, out long generation )
+    {
+        instance = default;
+        generation = 0;
+        if ( !reader.Read( ) || reader.TokenType != JsonTokenType.StartObject )
+        {
+            return false;
+        }
+
+        var state = new IdentityEnvelope( );
+        while ( reader.Read( ) )
+        {
+            if ( reader.TokenType == JsonTokenType.EndObject )
+            {
+                instance = state.Instance;
+                generation = state.Generation;
+
+                return state.IsComplete && !reader.Read( );
+            }
+
+            if ( !TryReadIdentityProperty( ref reader, ref state ) )
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryReadIdentityProperty( ref Utf8JsonReader reader, ref IdentityEnvelope state )
+    {
+        if ( reader.ValueTextEquals( TokenNames.Kind ) )
+        {
+            return TryReadShapesKind( ref reader, ref state );
+        }
+
+        if ( reader.ValueTextEquals( TokenNames.SchemaVersion ) )
+        {
+            return TryReadSchemaVersion( ref reader, ref state );
+        }
+
+        if ( reader.ValueTextEquals( LocalNames.InstanceId ) )
+        {
+            return TryReadInstanceId( ref reader, ref state );
+        }
+
+        if ( reader.ValueTextEquals( LocalNames.Generation ) )
+        {
+            return TryReadGeneration( ref reader, ref state );
+        }
+
+        if ( !reader.Read( ) )
+        {
+            return false;
+        }
+
+        reader.Skip( );
+
+        return true;
+    }
+
+    private static bool TryReadShapesKind( ref Utf8JsonReader reader, ref IdentityEnvelope state )
+    {
+        if ( state.HasKind || !reader.Read( ) || reader.TokenType != JsonTokenType.String || !reader.ValueTextEquals( LocalNames.WayscriberShapes ) )
+        {
+            return false;
+        }
+
+        state.HasKind = true;
+
+        return true;
+    }
+
+    private static bool TryReadSchemaVersion( ref Utf8JsonReader reader, ref IdentityEnvelope state )
+    {
+        if ( state.HasVersion || !reader.Read( ) || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32( out var version ) || version != 1 )
+        {
+            return false;
+        }
+
+        state.HasVersion = true;
+
+        return true;
+    }
+
+    private static bool TryReadInstanceId( ref Utf8JsonReader reader, ref IdentityEnvelope state )
+    {
+        if ( state.HasInstance || !reader.Read( ) || reader.TokenType != JsonTokenType.String || !reader.TryGetGuid( out var id ) || id == Guid.Empty )
+        {
+            return false;
+        }
+
+        state.HasInstance = true;
+        state.Instance = id;
+
+        return true;
+    }
+
+    private static bool TryReadGeneration( ref Utf8JsonReader reader, ref IdentityEnvelope state )
+    {
+        if ( state.HasGeneration || !reader.Read( ) || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt64( out var value ) || value < 1 )
+        {
+            return false;
+        }
+
+        state.HasGeneration = true;
+        state.Generation = value;
+
+        return true;
+    }
+
+    private struct IdentityEnvelope
+    {
+        public bool HasKind;
+
+        public bool HasVersion;
+
+        public bool HasInstance;
+
+        public bool HasGeneration;
+
+        public Guid Instance;
+
+        public long Generation;
+
+        public readonly bool IsComplete => HasKind && HasVersion && HasInstance && HasGeneration;
     }
 
     private static bool HasShapesKind( ref Utf8JsonReader reader )
@@ -97,7 +260,7 @@ public static class ShapeClipboardCodec
 
         var assets = content
             .Assets.Select( asset => new ClipboardAssetDto( asset.Metadata.Id.Sha256Hex, asset.Metadata.MediaType, asset.Metadata.Width, asset.Metadata.Height,
-                asset.Bytes.ToArray( ) ) )
+                BackingBytes( asset.Bytes ) ) )
             .ToArray( );
 
         var dto = new ShapeClipboardDto( LocalNames.WayscriberShapes, 1, content.Instance, content.Generation, shapes, pool,
@@ -190,6 +353,11 @@ public static class ShapeClipboardCodec
         foreach ( var asset in content.Assets )
         {
             stop.ThrowIfCancellationRequested( );
+            if ( IsAdmitted( asset ) )
+            {
+                continue;
+            }
+
             if ( asset.Bytes.IsEmpty || asset.Metadata.Bytes != asset.Bytes.Length || WireHash.Of( asset.Bytes.Span ) != asset.Metadata.Id.Sha256Hex )
             {
                 throw new ArgumentException( "Clipboard image hash does not match" );
@@ -220,9 +388,38 @@ public static class ShapeClipboardCodec
             throw new ArgumentException( "Invalid clipboard shapes" );
         }
     }
+
+    private static bool IsAdmitted( ClipboardAsset asset ) =>
+        !asset.Bytes.IsEmpty &&
+        TryGetFullArray( asset.Bytes, out var array ) &&
+        AdmittedImages.Matches( array, asset.Metadata );
+
+    private static byte[] BackingBytes( ReadOnlyMemory<byte> bytes ) =>
+        TryGetFullArray( bytes, out var array ) ? array : bytes.ToArray( );
+
+    private static bool TryGetFullArray( ReadOnlyMemory<byte> bytes, out byte[] array )
+    {
+        if ( MemoryMarshal.TryGetArray( bytes, out var segment ) &&
+             segment.Array is { } backing &&
+             segment.Offset == 0 &&
+             segment.Count == backing.Length )
+        {
+            array = backing;
+
+            return true;
+        }
+
+        array = [];
+
+        return false;
+    }
 }
 
 file static class LocalNames
 {
+    internal const string Generation = "generation";
+
+    internal const string InstanceId = "instanceId";
+
     internal const string WayscriberShapes = "wayscriber.shapes";
 }

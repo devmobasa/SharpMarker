@@ -42,20 +42,27 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     /// <summary>The halo to draw for a shape: its whole path, the stretches of it where its ink is hard to see, or none.</summary>
     internal SKPath? HaloPath( Shape shape, SKPath path, Rgba ink, InkVisual? livePressure = null )
     {
+        var (whole, stretches) = ResolveHalo( shape, path, ink, livePressure );
+
+        return whole ? path : stretches;
+    }
+
+    private (bool Whole, SKPath? Stretches) ResolveHalo( Shape shape, SKPath? path, Rgba ink, InkVisual? livePressure )
+    {
         if ( !painter.Colors.Rimmed || !ShapePainter.Haloed( shape ) )
         {
-            return null;
+            return (false, null);
         }
 
         var ground = Ground( );
         if ( painter.Colors.RimmedEverywhere || !ground.Known )
         {
-            return path;
+            return (true, null);
         }
 
         if ( ground.Image is null )
         {
-            return InkColors.Faint( ink, ground.Color!.Value ) ? path : null;
+            return (InkColors.Faint( ink, ground.Color!.Value ), null);
         }
 
         ground = livePressure is null ? painter.Covers.Over( ground, Reach( shape ) ) : painter.Covers.Over( ground );
@@ -65,20 +72,32 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
              cached.Ink == ink &&
              cached.Ground == ground )
         {
-            return cached.Whole ? path : cached.Stretches;
+            return (cached.Whole, cached.Stretches);
         }
 
         // Without the picture's pixels in memory nothing is known beneath, so the halo goes everywhere, as over the live desktop.
         using var pixels = Pixels( ground );
         if ( pixels is null )
         {
-            return path;
+            if ( livePressure is not null )
+            {
+                ReplaceLiveHalo( null );
+            }
+
+            return (true, null);
         }
 
         var (whole, stretches) = Stretches( shape, path, ink, ground, pixels, livePressure );
+        if ( livePressure is not null )
+        {
+            ReplaceLiveHalo( stretches );
+
+            return (whole, stretches);
+        }
+
         _halos.Put( shape.Id, new( shape, Shift, ink, ground, whole, stretches ), (stretches?.PointCount ?? 0) * 16L + 128 );
 
-        return whole ? path : stretches;
+        return (whole, stretches);
     }
 
 
@@ -174,7 +193,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     /// none. The path is sampled every half stroke width, at least every 2 units and at most 4096 times a contour, where the shape is drawn;
     /// each sample looks at the pixels on four sides of it, just beyond the stroke, and is faint when any of them is close to the ink.
     /// </summary>
-    private (bool Whole, SKPath? Stretches) Stretches( Shape shape, SKPath path, Rgba ink, HaloGround ground, SKPixmap pixels, InkVisual? livePressure )
+    private (bool Whole, SKPath? Stretches) Stretches( Shape shape, SKPath? path, Rgba ink, HaloGround ground, SKPixmap pixels, InkVisual? livePressure )
     {
         if ( livePressure is not null )
         {
@@ -184,6 +203,11 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         if ( shape is StrokeShape { Pressure: not null } pressure )
         {
             return PressureStretches( PressureInk.Visual( pressure ), ink, ground, pixels, live: false );
+        }
+
+        if ( path is null )
+        {
+            return (false, null);
         }
 
         var toWorld = shape.Placement.Transform( kinds
@@ -450,7 +474,11 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     /// Lets go of every stretch kept for a shape, as when the halo or the pixels beneath change; the live ink painter lets go of those of the
     /// stroke being drawn.
     /// </summary>
-    internal void ForgetHalos( ) => _halos.Dispose( );
+    internal void ForgetHalos( )
+    {
+        _halos.Dispose( );
+        ReplaceLiveHalo( null );
+    }
 
     /// <summary>Lets go of every ground found under a text, as when the pixels beneath change.</summary>
     internal void ForgetTextGrounds( ) => _textGrounds.Dispose( );
@@ -459,5 +487,6 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
     {
         _halos.Dispose( );
         _textGrounds.Dispose( );
+        ForgetLiveStretches( );
     }
 }

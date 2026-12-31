@@ -28,8 +28,8 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
     /// <summary>When the picture next needs a repaint between frames; none while nothing grows or fades.</summary>
     private long? _repaint;
 
-    /// <summary>Whether the step on the way has a stroke to grow.</summary>
-    private bool _grows;
+    /// <summary>The prepared growing step on its way, or null when the step has no stroke to grow.</summary>
+    private ReplayStep? _step;
 
     /// <summary>Where in the kept frames the replay is, while it plays.</summary>
     private int _place;
@@ -146,7 +146,7 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
     {
         Due = null;
         _repaint = null;
-        _grows = false;
+        _step = null;
     }
 
     /// <summary>
@@ -179,7 +179,7 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
         Position = Kept[_place];
         Due = _place < Steps ? due : null;
         _repaint = null;
-        _grows = false;
+        _step = null;
         if ( Playing )
         {
             Begin( started );
@@ -191,12 +191,12 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
     /// <summary>The place shown, with any stroke of the step on its way grown as far as the time says.</summary>
     internal Scene Shown( long now )
     {
-        if ( !_grows || !Playing )
+        if ( _step is null || !Playing )
         {
             return Timeline.Shown[Position];
         }
 
-        return ReplayFrames.Between( Timeline.Shown[Position], Timeline.Shown[Kept[_place + 1]], Share( now ) );
+        return _step.At( Share( now ) );
     }
 
     /// <summary>How much of the picture a page change has faded out, from 0 to 1, peaking as the page changes.</summary>
@@ -230,22 +230,22 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
     private void Begin( long started )
     {
         _stepStarted = started;
-        _grows = HasGrowingStroke( );
-        _repaint = _grows || HasFade( ) ? clock.After( RepaintInterval ) : null;
+        _step = PrepareStep( );
+        _repaint = _step is not null || HasFade( ) ? clock.After( RepaintInterval ) : null;
     }
 
     /// <summary>A step across a cut jumps, as growing everything it skips at once would show what was cut.</summary>
-    private bool HasGrowingStroke( )
+    private ReplayStep? PrepareStep( )
     {
         var next = Kept[_place + 1];
         if ( !Settings.AnimateStrokes || next != Position + 1 )
         {
-            return false;
+            return null;
         }
 
-        var shown = Timeline.Shown[Position];
+        var step = ReplayFrames.Prepare( Timeline.Shown[Position], Timeline.Shown[next] );
 
-        return !ReferenceEquals( ReplayFrames.Between( shown, Timeline.Shown[next], 1 ), shown );
+        return step.Grows ? step : null;
     }
 
     private bool HasFade( ) => Settings.Transition != ReplayPageTransition.HardCut && (EndsPage( _place ) || StartsPage( ));

@@ -60,15 +60,32 @@ public sealed class ConfigurationStore
     }
 
     /// <summary>Read and validate installed families on workers, without blocking the Settings UI.</summary>
-    public async Task<ConfigLoadResult> LoadAsync( )
+    public Task<ConfigLoadResult> LoadAsync( ) => LoadAsync( waitForFonts: true );
+
+    /// <summary>
+    /// Reads the configuration on a worker, overlapping OS font enumeration when <paramref name="waitForFonts"/> is set. When false,
+    /// validates immediately only if <see cref="SystemFontCatalog.Ready"/> is already populated.
+    /// </summary>
+    public async Task<ConfigLoadResult> LoadAsync( bool waitForFonts )
     {
-        var fonts = await SystemFontCatalog
-            .LoadAsync( )
+        if ( !waitForFonts )
+        {
+            var loaded = await Task
+                .Run( Load )
+                .ConfigureAwait( false );
+
+            var ready = SystemFontCatalog.Ready;
+
+            return ready is null ? loaded : ready.Validate( loaded );
+        }
+
+        var fontsTask = SystemFontCatalog.LoadAsync( );
+        var loadTask = Task.Run( Load );
+        await Task
+            .WhenAll( fontsTask, loadTask )
             .ConfigureAwait( false );
 
-        return fonts.Validate( await Task
-            .Run( Load )
-            .ConfigureAwait( false ) );
+        return fontsTask.Result.Validate( loadTask.Result );
     }
 
     public ConfigLoadResult Load( )

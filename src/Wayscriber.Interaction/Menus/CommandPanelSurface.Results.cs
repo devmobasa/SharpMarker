@@ -84,15 +84,7 @@ internal sealed partial class CommandPanelSurface
             return;
         }
 
-        _entities = [.. _app.PaletteResults( ).Select( PrepareResult )];
-    }
-
-    private PaletteResult PrepareResult( PaletteResult row )
-    {
-        var availability = row.Availability.Available ? _app.PaletteAvailability( row.Command, row.Value ) : row.Availability;
-        var source = string.Join( ' ', row.Label, row.Aliases, GroupTitle( row.Kind ), row.Kind.ToString( ) );
-
-        return row with { Availability = availability, SearchText = source };
+        _entities = PaletteResultPreparation.Prepare( _app );
     }
 
     private void DiscardResults( )
@@ -347,4 +339,61 @@ file static class PaletteWords
     internal static bool IsFoundIn( string text, string word ) =>
         text.Contains( word, StringComparison.OrdinalIgnoreCase ) ||
         text.Contains( Spellings.British( word.ToLowerInvariant( ) ), StringComparison.OrdinalIgnoreCase );
+}
+
+/// <summary>Prepares palette result rows with per-command availability deduplication and per-kind search suffixes.</summary>
+file static class PaletteResultPreparation
+{
+    internal static ImmutableArray<PaletteResult> Prepare( ICommandPanelContext app )
+    {
+        var results = app.PaletteResults( );
+        var prepared = ImmutableArray.CreateBuilder<PaletteResult>( results.Length );
+        var availabilities = new Dictionary<string, Availability>( StringComparer.Ordinal );
+        var suffixes = new Dictionary<PaletteKind, string>( );
+        var groups = app.UiText.CommandPanel.ResultGroups;
+        foreach ( var row in results )
+        {
+            var availability = ResolveAvailability( app, row, availabilities );
+            var suffix = GroupSuffix( groups, row.Kind, suffixes );
+            var source = string.IsNullOrEmpty( row.Aliases )
+                ? $"{row.Label}  {suffix}"
+                : $"{row.Label} {row.Aliases} {suffix}";
+
+            prepared.Add( row with { Availability = availability, SearchText = source } );
+        }
+
+        return prepared.MoveToImmutable( );
+    }
+
+    private static Availability ResolveAvailability( ICommandPanelContext app, PaletteResult row, Dictionary<string, Availability> availabilities )
+    {
+        if ( !row.Availability.Available )
+        {
+            return row.Availability;
+        }
+
+        if ( !PaletteSource.IsValueIndependentCommand( row.Command, row.Value ) )
+        {
+            return app.PaletteAvailability( row.Command, row.Value );
+        }
+
+        if ( !availabilities.TryGetValue( row.Command, out var cached ) )
+        {
+            cached = app.PaletteAvailability( row.Command, row.Value );
+            availabilities.Add( row.Command, cached );
+        }
+
+        return cached;
+    }
+
+    private static string GroupSuffix( IReadOnlyDictionary<PaletteKind, string> groups, PaletteKind kind, Dictionary<PaletteKind, string> suffixes )
+    {
+        if ( !suffixes.TryGetValue( kind, out var suffix ) )
+        {
+            suffix = $"{groups[kind]} {kind}";
+            suffixes.Add( kind, suffix );
+        }
+
+        return suffix;
+    }
 }

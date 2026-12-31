@@ -82,15 +82,22 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
 
                 try
                 {
-                    await document.LoadAsync( );
-                    await styles.LoadAsync( );
-                    await window.Saving.Draft.OpenAsync( new( paths, document.WritePath ) );
+                    var documentLoad = document.LoadAsync( waitForFonts: false );
+                    var stylesLoad = styles.LoadAsync( );
+                    var draftOpen = window.Saving.Draft.OpenAsync( new( paths, document.WritePath ) );
+                    var releaseTask = Task.Run( ( ) => TakeWhatsNewSection( paths, CompanionLaunch.OwnBuild, section, search ) );
+                    await Task.WhenAll( documentLoad, stylesLoad, draftOpen, releaseTask );
 
-                    var releaseSection = await Task.Run( ( ) => TakeWhatsNewSection( paths, CompanionLaunch.OwnBuild, section, search ) );
+                    var releaseSection = releaseTask.Result;
                     window.AcceptLoaded( ConfiguratorLanguage.Resolve( language ?? document.Config.Ui.Language, environment ), releaseSection );
                     window.IsEnabled = true;
                     StayOpenOnFailure( window );
                     FollowFiles( window );
+
+                    if ( SystemFontCatalog.Ready is null )
+                    {
+                        _ = RefreshFontsAsync( window );
+                    }
 
                     if ( windows )
                     {
@@ -161,6 +168,18 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
         }
 
         return WhatsNewStore.Take( paths, build ) ? ConfiguratorSections.WhatsNew : null;
+    }
+
+    private static async Task RefreshFontsAsync( EditorWindow window )
+    {
+        await SystemFontCatalog.LoadAsync( );
+        await Dispatcher.UIThread.InvokeAsync( ( ) =>
+        {
+            if ( window.IsVisible )
+            {
+                window.Saving.Bar.Refresh( );
+            }
+        } );
     }
 
     /// <summary>

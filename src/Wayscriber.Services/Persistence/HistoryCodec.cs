@@ -21,13 +21,18 @@ internal static class HistoryCodec
 
     private static readonly ShapeKindRegistry Kinds = KindCatalog.Create( );
 
+    internal sealed record CapturedHistory( Dictionary<string, byte[]> ShapePool, HashSet<string> ReferencedGeometry,
+        Dictionary<Guid, CapturedHistoryScene> Scenes );
+
+    internal sealed record CapturedHistoryScene( StepDto[] Undo, StepDto[] Redo );
+
     private sealed record Candidate( StepDto Step, HashSet<string> Versions );
 
     private sealed record Deck( Guid Id, List<Candidate> Undo, List<Candidate> Redo );
 
-    internal static HistoryDto Capture( Session session, Func<Shape, ShapeDto> pack, Dictionary<string, GeometryDto> geometry, int maximumSteps )
+    internal static CapturedHistory Capture( Session session, Func<Shape, ShapeDto> pack, Dictionary<string, byte[]> geometryBytes, int maximumSteps )
     {
-        var budget = new VersionBudget( geometry );
+        var budget = new VersionBudget( geometryBytes );
         var cache = new Dictionary<Shape, string>( ReferenceEqualityComparer.Instance );
 
         string Version( Shape shape )
@@ -129,11 +134,12 @@ internal static class HistoryCodec
             steps.RemoveAt( 0 );
         }
 
-        JsonElement[] Elements( List<Candidate> steps ) => steps
-            .Select( step => JsonSerializer.SerializeToElement( step.Step, SessionJson.Default.StepDto ) )
+        static StepDto[] Steps( List<Candidate> steps ) => steps
+            .Select( step => step.Step )
             .ToArray( );
 
-        return new( budget.Pool( ), decks.ToDictionary( deck => deck.Id, deck => new HistorySceneDto( Elements( deck.Undo ), Elements( deck.Redo ) ) ) );
+        return new( budget.Pool( ), budget.ReferencedGeometry( ),
+            decks.ToDictionary( deck => deck.Id, deck => new CapturedHistoryScene( Steps( deck.Undo ), Steps( deck.Redo ) ) ) );
     }
 
     private static StepDto Packed( HistoryStep step, List<ChangeDto> changes ) =>
@@ -167,27 +173,46 @@ internal static class HistoryCodec
         }
     }
 
-    internal static (Session Session, ImmutableArray<HistoryWarning> Warnings) Restore( JsonElement raw, Session session, Func<ShapeDto, Shape> unpack )
+    internal static (Session Session, ImmutableArray<HistoryWarning> Warnings) Restore( JsonElement raw, Session session, Func<ShapeDto, string, Shape> unpack )
     {
         var warnings = ImmutableArray.CreateBuilder<HistoryWarning>( );
         try
         {
             var dto = JsonSerializer.Deserialize( raw, SessionJson.Default.HistoryDto ) ?? throw new JsonException( );
+            var verified = new Dictionary<string, Shape>( StringComparer.Ordinal );
+            var invalid = new HashSet<string>( StringComparer.Ordinal );
 
             Shape Version( string hash )
             {
-                if ( !dto.ShapePool.TryGetValue( hash, out var value ) )
+                if ( verified.TryGetValue( hash, out var known ) )
+                {
+                    return known;
+                }
+
+                if ( invalid.Contains( hash ) || !dto.ShapePool.TryGetValue( hash, out var value ) )
                 {
                     throw new GeometryException( );
                 }
 
-                var shape = JsonSerializer.Deserialize( value, SessionJson.Default.ShapeDto ) ?? throw new GeometryException( );
-                if ( WireHash.Of( JsonSerializer.SerializeToUtf8Bytes( shape, SessionJson.Default.ShapeDto ) ) != hash )
+                try
                 {
-                    throw new GeometryException( );
-                }
+                    var shape = JsonSerializer.Deserialize( value, SessionJson.Default.ShapeDto ) ?? throw new GeometryException( );
+                    if ( WireHash.Of( JsonSerializer.SerializeToUtf8Bytes( shape, SessionJson.Default.ShapeDto ) ) != hash )
+                    {
+                        throw new GeometryException( );
+                    }
 
-                return unpack( shape );
+                    var unpacked = unpack( shape, hash );
+                    verified.Add( hash, unpacked );
+
+                    return unpacked;
+                }
+                catch ( Exception error ) when ( BadHistory( error ) )
+                {
+                    invalid.Add( hash );
+
+                    throw;
+                }
             }
 
             var histories = session.Histories.ToBuilder( );
@@ -214,6 +239,18 @@ internal static class HistoryCodec
             // Diagnose unused entries without discarding valid chains in other scenes.
             foreach ( var hash in dto.ShapePool.Keys )
             {
+                if ( verified.ContainsKey( hash ) )
+                {
+                    continue;
+                }
+
+                if ( invalid.Contains( hash ) )
+                {
+                    warnings.Add( new( null, "Invalid history pool entry" ) );
+
+                    continue;
+                }
+
                 try
                 {
                     Version( hash );
@@ -337,7 +374,7 @@ internal static class HistoryCodec
     private static bool BadHistory( Exception error ) =>
         error is GeometryException or JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException;
 
-    private sealed class VersionBudget( Dictionary<string, GeometryDto> geometry )
+    private sealed class VersionBudget( Dictionary<string, byte[]> geometryBytes )
     {
         private sealed record Entry( ShapeDto Shape, byte[] Bytes );
 
@@ -346,8 +383,6 @@ internal static class HistoryCodec
         private readonly Dictionary<string, int> _versions = new( StringComparer.Ordinal );
 
         private readonly Dictionary<string, int> _geometry = new( StringComparer.Ordinal );
-
-        private readonly Dictionary<string, int> _sizes = new( StringComparer.Ordinal );
 
         public long Bytes { get; private set; }
 
@@ -380,17 +415,10 @@ internal static class HistoryCodec
                 var key = entry.Shape.Geometry;
                 var geometryCount = _geometry.GetValueOrDefault( key );
                 _geometry[key] = geometryCount + 1;
-                if ( geometryCount > 0 )
+                if ( geometryCount == 0 )
                 {
-                    continue;
+                    Bytes += geometryBytes[key].Length;
                 }
-
-                if ( !_sizes.TryGetValue( key, out var size ) )
-                {
-                    _sizes[key] = size = WireHash.GeometryBytes( geometry[key] ).Length;
-                }
-
-                Bytes += size;
             }
         }
 
@@ -407,13 +435,37 @@ internal static class HistoryCodec
                 Bytes -= entry.Bytes.Length;
                 if ( --_geometry[entry.Shape.Geometry] == 0 )
                 {
-                    Bytes -= _sizes[entry.Shape.Geometry];
+                    Bytes -= geometryBytes[entry.Shape.Geometry].Length;
                 }
             }
         }
 
-        public Dictionary<string, JsonElement> Pool( ) => _entries
-            .Where( pair => _versions.GetValueOrDefault( pair.Key ) > 0 )
-            .ToDictionary( pair => pair.Key, pair => JsonSerializer.SerializeToElement( pair.Value.Shape, SessionJson.Default.ShapeDto ) );
+        public Dictionary<string, byte[]> Pool( )
+        {
+            var pool = new Dictionary<string, byte[]>( StringComparer.Ordinal );
+            foreach ( var (hash, entry) in _entries )
+            {
+                if ( _versions.GetValueOrDefault( hash ) > 0 )
+                {
+                    pool.Add( hash, entry.Bytes );
+                }
+            }
+
+            return pool;
+        }
+
+        public HashSet<string> ReferencedGeometry( )
+        {
+            var used = new HashSet<string>( StringComparer.Ordinal );
+            foreach ( var (key, count) in _geometry )
+            {
+                if ( count > 0 )
+                {
+                    used.Add( key );
+                }
+            }
+
+            return used;
+        }
     }
 }

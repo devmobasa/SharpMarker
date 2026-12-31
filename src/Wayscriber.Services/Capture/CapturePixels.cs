@@ -9,6 +9,8 @@ public static class CapturePixels
 {
     internal const int BytesPerPixel = 4;
 
+    private const int JpegQuality = 95;
+
     /// <summary>Stands for a desktop's pixels while they are drawn; no picture has it, as an id is the digest of a file.</summary>
     internal static readonly AssetId Desktop = new( new string( '0', 64 ) );
 
@@ -77,7 +79,7 @@ public static class CapturePixels
         if ( format is not (TokenNames.Png or TokenNames.Jpg or TokenNames.Jpeg) ||
              pixels.Width <= 0 ||
              pixels.Height <= 0 ||
-             pixels.Bgra.Length != ( long ) pixels.Width * pixels.Height * 4 )
+             pixels.Bgra.Length != ( long ) pixels.Width * pixels.Height * BytesPerPixel )
         {
             return null;
         }
@@ -85,8 +87,25 @@ public static class CapturePixels
         using var space = SKColorSpace.CreateSrgb( );
         var png = format == TokenNames.Png;
         var info = new SKImageInfo( pixels.Width, pixels.Height, SKColorType.Bgra8888, png ? SKAlphaType.Premul : SKAlphaType.Opaque, space );
+
+        return EncodePixels( pixels, info, png );
+    }
+
+    private static byte[]? EncodePixels( RasterPixels pixels, SKImageInfo info, bool png )
+    {
         using var image = SKImage.FromPixelCopy( info, pixels.Bgra.Span );
-        using var encoded = image.Encode( png ? SKEncodedImageFormat.Png : SKEncodedImageFormat.Jpeg, 95 );
+        using var copied = image.PeekPixels( );
+        if ( copied is null )
+        {
+            return null;
+        }
+
+        return EncodePixmap( copied, png );
+    }
+
+    private static byte[]? EncodePixmap( SKPixmap pixmap, bool png )
+    {
+        using var encoded = png ? pixmap.Encode( ExportPixels.PngOptions ) : pixmap.Encode( new SKJpegEncoderOptions( JpegQuality ) );
 
         return encoded?.ToArray( );
     }

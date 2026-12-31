@@ -23,19 +23,11 @@ internal sealed partial class StyleCommands
             return null;
         }
 
-        if ( chosen == StyleTarget.Selection )
+        if ( chosen == StyleTarget.Selection && State.SelectionSummary.EditableCount == 0 )
         {
-            var editable = State.Scene.Shapes.Any( shape =>
-                State.Selection.Contains( shape.Id ) &&
-                !shape.Locked &&
-                (shape.Group is null || !State.Scene.Shapes.Any( other => other.Group == shape.Group && other.Locked )) );
+            _owner.Publisher.TellRefusal( State.Selection.IsEmpty ? EditRefusal.NoSelection : EditRefusal.AllLocked );
 
-            if ( !editable )
-            {
-                _owner.Publisher.TellRefusal( State.Selection.IsEmpty ? EditRefusal.NoSelection : EditRefusal.AllLocked );
-
-                return null;
-            }
+            return null;
         }
 
         Active = new( _owner.StyleView, chosen, _owner.Text.Active, Ended );

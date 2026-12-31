@@ -360,7 +360,8 @@ public sealed partial class FreezeAcquisitionTests
             var zoom = await new ZoomCaptureService( TimeProvider.System, portalLayout: _ => Task.FromResult<PortalCaptureLayout?>( layout ) )
                 .CaptureAsync( TestContext.Current.CancellationToken );
             Assert.True( portal.Call.IsCompletedSuccessfully );
-            Assert.NotNull( zoom.Png );
+            Assert.NotNull( zoom.Pixels );
+            Assert.Null( zoom.Png );
             Assert.False( zoom.Verified );
         }
         finally

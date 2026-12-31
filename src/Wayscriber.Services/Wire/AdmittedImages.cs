@@ -12,10 +12,20 @@ internal static class AdmittedImages
 {
     private static readonly ConditionalWeakTable<byte[], Admitted> Arrays = new( );
 
-    internal static void Record( byte[] bytes, AssetId id ) => Arrays.AddOrUpdate( bytes, new( id ) );
+    internal static void Record( byte[] bytes, AssetId id, string mediaType, int width, int height ) =>
+        Arrays.AddOrUpdate( bytes, new( id, mediaType, width, height ) );
 
     /// <summary>Whether <paramref name="bytes"/> is an array admission hashed as <paramref name="id"/>.</summary>
     internal static bool Holds( byte[] bytes, AssetId id ) => Arrays.TryGetValue( bytes, out var admitted ) && admitted.Id == id;
 
-    private sealed record Admitted( AssetId Id );
+    /// <summary>Whether <paramref name="bytes"/> is an array admission verified to match every field of <paramref name="info"/>.</summary>
+    internal static bool Matches( byte[] bytes, AssetInfo info ) =>
+        Arrays.TryGetValue( bytes, out var admitted ) &&
+        admitted.Id == info.Id &&
+        admitted.MediaType == info.MediaType &&
+        admitted.Width == info.Width &&
+        admitted.Height == info.Height &&
+        bytes.LongLength == info.Bytes;
+
+    private sealed record Admitted( AssetId Id, string MediaType, int Width, int Height );
 }

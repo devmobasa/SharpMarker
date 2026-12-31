@@ -93,9 +93,13 @@ public sealed partial class AppState
     internal Shape? ResolveShape( Shape shape ) =>
         Overlay is { } overlay ? overlay.Resolve( shape ) : PalettePreview?.Scene?.Shapes.FirstOrDefault( item => item.Id == shape.Id ) ?? shape;
 
-    private SceneIndex? _index;
+    private readonly SelectionSummaryCache _index = new( );
 
-    internal SceneIndex Index => _index = SceneIndex.For( Scene, _index );
+    internal SceneIndex Index => _index.IndexFor( Scene );
+
+    internal SelectionSummaryCache SelectionCache => _index;
+
+    internal SelectionSummary SelectionSummary => _index.Get( Scene, Selection, Kinds );
 
     internal Shape? PrimaryShape => Primary is { } id && Index.TryGet( id, out var shape ) ? ResolveShape( shape! ) : null;
 

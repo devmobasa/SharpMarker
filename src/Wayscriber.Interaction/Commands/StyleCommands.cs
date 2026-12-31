@@ -137,16 +137,21 @@ internal sealed partial class StyleCommands
     internal Outcome ApplyProperty( string id, PropertyValue value )
     {
         _owner.FinishImageCrop( true );
-        var applicable = State
-            .Scene.Shapes.Where( shape => State.Selection.Contains( shape.Id ) &&
-                                          State
-                                              .Kinds.For( shape )
-                                              .Properties( shape )
-                                              .Fields.Any( field => field.Id.Value == id ) )
-            .Select( shape => shape.Id )
-            .ToArray( );
+        var applicableShapes = new List<Shape>( );
+        var applicable = new HashSet<ShapeId>( );
+        foreach ( var shape in SelectionLookup.Shapes( State.Index, State.Selection ) )
+        {
+            if ( State
+                .Kinds.For( shape )
+                .Properties( shape )
+                .Fields.Any( field => field.Id.Value == id ) &&
+                 applicable.Add( shape.Id ) )
+            {
+                applicableShapes.Add( shape );
+            }
+        }
 
-        if ( !ValidProperty( id, value, State.Scene.Shapes.Where( shape => applicable.Contains( shape.Id ) ) ) )
+        if ( !ValidProperty( id, value, applicableShapes ) )
         {
             return _owner.Publisher.RefuseInvalidProperty( );
         }
@@ -183,11 +188,12 @@ internal sealed partial class StyleCommands
     /// <summary>Applies a remembered property edit to the selection, or refuses visibly when no selected object has that property.</summary>
     internal Outcome RepeatProperty( string id, PropertyValue value )
     {
-        var applies = State.Scene.Shapes.Any( shape => State.Selection.Contains( shape.Id ) &&
-                                                       State
-                                                           .Kinds.For( shape )
-                                                           .Properties( shape )
-                                                           .Fields.Any( field => field.Id.Value == id ) );
+        var applies = SelectionLookup
+            .Shapes( State.Index, State.Selection )
+            .Any( shape => State
+                .Kinds.For( shape )
+                .Properties( shape )
+                .Fields.Any( field => field.Id.Value == id ) );
 
         if ( !applies )
         {

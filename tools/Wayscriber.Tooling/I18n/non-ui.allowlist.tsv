@@ -2214,6 +2214,9 @@ src/Wayscriber.Interaction/Menus/CommandPanelSurface.Rendering.cs	CommandPanelSu
 src/Wayscriber.Interaction/Menus/CommandPanelSurface.Rendering.cs	CommandPanelSurface	literal	" / "	Stable pane/property identity, cursor token, invariant numeric format, font name or separator; no translatable words remain.
 src/Wayscriber.Interaction/Menus/CommandPanelSurface.Rendering.cs	LocalNames	literal	"help:title"	Stable pane/property identity, cursor token, invariant numeric format, font name or separator; no translatable words remain.
 src/Wayscriber.Interaction/Menus/CommandPanelSurface.Results.cs	HelpRows	concatenated	"label + \": \" + action"	Help hint composed only from localised command and catalogue captions, joined by punctuation.
+src/Wayscriber.Interaction/Menus/CommandPanelSurface.Results.cs	PaletteResultPreparation	interpolated	"$\"{groups[kind]} {kind}\""	Internal palette search-index suffix combining localized group title and enum kind; never displayed.
+src/Wayscriber.Interaction/Menus/CommandPanelSurface.Results.cs	PaletteResultPreparation	interpolated	"$\"{row.Label}  {suffix}\""	Internal palette search-index text combining localized label and suffix; never displayed.
+src/Wayscriber.Interaction/Menus/CommandPanelSurface.Results.cs	PaletteResultPreparation	interpolated	"$\"{row.Label} {row.Aliases} {suffix}\""	Internal palette search-index text combining localized label, aliases, and suffix; never displayed.
 src/Wayscriber.Interaction/Menus/CommandPanelSurface.StepPainting.cs	LocalNames	literal	"palette:hint"	Stable display-node owner moved from CommandPanelSurface.Rendering; never displayed as text.
 src/Wayscriber.Interaction/Menus/ContextMenuSurface.Input.cs	ContextMenuSurface	literal	"root"	Stable pane/property identity, cursor token, invariant numeric format, font name or separator; no translatable words remain.
 src/Wayscriber.Interaction/Menus/ContextMenuSurface.Rendering.cs	ContextMenuSurface	interpolated	"$\"{_app.Zoom * 100:0}%\""	Stable pane/property identity, cursor token, invariant numeric format, font name or separator; no translatable words remain.
@@ -2851,6 +2854,7 @@ src/Wayscriber.Services/Capture/MarkdownExportService.cs	MarkdownExportService	l
 src/Wayscriber.Services/Capture/MarkdownExportService.cs	MarkdownExportService	literal	"page-"	Markdown file syntax, filename, numeric format or diagnostic punctuation; not UI captions. Pinned by MarkdownExportServiceTests.
 src/Wayscriber.Services/Capture/PortalCaptureService.cs	PortalCaptureService	literal	"Screenshot"	D-Bus protocol member/property/error/signature or filter token.
 src/Wayscriber.Services/Capture/PortalColorPicker.cs	PortalColorPicker	literal	"PickColor"	D-Bus protocol member/property/error/signature or filter token.
+src/Wayscriber.Services/Capture/RegionReviewPreparation.cs	RegionReviewPreparation	literal	"The crop could not be extracted"	Invariant internal capture crop diagnostic; logged rather than shown as interface text.
 src/Wayscriber.Services/Capture/ReplayExportService.cs	ReplayExportService	literal	"ffmpeg"	External program name, command-line argument, output token or private temporary file name; not interface text.
 src/Wayscriber.Services/Capture/ReplayPlan.cs	ReplayPlan	concatenated	"\"[0:v]split[samples][stream];\" + \"[samples]trim=end_frame=\" + samples + \",palettegen=stats_mode=full:reserve_transparent=1[palette];\" + \"[stream]trim=start_frame=\" + samples + \",setpts=PTS-STARTPTS[frames];\" + \"[frames][palette]paletteuse=dither=sierra2_4a:diff_mode=rectangle:alpha_threshold=128\""	External program name, command-line argument, output token or private temporary file name; not interface text.
 src/Wayscriber.Services/Capture/ReplayPlan.cs	ReplayPlan	interpolated	"$\"{Width}x{Height}\""	External program name, command-line argument, output token or private temporary file name; not interface text.
@@ -3201,6 +3205,27 @@ src/Wayscriber.Services/Persistence/RecoverySessions.cs	RecoverySessions	literal
 src/Wayscriber.Services/Persistence/SessionAssetFolder.Images.cs	SessionAssetFolder	literal	"History truncated at missing asset"	Invariant history/geometry decoder diagnostic.
 src/Wayscriber.Services/Persistence/SessionAssetFolder.cs	AssetOwnership	literal	"wayscriber.assets"	Persistent session/recovery storage format identity (D7).
 src/Wayscriber.Services/Persistence/SessionClearing.cs	SessionClearing	interpolated	"$\"{prefix}{StorageNames.Recovery}{identifier}{ConfigTokens.PathNames.SessionExtension}\""	Recovery filename with the stored suffix, identifier and extension.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"D"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"assetsDir"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"canvasAnchor"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"document"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"geometryPool"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"history"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"info"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"kind"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"pageOffsets"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"recentColors"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"redo"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"revision"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"savedAtUtc"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"scenes"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"schemaVersion"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"shapePool"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"tools"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"undo"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"viewPages"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"x"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
+src/Wayscriber.Services/Persistence/SessionCodec.SchemaTwo.cs	SessionCodec	literal	"y"	Persisted session schema 2/3 JSON property name or invariant GUID format token; never displayed.
 src/Wayscriber.Services/Persistence/SessionCodec.cs	ShapeReader	literal	"Invalid geometry pool entry"	Invariant history/geometry decoder diagnostic.
 src/Wayscriber.Services/Persistence/SessionFiles.cs	SessionFiles	interpolated	"$\"{stem}-{id.ToString(ConfigTokens.GuidFormats.Compact)}{ConfigTokens.StorageNames.Assets}\""	Persistent session/recovery storage format identity (D7).
 src/Wayscriber.Services/Persistence/SessionLibrary.cs	LocalNames	literal	" "	Persistent session/recovery storage format identity (D7).

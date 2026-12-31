@@ -140,7 +140,10 @@ internal sealed partial class CanvasCommands
     /// </summary>
     private Vector2? EdgeOffset( string name )
     {
-        var movable = State.Scene.Shapes.Where( shape => State.Selection.Contains( shape.Id ) && !shape.Locked );
+        var movable = SelectionLookup
+            .Shapes( State.Index, State.Selection )
+            .Where( shape => !shape.Locked );
+
         if ( State.Kinds.SelectionBounds( movable, State.ShapeContext ) is not { } bounds )
         {
             return null;

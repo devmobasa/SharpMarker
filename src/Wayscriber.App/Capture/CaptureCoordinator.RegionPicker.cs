@@ -113,18 +113,17 @@ internal sealed partial class CaptureCoordinator
             byte[]? bytes;
             if ( owned is not null && frozen.Pixels( stop ) is { } desktop )
             {
-                var image = RegionReviewPreparation.Prepare( desktop, snapshot, sourceView, region, SnapshotAssets.Reader( owned, frozen, pending, stop ), true,
-                    stop, antialiasing, colors, hasFrozenAsset: id => id == frozen.Id );
+                var (drawn, failure) = RegionReviewPreparation.RenderDrawingsCrop( desktop, snapshot, sourceView, region,
+                    SnapshotAssets.Reader( owned, frozen, pending, stop ), stop, antialiasing, colors, hasFrozenAsset: id => id == frozen.Id );
 
-                var drawings = image.Region!.Drawings;
-                if ( drawings is null )
+                if ( drawn is null )
                 {
-                    _logger.LogWarning( "{Notice}", image.Region.DrawingsFailure?.Diagnostic );
+                    _logger.LogWarning( "{Notice}", failure?.Diagnostic );
 
                     return new OperationFailure( WorkerNoticeId.OperationFailed );
                 }
 
-                bytes = CapturePixels.Encode( drawings.Png.ToArray( ), config.Format );
+                bytes = CapturePixels.Encode( drawn.Value, config.Format );
             }
             else
             {

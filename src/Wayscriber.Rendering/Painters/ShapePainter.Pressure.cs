@@ -22,10 +22,9 @@ public sealed partial class ShapePainter
     /// <summary>Fills a committed pressure stroke's halo, if any, and its ink with the paint's colour, onto what the canvas shows.</summary>
     internal void FillPressureInk( SKCanvas canvas, StrokeShape pressure, SKPath path )
     {
-        // The halo's ink visual is made only for a halo that shows.
         if ( Colors.Rimmed && Haloed( pressure ) )
         {
-            PaintPressureHalo( canvas, PressureInk.Visual( pressure ), path );
+            PaintPressureHalo( canvas, pressure, path );
         }
 
         _paint.Style = SKPaintStyle.Fill;
@@ -61,46 +60,40 @@ public sealed partial class ShapePainter
             return null;
         }
 
-        return _halo.HaloPath( pressure, _geometry.PressureHalo( pressure, Colors.Rimmed ), Ink( pressure.Style.Stroke ) );
+        var (whole, stretches) = _halo.PressureHalo( pressure, Ink( pressure.Style.Stroke ) );
+
+        return whole ? _geometry.PressureHalo( pressure, Colors.Rimmed ) : stretches;
     }
 
     /// <summary>Where a committed pressure stroke can paint, in its own coordinates: its ink and the reach of its halo, if it has one.</summary>
     internal SKRect PressureBounds( StrokeShape pressure, SKPath path )
     {
-        if ( !Colors.Rimmed || !Haloed( pressure ) )
+        if ( !Colors.Rimmed || !Haloed( pressure ) || path.IsEmpty )
         {
             return path.Bounds;
         }
 
-        return SKRect.Union( path.Bounds, _geometry.PressureHalo( pressure, Colors.Rimmed ).Bounds );
+        var reach = HaloReach( pressure.Style );
+
+        return SKRect.Inflate( path.Bounds, reach, reach );
     }
 
-    /// <summary>Lays the halo, if any, under a committed pressure stroke, from the grown outline kept with its path.</summary>
-    private void PaintPressureHalo( SKCanvas canvas, InkVisual ink, SKPath outline )
+    /// <summary>Lays the halo, if any, under a committed pressure stroke.</summary>
+    private void PaintPressureHalo( SKCanvas canvas, StrokeShape pressure, SKPath outline )
     {
-        var shape = ink.Prototype;
-        if ( !Colors.Rimmed || !Haloed( shape ) )
+        var halo = PressureHaloPath( pressure );
+        if ( halo is not null )
         {
-            return;
+            DrawHalo( canvas, _paint, pressure, halo, outline, ontoTransparent: false );
         }
-
-        DrawPressureHalo( canvas, _paint, ink, outline, _geometry.PressureHalo( shape, Colors.Rimmed ), live: false );
     }
 
     /// <summary>
-    /// Draws pressure ink's halo, where the sampler finds one is needed, from <paramref name="grown"/>, the ink's outline grown by the halo's
-    /// reach, as translucent as the ink and with the ink's <paramref name="outline"/> cut out of it under translucent ink. The paint is left as
-    /// it was.
+    /// Draws a resolved pressure halo as translucent as the ink, with the ink's <paramref name="outline"/> cut out of it under translucent
+    /// ink. The paint is left as it was.
     /// </summary>
-    internal void DrawPressureHalo( SKCanvas canvas, SKPaint paint, InkVisual ink, SKPath outline, SKPath grown, bool live )
-    {
-        var shape = ink.Prototype;
-        var halo = _halo.HaloPath( shape, grown, Ink( shape.Style.Stroke ), live ? ink : null );
-        if ( halo is not null )
-        {
-            DrawHalo( canvas, paint, shape, halo, outline, ontoTransparent: false );
-        }
-    }
+    internal void DrawPressureHalo( SKCanvas canvas, SKPaint paint, Shape shape, SKPath halo, SKPath outline ) =>
+        DrawHalo( canvas, paint, shape, halo, outline, ontoTransparent: false );
 
     /// <summary>
     /// Draws a resolved halo as translucent as the ink, with the ink's <paramref name="outline"/> cut out of it under translucent ink. The

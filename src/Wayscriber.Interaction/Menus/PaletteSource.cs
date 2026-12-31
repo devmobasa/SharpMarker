@@ -52,6 +52,27 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         return [.. recent.Where( pages.ContainsKey ).Take( RecentPageRowsLimit ).Select( page => pages[page] )];
     }
 
+    /// <summary>
+    /// Whether a palette row's availability depends only on its command and never on its value, so every row of that group shares one
+    /// availability check. Value-dependent rows (boards, templates, presets, layouts, sessions, pages) stay per row.
+    /// </summary>
+    internal static bool IsValueIndependentCommand( string command, object? value ) => command switch
+    {
+        PaletteCommandNames.Font => value is string,
+        PaletteCommandNames.TextWeight => value is int,
+        PaletteCommandNames.Colour
+            or PaletteCommandNames.Stamp
+            or PaletteCommandNames.Profile
+            or PaletteCommandNames.Theme
+            or PaletteCommandNames.StatusPosition
+            or PaletteCommandNames.ZoomPosition
+            or PaletteCommandNames.LandingStyle
+            or PaletteCommandNames.HudPosition
+            or PaletteCommandNames.UseSeveralMonitors
+            or CommandNames.OpenInterfaceLanguage => true,
+        _ => false
+    };
+
     /// <summary>Whether a row's command may run, asked of the command it stands for.</summary>
     internal Availability RowAvailability( string command, object? value = null ) => RowAvailability( command, value, UiText );
 

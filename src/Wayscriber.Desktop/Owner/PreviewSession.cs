@@ -47,6 +47,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly SessionCapture Capture;
 
+    private int _applyDepth;
+
     private bool _disposed;
 
     private readonly int _owner = Environment.CurrentManagedThreadId;
@@ -177,6 +179,8 @@ internal sealed partial class PreviewSession : IDisposable
         Apply( Controller.Execute( name, value ) );
     }
 
+    internal bool IsApplying => _applyDepth > 0;
+
     internal void Apply( Outcome outcome )
     {
         CheckOwner( );
@@ -187,12 +191,26 @@ internal sealed partial class PreviewSession : IDisposable
 
         _operations.Refresh( );
         ObservePassthrough( );
-        StateApplied?.Invoke( );
-        if ( !ReferenceEquals( Snapshot, _lastSnapshot ) )
+        _applyDepth++;
+        try
         {
-            _lastSnapshot = Snapshot;
-            ImageAssets = ImageAssets.RemoveRange( ImageAssets.Keys.Except( Snapshot.Document.Assets.Keys ) );
-            DrawingChanged?.Invoke( );
+            StateApplied?.Invoke( );
+            var snapshot = Snapshot;
+            if ( !ReferenceEquals( snapshot, _lastSnapshot ) )
+            {
+                var previousAssets = _lastSnapshot.Document.Assets;
+                _lastSnapshot = snapshot;
+                if ( !ImageAssets.IsEmpty && !ReferenceEquals( snapshot.Document.Assets, previousAssets ) )
+                {
+                    ImageAssets = ImageAssets.RemoveRange( ImageAssets.Keys.Except( snapshot.Document.Assets.Keys ) );
+                }
+
+                DrawingChanged?.Invoke( );
+            }
+        }
+        finally
+        {
+            _applyDepth--;
         }
     }
 

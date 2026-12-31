@@ -17,6 +17,8 @@ internal sealed partial class PreviewPanel
 
     private string? _drawingPath;
 
+    private (string? Path, bool HasChanges, HostFilesText Text) _shownDrawingStatus;
+
     private bool _menuAvailable;
 
     internal event Action? StateChanged;
@@ -384,8 +386,18 @@ internal sealed partial class PreviewPanel
             path = configured;
         }
 
-        var name = path is null ? FilesText.UntitledDrawing : Path.GetFileName( path );
-        _drawingStatus.Text = _session.HasChanges ? FilesText.UnsavedChanges( name ) : FilesText.NoUnsavedChanges( name );
+        var hasChanges = _session.HasChanges;
+        var text = FilesText;
+        if ( string.Equals( path, _shownDrawingStatus.Path, StringComparison.Ordinal ) &&
+             hasChanges == _shownDrawingStatus.HasChanges &&
+             ReferenceEquals( text, _shownDrawingStatus.Text ) )
+        {
+            return;
+        }
+
+        _shownDrawingStatus = (path, hasChanges, text);
+        var name = path is null ? text.UntitledDrawing : Path.GetFileName( path );
+        _drawingStatus.Text = hasChanges ? text.UnsavedChanges( name ) : text.NoUnsavedChanges( name );
     }
 
     private HostFilesText FilesText => _session.Controller.UiText.HostFiles;

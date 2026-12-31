@@ -66,7 +66,7 @@ internal sealed class PreviewMenu : IDisposable
         panel.StateChanged += Refresh;
         panel.EnableMenuBar( );
         session.StateApplied += RefreshCaption;
-        session.DrawingChanged += RefreshCaption;
+        session.DrawingChanged += RefreshCaptionOutsideApply;
         session.OperationChanged += RefreshCaption;
         _refresh.Tick += RefreshElapsed;
         Refresh( );
@@ -90,7 +90,7 @@ internal sealed class PreviewMenu : IDisposable
         _trayOpened?.Dispose( );
         _panel.StateChanged -= Refresh;
         _session.StateApplied -= RefreshCaption;
-        _session.DrawingChanged -= RefreshCaption;
+        _session.DrawingChanged -= RefreshCaptionOutsideApply;
         _session.OperationChanged -= RefreshCaption;
         _refresh.Stop( );
         _refresh.Tick -= RefreshElapsed;
@@ -281,6 +281,14 @@ internal sealed class PreviewMenu : IDisposable
     {
         Refresh( );
         ReadRecentScreenshots( );
+    }
+
+    private void RefreshCaptionOutsideApply( )
+    {
+        if ( !_session.IsApplying )
+        {
+            RefreshCaption( );
+        }
     }
 
     private void RefreshCaption( )

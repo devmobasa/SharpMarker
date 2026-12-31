@@ -51,7 +51,7 @@ internal static class ScenePngDecoder
     }
 
     /// <summary>Decodes PNG bytes whose header size is <paramref name = "size"/>.</summary>
-    private static ScenePngDecode DecodeAdmitted( byte[] png, PixelSize size )
+    internal static ScenePngDecode DecodeAdmitted( byte[] png, PixelSize size )
     {
         using var data = SKData.CreateCopy( png );
         using var codec = SKCodec.Create( data );

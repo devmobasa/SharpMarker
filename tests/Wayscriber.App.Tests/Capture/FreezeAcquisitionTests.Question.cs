@@ -101,6 +101,9 @@ public sealed partial class FreezeAcquisitionTests
             Assert.Equal( new Point2( 0, 0 ), fixture.Controller.CanvasAnchor );
             fixture.Overlay.FocusOutput( true );
             fixture.PumpUntil( ( ) => fixture.Controller.State.ActiveOutputName == "SECONDARY" );
+
+            // The first frame on a monitor resizes the view, and a resize cancels a capture, so the question must not start before it shows.
+            fixture.PumpUntil( ( ) => fixture.Overlay.ShownPixel( FreezeFixture.Probe ) is not null );
             Assert.Equal( new Vector2( 800, 0 ), fixture.Controller.State.Viewport.SurfaceOffset );
 
             return fixture;

@@ -97,12 +97,7 @@ internal sealed partial class InteractionRuntime
         {
             var outcome = Outcome.Consumed;
             var skipped = "";
-            if ( copied.Cut &&
-                 copied.Scene == State.Scene.Id &&
-                 copied.Shapes.All( original => State.Scene.Shapes.Any( current => current.Id == original.Id &&
-                                                                                   State
-                                                                                       .Kinds.For( current )
-                                                                                       .Equivalent( current, original ) ) ) )
+            if ( copied.Cut && copied.Scene == State.Scene.Id && AreCutShapesUnchanged( copied.Shapes ) )
             {
                 outcome = Publisher.Apply( SceneEdits.Remove( State.Scene, copied.Shapes.Select( shape => shape.Id ) ), "Cut" );
                 if ( Publisher.WarnSkippedLocks( ) is { } warning )
@@ -131,6 +126,20 @@ internal sealed partial class InteractionRuntime
             ?.Imported( operation, false, failure );
 
         return Outcome.With( new ReleaseOperationResult( completion ) );
+    }
+
+    private bool AreCutShapesUnchanged( ImmutableArray<Shape> shapes )
+    {
+        var index = State.Index;
+        foreach ( var original in shapes )
+        {
+            if ( !index.TryGet( original.Id, out var current ) || current is null || !State.Kinds.For( current ).Equivalent( current, original ) )
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private Outcome CompletePaste( PastedShapes pasted, OperationCompletion completion, OperationId operation )

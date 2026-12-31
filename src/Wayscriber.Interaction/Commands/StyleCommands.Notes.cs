@@ -37,11 +37,12 @@ internal sealed partial class StyleCommands
             return edit?.Commit( ) ?? Outcome.Consumed;
         }
 
-        var selectedText = State.Scene.Shapes.Any( shape => State.Selection.Contains( shape.Id ) &&
-                                                            State
-                                                                .Kinds.For( shape )
-                                                                .Properties( shape )
-                                                                .Fields.Any( field => field.Id.Value == DomainTokens.DrawingPropertyNames.Background ) );
+        var selectedText = SelectionLookup
+            .Shapes( State.Index, State.Selection )
+            .Any( shape => State
+                .Kinds.For( shape )
+                .Properties( shape )
+                .Fields.Any( field => field.Id.Value == DomainTokens.DrawingPropertyNames.Background ) );
 
         if ( selectedText )
         {

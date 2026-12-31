@@ -6,9 +6,19 @@ namespace Wayscriber.Config;
 /// Editable revisions with FIFO I/O and optimistic publication. Failed saves retain every edit. It is the configuration's
 /// <see cref="SettingsDocument{T}"/>, with the binding and font diagnostics of the edited configuration.
 /// </summary>
-public sealed class ConfigurationDocument( ConfigurationStore store )
+public sealed class ConfigurationDocument
 {
-    private readonly SettingsDocument<AppConfig> _document = new( new ConfigurationDocumentPolicy( store ) );
+    private readonly AsyncLocal<bool> _skipFonts = new( );
+
+    private readonly SettingsDocument<AppConfig> _document;
+
+    public ConfigurationDocument( ConfigurationStore store )
+    {
+        ArgumentNullException.ThrowIfNull( store );
+
+        WritePath = store.WritePath;
+        _document = new( new ConfigurationDocumentPolicy( store, _skipFonts ) );
+    }
 
     public bool SaveConflict => _document.SaveConflict;
 
@@ -36,7 +46,7 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
 
     public DocumentStatus StatusInfo => _document.Status;
 
-    public string WritePath { get; } = store.WritePath;
+    public string WritePath { get; }
 
     /// <summary>The values in the file that could not be used, which the next save resets to what the settings show.</summary>
     public ImmutableArray<SettingsIssue> UnusedValues =>
@@ -61,6 +71,25 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
     }
 
     public Task LoadAsync( ) => ReloadAsync( );
+
+    /// <summary>Loads the file, skipping font catalog wait when <paramref name="waitForFonts"/> is false and fonts are not yet ready.</summary>
+    public Task LoadAsync( bool waitForFonts )
+    {
+        if ( waitForFonts )
+        {
+            return ReloadAsync( );
+        }
+
+        _skipFonts.Value = true;
+        try
+        {
+            return _document.ReloadAsync( false );
+        }
+        finally
+        {
+            _skipFonts.Value = false;
+        }
+    }
 
     public Task<bool> ReloadAsync( bool discard = false ) => _document.ReloadAsync( discard );
 
@@ -91,7 +120,7 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
 /// How the configuration document reads, checks and writes its file. Edits are normalized; a file with an issue of its own (no key) is
 /// broken unless the issue is a newer schema or a symbolic link, which no save replaces; key issues load with issues. A save checks the bindings.
 /// </summary>
-file sealed class ConfigurationDocumentPolicy( ConfigurationStore store ) : ISettingsDocumentPolicy<AppConfig>
+file sealed class ConfigurationDocumentPolicy( ConfigurationStore store, AsyncLocal<bool> skipFonts ) : ISettingsDocumentPolicy<AppConfig>
 {
     public AppConfig Initial => new( );
 
@@ -102,7 +131,7 @@ file sealed class ConfigurationDocumentPolicy( ConfigurationStore store ) : ISet
     public async Task<DocumentFile<AppConfig>> LoadAsync( )
     {
         var loaded = await store
-            .LoadAsync( )
+            .LoadAsync( waitForFonts: !skipFonts.Value )
             .ConfigureAwait( false );
 
         return new( loaded.Config, loaded.Version, LoadedStatus( loaded ) )

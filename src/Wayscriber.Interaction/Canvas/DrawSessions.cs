@@ -231,6 +231,10 @@ internal sealed class DrawShapeSession : SceneGesture<IDrawShapeContext>, IShape
 
 internal sealed class EraseSession : SceneGesture<IEraseContext>
 {
+    private const float DiagonalToleranceScale = 1.4142136f;
+
+    private const float ClipEpsilon = 0.01f;
+
     private Point2 _previous;
 
     private readonly Dictionary<ShapeId, int> _positions;
@@ -280,20 +284,29 @@ internal sealed class EraseSession : SceneGesture<IEraseContext>
 
         var point = State.Viewport.ToScene( screen );
         var tolerance = State.HitTolerance / State.Viewport.Zoom;
+        var reach = tolerance * DiagonalToleranceScale;
         var steps = ( int ) Math.Clamp( Math.Ceiling( (point - _previous).Length / Math.Max( 0.1, tolerance / 2 ) ), 1, 8192 );
         var candidates = _index.Query( Rect2
             .FromPoints( _previous, point )
-            .Inflate( tolerance ) );
+            .Inflate( reach ) );
 
         for ( var candidate = 0; candidate < candidates.Count; candidate++ )
         {
-            var shape = Before.Shapes[candidates[candidate]];
+            var shapeIndex = candidates[candidate];
+            var shape = Before.Shapes[shapeIndex];
             if ( _targets.Contains( shape.Id ) || shape.Locked || _blocked.Contains( shape.Group ) )
             {
                 continue;
             }
 
-            for ( var index = 0; index <= steps; index++ )
+            if ( !_index.TryClipSegment( shapeIndex, _previous, point, reach + ClipEpsilon, out var tMin, out var tMax ) )
+            {
+                continue;
+            }
+
+            var first = Math.Max( 0, ( int ) MathF.Floor( tMin * steps ) );
+            var last = Math.Min( steps, ( int ) MathF.Ceiling( tMax * steps ) );
+            for ( var index = first; index <= last; index++ )
             {
                 var sample = _previous + (point - _previous) * (( float ) index / steps);
                 if ( State.Kinds.WorldHitTest( shape, sample, tolerance, State.ShapeContext ) )
@@ -311,7 +324,7 @@ internal sealed class EraseSession : SceneGesture<IEraseContext>
                     {
                         _targets.Add( shape.Id );
                         _hidden = _hidden.Push( shape.Id );
-                        _index.Remove( candidates[candidate] );
+                        _index.Remove( shapeIndex );
                     }
 
                     break;

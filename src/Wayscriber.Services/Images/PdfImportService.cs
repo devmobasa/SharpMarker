@@ -10,17 +10,23 @@ namespace Wayscriber.Services.Images;
 public sealed record PdfImportResult( IReadOnlyList<ImageAdmission> Pages, int LeftOut, WorkerNotice? Failure );
 
 /// <summary>
-/// Renders a PDF through Poppler on a worker, a page at a time, in a private temporary folder that goes on every path. A PDF is hostile input: nothing
-/// runs through a shell, the path is absolute so a name cannot read as an option, a page has a time limit, and output is read back only by the name asked
-/// for and through the same limits as an imported image. Poppler is optional, and a machine without it gets a notice saying so.
+/// Renders a PDF through Poppler on a worker, with bounded concurrency, in a private temporary folder that goes on every path. A PDF is hostile input:
+/// nothing runs through a shell, the path is absolute so a name cannot read as an option, a page has a time limit, and output is read back only by the
+/// name asked for and through the same limits as an imported image. Poppler is optional, and a machine without it gets a notice saying so.
 /// </summary>
 public sealed class PdfImportService( IProcessRunner runner, string information = PdfImportService.Information, string renderer = PdfImportService.Renderer )
 {
+    private sealed record PageOutcome( ImageAdmission? Image, WorkerNotice? Failure );
+
     internal const string Information = "pdfinfo";
 
     internal const string Renderer = "pdftoppm";
 
     private const int LongestPagePixels = 2400;
+
+    private const int MinimumParallelPages = 2;
+
+    private const int MaximumParallelPages = 4;
 
     private const float PointsPerInch = 72;
 
@@ -76,39 +82,139 @@ public sealed class PdfImportService( IProcessRunner runner, string information 
     private async Task<PdfImportResult> RenderPages( string file, string folder, List<float> sizes, int count, int dpi, long mostBytes,
         Action<int, int>? progress, CancellationToken stop )
     {
+        if ( count <= 0 )
+        {
+            return new( [], 0, null );
+        }
+
         var pages = new List<ImageAdmission>( count );
         var bytes = 0L;
-        var prefix = Path.Combine( folder, PageFile );
-        for ( var number = 1; number <= count; number++ )
+        var concurrency = Math.Clamp( Environment.ProcessorCount, MinimumParallelPages, MaximumParallelPages );
+        using var running = CancellationTokenSource.CreateLinkedTokenSource( stop );
+        var inFlight = new Queue<Task<PageOutcome>>( concurrency );
+        var next = 1;
+
+        try
         {
-            stop.ThrowIfCancellationRequested( );
+            for ( var number = 1; number <= count; number++ )
+            {
+                stop.ThrowIfCancellationRequested( );
+                while ( next <= count && inFlight.Count < concurrency )
+                {
+                    var pageNumber = next;
+                    var pageSize = sizes[pageNumber - 1];
+                    inFlight.Enqueue( Task.Run( ( ) => RenderPageAsync( file, folder, pageNumber, pageSize, dpi, running.Token ), running.Token ) );
+                    next++;
+                }
+
+                var outcome = await inFlight
+                    .Dequeue( )
+                    .ConfigureAwait( false );
+
+                stop.ThrowIfCancellationRequested( );
+                if ( outcome.Failure is { } failure )
+                {
+                    await running
+                        .CancelAsync( )
+                        .ConfigureAwait( false );
+
+                    return new( [], 0, failure );
+                }
+
+                var image = outcome.Image!;
+                bytes += image.Asset!.Bytes;
+                if ( bytes > mostBytes )
+                {
+                    await running
+                        .CancelAsync( )
+                        .ConfigureAwait( false );
+
+                    break;
+                }
+
+                pages.Add( image );
+                progress?.Invoke( number, count );
+            }
+
+            return new( pages, 0, null );
+        }
+        finally
+        {
+            if ( !running.IsCancellationRequested )
+            {
+                await running
+                    .CancelAsync( )
+                    .ConfigureAwait( false );
+            }
+
+            await DrainInFlightAsync( inFlight )
+                .ConfigureAwait( false );
+        }
+    }
+
+    private async Task<PageOutcome> RenderPageAsync( string file, string folder, int number, float longestPoints, int dpi, CancellationToken stop )
+    {
+        stop.ThrowIfCancellationRequested( );
+        var prefix = PagePrefix( folder, number );
+        var imagePath = prefix + ".png";
+        try
+        {
             var result = await runner
-                .RunAsync( renderer, RenderArguments( file, prefix, number, sizes[number - 1], dpi ),
+                .RunAsync( renderer, RenderArguments( file, prefix, number, longestPoints, dpi ),
                     new( PageDeadline, Lifetime: ChildLifetime.Owned ), cancellationToken: stop )
                 .ConfigureAwait( false );
 
+            stop.ThrowIfCancellationRequested( );
             if ( !result.Success )
             {
-                return new( [], 0, Failure( result ) );
+                return new( null, Failure( result ) );
             }
 
-            var image = ImageFileImportService.Read( prefix + ".png", stop );
+            var image = ImageFileImportService.Read( imagePath, stop );
             if ( image.Asset is null )
             {
-                return new( [], 0, image.Failure ?? new FixedWorkerNotice( WorkerNoticeId.PdfDamaged ) );
+                return new( null, image.Failure ?? new FixedWorkerNotice( WorkerNoticeId.PdfDamaged ) );
             }
 
-            bytes += image.Asset.Bytes;
-            if ( bytes > mostBytes )
-            {
-                break;
-            }
-
-            pages.Add( image );
-            progress?.Invoke( number, count );
+            return new( image, null );
         }
+        finally
+        {
+            DeleteTemporaryFile( imagePath );
+        }
+    }
 
-        return new( pages, 0, null );
+    private static string PagePrefix( string folder, int number ) =>
+        Path.Combine( folder, string.Concat( PageFile, '-', number.ToString( CultureInfo.InvariantCulture ) ) );
+
+    private static void DeleteTemporaryFile( string path )
+    {
+        try
+        {
+            if ( File.Exists( path ) )
+            {
+                File.Delete( path );
+            }
+        }
+        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
+        {
+        }
+    }
+
+    private static async Task DrainInFlightAsync( Queue<Task<PageOutcome>> inFlight )
+    {
+        while ( inFlight.Count > 0 )
+        {
+            try
+            {
+                await inFlight
+                    .Dequeue( )
+                    .ConfigureAwait( false );
+            }
+            catch ( OperationCanceledException )
+            {
+            }
+        }
     }
 
     /// <summary>One page at the wanted density, scaled down to the longest side an image page should have.</summary>

@@ -77,7 +77,38 @@ public sealed class ScreenTextService(
             return new( ScreenTextOutcome.NoPixels );
         }
 
-        var read = await RecognizePngAsync( crop, languages, stop ).ConfigureAwait( false );
+        return await CopyCropAsync( crop, languages, stop )
+            .ConfigureAwait( false );
+    }
+
+    public async Task<ScreenTextResult> CopyAsync( RasterPixels screen, Rect2 region, Size2 viewport, string languages, CancellationToken stop )
+    {
+        if ( !OnPath( engine, searchPath ) )
+        {
+            return new( ScreenTextOutcome.EngineMissing );
+        }
+
+        if ( PixelRegion( region, viewport, screen.Width, screen.Height ) is not { } pixels )
+        {
+            return new( ScreenTextOutcome.NoPixels );
+        }
+
+        if ( screen.Bgra.Length != ( long ) screen.Width * screen.Height * CapturePixels.BytesPerPixel ||
+             CapturePixels.Crop( screen, pixels ) is not { } cropped ||
+             CapturePixels.Png( cropped ) is not { } crop )
+        {
+            return new( ScreenTextOutcome.NoPixels );
+        }
+
+        return await CopyCropAsync( crop, languages, stop )
+            .ConfigureAwait( false );
+    }
+
+    private async Task<ScreenTextResult> CopyCropAsync( byte[] crop, string languages, CancellationToken stop )
+    {
+        var read = await RecognizePngAsync( crop, languages, stop )
+            .ConfigureAwait( false );
+
         if ( read.Failure is { } failure )
         {
             return new( failure );

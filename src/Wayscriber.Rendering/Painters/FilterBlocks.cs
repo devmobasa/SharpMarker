@@ -10,7 +10,10 @@ namespace Wayscriber.Rendering.Painters;
 /// </summary>
 internal readonly record struct BlockGrid( SKSizeI First, SKSizeI Second, int Side );
 
-/// <summary>What a blur or pixelate filter does with the sample of what lies below it: averages it into blocks and paints them.</summary>
+/// <summary>A compact block image and its placement relative to the unit square of the redaction's output area.</summary>
+internal readonly record struct BlockImage( SKImage Image, SKRect Area );
+
+/// <summary>What a blur or pixelate filter does with the sample of what lies below it: averages it into blocks and builds a compact image.</summary>
 internal sealed class FilterBlocks( CancellationToken stop )
 {
     /// <summary>What single precision may add to a side that is a whole number of pixels.</summary>
@@ -86,56 +89,81 @@ internal sealed class FilterBlocks( CancellationToken stop )
 
     private static SKImage Reduced( SKImage source, SKSizeI blocks )
     {
-        using var surface = CreateSurface( blocks.Width, blocks.Height );
-        surface.Canvas.DrawImage( source, SKRect.Create( blocks.Width, blocks.Height ), new SKSamplingOptions( SKFilterMode.Linear ) );
-
-        return surface.Snapshot( );
-    }
-
-    internal static SKSurface CreateSurface( int width, int height )
-    {
-        var surface = SKSurface.Create( new SKImageInfo( width, height, SKColorType.Bgra8888, SKAlphaType.Premul ) );
-        if ( surface is null )
+        using var bitmap = CreateBitmap( blocks.Width, blocks.Height );
+        using ( var canvas = new SKCanvas( bitmap ) )
         {
-            throw new InvalidOperationException( "Unable to allocate a redaction surface." );
+            canvas.DrawImage( source, SKRect.Create( blocks.Width, blocks.Height ), new SKSamplingOptions( SKFilterMode.Linear ) );
         }
 
-        return surface;
+        return ToImage( bitmap );
+    }
+
+    internal static SKBitmap CreateBitmap( int width, int height, SKAlphaType alpha = SKAlphaType.Premul )
+    {
+        var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, alpha );
+        if ( bitmap.Handle == IntPtr.Zero )
+        {
+            bitmap.Dispose( );
+
+            throw new InvalidOperationException( "Unable to allocate a redaction bitmap." );
+        }
+
+        return bitmap;
+    }
+
+    internal static SKImage ToImage( SKBitmap bitmap )
+    {
+        bitmap.SetImmutable( );
+        var image = SKImage.FromBitmap( bitmap );
+        if ( image is null )
+        {
+            throw new InvalidOperationException( "Unable to create a redaction image." );
+        }
+
+        return image;
     }
 
     /// <summary>
-    /// Paints the blocks at full scale, from a sample that may be smaller. The blocks are those of a full sample or slightly larger, so a smaller
-    /// one shows no more detail.
+    /// Builds the block image and its normalized placement relative to the redaction's output area, from a sample that may be smaller.
+    /// Pixelation returns the compact block grid directly; blur builds an immutable bitmap with Skia's fixed-point bilinear path so
+    /// rotated and nested blur pixels remain exact without copying through an extra surface snapshot.
     /// </summary>
-    /// <param name="reduction">The scale of the sample as a part of the canvas's.</param>
+    /// <param name="reduction">The scale of the sample as a part of the output's.</param>
     /// <param name="average">A blur's tint, the average colour of what it covers.</param>
-    internal void Paint( SKCanvas canvas, SKImage source, BlockGrid blocks, float reduction, float normalized, int pad, SKColor average )
+    internal BlockImage Build( SKImage source, BlockGrid blocks, float reduction, float normalized, int width, int height, int pad, SKColor average )
     {
         if ( blocks.Side > 0 )
         {
-            PaintPixelBlocks( canvas, source, ( int ) MathF.Ceiling( blocks.Side * reduction - SideTolerance ), reduction );
-
-            return;
+            return BuildPixelBlocks( source, ( int ) MathF.Ceiling( blocks.Side * reduction - SideTolerance ), reduction, width, height );
         }
 
         using var first = Reduced( source, blocks.First );
         using var second = Reduced( first, blocks.Second );
-        var area = SKRect.Create( -pad, -pad, source.Width / reduction, source.Height / reduction );
-        canvas.DrawImage( second, area, new SKSamplingOptions( SKFilterMode.Linear ) );
+        using var output = CreateBitmap( width, height );
+        using ( var canvas = new SKCanvas( output ) )
+        {
+            canvas.Clear( SKColors.Black );
+            var drawArea = SKRect.Create( -pad, -pad, source.Width / reduction, source.Height / reduction );
+            canvas.DrawImage( second, drawArea, new SKSamplingOptions( SKFilterMode.Linear ) );
 
-        using var tint = new SKPaint { Color = average.WithAlpha( ( byte ) MathF.Round( 255 * (.05f + .06f * MathF.Pow( normalized, .6f )) ) ) };
-        canvas.DrawRect( SKRect.Create( area.Width - 2 * pad, area.Height - 2 * pad ), tint );
+            using var tint = new SKPaint { Color = average.WithAlpha( ( byte ) MathF.Round( 255 * (.05f + .06f * MathF.Pow( normalized, .6f )) ) ) };
+            canvas.DrawRect( SKRect.Create( drawArea.Width - 2 * pad, drawArea.Height - 2 * pad ), tint );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+
+        return new( ToImage( output ), SKRect.Create( 0, 0, 1, 1 ) );
     }
 
     /// <param name="step">The side of a block in the sample.</param>
-    private void PaintPixelBlocks( SKCanvas canvas, SKImage source, int step, float reduction )
+    private BlockImage BuildPixelBlocks( SKImage source, int step, float reduction, int planWidth, int planHeight )
     {
         var width = Math.Max( 1, (source.Width + step - 1) / step );
         var height = Math.Max( 1, (source.Height + step - 1) / step );
         using var pixmap = PeekPixels( source );
         var input = pixmap.GetPixelSpan( );
         var rowBytes = pixmap.RowBytes;
-        using var small = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Opaque );
+        using var small = CreateBitmap( width, height, SKAlphaType.Opaque );
         var output = small.GetPixelSpan( );
         for ( var y = 0; y < height; y++ )
         {
@@ -152,9 +180,9 @@ internal sealed class FilterBlocks( CancellationToken stop )
             }
         }
 
-        small.SetImmutable( );
-        using var pixels = SKImage.FromBitmap( small );
-        canvas.DrawImage( pixels, SKRect.Create( width * step / reduction, height * step / reduction ), new SKSamplingOptions( SKFilterMode.Nearest ) );
+        var area = SKRect.Create( 0, 0, width * step / reduction / planWidth, height * step / reduction / planHeight );
+
+        return new( ToImage( small ), area );
     }
 
     private static SKPixmap PeekPixels( SKImage source )

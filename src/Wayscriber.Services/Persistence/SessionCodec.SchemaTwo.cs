@@ -1,5 +1,8 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using Wayscriber.Config;
 using Wayscriber.Domain;
 using Wayscriber.Services.Wire;
 
@@ -7,6 +10,131 @@ namespace Wayscriber.Services.Persistence;
 
 public static partial class SessionCodec
 {
+    private static readonly JsonTypeInfo<DocumentV2Dto> DocumentType =
+        ( JsonTypeInfo<DocumentV2Dto> ) SessionJson.Default.GetTypeInfo( typeof( DocumentV2Dto ) )!;
+
+    private static readonly JsonTypeInfo<ToolsDto> ToolsType =
+        ( JsonTypeInfo<ToolsDto> ) SessionJson.Default.GetTypeInfo( typeof( ToolsDto ) )!;
+
+    private static byte[] WriteEncodedSession( Session session, int schema, long revision, DateTimeOffset savedAtUtc, InfoDto info, string assetsDir,
+        Dictionary<string, byte[]> geometryBytes, HashSet<string> currentGeometry, DocumentV2Dto document, HistoryCodec.CapturedHistory history )
+    {
+        var buffer = new ArrayBufferWriter<byte>( );
+        using ( var writer = new Utf8JsonWriter( buffer ) )
+        {
+            writer.WriteStartObject( );
+            writer.WriteString( "kind", StorageNames.WayscriberSession );
+            writer.WriteNumber( "schemaVersion", schema );
+            writer.WriteNumber( "revision", revision );
+            writer.WriteString( "savedAtUtc", savedAtUtc );
+            writer.WritePropertyName( "info" );
+            JsonSerializer.Serialize( writer, info, SessionJson.Default.InfoDto );
+            writer.WriteString( "assetsDir", assetsDir );
+            WriteRawObject( writer, "geometryPool", geometryBytes, currentGeometry );
+            writer.WritePropertyName( "document" );
+            JsonSerializer.Serialize( writer, document, DocumentType );
+            WriteHistory( writer, history );
+            writer.WritePropertyName( "tools" );
+            JsonSerializer.Serialize( writer, Tools( session.Tools ), ToolsType );
+            WriteSessionExtras( writer, session );
+            writer.WriteEndObject( );
+        }
+
+        return buffer.WrittenSpan.ToArray( );
+    }
+
+    private static void WriteRawObject( Utf8JsonWriter writer, string name, Dictionary<string, byte[]> entries, HashSet<string>? filter = null )
+    {
+        writer.WritePropertyName( name );
+        writer.WriteStartObject( );
+        foreach ( var (key, bytes) in entries )
+        {
+            if ( filter is null || filter.Contains( key ) )
+            {
+                writer.WritePropertyName( key );
+                writer.WriteRawValue( bytes, skipInputValidation: true );
+            }
+        }
+
+        writer.WriteEndObject( );
+    }
+
+    private static void WriteHistory( Utf8JsonWriter writer, HistoryCodec.CapturedHistory history )
+    {
+        writer.WritePropertyName( "history" );
+        writer.WriteStartObject( );
+        WriteRawObject( writer, "shapePool", history.ShapePool );
+        writer.WritePropertyName( "scenes" );
+        writer.WriteStartObject( );
+        foreach ( var (sceneId, sceneHistory) in history.Scenes )
+        {
+            writer.WritePropertyName( sceneId.ToString( "D" ) );
+            writer.WriteStartObject( );
+            WriteSteps( writer, "undo", sceneHistory.Undo );
+            WriteSteps( writer, "redo", sceneHistory.Redo );
+            writer.WriteEndObject( );
+        }
+
+        writer.WriteEndObject( );
+        writer.WriteEndObject( );
+    }
+
+    private static void WriteSteps( Utf8JsonWriter writer, string name, StepDto[] steps )
+    {
+        writer.WritePropertyName( name );
+        writer.WriteStartArray( );
+        foreach ( var step in steps )
+        {
+            JsonSerializer.Serialize( writer, step, SessionJson.Default.StepDto );
+        }
+
+        writer.WriteEndArray( );
+    }
+
+    private static void WriteSessionExtras( Utf8JsonWriter writer, Session session )
+    {
+        writer.WritePropertyName( "recentColors" );
+        writer.WriteStartArray( );
+        foreach ( var color in session.RecentColors )
+        {
+            writer.WriteStringValue( color.ToHex( ) );
+        }
+
+        writer.WriteEndArray( );
+        writer.WritePropertyName( "pageOffsets" );
+        writer.WriteStartObject( );
+        foreach ( var (id, point) in session.PageOffsets )
+        {
+            writer.WritePropertyName( id.Value.ToString( "D" ) );
+            writer.WriteStartObject( );
+            writer.WriteNumber( "x", point.X );
+            writer.WriteNumber( "y", point.Y );
+            writer.WriteEndObject( );
+        }
+
+        writer.WriteEndObject( );
+        if ( session.CanvasAnchor is { } anchor )
+        {
+            writer.WritePropertyName( "canvasAnchor" );
+            writer.WriteStartObject( );
+            writer.WriteNumber( "x", anchor.X );
+            writer.WriteNumber( "y", anchor.Y );
+            writer.WriteEndObject( );
+        }
+
+        if ( !session.ViewPages.IsEmpty )
+        {
+            writer.WritePropertyName( "viewPages" );
+            writer.WriteStartObject( );
+            foreach ( var (view, page) in session.ViewPages )
+            {
+                writer.WriteString( view, page.Value.ToString( "D" ) );
+            }
+
+            writer.WriteEndObject( );
+        }
+    }
+
     /// <summary>
     /// Schema 2: boards with their pages, each page's background as its own, and where each moved page was moved to; schema 3 adds the
     /// canvas anchor.
@@ -42,7 +170,7 @@ public static partial class SessionCodec
             return new( null, LoadError.InvalidDocument );
         }
 
-        var rebuilt = HistoryCodec.Restore( dto.History, session, shapes.Unpack );
+        var rebuilt = HistoryCodec.Restore( dto.History, session, shapes.UnpackVerified );
 
         return new( new( rebuilt.Session, dto.Revision, dto.AssetsDir, dto.SavedAtUtc ) ) { HistoryWarnings = shapes.Warnings.AddRange( rebuilt.Warnings ) };
     }
