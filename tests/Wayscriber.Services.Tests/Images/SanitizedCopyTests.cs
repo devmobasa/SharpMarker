@@ -9,7 +9,7 @@ namespace Wayscriber.Services.Tests;
 
 public sealed class SanitizedCopyTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-sanitized-" ).FullName;
+    private readonly string _root = ResolvedFolder.Create( "sharp-next-sanitized-" );
 
     [Fact]
     public void CancellationDuringAssetAcquisitionStopsFlatteningBeforeAnyPixelsArePublished( )
@@ -160,7 +160,6 @@ public sealed class SanitizedCopyTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void NativeExportMatchesTheScreenDocumentWithProcessedAndAboveObjects( )
     {
         var source = Session.Create( );
@@ -198,8 +197,8 @@ public sealed class SanitizedCopyTests : IDisposable
         var png = DocumentRaster.Render( scene, board, viewport, 200, 160, _ => null,
             _ => null, stop: TestContext.Current.CancellationToken );
 
-        using var exported = SKBitmap.Decode( png );
         using var screen = new SKBitmap( 200, 160, SKColorType.Bgra8888, SKAlphaType.Premul );
+        using var exported = SKBitmap.Decode( png, screen.Info );
         using var text = new SkiaTextLayoutEngine( );
         using var composer = new FrameComposer( text );
         var nodes = scene
@@ -329,7 +328,6 @@ public sealed class SanitizedCopyTests : IDisposable
     [Theory]
     [InlineData( "asset" )]
     [InlineData( "document" )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void InterruptedSanitizedPublicationPreservesTheSourceAndCanBeRetried( string stage )
     {
         var source = Session.Create( );

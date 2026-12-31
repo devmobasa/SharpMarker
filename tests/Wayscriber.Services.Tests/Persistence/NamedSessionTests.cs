@@ -8,7 +8,7 @@ namespace Wayscriber.Services.Tests;
 
 public sealed class NamedSessionTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-named-" ).FullName;
+    private readonly string _root = ResolvedFolder.Create( "sharp-next-named-" );
 
     private string PathFor( string name ) => Path.Combine( _root, name + ".wayscriber" );
 
@@ -83,7 +83,6 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void SaveAsCreatesIndependentPairAndNewIdAndRefusesExistingDestination( )
     {
         var (store, state, id) = Source( );
@@ -126,7 +125,6 @@ public sealed class NamedSessionTests : IDisposable
     [Theory]
     [InlineData( "publication" )]
     [InlineData( "cleanup" )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void RenameFaultLosesNoDrawing( string stage )
     {
         var (store, state, _) = Source( );
@@ -173,7 +171,6 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ConcurrentlyChangedSourceIsKeptAfterRenamePublication( )
     {
         var (store, state, _) = Source( );
@@ -272,7 +269,6 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void CreatingAndOpeningUpdatesCatalogueWithoutLosingOpenedTimeOnSave( )
     {
         var catalogue = new SessionCatalogue( Path.Combine( _root, "sessions.json" ) );

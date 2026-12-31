@@ -10,5 +10,5 @@ namespace Wayscriber.Services.Tests;
 
 public sealed partial class SessionStoreTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-store-" ).FullName;
+    private readonly string _root = ResolvedFolder.Create( "sharp-next-store-" );
 }

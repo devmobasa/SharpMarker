@@ -10,7 +10,6 @@ namespace Wayscriber.Services.Tests;
 public sealed partial class SessionLibraryTests
 {
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ClearToolStateUsesConfiguredDefaultsAndPolicyAndKeepsBoardsPagesHistoryAndImages( )
     {
         var path = Saved( "Lecture", "Lecture 4" );
@@ -63,7 +62,6 @@ public sealed partial class SessionLibraryTests
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ClearToolStateReportsAnUnflushedSaveAsAnUnconfirmedPartialPublication( )
     {
         var path = Saved( "Lecture", "Lecture 4" );

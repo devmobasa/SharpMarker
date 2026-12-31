@@ -5,13 +5,12 @@ using Wayscriber.Services.Persistence;
 
 namespace Wayscriber.Services.Tests;
 
-[Trait( "Category", "MacKnownFailure" )]
 public sealed class ProcessRecoveryTests
 {
     [Fact]
     public async Task KilledCopyCanRetryAndAnotherProcessCleanupCannotLoseLiveAssetBytes( )
     {
-        var root = Directory.CreateTempSubdirectory( "sm-process-proof-" ).FullName;
+        var root = ResolvedFolder.Create( "sm-process-proof-" );
 
         try
         {

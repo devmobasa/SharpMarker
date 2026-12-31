@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using SkiaSharp;
 using Wayscriber.Domain;
 
@@ -7,8 +8,9 @@ namespace Wayscriber.Rendering.Tests;
 /// <summary>
 /// A redaction samples the redactions below it as replaced into its sample, so its own pixels stay what they were when every redaction
 /// replaced, even though a pixelated one on screen is drawn over the frame a faster way. The fixture is that frame from before the change.
+/// The comparison is exact, because a redaction sampled the faster way differs by a single level. Skia rounds a blur and a pixelation
+/// differently on ARM64, so the test runs only on x64, where the fixture was painted.
 /// </summary>
-[Trait( "Category", "MacKnownFailure" )]
 public sealed class NestedRedactionSamplingTests
 {
     private const string Fixture = "redaction-nested-sample.png";
@@ -29,6 +31,8 @@ public sealed class NestedRedactionSamplingTests
     [Fact]
     public void AnUpperRedactionSamplesTheRedactionsBelowItAsReplaced( )
     {
+        Assert.SkipUnless( RuntimeInformation.ProcessArchitecture == Architecture.X64, "The fixture holds the rounding of x64, and the comparison is exact." );
+
         var asset = new AssetId( new string( 'd', 64 ) );
         var png = Wayscriber.TestSupport.ScenePngBuilder.Image( Width, Height, Wayscriber.TestSupport.PngColor.Rgba,
             ( x, y ) => new SKColor( ( byte ) (x * 3), ( byte ) (y * 5), ( byte ) ((x / 6 + y / 6) % 2 * 200) ) );
